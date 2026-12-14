@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شخصية حَبّة</title>
+<meta name="theme-color" content="#8A6A4F">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>:root{--c:#8A6A4F;--tint:#f0ede9}
+*{box-sizing:border-box}
+html,body{margin:0;background:#f6f9fd;color:#12233d;font-family:"Cairo","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.app{min-height:100vh;display:flex;flex-direction:column;gap:14px;padding:16px 16px 26px;max-width:520px;margin:0 auto}
+.head{display:flex;align-items:center;gap:10px}
+.head img{width:38px;height:38px;border-radius:12px;display:block}
+.head b{font-size:15px;font-weight:800;display:block;line-height:1.3}
+.head span{font-size:11px;color:#7b8ba1}
+.card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 12px 34px rgba(20,60,120,.08)}
+.eyebrow{font-size:12px;font-weight:700;color:var(--c);margin:0 0 8px}
+h1{font-size:22px;line-height:1.5;margin:0 0 8px}
+p{font-size:14px;line-height:1.9;color:#41556f;margin:0}
+.srow{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+input,select{flex:1;min-width:0;border:1px solid #d7e1ee;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;background:#fff;color:#12233d}
+input:focus,select:focus{outline:none;border-color:var(--c)}
+button{appearance:none;border:none;border-radius:12px;background:var(--c);color:#fff;font:inherit;font-size:14px;font-weight:700;padding:10px 14px;cursor:pointer}
+button:disabled{background:#e3eaf4;color:#8fa0b8;cursor:not-allowed}
+button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
+.cnt{font-size:12px;color:#7b8ba1;white-space:nowrap}
+.list{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow:auto}
+.row{border:1px solid #e8eef7;border-radius:14px;padding:10px 12px}
+.row b{font-size:13.5px;line-height:1.7;display:block}
+.row p{font-size:12px;color:#6a7c94;margin:4px 0 0;line-height:1.8}
+.tag{display:inline-block;font-size:10.5px;color:var(--c);background:var(--tint);border-radius:7px;padding:2px 6px;margin-top:5px}
+.dur{font-size:10.5px;color:#8b9ab0;margin-inline-start:6px}
+.empty{font-size:12.5px;color:#8b9ab0;padding:10px 2px}
+.out{font-size:12.5px;color:#41556f;line-height:1.9;margin-top:10px;min-height:1.2em}
+.bar{font-size:12px;color:#7b8ba1;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{font-size:22px;aspect-ratio:1;border-radius:14px;background:#eef3fb;color:#12233d;display:flex;align-items:center;justify-content:center;padding:0}
+.tile.open,.tile.done{background:#fff;border:2px solid var(--c)}
+.tile.done{opacity:.55}
+.stage{border-radius:16px;background:#eef3fb;padding:18px;text-align:center;font-size:17px;font-weight:700;line-height:1.9;color:#12233d;min-height:64px;display:flex;align-items:center;justify-content:center}
+.stage.show{background:var(--tint)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.chip{background:#eef3fb;color:#2b4a72;font-weight:600;font-size:13px;padding:8px 12px}
+.chip.on{background:var(--c);color:#fff}
+.plan{margin-top:6px}
+.sum{font-size:12px;color:#7b8ba1;margin-bottom:8px}
+.step{display:flex;gap:10px;align-items:flex-start;border:1px solid #e8eef7;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.step span{width:22px;height:22px;border-radius:8px;background:var(--tint);color:var(--c);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.step b{font-size:13.5px}
+.step p{font-size:12px;margin:3px 0}
+.step i{font-size:11px;color:#8b9ab0;font-style:normal}
+.lgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.ltr{font-size:17px;padding:0;aspect-ratio:1;border-radius:12px;background:#eef3fb;color:#12233d;font-weight:800}
+.ltr:active{background:var(--c);color:#fff}
+.foot{margin-top:auto;font-size:11px;color:#8b9ab0;text-align:center;line-height:1.8}
+@media(prefers-color-scheme:dark){html,body{background:#0e1621;color:#e8eef7}.card{background:#16202e;box-shadow:none}.row{border-color:#22303f}p{color:#a8b8cc}.stage,.chip,.card.open{background:#1d2937}.list{scrollbar-width:thin}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <img src="icon-192.png" alt="">
+    <div><b>شخصية</b><span>النسخة الجديدة</span></div>
+  </header>
+  <main id="app"></main>
+  <div class="foot" id="foot"></div>
+</div>
+<script>window.__DATA__={"blocks":[{"type":"hero","eyebrow":"شخصية المنصة","title":"حَبّة — النسخة الجديدة","body":"الرسمة القديمة اتشالت لأنها مش صح. المكان ده فاضي عن قصد لحد ما النسخة الجديدة (شرائح على كانفس بساعة واحدة) تكون جاهزة."},{"type":"tool","title":"دفتر الجهاز","name":"note"}],"foot":"ملف واحد · بيفتح أوفلاين"};</script>
+<script>/* Shared runtime for every Bedaya app. Each app is one HTML file; this code
+   renders its blocks from DATA and nothing here touches the network. */
+(function () {
+  'use strict';
+  var DATA = window.__DATA__;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+  function store(key, val) {
+    try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); return true; }
+    catch (e) { return val === undefined ? null : false; }
+  }
+
+  /* ---------- widgets ---------- */
+  function wCatalogue(box, o) {
+    var items = o.items || [];
+    var head = el('div', 'srow');
+    var q = el('input'); q.type = 'search'; q.placeholder = o.ph || 'دوّر…'; q.setAttribute('aria-label', o.ph || 'بحث');
+    var cnt = el('span', 'cnt'); head.appendChild(q); head.appendChild(cnt); box.appendChild(head);
+    var list = el('div', 'list'); box.appendChild(list);
+    function draw() {
+      var s = q.value.trim();
+      var rows = items.filter(function (it) { return !s || ((it.t || '') + ' ' + (it.c || '') + ' ' + (it.x || '')).indexOf(s) > -1; });
+      cnt.textContent = rows.length + ' من ' + items.length;
+      list.innerHTML = rows.slice(0, o.limit || 40).map(function (it) {
+        return '<article class="row"><b>' + esc(it.t) + '</b>' +
+          (it.c ? '<span class="tag">' + esc(it.c) + '</span>' : '') +
+          (it.d ? '<span class="dur">' + esc(it.d) + '</span>' : '') +
+          (it.x ? '<p>' + esc(it.x) + '</p>' : '') + '</article>';
+      }).join('') || '<div class="empty">مفيش حاجة بالاسم ده</div>';
+    }
+    q.addEventListener('input', draw); draw();
+  }
+
+  function wMemory(box, o) {
+    var sets = o.sets || [['🌞','🌙','⭐','🐟','🚗','📚']];
+    var level = 0, first = null, lock = false, moves = 0, found = 0;
+    var bar = el('div', 'bar'); var grid = el('div', 'grid'); var msg = el('p', 'out');
+    var again = el('button', 'ghost', 'جولة جديدة');
+    box.appendChild(bar); box.appendChild(grid); box.appendChild(msg); box.appendChild(again);
+    function deal() {
+      var set = sets[level % sets.length];
+      var cards = set.concat(set).map(function (s) { return { s: s, k: Math.random() }; }).sort(function (a, b) { return a.k - b.k; });
+      first = null; lock = false; moves = 0; found = 0; grid.innerHTML = '';
+      cards.forEach(function (c) {
+        var b = el('button', 'tile'); b.type = 'button'; b.setAttribute('aria-label', 'كارت مقفول');
+        b.onclick = function () {
+          if (lock || b.classList.contains('open') || b.classList.contains('done')) return;
+          b.textContent = c.s; b.classList.add('open'); b.setAttribute('aria-label', 'كارت مفتوح');
+          if (!first) { first = { b: b, c: c }; return; }
+          moves++;
+          if (first.c.s === c.s) {
+            first.b.classList.add('done'); b.classList.add('done'); found++;
+            first = null; say(found === set.length ? 'خلصت المستوى في ' + moves + ' محاولة' : '');
+            if (found === set.length && level + 1 < sets.length) { level++; setTimeout(function () { deal(); say('المستوى ' + (level + 1)); }, 900); }
+          } else {
+            lock = true; var f = first; first = null;
+            setTimeout(function () { f.b.textContent = ''; f.b.classList.remove('open'); b.textContent = ''; b.classList.remove('open'); lock = false; }, 700);
+          }
+          say('محاولات: ' + moves + ' · أزواج: ' + found + ' من ' + set.length);
+        };
+        grid.appendChild(b);
+      });
+      say('المستوى ' + (level + 1) + ' · ' + set.length + ' أزواج');
+    }
+    function say(t) { msg.textContent = t; }
+    again.onclick = deal; deal();
+  }
+
+  function wRecall(box, o) {
+    var words = o.words || [];
+    var n = Math.min(o.count || 5, words.length);
+    var out = el('div', 'out'); var stage = el('div', 'stage'); var row = el('div', 'srow');
+    var input = el('input'); input.placeholder = 'اكتب اللي فاكره…';
+    var check = el('button', null, 'صحّح'); var start = el('button', 'ghost', 'ابدأ جولة');
+    row.appendChild(input); row.appendChild(check);
+    box.appendChild(stage); box.appendChild(row); box.appendChild(start); box.appendChild(out);
+    var picked = [], timer = null;
+    function begin() {
+      var pool = words.slice(); picked = [];
+      while (picked.length < n && pool.length) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      stage.textContent = picked.join(' · '); stage.classList.add('show');
+      out.textContent = 'شوف الكلمات ' + (o.seconds || 8) + ' ثانية…';
+      input.value = ''; var left = o.seconds || 8;
+      clearInterval(timer);
+      timer = setInterval(function () {
+        left--; if (left <= 0) { clearInterval(timer); stage.textContent = '···'; stage.classList.remove('show'); out.textContent = 'اكتب اللي فاكره دلوقتي'; }
+        else out.textContent = 'فاضل ' + left + ' ثانية';
+      }, 1000);
+    }
+    check.onclick = function () {
+      var said = input.value.split(/[\s،,]+/).filter(Boolean);
+      var hit = picked.filter(function (w) { return said.indexOf(w) > -1; });
+      out.textContent = 'جبت ' + hit.length + ' من ' + picked.length + (hit.length ? ' — ' + hit.join(' · ') : '');
+    };
+    start.onclick = begin; stage.textContent = '···';
+  }
+
+  function wBooking(box, o) {
+    var slots = o.slots || [];
+    var day = el('input'); day.type = 'date';
+    var list = el('div', 'chips'); var out = el('div', 'out');
+    var go = el('button', null, 'تأكيد الحجز'); go.disabled = true;
+    var picked = null;
+    box.appendChild(day); box.appendChild(list); box.appendChild(go); box.appendChild(out);
+    function drawSlots() {
+      list.innerHTML = ''; picked = null; go.disabled = true;
+      slots.forEach(function (s) {
+        var b = el('button', 'chip', s); b.type = 'button';
+        b.onclick = function () {
+          [].forEach.call(list.children, function (c) { c.classList.remove('on'); });
+          b.classList.add('on'); picked = s; go.disabled = false;
+          out.textContent = 'اخترت ' + s + ' — ' + (day.value || 'من غير تاريخ');
+        };
+        list.appendChild(b);
+      });
+      out.textContent = day.value ? slots.length + ' ميعاد متاح في اليوم ده' : 'اختار اليوم الأول';
+    }
+    day.onchange = drawSlots; drawSlots();
+    go.onclick = function () {
+      if (!picked) return;
+      var num = 'B-' + String(Date.now()).slice(-6);
+      var rec = { day: day.value, slot: picked, num: num };
+      var saved = store('bedaya_booking_v1', JSON.stringify(rec));
+      out.textContent = 'اتحجز: ' + day.value + ' الساعة ' + picked + ' · رقم الحجز ' + num +
+        (saved === false ? ' (المتصفح مش سامح بالحفظ، صوّر الرقم)' : ' (محفوظ على الجهاز)');
+      go.disabled = true;
+    };
+  }
+
+  function wPlanner(box, o) {
+    var games = o.games || [];
+    var sel = el('select');
+    (o.goals || []).forEach(function (g) { var op = el('option', null, g); op.value = g; sel.appendChild(op); });
+    var mins = el('select'); [10, 15, 20, 30].forEach(function (m) { var op = el('option', null, m + ' دقيقة'); op.value = m; mins.appendChild(op); });
+    mins.value = '15';
+    var row = el('div', 'srow'); row.appendChild(sel); row.appendChild(mins);
+    var out = el('div', 'plan'); box.appendChild(row); box.appendChild(out);
+    function build() {
+      var goal = sel.value, total = parseInt(mins.value, 10);
+      var fit = games.filter(function (g) { return g.skill === goal || (g.who || []).indexOf(o.audience) > -1; });
+      if (!fit.length) fit = games.slice();
+      var each = Math.max(3, Math.round(total / Math.min(fit.length, 3)));
+      var plan = fit.slice(0, 3).map(function (g, i) { return '<div class="step"><span>' + (i + 1) + '</span><div><b>' + esc(g.name) + '</b><p>' + esc(g.blurb) + '</p><i>' + each + ' دقيقة · ' + esc(g.skill) + '</i></div></div>'; });
+      out.innerHTML = '<div class="sum">' + esc(goal) + ' · ' + total + ' دقيقة · ' + Math.min(fit.length, 3) + ' أنشطة</div>' + plan.join('');
+    }
+    sel.onchange = build; mins.onchange = build; build();
+  }
+
+  function wLetters(box, o) {
+    var letters = o.letters || [];
+    var grid = el('div', 'lgrid'); var out = el('div', 'out');
+    letters.forEach(function (L) {
+      var b = el('button', 'ltr', L[0]); b.type = 'button';
+      b.onclick = function () {
+        out.textContent = L[0] + ' · ' + L[1];
+        if ('speechSynthesis' in window) {
+          var u = new SpeechSynthesisUtterance(L[0] + ' … ' + L[1]);
+          u.lang = 'ar-EG'; u.rate = 0.85;
+          var has = speechSynthesis.getVoices().some(function (v) { return v.lang && v.lang.indexOf('ar') === 0; });
+          if (!has) out.textContent = L[0] + ' · ' + L[1] + ' (مفيش صوت عربي على الجهاز ده)';
+          speechSynthesis.cancel(); speechSynthesis.speak(u);
+        } else out.textContent = L[0] + ' · ' + L[1] + ' (الجهاز مش بيدعم النطق)';
+      };
+      grid.appendChild(b);
+    });
+    box.appendChild(grid); box.appendChild(out);
+  }
+
+  function wNote(box, o) {
+    var row = el('div', 'srow'); var input = el('input'); input.placeholder = 'اكتب هنا…'; input.maxLength = 120;
+    var save = el('button', null, 'احفظ'); save.disabled = true; var out = el('div', 'out');
+    row.appendChild(input); row.appendChild(save); box.appendChild(row); box.appendChild(out);
+    var kept = store('bedaya_note_v1');
+    if (kept) { input.value = kept; out.textContent = 'آخر حاجة كتبتها: ' + kept; }
+    input.oninput = function () { save.disabled = !input.value.trim(); };
+    save.onclick = function () {
+      var v = input.value.trim(); if (!v) return;
+      var r = store('bedaya_note_v1', v);
+      out.textContent = r === false ? 'المتصفح مش سامح بالحفظ هنا: ' + v : 'اتحفظ: ' + v;
+    };
+  }
+
+  var WIDGETS = { catalogue: wCatalogue, memory: wMemory, recall: wRecall, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote };
+
+  /* ---------- page ---------- */
+  var app = document.getElementById('app');
+  DATA.blocks.forEach(function (b) {
+    if (b.type === 'hero') {
+      var c = el('section', 'card');
+      if (b.eyebrow) c.appendChild(el('div', 'eyebrow', b.eyebrow));
+      c.appendChild(el('h1', null, b.title));
+      if (b.body) c.appendChild(el('p', null, b.body));
+      app.appendChild(c);
+    } else if (b.type === 'tool') {
+      var s = el('section', 'card');
+      if (b.title) s.appendChild(el('div', 'eyebrow', b.title));
+      var inner = el('div', 'tool'); s.appendChild(inner); app.appendChild(s);
+      WIDGETS[b.name](inner, b.opts || {});
+    }
+  });
+  var foot = document.getElementById('foot');
+  if (foot) foot.textContent = DATA.foot || 'ملف واحد · بيفتح أوفلاين';
+
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+})();
+</script>
+</body>
+</html>
