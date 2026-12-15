@@ -72,6 +72,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
 .outp{margin:6px 0 0;font-size:13px}
 .pill-soon{display:inline-block;font-size:11px;font-weight:700;color:#8a6a12;background:#fdf3e0;border-radius:999px;padding:3px 9px;margin-inline-start:6px}
 .row .rowfoot{margin-top:6px}
+.row .rev{font-size:11px;color:#5b6b82;margin-top:4px}
 .row .yt{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:6px 12px;text-decoration:none}
 .pill-live{display:inline-block;font-size:11px;font-weight:700;color:#0f7a6c;background:#e2f1ef;border-radius:999px;padding:3px 9px;margin-inline-start:6px}
 
@@ -129,18 +130,19 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
       cnt.textContent = rows.length + ' من ' + items.length;
       list.innerHTML = rows.slice(0, o.limit || 40).map(function (it, i) {
         var body = (it.x ? '<p>' + esc(it.x) + '</p>' : '');
-        var extra = o.youtube
-          ? '<a class="yt" href="' + yt(it.t) + '" target="_blank" rel="noopener">هيفتح على يوتيوب</a>'
-          : '';
+        var extra = it.u
+          ? '<a class="yt" href="' + esc(it.u) + '" target="_blank" rel="noopener">افتح المصدر</a>'
+          : (o.youtube ? '<a class="yt" href="' + yt(it.t) + '" target="_blank" rel="noopener">هيفتح على يوتيوب</a>' : '');
         return '<article class="row">' +
           '<b>' + esc(it.t) + '</b>' +
           (it.c ? '<span class="tag">' + esc(it.c) + '</span>' : '') +
           (it.d ? '<span class="dur">' + esc(it.d) + '</span>' : '') +
           body +
+          (it.r ? '<div class="rev">' + esc(it.r) + '</div>' : '') +
           (it.s === 'live' ? '<span class="pill-live">بيتلعب الآن</span>' : (it.s === 'soon' ? '<span class="pill-soon">قيد الإنشاء</span>' : '')) +
           (extra ? '<div class="rowfoot">' + extra + '</div>' : '') +
           '</article>';
-      }).join('') || '<div class="empty">مفيش حاجة بالاسم ده</div>';
+      }).join('') || (items.length ? '<div class="empty">مفيش حاجة بالاسم ده</div>' : '<div class="empty">الفهرس بيتجمّع دلوقتي. مفيش عناصر متاحة هنا لسه.</div>');
     }
     list.addEventListener('click', function (e) {
       var row = e.target.closest('.row.tap');
