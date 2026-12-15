@@ -122,7 +122,9 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
     var items = o.items || [];
     var head = el('div', 'srow');
     var q = el('input'); q.type = 'search'; q.placeholder = o.ph || 'دوّر…'; q.setAttribute('aria-label', o.ph || 'بحث');
-    var cnt = el('span', 'cnt'); head.appendChild(q); head.appendChild(cnt); box.appendChild(head);
+    var cnt = el('span', 'cnt'); head.appendChild(q); head.appendChild(cnt);
+    if (!items.length) { head.style.display = 'none'; }
+    box.appendChild(head);
     var list = el('div', 'list'); box.appendChild(list);
     function yt(title) {
       return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(title);
@@ -130,7 +132,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
     function draw() {
       var s = q.value.trim();
       var rows = items.filter(function (it) { return !s || ((it.t || '') + ' ' + (it.c || '') + ' ' + (it.x || '')).indexOf(s) > -1; });
-      cnt.textContent = rows.length + ' من ' + items.length;
+      cnt.textContent = items.length ? rows.length + ' من ' + items.length : '';
       list.innerHTML = rows.slice(0, o.limit || 40).map(function (it, i) {
         var body = (it.x ? '<p>' + esc(it.x) + '</p>' : '');
         var extra = it.u
