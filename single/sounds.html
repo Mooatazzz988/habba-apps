@@ -74,6 +74,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
 .pill-soon{display:inline-block;font-size:11px;font-weight:700;color:#8a6a12;background:#fdf3e0;border-radius:999px;padding:3px 9px;margin-inline-start:6px}
 .row .rowfoot{margin-top:6px}
 .row .rev{font-size:11px;color:#5b6b82;margin-top:4px}
+.more-btn{width:100%;margin-top:8px;background:#eef3fb;color:#12233d;min-height:44px}
 .flabel{font-size:11px;font-weight:700;color:#5b6b82;margin:10px 0 4px}
 .lv{margin-bottom:6px}
 .best{font-size:11.5px;color:#0f7a6c;font-weight:700;margin-bottom:6px}
@@ -128,6 +129,9 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
     if (!items.length) { head.style.display = 'none'; }
     box.appendChild(head);
     var list = el('div', 'list');
+    var pageSize = 40;
+    var more = el('button', 'ghost more-btn', 'عرض المزيد'); more.type = 'button';
+    more.onclick = function () { pageSize += 40; draw(); };
     var curCat = '';
     var catRow = null;
     var curSrc = '';
@@ -172,7 +176,8 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
         return !s || ((it.t || '') + ' ' + (it.c || '') + ' ' + (it.x || '')).indexOf(s) > -1;
       });
       cnt.textContent = items.length ? rows.length + ' من ' + items.length : '';
-      list.innerHTML = rows.slice(0, o.limit || 40).map(function (it, i) {
+      var shown = Math.min(rows.length, pageSize);
+      list.innerHTML = rows.slice(0, shown).map(function (it, i) {
         var body = (it.x ? '<p>' + esc(it.x) + '</p>' : '');
         var extra = it.u
           ? '<a class="yt" href="' + esc(it.u) + '" target="_blank" rel="noopener">افتح المصدر</a>'
@@ -189,6 +194,8 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
           (extra ? '<div class="rowfoot">' + extra + '</div>' : '') +
           '</article>';
       }).join('') || (items.length ? '<div class="empty">مفيش حاجة بالاسم ده</div>' : '<div class="empty">الفهرس بيتجمّع دلوقتي. مفيش عناصر متاحة هنا لسه.</div>');
+      more.style.display = rows.length > shown ? 'block' : 'none';
+      more.textContent = 'عرض المزيد (' + shown + ' من ' + rows.length + ')';
     }
     list.addEventListener('click', function (e) {
       var row = e.target.closest('.row.tap');
@@ -202,7 +209,8 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
       if (!row) return;
       e.preventDefault(); row.click();
     });
-    q.addEventListener('input', draw); draw();
+    q.addEventListener('input', function () { pageSize = 40; draw(); });
+    box.appendChild(more); draw();
   }
 
   function wMemory(box, o) {
