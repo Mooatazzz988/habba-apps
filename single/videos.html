@@ -75,6 +75,8 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
 .row .rowfoot{margin-top:6px}
 .row .rev{font-size:11px;color:#5b6b82;margin-top:4px}
 .flabel{font-size:11px;font-weight:700;color:#5b6b82;margin:10px 0 4px}
+.lv{margin-bottom:6px}
+.best{font-size:11.5px;color:#0f7a6c;font-weight:700;margin-bottom:6px}
 .row .yt{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:6px 12px;text-decoration:none}
 .pill-live{display:inline-block;font-size:11px;font-weight:700;color:#0f7a6c;background:#e2f1ef;border-radius:999px;padding:3px 9px;margin-inline-start:6px}
 
@@ -355,6 +357,22 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
   /* ---------- ألعاب حقيقية: فرز · إيقاع · تسلسل · مواقف · تركيز · حساب · المختلف ---------- */
   function score(out, right, total, extra) {
     var pct = total ? Math.round((right / total) * 100) : 0;
+    try {
+      var k = out.dataset.k;
+      if (k) {
+        var card = out.closest('section.card');
+        var lvRow = card ? card.querySelector('.lv') : null;
+        var lv = lvRow ? [].indexOf.call(lvRow.children, lvRow.querySelector('.on')) : 0;
+        if (lv < 0) lv = 0;
+        var key = 'bedaya_best_' + k + '_L' + lv;
+        var prev = parseFloat(store(key) || '0');
+        if (total && (right / total) * 100 > prev) {
+          store(key, right + '/' + total);
+          var bEl = card ? card.querySelector('.best') : null;
+          if (bEl) bEl.textContent = 'أفضل نتيجة في ' + (LEVEL_NAME[lv] || '') + ': ' + right + '/' + total;
+        }
+      }
+    } catch (e) {}
     out.innerHTML = '<div class="stat-line"><b>' + right + ' من ' + total + '</b><span>' + pct + '%</span></div>' +
       (extra ? '<p class="outp">' + esc(extra) + '</p>' : '');
     store('bedaya_last_' + (out.dataset.k || 'g'), right + '/' + total);
@@ -655,6 +673,22 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
     deal();
   }
 
+
+  /* ---------- مستويات: نفس اللعبة بثلاث صعوبات ---------- */
+  var LEVEL_PATCH = {
+    hunt:    function (o, L) { var c = Object.assign({}, o); c.rounds = [6, 8, 10][L]; return c; },
+    sort:    function (o, L) { var c = Object.assign({}, o); c.rounds = [8, 12, 16][L]; return c; },
+    rhythm:  function (o, L) { var c = Object.assign({}, o); c.bpm = [80, 100, 120][L]; return c; },
+    focus:   function (o, L) { var c = Object.assign({}, o); c.seconds = [20, 25, 30][L]; return c; },
+    math:    function (o, L) { var c = Object.assign({}, o); c.max = [5, 8, 10][L]; c.rounds = [6, 8, 10][L]; return c; },
+    odd:     function (o, L) { var c = Object.assign({}, o); c.size = [16, 20, 25][L]; return c; },
+    recall:  function (o, L) { var c = Object.assign({}, o); c.count = [5, 6, 7][L]; c.seconds = [8, 7, 6][L]; return c; },
+    memory:  function (o, L) { var c = Object.assign({}, o); c.sets = [o.sets[0], o.sets[1] || o.sets[0], ['🌞','🌙','⭐','🐟','🚗','📚','🍎','🎈']]; return c; },
+    seq:     function (o, L) { return o; },
+    social:  function (o, L) { return o; }
+  };
+  var LEVEL_NAME = ['سهل', 'متوسط', 'صعب'];
+
   var WIDGETS = { catalogue: wCatalogue, memory: wMemory, recall: wRecall, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote, sort: wSort, rhythm: wRhythm, seq: wSeq, social: wSocial, focus: wFocus, math: wMath, odd: wOdd, hunt: wHunt };
 
   /* ---------- page ---------- */
@@ -670,7 +704,28 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
       var s = el('section', 'card');
       if (b.title) s.appendChild(el('div', 'eyebrow', b.title));
       var inner = el('div', 'tool'); s.appendChild(inner); app.appendChild(s);
-      WIDGETS[b.name](inner, b.opts || {});
+      if (LEVEL_PATCH[b.name]) {
+        var lv = 0;
+        var lrow = el('div', 'chips wrap lv');
+        var best = el('div', 'best');
+        var paint = function () {
+          [].forEach.call(lrow.children, function (c, i) { c.classList.toggle('on', i === lv); });
+          var bv = store('bedaya_best_' + b.name + '_L' + lv);
+          best.textContent = bv ? 'أفضل نتيجة في ' + LEVEL_NAME[lv] + ': ' + bv : 'لسه مفيش نتيجة في ' + LEVEL_NAME[lv];
+          inner.innerHTML = '';
+          WIDGETS[b.name](inner, LEVEL_PATCH[b.name](b.opts || {}, lv));
+        };
+        LEVEL_NAME.forEach(function (nm, i) {
+          var btn = el('button', 'chip', nm); btn.type = 'button';
+          btn.onclick = function () { lv = i; paint(); };
+          lrow.appendChild(btn);
+        });
+        s.insertBefore(best, inner);
+        s.insertBefore(lrow, best);
+        paint();
+      } else {
+        WIDGETS[b.name](inner, b.opts || {});
+      }
     }
   });
   var foot = document.getElementById('foot');
