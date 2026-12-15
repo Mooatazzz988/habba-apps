@@ -1,26 +1,47 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حَبّة — التطبيقات</title>
+<meta name="theme-color" content="#2F7BE0">
 <style>
-html,body{margin:0;background:#f6f9fd;color:#12233d;font-family:"Cairo",system-ui,sans-serif}
-.wrap{max-width:520px;margin:0 auto;padding:22px 16px 30px}
-h1{font-size:22px;margin:0 0 6px}p{font-size:13px;color:#6a7c94;margin:0 0 18px;line-height:1.8}
-.app{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;text-decoration:none;color:inherit;box-shadow:0 8px 24px rgba(20,60,120,.07)}
+*{box-sizing:border-box}
+html,body{margin:0;background:#f6f9fd;color:#12233d;font-family:"Cairo","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 34px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{font-size:12.5px;color:#5b6b82;margin:0 0 14px;line-height:1.8}
+.search{width:100%;height:48px;border:1px solid #d7e1ee;border-radius:14px;padding:0 12px;font:inherit;font-size:14px;background:#fff;color:#12233d;margin-bottom:14px}
+.search:focus{outline:none;border-color:#2F7BE0}
+.grid{display:grid;gap:10px}
+.app{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px;text-decoration:none;color:inherit;box-shadow:0 8px 24px rgba(20,60,120,.07);min-height:64px}
 .app img{width:44px;height:44px;border-radius:12px;flex:none}
-.app b{display:block;font-size:14.5px}.app span{font-size:11.5px;color:#8b9ab0}
+.app b{display:block;font-size:14.5px;line-height:1.4}
+.app span{font-size:11.5px;color:#5b6b82}
+.app i{display:block;font-size:11px;color:#0f7a6c;font-style:normal;margin-top:2px}
+.cnt{margin-inline-start:auto;font-size:11px;color:#5b6b82;white-space:nowrap;flex:none}
+.empty{padding:20px;text-align:center;color:#5b6b82;font-size:13px}
+.foot{margin-top:18px;font-size:11.5px;color:#5b6b82;text-align:center;line-height:1.9}
 </style></head><body><div class="wrap">
 <h1>تطبيقات حَبّة</h1>
-<p>11 تطبيق · كل واحد ملف بيفتح أوفلاين ويتثبّت لوحده</p>
-    <a class="app" href="home/index.html"><img src="home/icon-48.png" alt=""><div><b>حَبّة</b><span>بداية ونهاية · القاهرة</span></div></a>
-    <a class="app" href="games/index.html"><img src="games/icon-48.png" alt=""><div><b>ألعاب</b><span>تمارين بتشتغل أوفلاين</span></div></a>
-    <a class="app" href="sounds/index.html"><img src="sounds/icon-48.png" alt=""><div><b>أصوات</b><span>الحروف ومخارجها</span></div></a>
-    <a class="app" href="articles/index.html"><img src="articles/icon-48.png" alt=""><div><b>مقالات</b><span>قراءة قصيرة ومركّزة</span></div></a>
-    <a class="app" href="videos/index.html"><img src="videos/icon-48.png" alt=""><div><b>فيديو</b><span>جلسات مسجّلة</span></div></a>
-    <a class="app" href="kids/index.html"><img src="kids/icon-48.png" alt=""><div><b>أطفال</b><span>لعب وتعلّم</span></div></a>
-    <a class="app" href="specialists/index.html"><img src="specialists/icon-48.png" alt=""><div><b>أخصائيين</b><span>تخطيط الجلسة</span></div></a>
-    <a class="app" href="parents/index.html"><img src="parents/icon-48.png" alt=""><div><b>آباء</b><span>برنامج البيت</span></div></a>
-    <a class="app" href="elders/index.html"><img src="elders/icon-48.png" alt=""><div><b>كبار السن</b><span>ذاكرة وانتباه</span></div></a>
-    <a class="app" href="booking/index.html"><img src="booking/icon-48.png" alt=""><div><b>حجز</b><span>مواعيد الجلسات</span></div></a>
-    <a class="app" href="life/index.html"><img src="life/icon-48.png" alt=""><div><b>شخصية</b><span>النسخة الجديدة</span></div></a>
-</div></body></html>
+<p class="sub">10 تطبيق تحت صفحة البداية دي · كل واحد ملف بيفتح أوفلاين ويتثبّت لوحده · الأرقام محسوبة من محتوى كل تطبيق</p>
+<input class="search" id="q" type="search" placeholder="دوّر على تطبيق…" aria-label="بحث في التطبيقات">
+<div class="grid" id="grid"></div>
+<p class="foot" id="foot"></p>
+<script>
+var APPS = [{"s":"games","t":"ألعاب حَبّة","g":"تمارين بتشتغل أوفلاين","i":"games/icon-48.png","h":"games/index.html","n":11,"u":"تمرين"},{"s":"sounds","t":"أصوات حَبّة","g":"الحروف ومخارجها","i":"sounds/icon-48.png","h":"sounds/index.html","n":28,"u":"حرف"},{"s":"articles","t":"مقالات حَبّة","g":"قراءة قصيرة ومركّزة","i":"articles/icon-48.png","h":"articles/index.html","n":188,"u":"عنصر"},{"s":"videos","t":"فيديو حَبّة","g":"جلسات مسجّلة","i":"videos/icon-48.png","h":"videos/index.html","n":255,"u":"عنصر"},{"s":"kids","t":"أطفال حَبّة","g":"لعب وتعلّم","i":"kids/icon-48.png","h":"kids/index.html","n":28,"u":"حرف"},{"s":"specialists","t":"أخصائيين حَبّة","g":"تخطيط الجلسة","i":"specialists/icon-48.png","h":"specialists/index.html","n":11,"u":"عنصر"},{"s":"parents","t":"آباء حَبّة","g":"برنامج البيت","i":"parents/icon-48.png","h":"parents/index.html","n":11,"u":"تمرين"},{"s":"elders","t":"كبار السن حَبّة","g":"ذاكرة وانتباه","i":"elders/icon-48.png","h":"elders/index.html","n":20,"u":"كلمة"},{"s":"booking","t":"حجز حَبّة","g":"مواعيد الجلسات","i":"booking/icon-48.png","h":"booking/index.html","n":5,"u":"ميعاد"},{"s":"life","t":"شخصية حَبّة","g":"النسخة الجديدة","i":"life/icon-48.png","h":"life/index.html","n":0,"u":""}];
+var grid = document.getElementById('grid'), q = document.getElementById('q'), foot = document.getElementById('foot');
+function last(slug) {
+  try { var v = localStorage.getItem('bedaya_last_' + slug); return v ? 'آخر نتيجة: ' + v : ''; } catch (e) { return ''; }
+}
+function draw() {
+  var s = q.value.trim();
+  var rows = APPS.filter(function (a) { return !s || (a.t + ' ' + a.g + ' ' + (a.u || '')).indexOf(s) > -1; });
+  grid.innerHTML = rows.map(function (a) {
+    var l = last(a.s);
+    return '<a class="app" href="' + a.h + '"><img src="' + a.i + '" alt=""><div><b>' + a.t + '</b>' +
+      '<span>' + a.g + '</span>' + (l ? '<i>' + l + '</i>' : '') + '</div>' +
+      (a.n ? '<span class="cnt">' + a.n + ' ' + a.u + '</span>' : '') + '</a>';
+  }).join('') || '<div class="empty">مفيش تطبيق بالاسم ده</div>';
+  foot.textContent = rows.length + ' من ' + APPS.length + ' تطبيق ظاهر';
+}
+q.addEventListener('input', draw); draw();
+</script></div></body></html>
