@@ -117,6 +117,8 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
   'use strict';
   var DATA = window.__DATA__;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  var AR_D = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR_D[+d]; }); }
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function store(key, val) {
     try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); return true; }
@@ -133,7 +135,6 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
     box.appendChild(head);
     var list = el('div', 'list');
     var pageSize = 40;
-    function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
     var more = el('button', 'ghost more-btn', 'عرض المزيد'); more.type = 'button';
     more.onclick = function () { pageSize += 40; draw(); };
     var curCat = '';
@@ -179,7 +180,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
         if (curSrc && it.s2 !== curSrc) return false;
         return !s || ((it.t || '') + ' ' + (it.c || '') + ' ' + (it.x || '')).indexOf(s) > -1;
       });
-      cnt.textContent = items.length ? rows.length + ' من ' + items.length : '';
+      cnt.textContent = items.length ? ar(rows.length) + ' من ' + ar(items.length) : '';
       var shown = Math.min(rows.length, pageSize);
       list.innerHTML = rows.slice(0, shown).map(function (it, i) {
         var body = (it.x ? '<p>' + esc(it.x) + '</p>' : '');
@@ -188,7 +189,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
           : (o.youtube ? '<a class="yt" href="' + yt(it.t) + '" target="_blank" rel="noopener">هيفتح على يوتيوب</a>' : '');
         return '<article class="row">' +
           '<b>' + esc(it.t) + '</b>' +
-          (it.ct && it.ct !== 'article' ? '<span class="tag kind">' + ({entry:'مدخل قاموس', scale:'مقياس', comparison:'مقارنة', news:'خبر', experiment:'تجربة', unknown:'غير مصنّف'}[it.ct] || 'غير مصنّف') + '</span>' : '') +
+          (it.ct && it.ct !== 'article' ? '<span class="tag kind">' + ({entry:'مدخل قاموس', scale:'مقياس', comparison:'مقارنة', news:'خبر', experiment:'تجربة', theory:'نظرية', theorist:'منظّر', unknown:'غير مصنّف'}[it.ct] || 'غير مصنّف') + '</span>' : '') +
           (it.k ? '<span class="tag cat"><bdi>' + esc(it.k) + '</bdi></span>' : '') +
           (it.c ? '<span class="tag"><bdi>' + esc(it.c) + '</bdi></span>' : '') +
           (it.d ? '<span class="dur">' + esc(it.d) + '</span>' : '') +
@@ -242,7 +243,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
             lock = true; var f = first; first = null;
             setTimeout(function () { f.b.textContent = ''; f.b.classList.remove('open'); b.textContent = ''; b.classList.remove('open'); lock = false; }, 700);
           }
-          say('محاولات: ' + moves + ' · أزواج: ' + found + ' من ' + set.length);
+          say('محاولات: ' + ar(moves) + ' · أزواج: ' + ar(found) + ' من ' + ar(set.length));
         };
         grid.appendChild(b);
       });
@@ -276,7 +277,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
     check.onclick = function () {
       var said = input.value.split(/[\s،,]+/).filter(Boolean);
       var hit = picked.filter(function (w) { return said.indexOf(w) > -1; });
-      out.textContent = 'جبت ' + hit.length + ' من ' + picked.length + (hit.length ? ' — ' + hit.join(' · ') : '');
+      out.textContent = 'جبت ' + ar(hit.length) + ' من ' + ar(picked.length) + (hit.length ? ' — ' + hit.join(' · ') : '');
     };
     start.onclick = begin; stage.textContent = '···';
   }
@@ -386,7 +387,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
         }
       }
     } catch (e) {}
-    out.innerHTML = '<div class="stat-line"><b>' + right + ' من ' + total + '</b><span>' + pct + '%</span></div>' +
+    out.innerHTML = '<div class="stat-line"><b>' + ar(right) + ' من ' + ar(total) + '</b><span>' + ar(pct) + '%</span></div>' +
       (extra ? '<p class="outp">' + esc(extra) + '</p>' : '');
     store('bedaya_last_' + (out.dataset.k || 'g'), right + '/' + total);
   }
@@ -401,7 +402,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
     function deal() {
       if (i >= rounds || !pairs.length) { stage.textContent = 'خلصت'; row.innerHTML = ''; score(out, right, rounds, null); return; }
       i++; pr = pairs[(i - 1) % pairs.length];
-      bar.textContent = 'الجولة ' + i + ' من ' + rounds;
+      bar.textContent = 'الجولة ' + ar(i) + ' من ' + ar(rounds);
       stage.textContent = 'كلمة تبدأ بحرف ' + pr.l;
       var choices = [pr.ok].concat(pr.bad).sort(function () { return Math.random() - 0.5; });
       row.innerHTML = '';
@@ -434,7 +435,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
       }
       cur = pool[i % pool.length]; lock = false;
       stage.textContent = cur.w;
-      bar.textContent = 'البطاقة ' + (i + 1) + ' من ' + rounds;
+      bar.textContent = 'البطاقة ' + ar(i + 1) + ' من ' + ar(rounds);
     }
     baskets.forEach(function (b, idx) {
       var btn = el('button', 'basket', b.t); btn.type = 'button';
@@ -470,7 +471,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
         n++;
         if (n > beats) { stop(); return; }
         pad.classList.remove('tick'); void pad.offsetWidth; pad.classList.add('tick');
-        bar.textContent = 'النبضة ' + n + ' من ' + beats;
+        bar.textContent = 'النبضة ' + ar(n) + ' من ' + ar(beats);
       }, per);
     }
     function stop() {
@@ -502,7 +503,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
     function deal() {
       var st = stories[si % stories.length];
       picked = [];
-      bar.textContent = 'الحكاية ' + (si + 1) + ' من ' + stories.length + ' · ' + st.t;
+      bar.textContent = 'الحكاية ' + ar(si + 1) + ' من ' + ar(stories.length) + ' · ' + st.t;
       stage.textContent = 'رتّب الخطوات بالترتيب الصح';
       var steps = st.steps.map(function (s, i) { return { s: s, i: i, k: Math.random() }; }).sort(function (a, b) { return a.k - b.k; });
       row.innerHTML = '';
@@ -668,7 +669,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
       var base = glyphs[Math.floor(Math.random() * glyphs.length)];
       var other = glyphs.filter(function (g) { return g !== base; })[Math.floor(Math.random() * (glyphs.length - 1))];
       target = Math.floor(Math.random() * n);
-      bar.textContent = 'الجولة ' + i + ' من ' + rounds;
+      bar.textContent = 'الجولة ' + ar(i) + ' من ' + ar(rounds);
       grid.innerHTML = '';
       for (var k = 0; k < n; k++) {
         var b = el('button', 'cell' + (k === target ? ' diff' : ''), k === target ? other : base);
