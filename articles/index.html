@@ -43,6 +43,39 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
 .stage{border-radius:16px;background:#eef3fb;padding:18px;text-align:center;font-size:17px;font-weight:700;line-height:1.9;color:#12233d;min-height:64px;display:flex;align-items:center;justify-content:center}
 .stage.show{background:var(--tint)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.bar{font-size:12px;color:#7b8ba1;margin-bottom:8px}
+.stage2{font-size:26px;font-weight:800;line-height:1.6;text-align:center;padding:18px 10px;border-radius:16px;background:var(--tint);margin-bottom:10px;min-height:74px;display:flex;align-items:center;justify-content:center}
+.baskets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.basket{background:#eef3fb;color:#12233d;border:2px solid transparent;min-height:52px;font-size:13px}
+.basket.ok{border-color:#2E9E4F;background:#e6f6ec}
+.basket.bad{border-color:#D64545;background:#fdeaea}
+.basket.hint{border-color:#C9820B;background:#fdf3e0}
+.beat{width:100%;min-height:96px;border-radius:20px;background:var(--c);color:#fff;font-size:17px;font-weight:800;transition:transform .08s ease}
+.beat.tick{transform:scale(1.03)}
+.beat.hit{transform:scale(.96)}
+.beat.live{background:#0f7a6c}
+.chips.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.chip.on{background:var(--c);color:#fff;border-color:var(--c)}
+.opts{display:grid;gap:8px}
+.opt{background:#eef3fb;color:#12233d;text-align:right;padding:12px 14px;min-height:52px;border:2px solid transparent;display:block}
+.opt b{font-weight:700;font-size:14px;line-height:1.7}
+.opt.ok{border-color:#2E9E4F;background:#e6f6ec}
+.opt.bad{border-color:#D64545;background:#fdeaea}
+.opt.num{text-align:center;font-size:18px;font-weight:800;min-height:56px}
+.stage3{position:relative;height:240px;border-radius:16px;background:var(--tint);overflow:hidden;margin-bottom:10px}
+.dot{position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;background:var(--c);border:none;padding:0;transition:transform .18s ease}
+.dot.held{transform:scale(1.12)}
+.pics{display:flex;flex-direction:column;gap:4px;font-size:20px;line-height:1.4;margin-bottom:10px;word-break:normal}
+.gridn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.cell{aspect-ratio:1;border-radius:10px;background:#eef3fb;color:#8fa0b8;font-size:18px;padding:0}
+.cell.diff{color:var(--c);background:#fff;border:2px solid var(--c)}
+.stat-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}
+.stat-line b{font-weight:800}
+.stat-line span{font-size:12px;color:#7b8ba1}
+.outp{margin:6px 0 0;font-size:13px}
+.soon{display:inline-block;font-size:11px;font-weight:700;color:#8a6a12;background:#fdf3e0;border-radius:999px;padding:3px 9px;margin-inline-start:6px}
+.live{display:inline-block;font-size:11px;font-weight:700;color:#0f7a6c;background:#e2f1ef;border-radius:999px;padding:3px 9px;margin-inline-start:6px}
+
 .chip{background:#eef3fb;color:#2b4a72;font-weight:600;font-size:13px;padding:8px 12px}
 .chip.on{background:var(--c);color:#fff}
 .plan{margin-top:6px}
@@ -251,7 +284,311 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
     };
   }
 
-  var WIDGETS = { catalogue: wCatalogue, memory: wMemory, recall: wRecall, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote };
+
+  /* ---------- ألعاب حقيقية: فرز · إيقاع · تسلسل · مواقف · تركيز · حساب · المختلف ---------- */
+  function score(out, right, total, extra) {
+    var pct = total ? Math.round((right / total) * 100) : 0;
+    out.innerHTML = '<div class="stat-line"><b>' + right + ' من ' + total + '</b><span>' + pct + '%</span></div>' +
+      (extra ? '<p class="outp">' + esc(extra) + '</p>' : '');
+    store('bedaya_last_' + (out.dataset.k || 'g'), right + '/' + total);
+  }
+
+
+  function wHunt(box, o) {
+    var rounds = o.rounds || 6, pairs = o.pairs || [];
+    var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'opts'), out = el('div', 'out');
+    out.dataset.k = 'hunt';
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(out);
+    var i = 0, right = 0, pr = null;
+    function deal() {
+      if (i >= rounds || !pairs.length) { stage.textContent = 'خلصت'; row.innerHTML = ''; score(out, right, rounds, null); return; }
+      i++; pr = pairs[(i - 1) % pairs.length];
+      bar.textContent = 'الجولة ' + i + ' من ' + rounds;
+      stage.textContent = 'كلمة تبدأ بحرف ' + pr.l;
+      var choices = [pr.ok].concat(pr.bad).sort(function () { return Math.random() - 0.5; });
+      row.innerHTML = '';
+      choices.forEach(function (w) {
+        var b = el('button', 'opt'); b.type = 'button'; b.appendChild(el('b', null, w));
+        b.onclick = function () {
+          [].forEach.call(row.children, function (x) { x.disabled = true; });
+          if (w === pr.ok) { right++; b.classList.add('ok'); out.textContent = 'صح — ' + w; }
+          else { b.classList.add('bad'); [].forEach.call(row.children, function (x) { if (x.textContent === pr.ok) x.classList.add('ok'); }); out.textContent = 'لأ — الصح: ' + pr.ok; }
+          setTimeout(deal, 800);
+        };
+        row.appendChild(b);
+      });
+    }
+    deal();
+  }
+
+  function wSort(box, o) {
+    var rounds = o.rounds || 8, baskets = o.baskets || [], pool = (o.items || []).slice();
+    var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'baskets'), out = el('div', 'out');
+    out.dataset.k = 'sort';
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(out);
+    var i = 0, right = 0, wrong = 0, cur = null, lock = false;
+    function next() {
+      if (i >= rounds || !pool.length) {
+        stage.textContent = 'خلصت';
+        row.innerHTML = '';
+        score(out, right, rounds, wrong ? 'غلط ' + wrong + ' مرة' : 'من غير ولا غلطة');
+        return;
+      }
+      cur = pool[i % pool.length]; lock = false;
+      stage.textContent = cur.w;
+      bar.textContent = 'البطاقة ' + (i + 1) + ' من ' + rounds;
+    }
+    baskets.forEach(function (b, idx) {
+      var btn = el('button', 'basket', b.t); btn.type = 'button';
+      btn.onclick = function () {
+        if (lock || !cur) return;
+        lock = true;
+        if (idx === cur.b) { right++; btn.classList.add('ok'); }
+        else { wrong++; btn.classList.add('bad'); var c = row.children[cur.b]; if (c) c.classList.add('hint'); }
+        out.textContent = idx === cur.b ? 'صح — ' + cur.w + ' في ' + baskets[cur.b].t : 'لأ — ' + cur.w + ' في ' + baskets[cur.b].t;
+        i++;
+        setTimeout(function () {
+          [].forEach.call(row.children, function (c) { c.classList.remove('ok', 'bad', 'hint'); });
+          next();
+        }, 550);
+      };
+      row.appendChild(btn);
+    });
+    next();
+  }
+
+  function wRhythm(box, o) {
+    var bpm = o.bpm || 80, beats = o.beats || 16, per = 60000 / bpm;
+    var bar = el('div', 'bar'), pad = el('button', 'beat', 'دوس مع النغمة'), out = el('div', 'out');
+    out.dataset.k = 'rhythm';
+    box.appendChild(bar); box.appendChild(pad); box.appendChild(out);
+    var t0 = 0, timer = null, hit = 0, offsets = [], on = false;
+    bar.textContent = 'الإيقاع ' + bpm + ' نبضة في الدقيقة · ' + beats + ' نبضة';
+    function start() {
+      on = true; hit = 0; offsets = []; t0 = performance.now();
+      pad.classList.add('live'); pad.textContent = 'دوس مع النغمة';
+      var n = 0;
+      timer = setInterval(function () {
+        n++;
+        if (n > beats) { stop(); return; }
+        pad.classList.remove('tick'); void pad.offsetWidth; pad.classList.add('tick');
+        bar.textContent = 'النبضة ' + n + ' من ' + beats;
+      }, per);
+    }
+    function stop() {
+      on = false; clearInterval(timer); pad.classList.remove('live');
+      var avg = offsets.length ? Math.round(offsets.reduce(function (a, b) { return a + Math.abs(b); }, 0) / offsets.length) : null;
+      var tight = offsets.filter(function (v) { return Math.abs(v) <= 60; }).length;
+      out.innerHTML = '<div class="stat-line"><b>' + offsets.length + ' دوسة</b><span>' + (avg === null ? '—' : avg + ' مللي ثانية فرق') + '</span></div>' +
+        '<p class="outp">' + (offsets.length ? tight + ' من ' + offsets.length + ' جوه ±60 مللي ثانية' : 'مفيش دوسات — جرّب تاني') + '</p>';
+      pad.textContent = 'ابدأ من جديد';
+      pad.onclick = function () { pad.onclick = tap; start(); };
+    }
+    function tap() {
+      if (!on) return;
+      var now = performance.now(), n = Math.floor((now - t0) / per);
+      var nearest = Math.round((now - t0) / per) * per + t0;
+      offsets.push(now - nearest);
+      hit++;
+      pad.classList.add('hit'); setTimeout(function () { pad.classList.remove('hit'); }, 90);
+    }
+    pad.onclick = tap;
+    start();
+  }
+
+  function wSeq(box, o) {
+    var stories = o.stories || [], si = 0, picked = [], right = 0, total = 0;
+    var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'chips wrap'), out = el('div', 'out');
+    out.dataset.k = 'seq';
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(out);
+    function deal() {
+      var st = stories[si % stories.length];
+      picked = [];
+      bar.textContent = 'الحكاية ' + (si + 1) + ' من ' + stories.length + ' · ' + st.t;
+      stage.textContent = 'رتّب الخطوات بالترتيب الصح';
+      var steps = st.steps.map(function (s, i) { return { s: s, i: i, k: Math.random() }; }).sort(function (a, b) { return a.k - b.k; });
+      row.innerHTML = '';
+      steps.forEach(function (s) {
+        var b = el('button', 'chip', s.s); b.type = 'button';
+        b.onclick = function () {
+          if (b.disabled) return;
+          b.disabled = true; b.classList.add('on');
+          picked.push(s);
+          out.textContent = picked.map(function (p) { return p.s; }).join(' ← ');
+          if (picked.length === steps.length) {
+            var ok = picked.filter(function (p, idx) { return p.i === idx; }).length;
+            right += ok; total += steps.length;
+            score(out, right, total, ok === steps.length ? 'الترتيب صح كله' : 'الترتيب الصح: ' + st.steps.join(' ← '));
+            si++;
+            setTimeout(deal, 1600);
+          }
+        };
+        row.appendChild(b);
+      });
+    }
+    deal();
+  }
+
+  function wSocial(box, o) {
+    var scenes = o.scenes || [], i = 0, right = 0, total = 0;
+    var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'opts'), out = el('div', 'out');
+    out.dataset.k = 'social';
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(out);
+    function deal() {
+      if (i >= scenes.length) {
+        stage.textContent = 'خلصت المواقف';
+        row.innerHTML = '';
+        score(out, right, total, 'التمرين تدريب مش تشخيص');
+        return;
+      }
+      var sc = scenes[i];
+      bar.textContent = 'الموقف ' + (i + 1) + ' من ' + scenes.length;
+      stage.textContent = sc.t;
+      row.innerHTML = '';
+      sc.opts.forEach(function (op) {
+        var b = el('button', 'opt'); b.type = 'button';
+        b.appendChild(el('b', null, op.a));
+        b.onclick = function () {
+          [].forEach.call(row.children, function (c) { c.disabled = true; });
+          b.classList.add(op.ok ? 'ok' : 'bad');
+          total++;
+          if (op.ok) right++;
+          out.innerHTML = '<p class="outp">' + esc(op.why) + '</p>';
+          i++;
+          setTimeout(deal, 1500);
+        };
+        row.appendChild(b);
+      });
+    }
+    deal();
+  }
+
+  function wFocus(box, o) {
+    var seconds = o.seconds || 20, size = o.size || 44;
+    var bar = el('div', 'bar'), stage = el('div', 'stage3'), dot = el('button', 'dot'), out = el('div', 'out');
+    out.dataset.k = 'focus';
+    dot.type = 'button'; dot.setAttribute('aria-label', 'النقطة المتحركة — خلّي صباعك عليها');
+    stage.appendChild(dot);
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(out);
+    var running = false, onMs = 0, last = 0, totalMs = 0, raf = null, ptr = null, moveTimer = null, t0 = 0;
+    function center() {
+      var r = dot.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 };
+    }
+    function move() {
+      var w = Math.max(0, stage.clientWidth - size), h = Math.max(0, stage.clientHeight - size);
+      dot.style.transform = 'translate(' + (Math.random() * w) + 'px,' + (Math.random() * h) + 'px)';
+    }
+    var held = false;
+    function loop(t) {
+      if (!running) return;
+      if (last) { var d = t - last; totalMs += d; if (held) onMs += d; }
+      last = t;
+      raf = requestAnimationFrame(loop);
+    }
+    function begin() {
+      running = true; onMs = 0; totalMs = 0; last = 0; t0 = performance.now();
+      bar.textContent = 'امسك النقطة بصباعك وسيبها لما تخلص';
+      move(); raf = requestAnimationFrame(loop);
+      moveTimer = setInterval(function () { if (running && !held) move(); }, 1400);
+      setTimeout(end, seconds * 1000);
+    }
+    function end() {
+      running = false; clearInterval(moveTimer); cancelAnimationFrame(raf);
+      var pct = totalMs ? Math.round((onMs / totalMs) * 100) : 0;
+      bar.textContent = 'خلص الوقت';
+      out.innerHTML = '<div class="stat-line"><b>' + pct + '%</b><span>على الهدف</span></div><p class="outp">' +
+        (onMs / 1000).toFixed(1) + ' ثانية على النقطة من ' + seconds + '</p>';
+      dot.style.display = 'none';
+      var again = el('button', 'ghost', 'جرّب تاني'); again.type = 'button';
+      again.onclick = function () { again.remove(); dot.style.display = ''; begin(); };
+      box.appendChild(again);
+    }
+    function grab(e) { if (e && e.preventDefault) e.preventDefault(); held = true; dot.classList.add('held'); }
+    function drop() { held = false; dot.classList.remove('held'); }
+    dot.addEventListener('pointerdown', grab); dot.addEventListener('mousedown', grab); dot.addEventListener('touchstart', grab, { passive: false });
+    window.addEventListener('pointerup', drop); window.addEventListener('mouseup', drop); window.addEventListener('touchend', drop);
+    dot.addEventListener('pointercancel', drop); dot.addEventListener('touchcancel', drop);
+    var go = el('button', null, 'ابدأ ' + seconds + ' ثانية'); go.type = 'button';
+    go.onclick = function () { go.remove(); begin(); };
+    box.appendChild(go);
+  }
+
+  function wMath(box, o) {
+    var rounds = o.rounds || 6, max = o.max || 5, glyph = o.glyph || '🍎';
+    var bar = el('div', 'bar'), stage = el('div', 'stage2'), pics = el('div', 'pics'), row = el('div', 'opts'), out = el('div', 'out');
+    out.dataset.k = 'math';
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(pics); box.appendChild(row); box.appendChild(out);
+    var i = 0, right = 0, answer = 0;
+    function deal() {
+      if (i >= rounds) { stage.textContent = 'خلصت'; pics.innerHTML = ''; row.innerHTML = ''; score(out, right, rounds, null); return; }
+      i++;
+      var a = 1 + Math.floor(Math.random() * max), b = 1 + Math.floor(Math.random() * max);
+      var plus = Math.random() > 0.35 || a <= b;
+      if (!plus && a < b) { var t = a; a = b; b = t; }
+      answer = plus ? a + b : a - b;
+      bar.textContent = 'السؤال ' + i + ' من ' + rounds;
+      stage.textContent = plus ? a + ' + ' + b + ' = ؟' : a + ' − ' + b + ' = ؟';
+      pics.innerHTML = '<div>' + glyph.repeat(a) + '</div>' + (plus ? '<div>' + glyph.repeat(b) + '</div>' : '');
+      var choices = [answer];
+      while (choices.length < 4) {
+        var c = Math.max(0, answer + (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 3)));
+        if (choices.indexOf(c) === -1) choices.push(c);
+      }
+      choices.sort(function () { return Math.random() - 0.5; });
+      row.innerHTML = '';
+      choices.forEach(function (c) {
+        var btn = el('button', 'opt num', String(c)); btn.type = 'button';
+        btn.onclick = function () {
+          [].forEach.call(row.children, function (x) { x.disabled = true; });
+          if (c === answer) { right++; btn.classList.add('ok'); }
+          else { btn.classList.add('bad'); [].forEach.call(row.children, function (x) { if (x.textContent === String(answer)) x.classList.add('ok'); }); }
+          out.textContent = c === answer ? 'صح' : 'الإجابة ' + answer;
+          setTimeout(deal, 800);
+        };
+        row.appendChild(btn);
+      });
+    }
+    deal();
+  }
+
+  function wOdd(box, o) {
+    var rounds = o.rounds || 8, n = o.size || 16, glyphs = o.glyphs || ['●', '◆', '▲', '■'];
+    var bar = el('div', 'bar'), grid = el('div', 'gridn'), out = el('div', 'out');
+    out.dataset.k = 'odd';
+    box.appendChild(bar); box.appendChild(grid); box.appendChild(out);
+    var i = 0, right = 0, t0 = 0, times = [], target = -1;
+    function deal() {
+      if (i >= rounds) {
+        var avg = times.length ? Math.round(times.reduce(function (a, b) { return a + b; }, 0) / times.length) : 0;
+        bar.textContent = 'خلصت';
+        grid.innerHTML = '';
+        score(out, right, rounds, avg ? 'متوسط ' + avg + ' مللي ثانية للّقطة' : null);
+        return;
+      }
+      i++;
+      var base = glyphs[Math.floor(Math.random() * glyphs.length)];
+      var other = glyphs.filter(function (g) { return g !== base; })[Math.floor(Math.random() * (glyphs.length - 1))];
+      target = Math.floor(Math.random() * n);
+      bar.textContent = 'الجولة ' + i + ' من ' + rounds;
+      grid.innerHTML = '';
+      for (var k = 0; k < n; k++) {
+        var b = el('button', 'cell' + (k === target ? ' diff' : ''), k === target ? other : base);
+        b.type = 'button'; b.disabled = true;
+        grid.appendChild(b);
+      }
+      grid.querySelector('.diff').disabled = false;
+      grid.querySelector('.diff').onclick = function () {
+        times.push(Math.round(performance.now() - t0));
+        right++;
+        deal();
+      };
+      t0 = performance.now();
+    }
+    deal();
+  }
+
+  var WIDGETS = { catalogue: wCatalogue, memory: wMemory, recall: wRecall, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote, sort: wSort, rhythm: wRhythm, seq: wSeq, social: wSocial, focus: wFocus, math: wMath, odd: wOdd, hunt: wHunt };
 
   /* ---------- page ---------- */
   var app = document.getElementById('app');
