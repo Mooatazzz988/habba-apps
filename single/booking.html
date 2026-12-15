@@ -13,6 +13,7 @@ html,body{margin:0;background:#f6f9fd;color:#12233d;font-family:"Cairo","Segoe U
 .head img{width:38px;height:38px;border-radius:12px;display:block}
 .head b{font-size:15px;font-weight:800;display:block;line-height:1.3}
 .head span{font-size:11px;color:#7b8ba1}
+.head .home{margin-inline-start:auto;flex:none;font-size:11.5px;font-weight:700;color:var(--c);text-decoration:none;border:1px solid var(--tint);border-radius:999px;padding:7px 11px;background:var(--tint)}
 .card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 12px 34px rgba(20,60,120,.08)}
 .eyebrow{font-size:12px;font-weight:700;color:var(--c);margin:0 0 8px}
 h1{font-size:22px;line-height:1.5;margin:0 0 8px}
@@ -97,6 +98,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
   <header class="head">
     <img src="data:image/png;base64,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" alt="">
     <div><b>حجز</b><span>مواعيد الجلسات</span></div>
+    
   </header>
   <main id="app"></main>
   <div class="foot" id="foot"></div>
@@ -122,13 +124,34 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
     var cnt = el('span', 'cnt'); head.appendChild(q); head.appendChild(cnt);
     if (!items.length) { head.style.display = 'none'; }
     box.appendChild(head);
-    var list = el('div', 'list'); box.appendChild(list);
+    var list = el('div', 'list');
+    var curCat = '';
+    var catRow = null;
+    if (o.cats && o.cats.length) {
+      catRow = el('div', 'chips wrap');
+      var mk = function (label, val) {
+        var b = el('button', 'chip' + (val === '' ? ' on' : ''), label); b.type = 'button';
+        b.onclick = function () {
+          curCat = val;
+          [].forEach.call(catRow.children, function (c) { c.classList.remove('on'); });
+          b.classList.add('on'); draw();
+        };
+        catRow.appendChild(b);
+      };
+      mk('الكل', '');
+      o.cats.forEach(function (c) { mk(c, c); });
+      box.appendChild(catRow);
+    }
+    box.appendChild(list);
     function yt(title) {
       return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(title);
     }
     function draw() {
       var s = q.value.trim();
-      var rows = items.filter(function (it) { return !s || ((it.t || '') + ' ' + (it.c || '') + ' ' + (it.x || '')).indexOf(s) > -1; });
+      var rows = items.filter(function (it) {
+        if (curCat && it.k !== curCat) return false;
+        return !s || ((it.t || '') + ' ' + (it.c || '') + ' ' + (it.x || '')).indexOf(s) > -1;
+      });
       cnt.textContent = items.length ? rows.length + ' من ' + items.length : '';
       list.innerHTML = rows.slice(0, o.limit || 40).map(function (it, i) {
         var body = (it.x ? '<p>' + esc(it.x) + '</p>' : '');
@@ -137,6 +160,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
           : (o.youtube ? '<a class="yt" href="' + yt(it.t) + '" target="_blank" rel="noopener">هيفتح على يوتيوب</a>' : '');
         return '<article class="row">' +
           '<b>' + esc(it.t) + '</b>' +
+          (it.k ? '<span class="tag cat">' + esc(it.k) + '</span>' : '') +
           (it.c ? '<span class="tag">' + esc(it.c) + '</span>' : '') +
           (it.d ? '<span class="dur">' + esc(it.d) + '</span>' : '') +
           body +

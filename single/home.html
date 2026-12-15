@@ -13,6 +13,7 @@ html,body{margin:0;background:#f6f9fd;color:#12233d;font-family:"Cairo","Segoe U
 .head img{width:38px;height:38px;border-radius:12px;display:block}
 .head b{font-size:15px;font-weight:800;display:block;line-height:1.3}
 .head span{font-size:11px;color:#7b8ba1}
+.head .home{margin-inline-start:auto;flex:none;font-size:11.5px;font-weight:700;color:var(--c);text-decoration:none;border:1px solid var(--tint);border-radius:999px;padding:7px 11px;background:var(--tint)}
 .card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 12px 34px rgba(20,60,120,.08)}
 .eyebrow{font-size:12px;font-weight:700;color:var(--c);margin:0 0 8px}
 h1{font-size:22px;line-height:1.5;margin:0 0 8px}
@@ -97,6 +98,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
   <header class="head">
     <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAE6klEQVR4nM2Zz2tUVxTHv+fcO+/Nj/zQjD8SUzU0GvwBtqQLMYKYXTelSAWhqGCxdtOC+3Yh1I34F1jFQgsu2ooroSCUSqmi6KbEWm0E00SNJJpkMpl5782793TxqpVYfT9mqJ7dY86983nn1z33PHrr87t4nYRfNcBi0S3ZhQhMAGBss1u1AIgIfkO8hjChLd+syZsFIkJosHaZ3tpfWNGuTvw8B4BeIRATaoHd3Fs8sqsM4MeR2p+Tft5hyeq7Zi1sBUWXfrldvz8bWsHODQUvgGrCRs0CicBRPFUxV+94RBjeWCw4ZEReGVBERYSffq8RsLnX6V+RqweWsm7cAiAjaM/z5VHvr0cNR9P7g21+I7vXWgCkCbXAKgZAMwv29mRQcrN7remyoaji2TeXO6cPdq8p65JL8754oTD97xZSDCJMVcLBtfnvPu3Z1OuERhxNX7zXVXLYWMnmtCxATBBgtmZDg3e3lL76aGVHgY2FVmSs9HbpQ8OdszXrcBai1IVRM1V9m8/Rh9s69g21D/Q4AESgOGIlK9g31PH91erETGNJUYUmXTCls5BiTFfN22vdHz5b9eUH5YEeRwQieBowRCCgo8jffNL9Tl9+et6olD5Ioa4YlbrdO9Rx+mD3upU5Y2EFRFgUvkSwgjVl/fXH3XuHOip1m4opqa5izNbs8Kbi0d3lokPWQjFeFCRMsIKiQ0d3l4c3FWdrKZgSKTKhHshAt3N8z3IrsAKOWxcxWcHxPcsHup16IAlDPCm5sTiyq9xZZJEXGuZ5JhF0FvnIrnLyxi0eSDEqnt2xobC1P28sUgWEYhiLrf35HRsKFS+R4+JVRKCZDu3sTAHynBza2amZkhwnMUDEqAV24ypnsM99WmxSiWKIYLDP3bjKqSXoAmJ+VyC/ge3rC4qzn5dGRDFtX19I0gXEAImIYhrscwFQ1o4iWjjY5yomiXurGCAjKDjUs0SjidY9WtizRBccij1IXgZEhNDK0jZe3aWjx4xABACru/TSNg6tvHyfRFlms7fI/4oVtCDLUii1aJN4NSsIW2Gi0EqSbV4GJIKcosfzZmw6jB6zSbRwbDp8PG9yKqY8xliIiQIj4zMhAEFGomjh+EwYmPheO1FQX7njZUN5Vq7c8VoQ1Fak4NCl0boXCCc7jBaJCJjJC+TSaL3gkG2yMIogn6O7U40LN2qELPkf3T4u3KjdnWrkc/GvlMBlQE7h1MU5YwQpQztSNkZOXZzLqUQxmCDtLUouj4z7Z69VFSPVJcIIFOPsterIuF9y2SZo0xKVKyso5enY+Zmb9wLNCJO1f6GFZty8Fxw7P1PKU0J3JwISgVZU9c3hM1PzntWM2NtWaEQz5j17+MxU1Tc6rvykAwJgLdpcHptu7D8xeetBoBUBMBbyTHUSQOSfuadWdOtBsP/E5Nh0oy2Zs9IBRX9fcmlkwj9w8uG569WGkeh6H2VflE1EUIyGkXPXqwdOPhyZ8EsupRrNUtrBuWIEIRZ8u2W1u297x7Z1+ZWdOmptjcXDufDyqPftr5Xfxv2Sy45OPShODYQnU+kFX0IjS0vqjS69rF0BmJ43E4/DmQWjFZVcSthvLJIsU1gRGEHRISLyQ/njfhC1A5oppym6u2WeoGcfC1sBBIqgnSf3e0EzKM0CRRJlVtY+4D/ktfv48toB/Q2n6TjwczyJpQAAAABJRU5ErkJggg==" alt="">
     <div><b>حَبّة</b><span>بداية ونهاية · القاهرة</span></div>
+    
   </header>
   <main id="app"></main>
   <div class="foot" id="foot"></div>
@@ -122,13 +124,34 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
     var cnt = el('span', 'cnt'); head.appendChild(q); head.appendChild(cnt);
     if (!items.length) { head.style.display = 'none'; }
     box.appendChild(head);
-    var list = el('div', 'list'); box.appendChild(list);
+    var list = el('div', 'list');
+    var curCat = '';
+    var catRow = null;
+    if (o.cats && o.cats.length) {
+      catRow = el('div', 'chips wrap');
+      var mk = function (label, val) {
+        var b = el('button', 'chip' + (val === '' ? ' on' : ''), label); b.type = 'button';
+        b.onclick = function () {
+          curCat = val;
+          [].forEach.call(catRow.children, function (c) { c.classList.remove('on'); });
+          b.classList.add('on'); draw();
+        };
+        catRow.appendChild(b);
+      };
+      mk('الكل', '');
+      o.cats.forEach(function (c) { mk(c, c); });
+      box.appendChild(catRow);
+    }
+    box.appendChild(list);
     function yt(title) {
       return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(title);
     }
     function draw() {
       var s = q.value.trim();
-      var rows = items.filter(function (it) { return !s || ((it.t || '') + ' ' + (it.c || '') + ' ' + (it.x || '')).indexOf(s) > -1; });
+      var rows = items.filter(function (it) {
+        if (curCat && it.k !== curCat) return false;
+        return !s || ((it.t || '') + ' ' + (it.c || '') + ' ' + (it.x || '')).indexOf(s) > -1;
+      });
       cnt.textContent = items.length ? rows.length + ' من ' + items.length : '';
       list.innerHTML = rows.slice(0, o.limit || 40).map(function (it, i) {
         var body = (it.x ? '<p>' + esc(it.x) + '</p>' : '');
@@ -137,6 +160,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
           : (o.youtube ? '<a class="yt" href="' + yt(it.t) + '" target="_blank" rel="noopener">هيفتح على يوتيوب</a>' : '');
         return '<article class="row">' +
           '<b>' + esc(it.t) + '</b>' +
+          (it.k ? '<span class="tag cat">' + esc(it.k) + '</span>' : '') +
           (it.c ? '<span class="tag">' + esc(it.c) + '</span>' : '') +
           (it.d ? '<span class="dur">' + esc(it.d) + '</span>' : '') +
           body +

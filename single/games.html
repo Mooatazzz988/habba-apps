@@ -13,6 +13,7 @@ html,body{margin:0;background:#f6f9fd;color:#12233d;font-family:"Cairo","Segoe U
 .head img{width:38px;height:38px;border-radius:12px;display:block}
 .head b{font-size:15px;font-weight:800;display:block;line-height:1.3}
 .head span{font-size:11px;color:#7b8ba1}
+.head .home{margin-inline-start:auto;flex:none;font-size:11.5px;font-weight:700;color:var(--c);text-decoration:none;border:1px solid var(--tint);border-radius:999px;padding:7px 11px;background:var(--tint)}
 .card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 12px 34px rgba(20,60,120,.08)}
 .eyebrow{font-size:12px;font-weight:700;color:var(--c);margin:0 0 8px}
 h1{font-size:22px;line-height:1.5;margin:0 0 8px}
@@ -97,6 +98,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
   <header class="head">
     <img src="data:image/png;base64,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" alt="">
     <div><b>ألعاب</b><span>تمارين بتشتغل أوفلاين</span></div>
+    
   </header>
   <main id="app"></main>
   <div class="foot" id="foot"></div>
@@ -122,13 +124,34 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
     var cnt = el('span', 'cnt'); head.appendChild(q); head.appendChild(cnt);
     if (!items.length) { head.style.display = 'none'; }
     box.appendChild(head);
-    var list = el('div', 'list'); box.appendChild(list);
+    var list = el('div', 'list');
+    var curCat = '';
+    var catRow = null;
+    if (o.cats && o.cats.length) {
+      catRow = el('div', 'chips wrap');
+      var mk = function (label, val) {
+        var b = el('button', 'chip' + (val === '' ? ' on' : ''), label); b.type = 'button';
+        b.onclick = function () {
+          curCat = val;
+          [].forEach.call(catRow.children, function (c) { c.classList.remove('on'); });
+          b.classList.add('on'); draw();
+        };
+        catRow.appendChild(b);
+      };
+      mk('الكل', '');
+      o.cats.forEach(function (c) { mk(c, c); });
+      box.appendChild(catRow);
+    }
+    box.appendChild(list);
     function yt(title) {
       return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(title);
     }
     function draw() {
       var s = q.value.trim();
-      var rows = items.filter(function (it) { return !s || ((it.t || '') + ' ' + (it.c || '') + ' ' + (it.x || '')).indexOf(s) > -1; });
+      var rows = items.filter(function (it) {
+        if (curCat && it.k !== curCat) return false;
+        return !s || ((it.t || '') + ' ' + (it.c || '') + ' ' + (it.x || '')).indexOf(s) > -1;
+      });
       cnt.textContent = items.length ? rows.length + ' من ' + items.length : '';
       list.innerHTML = rows.slice(0, o.limit || 40).map(function (it, i) {
         var body = (it.x ? '<p>' + esc(it.x) + '</p>' : '');
@@ -137,6 +160,7 @@ button.ghost{background:#eef3fb;color:#2b4a72;margin-top:8px}
           : (o.youtube ? '<a class="yt" href="' + yt(it.t) + '" target="_blank" rel="noopener">هيفتح على يوتيوب</a>' : '');
         return '<article class="row">' +
           '<b>' + esc(it.t) + '</b>' +
+          (it.k ? '<span class="tag cat">' + esc(it.k) + '</span>' : '') +
           (it.c ? '<span class="tag">' + esc(it.c) + '</span>' : '') +
           (it.d ? '<span class="dur">' + esc(it.d) + '</span>' : '') +
           body +
