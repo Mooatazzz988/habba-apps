@@ -608,13 +608,14 @@ a.btn,.row .yt,.app{min-height:44px}
     var level = 0, first = null, lock = false, moves = 0, found = 0;
     var bar = el('div', 'bar'); var grid = el('div', 'grid'); var msg = el('p', 'out');
     var again = el('button', 'ghost', 'جولة جديدة');
+    var BACK = '؟';  /* وش الكارت المقفول — من غيره الطفل مش عارف إنه كارت */
     box.appendChild(bar); box.appendChild(grid); box.appendChild(msg); box.appendChild(again);
     function deal() {
       var set = sets[level % sets.length];
       var cards = set.concat(set).map(function (s) { return { s: s, k: Math.random() }; }).sort(function (a, b) { return a.k - b.k; });
       first = null; lock = false; moves = 0; found = 0; grid.innerHTML = '';
       cards.forEach(function (c) {
-        var b = el('button', 'tile'); b.type = 'button'; b.setAttribute('aria-label', 'كارت مقفول');
+        var b = el('button', 'tile'); b.type = 'button'; b.textContent = BACK; b.setAttribute('aria-label', 'كارت مقفول');
         b.onclick = function () {
           if (lock || b.classList.contains('open') || b.classList.contains('done')) return;
           b.textContent = c.s; b.classList.add('open'); b.setAttribute('aria-label', 'كارت مفتوح');
@@ -626,7 +627,7 @@ a.btn,.row .yt,.app{min-height:44px}
             if (found === set.length && level + 1 < sets.length) { level++; setTimeout(function () { deal(); say('المستوى ' + (level + 1)); }, 900); }
           } else {
             lock = true; var f = first; first = null;
-            setTimeout(function () { f.b.textContent = ''; f.b.classList.remove('open'); b.textContent = ''; b.classList.remove('open'); lock = false; }, 700);
+            setTimeout(function () { f.b.textContent = BACK; f.b.classList.remove('open'); b.textContent = BACK; b.classList.remove('open'); lock = false; }, 700);
           }
           say('محاولات: ' + ar(moves) + ' · أزواج: ' + ar(found) + ' من ' + ar(set.length));
         };
