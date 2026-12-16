@@ -415,28 +415,67 @@ input,textarea{color:var(--m-text)}
 
   /* ---------- widgets ---------- */
   function wCatalogue(box, o) {
+    var S = o._state || (o._state = { q: '', ct: '', cat: '', src: '', pageSize: 40 });
+    var loaded = o._loaded || (o._loaded = {});
+    var info = o.more || null;
     var items = o.items || [];
+    function rebuild() {
+      box.innerHTML = '';
+      WIDGETS.catalogue(box, o);
+      var inp = box.querySelector('input[type=search]');
+      if (inp && S.q) { inp.value = S.q; }
+    }
+    /* التحميل بالطلب: نوع واحد لما الزائر يفلتر عليه، والكل لما يبحث. */
+    function need(kind, label) {
+      if (!info) return false;
+      if (loaded.__all) return false;
+      if (kind !== 'all' && loaded[kind]) return false;
+      var src = (kind === 'all') ? info.all : (info.shards[kind] || info.all);
+      var note = box.querySelector('.loadnote');
+      if (!note) { note = el('div', 'loadnote'); box.insertBefore(note, box.querySelector('.list')); }
+      note.textContent = 'بيتم تحميل ' + label + '…';
+      var again = note.querySelector('.retry');
+      if (again) again.parentNode.removeChild(again);
+      fetch(src)
+        .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+        .then(function (rows) {
+          if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
+          var seen = {};
+          (o.items || []).forEach(function (it) { seen[it.u] = 1; });
+          rows.forEach(function (it) { if (!seen[it.u]) { o.items.push(it); seen[it.u] = 1; } });
+          if (kind === 'all') loaded.__all = true; else loaded[kind] = true;
+          rebuild();
+        })
+        .catch(function () {
+          note.textContent = 'مش قادر أحمّل ' + label + ' — جرّب تاني.';
+          var b2 = el('button', 'chip retry', 'جرّب تاني');
+          b2.type = 'button';
+          b2.onclick = function () { note.parentNode.removeChild(note); need(kind, label); };
+          note.appendChild(el('br'));
+          note.appendChild(b2);
+        });
+      return true;
+    }
     var head = el('div', 'srow');
     var q = el('input'); q.type = 'search'; q.placeholder = o.ph || 'دوّر…'; q.setAttribute('aria-label', o.ph || 'بحث');
+    q.value = S.q || '';
     var cnt = el('span', 'cnt'); head.appendChild(q); head.appendChild(cnt);
     if (!items.length) { head.style.display = 'none'; }
     box.appendChild(head);
     var list = el('div', 'list');
-    var pageSize = 40;
+    var pageSize = S.pageSize || 40;
     var more = el('button', 'ghost more-btn', 'عرض المزيد'); more.type = 'button';
-    more.onclick = function () { pageSize += 40; draw(); };
-    var curCat = '', curSrc = '';
+    more.onclick = function () { S.pageSize = pageSize + 40; pageSize = S.pageSize; draw(); };
+    var curCat = S.cat || '', curSrc = S.src || '';
     var hasSrc = o.sources && o.sources.length > 1;
     var hasCat = o.cats && o.cats.length;
     if (hasSrc || hasCat) {
-      /* صف واحد: المصادر، وبعده التصنيف كملحق في آخره — التصنيف بيغطي شريحة صغيرة
-         من المحتوى، فمكانه مش فوق. صف النوع لازم يفضل ملاصق للقايمة (ملف العلامات). */
       var f1 = el('div', 'chips wrap frow');
       var srcChips = [];
       if (hasSrc) {
         var mkS = function (label, val) {
-          var b = el('button', 'chip' + (val === '' ? ' on' : ''), label); b.type = 'button';
-          b.onclick = function () { curSrc = val; srcChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); draw(); };
+          var b = el('button', 'chip' + (val === curSrc ? ' on' : ''), label); b.type = 'button';
+          b.onclick = function () { curSrc = val; S.src = val; srcChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); };
           srcChips.push(b); f1.appendChild(b);
         };
         mkS('كل المصادر', '');
@@ -447,8 +486,8 @@ input,textarea{color:var(--m-text)}
         f1.appendChild(el('span', 'fsep', 'التصنيف — ' + ar(catN) + ' من ' + ar(items.length)));
         var catChips = [];
         var mk = function (label, val) {
-          var b = el('button', 'chip' + (val === '' ? ' on' : ''), label); b.type = 'button';
-          b.onclick = function () { curCat = val; catChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); draw(); };
+          var b = el('button', 'chip' + (val === curCat ? ' on' : ''), label); b.type = 'button';
+          b.onclick = function () { curCat = val; S.cat = val; catChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); };
           catChips.push(b); f1.appendChild(b);
         };
         mk('الكل', '');
@@ -456,44 +495,45 @@ input,textarea{color:var(--m-text)}
       }
       box.appendChild(f1);
     }
-    var curCt = '';
+    var curCt = S.ct || '';
     var ctNames = {article:'مقال', entry:'مدخل قاموس', scale:'مقياس', comparison:'مقارنة', news:'خبر', experiment:'تجربة', theory:'نظرية', theorist:'منظّر', statistic:'إحصاء', unknown:'غير مصنّف'};
     var ctCount = {};
     items.forEach(function (i) { if (i.ct) ctCount[i.ct] = (ctCount[i.ct] || 0) + 1; });
-    var ctKeys = Object.keys(ctCount).sort(function (a, b) { return ctCount[b] - ctCount[a]; });
+    var ctKeys = info && info.types ? info.types.slice() : Object.keys(ctCount).sort(function (a, b) { return ctCount[b] - ctCount[a]; });
     if (ctKeys.length > 1) {
       var ctN = items.filter(function (i) { return i.ct; }).length;
-      box.appendChild(el('div', 'flabel', 'النوع — ' + ar(ctKeys.length) + ' أنواع، و' + ar(ctN) + ' من ' + ar(items.length) + ' مادة مصنّفة'));
+      box.appendChild(el('div', 'flabel', 'النوع — ' + ar(ctKeys.length) + ' أنواع، و' + ar(ctN) + ' من ' + ar(info ? info.total : items.length) + ' مادة مصنّفة'));
       var ctRow = el('div', 'chips wrap frow');
       var mkT = function (label, val) {
-        var b = el('button', 'chip' + (val === '' ? ' on' : ''), label); b.type = 'button';
+        var b = el('button', 'chip' + (val === curCt ? ' on' : ''), label); b.type = 'button';
         b.onclick = function () {
-          curCt = val;
+          if (val && need(val, 'النوع ده')) { curCt = val; S.ct = val; return; }
+          curCt = val; S.ct = val;
           [].forEach.call(ctRow.children, function (c) { c.classList.remove('on'); });
-          b.classList.add('on'); draw();
+          b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw();
         };
         ctRow.appendChild(b);
       };
       mkT('كل الأنواع', '');
-      var partial = o.more ? '…' : '';
-      ctKeys.forEach(function (k) { mkT((ctNames[k] || 'غير مصنّف') + ' · ' + ar(ctCount[k]) + partial, k); });
+      ctKeys.forEach(function (k) {
+        var partial = (info && !loaded.__all && !loaded[k]) ? '…' : '';
+        mkT((ctNames[k] || 'غير مصنّف') + ' · ' + ar(ctCount[k] || 0) + partial, k);
+      });
       box.appendChild(ctRow);
     }
     box.appendChild(list);
-    function yt(title) {
-      return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(title);
-    }
+    function yt(title) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(title); }
     function draw() {
-      var s = q.value.trim();
+      var s = (q.value || '').trim();
       var rows = items.filter(function (it) {
         if (curCt && it.ct !== curCt) return false;
         if (curCat && it.k !== curCat) return false;
         if (curSrc && it.s2 !== curSrc) return false;
         return !s || ((it.t || '') + ' ' + (it.c || '') + ' ' + (it.x || '')).indexOf(s) > -1;
       });
-      cnt.textContent = items.length ? ar(rows.length) + ' من ' + ar(items.length) : '';
+      cnt.textContent = items.length ? ar(rows.length) + ' من ' + ar(info ? info.total : items.length) : '';
       var shown = Math.min(rows.length, pageSize);
-      list.innerHTML = rows.slice(0, shown).map(function (it, i) {
+      list.innerHTML = rows.slice(0, shown).map(function (it) {
         var body = (it.x ? '<p>' + esc(it.x) + '</p>' : '');
         var extra = it.u
           ? '<a class="yt" href="' + esc(it.u) + '" target="_blank" rel="noopener">افتح المصدر</a>'
@@ -525,7 +565,11 @@ input,textarea{color:var(--m-text)}
       if (!row) return;
       e.preventDefault(); row.click();
     });
-    q.addEventListener('input', function () { pageSize = 40; draw(); });
+    q.addEventListener('input', function () {
+      S.q = q.value; S.pageSize = 40; pageSize = 40;
+      if (S.q && need('all', 'المكتبة كلها')) return;
+      draw();
+    });
     box.appendChild(more); draw();
   }
 
