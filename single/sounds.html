@@ -192,10 +192,12 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .plan{margin-top:6px}
 .sum{font-size:12px;color:var(--m-text-muted);margin-bottom:8px}
 .loadnote{font-size:12.5px;font-weight:700;color:var(--m-brand-text);background:var(--tint);border-radius:10px;padding:8px 10px;margin:8px 0 6px;line-height:1.7}
-.chips.wrap.frow{flex-wrap:wrap;overflow:visible;padding-bottom:2px;margin-bottom:6px;max-width:100%}
+.chips.wrap.frow{flex-wrap:wrap;overflow:visible;padding-bottom:2px;margin-bottom:6px;max-width:100%;justify-content:flex-start}
 .chips.wrap.frow > .chip{flex:0 0 auto}
 .chips.wrap.frow > .chip{padding:8px 12px;font-size:12.5px;min-height:44px}
 .fsep{flex:none;font-size:11.5px;color:var(--m-text-muted);align-self:center;padding:0 2px 0 8px}
+.ftoggle{align-self:flex-start;margin:0 0 6px}
+.filters{margin:0}
 /* أهداف لمس ≥ ٤٤px على كل عنصر بيتضغط */
 .chip{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 input[type=search]{min-height:44px}
@@ -498,7 +500,19 @@ input,textarea{color:var(--m-text)}
         mk('الكل', '');
         o.cats.forEach(function (x) { mk(x, x); });
       }
-      box.appendChild(f1);
+      /* المصادر والتصنيف مقفولين تحت «تصفية» — القايمة تبان على الشاشة الأولى */
+      var ftoggle = el('button', 'chip ftoggle', 'تصفية'); ftoggle.type = 'button';
+      ftoggle.setAttribute('aria-expanded', 'false');
+      var fwrap = el('div', 'filters'); fwrap.style.display = 'none';
+      fwrap.appendChild(f1);
+      ftoggle.onclick = function () {
+        var open = fwrap.style.display !== 'none';
+        fwrap.style.display = open ? 'none' : 'block';
+        ftoggle.classList.toggle('on', !open);
+        ftoggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+      };
+      box.appendChild(ftoggle);
+      box.appendChild(fwrap);
     }
     var curCt = S.ct || '';
     var ctNames = {article:'مقال', entry:'مدخل قاموس', scale:'مقياس', comparison:'مقارنة', news:'خبر', experiment:'تجربة', theory:'نظرية', theorist:'منظّر', statistic:'إحصاء', unknown:'غير مصنّف'};
@@ -520,10 +534,18 @@ input,textarea{color:var(--m-text)}
         ctRow.appendChild(b);
       };
       mkT('كل الأنواع', '');
-      ctKeys.forEach(function (k) {
+      var showAll = S.ctMore || ctKeys.length <= 5;
+      var shown = showAll ? ctKeys : ctKeys.slice(0, 5);
+      shown.forEach(function (k) {
         var partial = (info && !loaded.__all && !loaded[k]);
         mkT((ctNames[k] || 'غير مصنّف') + (partial ? ' …' : ' · ' + ar(ctCount[k] || 0)), k);
       });
+      if (!showAll) {
+        var rest = el('button', 'chip morect', 'الباقي (' + ar(ctKeys.length - 5) + ')');
+        rest.type = 'button';
+        rest.onclick = function () { S.ctMore = true; rebuild(); };
+        ctRow.appendChild(rest);
+      }
       box.appendChild(ctRow);
     }
     box.appendChild(list);
