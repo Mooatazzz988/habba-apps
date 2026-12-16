@@ -218,7 +218,7 @@ a.btn,.row .yt,.app{min-height:44px}
 .step b{font-size:13.5px}
 .step p{font-size:12px;margin:3px 0}
 .step i{font-size:11px;color:var(--m-text-muted-2);font-style:normal}
-.lgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
 .ltr{font-size:17px;padding:0;aspect-ratio:1;border-radius:12px;background:var(--m-page);color:var(--m-text);font-weight:800}
 .ltr:active{background:var(--c);color:var(--m-on-brand)}
 .foot{margin-top:auto;font-size:11px;color:var(--m-text-muted-2);text-align:center;line-height:1.8}
@@ -495,7 +495,11 @@ a.btn,.row .yt,.app{min-height:44px}
     var list = el('div', 'list');
     var pageSize = S.pageSize || 40;
     var more = el('button', 'ghost more-btn', 'عرض المزيد'); more.type = 'button';
-    more.onclick = function () { S.pageSize = pageSize + 40; pageSize = S.pageSize; draw(); };
+    more.onclick = function () {
+      S.pageSize = pageSize + 40; pageSize = S.pageSize; draw();
+      var typeOnly = curCt && loaded[curCt] && !curCat && !curSrc && !(q.value || '').trim();
+      if (info && !loaded.__all && !typeOnly) need('all', 'المكتبة كلها');
+    };
     var curCat = S.cat || '', curSrc = S.src || '';
     var hasSrc = o.sources && o.sources.length > 1;
     var hasCat = o.cats && o.cats.length;
@@ -505,20 +509,22 @@ a.btn,.row .yt,.app{min-height:44px}
       if (hasSrc) {
         var mkS = function (label, val) {
           var b = el('button', 'chip' + (val === curSrc ? ' on' : ''), label); b.type = 'button';
-          b.onclick = function () { curSrc = val; S.src = val; srcChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); };
+          b.onclick = function () { curSrc = val; S.src = val; srcChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); if (val && info && !loaded.__all) need('all', 'المكتبة كلها'); };
           srcChips.push(b); f1.appendChild(b);
         };
         mkS('كل المصادر', '');
         o.sources.forEach(function (x) { mkS(x, x); });
       }
       if (hasCat) {
-        var catN = items.filter(function (i) { return i.k; }).length;
-        var catLbl = (info && !loaded.__all) ? 'التصنيف — …' : ('التصنيف — ' + ar(catN) + ' من ' + ar(items.length));
+        /* عدد المتصنّفين محسوب وقت البناء من الفهرس كله — مش من اللي اتحمّل، فالرقم مش بيتغيّر ولا بيفضل فاضي */
+        var catAll = (info && info.total) ? info.total : items.length;
+        var catN = (info && info.catCount != null) ? info.catCount : (info ? null : items.filter(function (i) { return i.k; }).length);
+        var catLbl = (catN == null) ? 'التصنيف — …' : ('التصنيف — ' + ar(catN) + ' من ' + ar(catAll));
         f1.appendChild(el('span', 'fsep', catLbl));
         var catChips = [];
         var mk = function (label, val) {
           var b = el('button', 'chip' + (val === curCat ? ' on' : ''), label); b.type = 'button';
-          b.onclick = function () { curCat = val; S.cat = val; catChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); };
+          b.onclick = function () { curCat = val; S.cat = val; catChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); if (val && info && !loaded.__all) need('all', 'المكتبة كلها'); };
           catChips.push(b); f1.appendChild(b);
         };
         mk('الكل', '');
@@ -545,15 +551,16 @@ a.btn,.row .yt,.app{min-height:44px}
     var ctKeys = info && info.types ? info.types.slice() : Object.keys(ctCount).sort(function (a, b) { return ctCount[b] - ctCount[a]; });
     if (ctKeys.length > 1) {
       var ctN = items.filter(function (i) { return i.ct; }).length;
-      box.appendChild(el('div', 'flabel', 'النوع — ' + ar(ctKeys.length) + ' أنواع، و' + ar(ctN) + ' من ' + ar(info ? info.total : items.length) + ' مادة'));
+      box.appendChild(el('div', 'flabel', 'النوع — ' + ar(ctKeys.length) + ' أنواع، و' + ar(info ? info.total : items.length) + ' مادة'));
       var ctRow = el('div', 'chips wrap frow');
       var mkT = function (label, val) {
         var b = el('button', 'chip' + (val === curCt ? ' on' : ''), label); b.type = 'button';
         b.onclick = function () {
-          if (val && need(val, 'النوع ده')) { curCt = val; S.ct = val; return; }
           curCt = val; S.ct = val;
           [].forEach.call(ctRow.children, function (c) { c.classList.remove('on'); });
           b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw();
+          if (val) need(val, 'النوع ده');
+          if ((curCat || curSrc) && info && !loaded.__all) need('all', 'المكتبة كلها');
         };
         ctRow.appendChild(b);
       };
@@ -561,8 +568,10 @@ a.btn,.row .yt,.app{min-height:44px}
       var showAll = S.ctMore || ctKeys.length <= 5;
       var shown = showAll ? ctKeys : ctKeys.slice(0, 5);
       shown.forEach(function (k) {
-        var partial = (info && !loaded.__all && !loaded[k]);
-        mkT((ctNames[k] || 'غير مصنّف') + (partial ? ' …' : ' · ' + ar(ctCount[k] || 0)), k);
+        /* العدد من الفهرس كله وقت البناء؛ ولو مش موجود بنحسبه من اللي اتحمّل بس */
+        var n = (info && info.typeCounts && info.typeCounts[k] != null) ? info.typeCounts[k]
+              : ((!info || loaded.__all || loaded[k]) ? (ctCount[k] || 0) : null);
+        mkT((ctNames[k] || 'غير مصنّف') + (n == null ? ' …' : ' · ' + ar(n)), k);
       });
       if (!showAll) {
         var rest = el('button', 'chip morect', 'الباقي (' + ar(ctKeys.length - 5) + ')');
@@ -582,7 +591,13 @@ a.btn,.row .yt,.app{min-height:44px}
         if (curSrc && it.s2 !== curSrc) return false;
         return !s || ((it.t || '') + ' ' + (it.c || '') + ' ' + (it.x || '')).indexOf(s) > -1;
       });
-      cnt.textContent = items.length ? ar(rows.length) + ' من ' + ar(info ? info.total : items.length) : '';
+      /* العدد: من غير فلتر = كل المكتبة (كلها مطابقة للفلتر الفاضي، مش بس اللي اتحمّل).
+         مع فلتر = نتايج الفلتر من الإجمالي، وبنكتبها بس لما تبقى مضبوطة — غير كده «…» */
+      var total = info ? info.total : items.length;
+      var filtered = !!(curCt || curCat || curSrc || s);
+      var complete = !info || loaded.__all || (curCt && loaded[curCt] && !curCat && !curSrc && !s);
+      var exact = complete || !filtered;
+      cnt.textContent = items.length ? (exact ? (filtered ? ar(rows.length) + ' من ' + ar(total) : ar(total) + ' مادة') : 'بيتحمّل…') : '';
       var shown = Math.min(rows.length, pageSize);
       list.innerHTML = rows.slice(0, shown).map(function (it) {
         var body = (it.x ? '<p>' + esc(it.x) + '</p>' : '');
@@ -600,9 +615,10 @@ a.btn,.row .yt,.app{min-height:44px}
           (it.s === 'live' ? '<span class="pill-live">بيتلعب الآن</span>' : (it.s === 'soon' ? '<span class="pill-soon">قيد الإنشاء</span>' : '')) +
           (extra ? '<div class="rowfoot">' + extra + '</div>' : '') +
           '</article>';
-      }).join('') || (items.length ? '<div class="empty">مفيش حاجة بالاسم ده</div>' : '<div class="empty">الفهرس بيتجمّع دلوقتي. مفيش عناصر متاحة هنا لسه.</div>');
+      }).join('') || (items.length ? (exact ? '<div class="empty">مفيش حاجة بالاسم ده</div>' : '<div class="empty">بيتحمّل…</div>') : '<div class="empty">الفهرس بيتجمّع دلوقتي. مفيش عناصر متاحة هنا لسه.</div>');
       more.style.display = rows.length > shown ? 'block' : 'none';
-      more.textContent = 'عرض المزيد (' + ar(shown) + ' من ' + ar(rows.length) + ')';
+      /* الرقم على الزر بس لما يبقى مضبوط — قبل التحميل مفيش رقم بيوعد بحاجة مش موجودة */
+      more.textContent = complete ? ('عرض المزيد (' + ar(shown) + ' من ' + ar(rows.length) + ')') : 'عرض المزيد';
     }
     list.addEventListener('click', function (e) {
       var row = e.target.closest('.row.tap');
