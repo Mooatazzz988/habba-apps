@@ -446,45 +446,93 @@ a.btn,.row .yt,.app{min-height:44px}
   /* ---------- widgets ---------- */
   function wCatalogue(box, o) {
     var S = o._state || (o._state = { q: '', ct: '', cat: '', src: '', pageSize: 40 });
-    var loaded = o._loaded || (o._loaded = {});
-    var info = o.more || null;
+    var CH = o.more || null;   /* دليل الملفات: الإجمالي، وأنواعه، وعدد ملفات كل نوع */
+    var loaded = o._loaded || (o._loaded = { m: 0, t: {}, allDone: false });
     var items = o.items || [];
+    var lastRows = 0;
+    function pad(n) { return ('00' + n).slice(-3); }
+    function hasMore(kind) {
+      if (!CH) return false;
+      if (kind === 'all') return loaded.m < CH.m;
+      return (loaded.t[kind] || 0) < (CH.t[kind] || 0);
+    }
+    function chunkUrl(kind, idx) {
+      return CH.dir + '/' + (kind === 'all' ? 'm-' : 't-' + kind + '-') + pad(idx) + '.json';
+    }
+    function merge(rows) {
+      var seen = {};
+      items.forEach(function (it) { seen[it.u] = 1; });
+      rows.forEach(function (it) { if (!seen[it.u]) { items.push(it); seen[it.u] = 1; } });
+    }
+    function setNote(txt) {
+      var n = box.querySelector('.loadnote');
+      if (!n) {
+        n = el('div', 'loadnote');
+        var l = box.querySelector('.list');
+        if (l) box.insertBefore(n, l); else box.appendChild(n);
+      }
+      n.textContent = txt;
+      return n;
+    }
+    function clearNote() {
+      var n = box.querySelector('.loadnote');
+      if (n && n.parentNode) n.parentNode.removeChild(n);
+    }
+    /* ملف واحد بس في المرة: كل ضغطة بتجيب الجزء اللي بعده،
+       والفهرس كله مش بيتحمّل غير لما البحث يحتاجه فعلًا. */
+    function loadChunk(kind, label) {
+      if (!CH || !hasMore(kind)) return false;
+      var idx = (kind === 'all' ? loaded.m : (loaded.t[kind] || 0)) + 1;
+      setNote('بيتم تحميل ' + label + '…');
+      fetch(chunkUrl(kind, idx))
+        .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+        .then(function (rows) {
+          if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
+          merge(rows);
+          if (kind === 'all') { loaded.m = idx; if (loaded.m >= CH.m) loaded.allDone = true; }
+          else loaded.t[kind] = idx;
+          clearNote(); draw();
+        })
+        .catch(function () {
+          var n = setNote('مش قادر أحمّل ' + label + ' — جرّب تاني.');
+          var b2 = el('button', 'chip retry', 'جرّب تاني');
+          b2.type = 'button';
+          b2.onclick = function () { n.textContent = 'بيتم تحميل ' + label + '…'; loadChunk(kind, label); };
+          n.appendChild(el('br')); n.appendChild(b2);
+        });
+      return true;
+    }
+    /* البحث محتاج الفهرس كله: بيمشي ملف ورا ملف والنتايج بتكبر وهو ماشي */
+    function loadAll() {
+      if (!CH || loaded.allDone || S._all) return;
+      S._all = true;
+      (function step() {
+        if (loaded.allDone || !hasMore('all')) { S._all = false; clearNote(); draw(); return; }
+        setNote('بيتم تحميل المكتبة كلها… ' + ar(Math.round(loaded.m * 100 / CH.m)) + '٪');
+        var idx = loaded.m + 1;
+        fetch(chunkUrl('all', idx))
+          .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+          .then(function (rows) {
+            if (!Array.isArray(rows)) throw new Error('bad');
+            merge(rows); loaded.m = idx; if (loaded.m >= CH.m) loaded.allDone = true;
+            draw(); step();
+          })
+          .catch(function () {
+            S._all = false;
+            var n = setNote('التحميل وقف — النتايج دي من ' + ar(items.length) + ' مادة.');
+            var b2 = el('button', 'chip retry', 'كمّل');
+            b2.type = 'button';
+            b2.onclick = function () { clearNote(); loadAll(); };
+            n.appendChild(b2);
+          });
+      })();
+    }
+    /* إعادة بناء الشرايط بس (زر «الباقي») — الحالة كلها في o، فمفيش حاجة بتضيع */
     function rebuild() {
       box.innerHTML = '';
       WIDGETS.catalogue(box, o);
       var inp = box.querySelector('input[type=search]');
       if (inp && S.q) { inp.value = S.q; }
-    }
-    /* التحميل بالطلب: نوع واحد لما الزائر يفلتر عليه، والكل لما يبحث. */
-    function need(kind, label) {
-      if (!info) return false;
-      if (loaded.__all) return false;
-      if (kind !== 'all' && loaded[kind]) return false;
-      var src = (kind === 'all') ? info.all : (info.shards[kind] || info.all);
-      var note = box.querySelector('.loadnote');
-      if (!note) { note = el('div', 'loadnote'); box.insertBefore(note, box.querySelector('.list')); }
-      note.textContent = 'بيتم تحميل ' + label + '…';
-      var again = note.querySelector('.retry');
-      if (again) again.parentNode.removeChild(again);
-      fetch(src)
-        .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
-        .then(function (rows) {
-          if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
-          var seen = {};
-          (o.items || []).forEach(function (it) { seen[it.u] = 1; });
-          rows.forEach(function (it) { if (!seen[it.u]) { o.items.push(it); seen[it.u] = 1; } });
-          if (kind === 'all') loaded.__all = true; else loaded[kind] = true;
-          rebuild();
-        })
-        .catch(function () {
-          note.textContent = 'مش قادر أحمّل ' + label + ' — جرّب تاني.';
-          var b2 = el('button', 'chip retry', 'جرّب تاني');
-          b2.type = 'button';
-          b2.onclick = function () { note.parentNode.removeChild(note); need(kind, label); };
-          note.appendChild(el('br'));
-          note.appendChild(b2);
-        });
-      return true;
     }
     var head = el('div', 'srow');
     var q = el('input'); q.type = 'search'; q.placeholder = o.ph || 'دوّر…'; q.setAttribute('aria-label', o.ph || 'بحث');
@@ -496,9 +544,10 @@ a.btn,.row .yt,.app{min-height:44px}
     var pageSize = S.pageSize || 40;
     var more = el('button', 'ghost more-btn', 'عرض المزيد'); more.type = 'button';
     more.onclick = function () {
-      S.pageSize = pageSize + 40; pageSize = S.pageSize; draw();
-      var typeOnly = curCt && loaded[curCt] && !curCat && !curSrc && !(q.value || '').trim();
-      if (info && !loaded.__all && !typeOnly) need('all', 'المكتبة كلها');
+      if (pageSize < lastRows) { S.pageSize = pageSize + 40; pageSize = S.pageSize; draw(); return; }
+      var typeOnly = curCt && !curCat && !curSrc && !(q.value || '').trim();
+      if (typeOnly && hasMore(curCt)) { loadChunk(curCt, 'النوع ده'); return; }
+      if (hasMore('all')) loadChunk('all', 'المكتبة');
     };
     var curCat = S.cat || '', curSrc = S.src || '';
     var hasSrc = o.sources && o.sources.length > 1;
@@ -509,7 +558,7 @@ a.btn,.row .yt,.app{min-height:44px}
       if (hasSrc) {
         var mkS = function (label, val) {
           var b = el('button', 'chip' + (val === curSrc ? ' on' : ''), label); b.type = 'button';
-          b.onclick = function () { curSrc = val; S.src = val; srcChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); if (val && info && !loaded.__all) need('all', 'المكتبة كلها'); };
+          b.onclick = function () { curSrc = val; S.src = val; srcChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); if (val && CH && !loaded.allDone) loadAll(); };
           srcChips.push(b); f1.appendChild(b);
         };
         mkS('كل المصادر', '');
@@ -517,14 +566,16 @@ a.btn,.row .yt,.app{min-height:44px}
       }
       if (hasCat) {
         /* عدد المتصنّفين محسوب وقت البناء من الفهرس كله — مش من اللي اتحمّل، فالرقم مش بيتغيّر ولا بيفضل فاضي */
-        var catAll = (info && info.total) ? info.total : items.length;
-        var catN = (info && info.catCount != null) ? info.catCount : (info ? null : items.filter(function (i) { return i.k; }).length);
+        var catAll = CH ? CH.total : items.length;
+        var catN = null;
+        if (CH && CH.catCounts) { var _s = 0; for (var _c in CH.catCounts) _s += CH.catCounts[_c]; catN = _s; }
+        else if (!CH) catN = items.filter(function (i) { return i.k; }).length;
         var catLbl = (catN == null) ? 'التصنيف — …' : ('التصنيف — ' + ar(catN) + ' من ' + ar(catAll));
         f1.appendChild(el('span', 'fsep', catLbl));
         var catChips = [];
         var mk = function (label, val) {
           var b = el('button', 'chip' + (val === curCat ? ' on' : ''), label); b.type = 'button';
-          b.onclick = function () { curCat = val; S.cat = val; catChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); if (val && info && !loaded.__all) need('all', 'المكتبة كلها'); };
+          b.onclick = function () { curCat = val; S.cat = val; catChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); if (val && CH && !loaded.allDone) loadAll(); };
           catChips.push(b); f1.appendChild(b);
         };
         mk('الكل', '');
@@ -548,10 +599,10 @@ a.btn,.row .yt,.app{min-height:44px}
     var ctNames = {article:'مقال', entry:'مدخل قاموس', scale:'مقياس', comparison:'مقارنة', news:'خبر', experiment:'تجربة', theory:'نظرية', theorist:'منظّر', statistic:'إحصاء', unknown:'غير مصنّف'};
     var ctCount = {};
     items.forEach(function (i) { if (i.ct) ctCount[i.ct] = (ctCount[i.ct] || 0) + 1; });
-    var ctKeys = info && info.types ? info.types.slice() : Object.keys(ctCount).sort(function (a, b) { return ctCount[b] - ctCount[a]; });
+    var ctKeys = CH && CH.types ? CH.types.slice() : Object.keys(ctCount).sort(function (a, b) { return ctCount[b] - ctCount[a]; });
     if (ctKeys.length > 1) {
       var ctN = items.filter(function (i) { return i.ct; }).length;
-      box.appendChild(el('div', 'flabel', 'النوع — ' + ar(ctKeys.length) + ' أنواع، و' + ar(info ? info.total : items.length) + ' مادة'));
+      box.appendChild(el('div', 'flabel', 'النوع — ' + ar(ctKeys.length) + ' أنواع، و' + ar(CH ? CH.total : items.length) + ' مادة'));
       var ctRow = el('div', 'chips wrap frow');
       var mkT = function (label, val) {
         var b = el('button', 'chip' + (val === curCt ? ' on' : ''), label); b.type = 'button';
@@ -559,8 +610,8 @@ a.btn,.row .yt,.app{min-height:44px}
           curCt = val; S.ct = val;
           [].forEach.call(ctRow.children, function (c) { c.classList.remove('on'); });
           b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw();
-          if (val) need(val, 'النوع ده');
-          if ((curCat || curSrc) && info && !loaded.__all) need('all', 'المكتبة كلها');
+          if (val && !(loaded.t[val] > 0)) loadChunk(val, 'النوع ده');
+          if ((curCat || curSrc) && CH && !loaded.allDone) loadAll();
         };
         ctRow.appendChild(b);
       };
@@ -569,8 +620,8 @@ a.btn,.row .yt,.app{min-height:44px}
       var shown = showAll ? ctKeys : ctKeys.slice(0, 5);
       shown.forEach(function (k) {
         /* العدد من الفهرس كله وقت البناء؛ ولو مش موجود بنحسبه من اللي اتحمّل بس */
-        var n = (info && info.typeCounts && info.typeCounts[k] != null) ? info.typeCounts[k]
-              : ((!info || loaded.__all || loaded[k]) ? (ctCount[k] || 0) : null);
+        var n = (CH && CH.typeCounts && CH.typeCounts[k] != null) ? CH.typeCounts[k]
+              : ((!CH || loaded.allDone || loaded.t[k] > 0) ? (ctCount[k] || 0) : null);
         mkT((ctNames[k] || 'غير مصنّف') + (n == null ? ' …' : ' · ' + ar(n)), k);
       });
       if (!showAll) {
@@ -584,6 +635,10 @@ a.btn,.row .yt,.app{min-height:44px}
     box.appendChild(list);
     function yt(title) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(title); }
     function draw() {
+      var list = box.querySelector('.list');
+      var cnt = box.querySelector('.cnt');
+      var more = box.querySelector('.more-btn');
+      if (!list || !cnt || !more) return;
       var s = (q.value || '').trim();
       var rows = items.filter(function (it) {
         if (curCt && it.ct !== curCt) return false;
@@ -593,11 +648,20 @@ a.btn,.row .yt,.app{min-height:44px}
       });
       /* العدد: من غير فلتر = كل المكتبة (كلها مطابقة للفلتر الفاضي، مش بس اللي اتحمّل).
          مع فلتر = نتايج الفلتر من الإجمالي، وبنكتبها بس لما تبقى مضبوطة — غير كده «…» */
-      var total = info ? info.total : items.length;
-      var filtered = !!(curCt || curCat || curSrc || s);
-      var complete = !info || loaded.__all || (curCt && loaded[curCt] && !curCat && !curSrc && !s);
-      var exact = complete || !filtered;
-      cnt.textContent = items.length ? (exact ? (filtered ? ar(rows.length) + ' من ' + ar(total) : ar(total) + ' مادة') : 'بيتحمّل…') : '';
+      var total = CH ? CH.total : items.length;
+      var none = !curCt && !curCat && !curSrc && !s;
+      var typeOnly = curCt && !curCat && !curSrc && !s;
+      var catOnly = curCat && !curCt && !curSrc && !s;
+      var srcOnly = curSrc && !curCt && !curCat && !s;
+      var matchTotal = null;
+      if (!CH) matchTotal = rows.length;
+      else if (none) matchTotal = CH.total;
+      else if (typeOnly && CH.typeCounts) matchTotal = CH.typeCounts[curCt] || 0;
+      else if (catOnly && CH.catCounts) matchTotal = CH.catCounts[curCat] || 0;
+      else if (srcOnly && CH.srcCounts) matchTotal = CH.srcCounts[curSrc] || 0;
+      else if (loaded.allDone) matchTotal = rows.length;
+      lastRows = rows.length;
+      cnt.textContent = items.length ? (matchTotal == null ? 'بيتحمّل…' : (none ? ar(total) + ' مادة' : ar(matchTotal) + ' من ' + ar(total))) : '';
       var shown = Math.min(rows.length, pageSize);
       list.innerHTML = rows.slice(0, shown).map(function (it) {
         var body = (it.x ? '<p>' + esc(it.x) + '</p>' : '');
@@ -615,10 +679,11 @@ a.btn,.row .yt,.app{min-height:44px}
           (it.s === 'live' ? '<span class="pill-live">بيتلعب الآن</span>' : (it.s === 'soon' ? '<span class="pill-soon">قيد الإنشاء</span>' : '')) +
           (extra ? '<div class="rowfoot">' + extra + '</div>' : '') +
           '</article>';
-      }).join('') || (items.length ? (exact ? '<div class="empty">مفيش حاجة بالاسم ده</div>' : '<div class="empty">بيتحمّل…</div>') : '<div class="empty">الفهرس بيتجمّع دلوقتي. مفيش عناصر متاحة هنا لسه.</div>');
-      more.style.display = rows.length > shown ? 'block' : 'none';
-      /* الرقم على الزر بس لما يبقى مضبوط — قبل التحميل مفيش رقم بيوعد بحاجة مش موجودة */
-      more.textContent = complete ? ('عرض المزيد (' + ar(shown) + ' من ' + ar(rows.length) + ')') : 'عرض المزيد';
+      }).join('') || (items.length ? (matchTotal === 0 ? '<div class="empty">مفيش حاجة بالاسم ده</div>' : '<div class="empty">بيتحمّل…</div>') : '<div class="empty">الفهرس بيتجمّع دلوقتي. مفيش عناصر متاحة هنا لسه.</div>');
+      var canLoad = typeOnly ? hasMore(curCt) : hasMore('all');
+      more.style.display = (rows.length > shown || canLoad) ? 'block' : 'none';
+      /* الرقم على الزر من العدد الحقيقي للمطابقات، مش من اللي اتحمّل */
+      more.textContent = 'عرض المزيد' + (matchTotal != null ? ' (' + ar(shown) + ' من ' + ar(matchTotal) + ')' : '');
     }
     list.addEventListener('click', function (e) {
       var row = e.target.closest('.row.tap');
@@ -634,7 +699,7 @@ a.btn,.row .yt,.app{min-height:44px}
     });
     q.addEventListener('input', function () {
       S.q = q.value; S.pageSize = 40; pageSize = 40;
-      if (S.q && need('all', 'المكتبة كلها')) return;
+      if (S.q && CH && !loaded.allDone) loadAll();
       draw();
     });
     box.appendChild(more); draw();
@@ -1128,61 +1193,6 @@ a.btn,.row .yt,.app{min-height:44px}
 
   var WIDGETS = { catalogue: wCatalogue, memory: wMemory, recall: wRecall, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote, sort: wSort, rhythm: wRhythm, seq: wSeq, social: wSocial, focus: wFocus, math: wMath, odd: wOdd, hunt: wHunt };
 
-  /* ---------- الجزء الكبير من الفهرس ----------
-     الصفحة بتشيل أول ٣٠٠ مادة جوّاها (بتظهر فورًا، وبتشتغل أوفلاين)،
-     والباقي بييجي في ملف JSON بعد ما الصفحة ترسم. العدد اللي بيتكتب
-     فوق هو العدد الحقيقي، والبحث والفلاتر بيشتغلوا على الكل بعد التحميل. */
-  function loadMore(b, inner, card) {
-    var o = b.opts, info = o.more;
-    var have = (o.items || []).length;
-    var note = el('div', 'loadnote', 'بيتم تحميل باقي المكتبة… (' + ar(have) + ' من ' + ar(info.total) + ')');
-    card.insertBefore(note, inner);
-    var asked = '', started = false, done = false;
-    function start() {
-      if (started || done) return;
-      started = true;
-      fetch(info.src)
-        .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
-        .then(function (rows) {
-          if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
-          done = true;
-          o.items = (o.items || []).concat(rows);
-          o.more = null;
-          inner.innerHTML = '';
-          WIDGETS[b.name](inner, o);
-          if (note.parentNode) note.parentNode.removeChild(note);
-          var inp = inner.querySelector('input[type=search]');
-          if (inp && asked) { inp.value = asked; inp.dispatchEvent(new Event('input', { bubbles: true })); }
-        })
-        .catch(function (e) {
-          started = false;
-          note.textContent = 'مش قادر أحمّل باقي المكتبة — البحث شغال على ' + ar(have) +
-            ' مادة بس، والـ' + ar(info.total - have) + ' محتاج نت.';
-          var again = el('button', 'chip retry', 'جرّب تاني');
-          again.type = 'button';
-          again.onclick = function () {
-            if (again.parentNode) again.parentNode.removeChild(again);
-            note.textContent = 'بيتم تحميل باقي المكتبة… (' + ar(have) + ' من ' + ar(info.total) + ')';
-            start();
-          };
-          again.style.marginTop = '8px';
-          note.appendChild(el('br'));
-          note.appendChild(again);
-        });
-    }
-    /* التحميل مش بيبدأ مع الرسم: بيستنى الصفحة تبقى جاهزة + ٣ ثواني،
-       أو أول تفاعل من المستخدم (بحث أو فلتر) — أيهم أسبق. */
-    function later() { setTimeout(start, 3000); }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later);
-    else later();
-    inner.addEventListener('input', function (ev) {
-      if (ev.target && ev.target.type === 'search') { asked = ev.target.value; start(); }
-    }, true);
-    inner.addEventListener('click', function (ev) {
-      if (ev.target && ev.target.closest && ev.target.closest('.chip')) start();
-    }, true);
-  }
-
   /* ---------- page ---------- */
   var app = document.getElementById('app');
   DATA.blocks.forEach(function (b) {
@@ -1217,7 +1227,6 @@ a.btn,.row .yt,.app{min-height:44px}
         paint();
       } else {
         WIDGETS[b.name](inner, b.opts || {});
-        if ((b.opts || {}).more && b.opts.more.src) loadMore(b, inner, s);
       }
     }
   });
