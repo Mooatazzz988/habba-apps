@@ -1149,7 +1149,8 @@ input,textarea{color:var(--m-text)}
    الحل: أول كلمة في العنوان بتقول شكل الأداة (مقياس/استبيان/قائمة/اختبار…).
    القاعدة: الكلمة الأولى بس — مش بحث في العنوان كله. العنوان اللي أول كلمته
    مش شكل أداة ماياخدش شريحة خالص (مش بنخترع).
-   بيحط: <span class="tag form">…</span> جوّه .row[data-ct="scale"] + الستايل بتاعه. */
+   بيحط: <span class="tag form">…</span> جوّه .row[data-ct="scale"] + الستايل بتاعه.
+   الإطار بـ--m-line-strong، وهو موجود في الـ٣١ توكن المعرّفة على اللايف. التوكن القديم (brand-line) مش معرّف، فالإطار ما كانش بيترسم. */
 (function () {
   var FORMS = {
     'مقياس': 'مقياس', 'مقاييس': 'مقياس', 'المقياس': 'مقياس',
@@ -1160,7 +1161,7 @@ input,textarea{color:var(--m-text)}
     'فحص': 'فحص', 'مقابلة': 'مقابلة'
   };
   var STYLE = '.row > .tag.form{background:transparent;color:var(--m-brand-text);' +
-              'border:1px solid var(--m-brand-line);font-weight:700;padding:2px 8px;' +
+              'border:1px solid var(--m-line-strong);font-weight:700;padding:2px 8px;' +
               'border-radius:6px;font-size:11px}';
   function paint() {
     var rows = document.querySelectorAll('.row[data-ct="scale"]');
