@@ -343,7 +343,7 @@ input,textarea{color:var(--m-text)}
 .row > .tag:not(.kind):not(.cat){order:2}
 .row > .tag.cat{order:2}
 .row > .rev{order:5;flex:1 1 60%;min-width:0;font-size:10.5px;color:var(--m-text-muted);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .row > .rowfoot{order:6;flex:0 0 auto}
 .row > .rowfoot .yt{font-size:11.5px;font-weight:700;
   padding:6px 13px;border-radius:999px;border:1px solid var(--m-line-strong);
@@ -386,8 +386,13 @@ input,textarea{color:var(--m-text)}
   .row > p{font-size:12px;-webkit-line-clamp:2}
 }
 
-/* ===== بعد ملفات ميوز: سطر المراجعة بالنص الكامل ===== */
-.row > .rev{white-space:normal;overflow:visible;text-overflow:clip;display:block;flex:1 1 100%;font-size:10.5px}
+/* ===== 15-wrap.css — صفوف الشرائح تلتف، مفيش تمرير أفقي ===== */
+/* 15-wrap.css — صفوف الفلاتر ترجع تلتف بدل ما تتزحلق أفقياً.
+   السبب: اللايف فيه .frow{flex-wrap:nowrap;overflow-x:auto} — على ٣٩٠ ده بيعمل شريط
+   عرضه ١٥٢٧px جوّه ٣٢٦px، و١٨ شريحة بره الشاشة. الملف ده بيرجّع اللفّ.
+   ملاحظة: الـnowrap في بيلد اللايف، مش في ملفاتي. */
+.chips.wrap.frow{flex-wrap:wrap;overflow-x:visible;overflow-y:visible;max-width:100%}
+.chips.wrap.frow > .chip{flex:0 1 auto}
 </style>
 </head>
 <body>
@@ -520,7 +525,7 @@ input,textarea{color:var(--m-text)}
       mkT('كل الأنواع', '');
       ctKeys.forEach(function (k) {
         var partial = (info && !loaded.__all && !loaded[k]);
-        mkT((ctNames[k] || 'غير مصنّف') + ' · ' + (partial ? '…' : ar(ctCount[k] || 0)), k);
+        mkT((ctNames[k] || 'غير مصنّف') + (partial ? ' …' : ' · ' + ar(ctCount[k] || 0)), k);
       });
       box.appendChild(ctRow);
     }
@@ -1218,14 +1223,20 @@ input,textarea{color:var(--m-text)}
     var stamped = 0;
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
+      var kindEl = row.querySelector('.tag.kind');
+      var kindTxt = kindEl ? (kindEl.textContent || '').trim() : '';
+      var have = row.querySelectorAll('.tag.form');
+      for (var e = 0; e < have.length; e++) {          /* شيل أي شريحة شكل مكرّرة لنص النوع */
+        if (kindTxt && (have[e].textContent || '').trim() === kindTxt) have[e].parentNode.removeChild(have[e]);
+      }
       if (row.querySelector('.tag.form')) { stamped++; continue; }
       var b = row.querySelector('b');
       if (!b) continue;
       var first = (b.textContent || '').trim().split(/\s+/)[0].replace(/[«»"'()،.:؛]/g, '');
       var label = FORMS[first];
       if (!label) continue;
-      var kindTag = row.querySelector('.tag.kind');
-      if (kindTag && kindTag.textContent.trim() === label) continue;  /* مش بنكرر اسم النوع */
+      var kind = row.querySelector('.tag.kind');
+      if (kind && (kind.textContent || '').trim() === label) continue;  /* نفس نص شريحة النوع = متعرضهاش */
       var sp = document.createElement('span');
       sp.className = 'tag form';
       sp.textContent = label;
