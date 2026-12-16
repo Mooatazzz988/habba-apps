@@ -192,9 +192,8 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .plan{margin-top:6px}
 .sum{font-size:12px;color:var(--m-text-muted);margin-bottom:8px}
 .loadnote{font-size:12.5px;font-weight:700;color:var(--m-brand-text);background:var(--tint);border-radius:10px;padding:8px 10px;margin:8px 0 6px;line-height:1.7}
-.chips.wrap.frow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px;margin-bottom:6px;max-width:100%}
-.chips.wrap.frow::-webkit-scrollbar{display:none}
-.chips.wrap.frow > .chip{flex:none}
+.chips.wrap.frow{flex-wrap:wrap;overflow:visible;padding-bottom:2px;margin-bottom:6px;max-width:100%}
+.chips.wrap.frow > .chip{flex:0 0 auto}
 .chips.wrap.frow > .chip{padding:8px 12px;font-size:12.5px;min-height:44px}
 .fsep{flex:none;font-size:11.5px;color:var(--m-text-muted);align-self:center;padding:0 2px 0 8px}
 /* أهداف لمس ≥ ٤٤px على كل عنصر بيتضغط */
@@ -383,6 +382,9 @@ input,textarea{color:var(--m-text)}
   .row > b{font-size:14.5px}
   .row > p{font-size:12px;-webkit-line-clamp:2}
 }
+
+/* ===== بعد ملفات ميوز: سطر المراجعة بالنص الكامل ===== */
+.row > .rev{white-space:normal;overflow:visible;text-overflow:clip;display:block;flex:1 1 100%;font-size:10.5px}
 </style>
 </head>
 <body>
@@ -480,7 +482,8 @@ input,textarea{color:var(--m-text)}
       }
       if (hasCat) {
         var catN = items.filter(function (i) { return i.k; }).length;
-        f1.appendChild(el('span', 'fsep', 'التصنيف — ' + ar(catN) + ' من ' + ar(items.length)));
+        var catLbl = (info && !loaded.__all) ? 'التصنيف — …' : ('التصنيف — ' + ar(catN) + ' من ' + ar(items.length));
+        f1.appendChild(el('span', 'fsep', catLbl));
         var catChips = [];
         var mk = function (label, val) {
           var b = el('button', 'chip' + (val === curCat ? ' on' : ''), label); b.type = 'button';
@@ -499,7 +502,7 @@ input,textarea{color:var(--m-text)}
     var ctKeys = info && info.types ? info.types.slice() : Object.keys(ctCount).sort(function (a, b) { return ctCount[b] - ctCount[a]; });
     if (ctKeys.length > 1) {
       var ctN = items.filter(function (i) { return i.ct; }).length;
-      box.appendChild(el('div', 'flabel', 'النوع — ' + ar(ctKeys.length) + ' أنواع، و' + ar(ctN) + ' من ' + ar(info ? info.total : items.length) + ' مادة مصنّفة'));
+      box.appendChild(el('div', 'flabel', 'النوع — ' + ar(ctKeys.length) + ' أنواع، و' + ar(ctN) + ' من ' + ar(info ? info.total : items.length) + ' مادة'));
       var ctRow = el('div', 'chips wrap frow');
       var mkT = function (label, val) {
         var b = el('button', 'chip' + (val === curCt ? ' on' : ''), label); b.type = 'button';
@@ -513,8 +516,8 @@ input,textarea{color:var(--m-text)}
       };
       mkT('كل الأنواع', '');
       ctKeys.forEach(function (k) {
-        var partial = (info && !loaded.__all && !loaded[k]) ? '…' : '';
-        mkT((ctNames[k] || 'غير مصنّف') + ' · ' + ar(ctCount[k] || 0) + partial, k);
+        var partial = (info && !loaded.__all && !loaded[k]);
+        mkT((ctNames[k] || 'غير مصنّف') + ' · ' + (partial ? '…' : ar(ctCount[k] || 0)), k);
       });
       box.appendChild(ctRow);
     }
@@ -1218,6 +1221,8 @@ input,textarea{color:var(--m-text)}
       var first = (b.textContent || '').trim().split(/\s+/)[0].replace(/[«»"'()،.:؛]/g, '');
       var label = FORMS[first];
       if (!label) continue;
+      var kindTag = row.querySelector('.tag.kind');
+      if (kindTag && kindTag.textContent.trim() === label) continue;  /* مش بنكرر اسم النوع */
       var sp = document.createElement('span');
       sp.className = 'tag form';
       sp.textContent = label;
