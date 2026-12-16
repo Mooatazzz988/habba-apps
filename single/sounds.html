@@ -191,7 +191,21 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .chip.on{background:var(--m-brand-text);color:var(--m-on-brand)}
 .plan{margin-top:6px}
 .sum{font-size:12px;color:var(--m-text-muted);margin-bottom:8px}
-.loadnote{font-size:12px;color:var(--m-text-muted);margin:8px 0 4px;line-height:1.7}
+.loadnote{font-size:12.5px;font-weight:700;color:var(--m-brand-text);background:var(--tint);border-radius:10px;padding:8px 10px;margin:8px 0 6px;line-height:1.7}
+.chips.wrap.frow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px;margin-bottom:6px;max-width:100%}
+.chips.wrap.frow::-webkit-scrollbar{display:none}
+.chips.wrap.frow > .chip{flex:none}
+.chips.wrap.frow > .chip{padding:8px 12px;font-size:12.5px;min-height:44px}
+.fsep{flex:none;font-size:11.5px;color:var(--m-text-muted);align-self:center;padding:0 2px 0 8px}
+/* أهداف لمس ≥ ٤٤px على كل عنصر بيتضغط */
+.chip{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+input[type=search]{min-height:44px}
+/* نص خانة البحث بلون صريح، مش لون المتصفح الافتراضي (كان ٣٫٥٦ في الدارك) */
+input::placeholder,textarea::placeholder{color:var(--m-text-muted);opacity:1}
+input,textarea{color:var(--m-text)}
+.head .home{min-height:44px;display:inline-flex;align-items:center}
+.row .yt{min-height:44px;display:inline-flex;align-items:center;padding:0 14px}
+.more-btn{min-height:44px}
 .step{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--m-line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .step span{width:22px;height:22px;border-radius:8px;background:var(--tint);color:var(--m-brand-text);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
 .step b{font-size:13.5px}
@@ -260,12 +274,119 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 @media (prefers-color-scheme:dark){
   .row b::before,.chips.wrap:has(+ .list) > .chip:first-child::before{filter:brightness(1.9)}
 }
+
+
+/* ===== 11-cards.css — كارت المادة لكل نوع ===== */
+/* 11-cards.css — كارت المادة لكل نوع، على .row[data-ct].
+   CSS خالص على البنية الموجودة في اللايف:
+   <article class="row" data-ct="…"><b>عنوان</b><span class="tag kind">نوع</span>
+     <span class="tag">تاريخ</span><p>مقتطف</p><a class="yt">فعل</a></article>
+   مفيش تغيير في HTML ولا JS. بيتحط بعد 09-glyphs.css. */
+
+/* ---------- الهيكل ---------- */
+.row{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px;
+  background:var(--m-surface);
+  border:1px solid var(--m-line);
+  border-radius:16px;
+  padding:12px 13px;
+  margin-bottom:10px;
+}
+.row > b{order:3;flex:0 0 100%;font-size:15px;line-height:1.55;color:var(--m-text);margin:0}
+.row > p{order:4;flex:0 0 100%;font-size:12.5px;line-height:1.8;color:var(--m-text-subtle);margin:0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row > .tag.kind{order:1}
+.row > .tag:not(.kind):not(.cat){order:2}
+.row > .tag.cat{order:2}
+.row > .rev{order:5;flex:1 1 60%;min-width:0;font-size:10.5px;color:var(--m-text-muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row > .rowfoot{order:6;flex:0 0 auto}
+.row > .rowfoot .yt{font-size:11.5px;font-weight:700;
+  padding:6px 13px;border-radius:999px;border:1px solid var(--m-line-strong);
+  background:transparent;color:var(--m-text-subtle);text-decoration:none}
+
+/* شريحة النوع: نفس شكل الجليف اللي في شريط الأنواع */
+.row > .tag.kind{display:inline-flex;align-items:center;gap:6px;
+  background:var(--m-surface-sunken);color:var(--m-text-subtle);
+  padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;border:0}
+
+/* ---------- المقياس: أداة، مش مقال ---------- */
+.row[data-ct="scale"]{border-inline-start:3px solid var(--m-brand);padding-block:11px}
+.row[data-ct="scale"] > p{display:none}                    /* مفيش مقتطف أصلاً في الداتا */
+.row[data-ct="scale"] > .rowfoot .yt{
+  background:var(--m-brand-text);color:var(--m-on-brand);border-color:transparent;
+  font-size:12px;padding:8px 16px}
+.row[data-ct="scale"]::after{
+  content:"أداة";order:2;font-size:10.5px;font-weight:800;color:var(--m-accent);
+  border:1px solid var(--m-accent);padding:2px 8px;border-radius:6px}
+
+/* ---------- كل نوع وبنية الكارت ---------- */
+.row[data-ct="entry"] > p{border-inline-start:3px solid var(--m-brand);padding-inline-start:9px}
+.row[data-ct="comparison"]{border-inline-start:3px solid var(--m-line-strong)}
+.row[data-ct="comparison"] > b::after{
+  content:"";display:block;height:3px;margin-top:8px;border-radius:2px;
+  background:linear-gradient(to left,var(--m-line-strong) 0 46%,transparent 46% 54%,var(--m-line-strong) 54% 100%)}
+.row[data-ct="news"]{border-inline-start:3px solid var(--m-warn-line)}
+.row[data-ct="news"] > .tag:not(.kind):not(.cat){
+  order:0;background:var(--m-brand-tint);color:var(--m-brand-text);border:0;font-weight:700}
+.row[data-ct="experiment"] > p{border-inline-start:3px solid var(--m-accent);padding-inline-start:9px}
+.row[data-ct="theory"] > b{padding-bottom:7px;border-bottom:2px solid var(--m-line-strong)}
+.row[data-ct="theorist"]{border-inline-start:3px solid var(--m-accent)}
+.row[data-ct="theorist"] > b{font-size:16.5px}
+.row[data-ct="theorist"] > .tag:not(.kind):not(.cat){display:none}   /* التاريخ مش هو اللي بيهم في صفحة منظّر */
+
+/* ---------- على ٣٩٠px ---------- */
+@media (max-width:420px){
+  .row{padding:11px 12px;gap:5px 7px}
+  .row > b{font-size:14.5px}
+  .row > p{font-size:12px;-webkit-line-clamp:2}
+}
+
+/* ===== 10-hero.css — رسمة الهيرو ===== */
+/* 10-hero.css — رسمة في الهيرو. CSS خالص، صفر تعديل في JS أو الداتا.
+   الهيرو في اللايف هو أول <section class="card"> وفيه .eyebrow، فبنستهدفه بالبنية.
+
+   النسخة الشغالة: الشخصية ٧٦px في الركن، والمساحة محجوزة للعنوان بس
+   (مش للكارت كله) — فالنص الأساسي بيفضل بعرضه الكامل.
+   مقاس: ارتفاع الهيرو ١٧٥px قبل وبعد، صفر زيادة. */
+
+.card:has(> .eyebrow){position:relative;overflow:hidden}
+.card:has(> .eyebrow) .eyebrow,
+.card:has(> .eyebrow) h1{padding-inline-start:92px}
+.card:has(> .eyebrow)::after{
+  content:"";
+  position:absolute;
+  inset-inline-start:12px;
+  top:12px;
+  width:76px;height:76px;
+  background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii01MCAtMiAxMDAgMTA0IiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTEuODAgMzAuNTApIHJvdGF0ZSgtMjAuMCkiPjxwYXRoIGQ9Ik0wIC0zMi40MCBDNS4wIC0yNyA4LjQgLTIyIDguNCAtMTggQzguNiAtMTIgNy42IC0yIDcuMCAxMiBMLTcuMCAxMiBDLTcuNiAtMiAtOC42IC0xMiAtOC40IC0xOCBDLTguNCAtMjIgLTUuMCAtMjcgMCAtMzIuNDAgWiIgZmlsbD0iIzc5ODU0RiIgc3Ryb2tlPSIjNEEzQjJBIiBzdHJva2Utd2lkdGg9IjEuMiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMS44MCAzMC41MCkgcm90YXRlKDIwLjApIj48cGF0aCBkPSJNMCAtMzIuNDAgQzUuMCAtMjcgOC40IC0yMiA4LjQgLTE4IEM4LjYgLTEyIDcuNiAtMiA3LjAgMTIgTC03LjAgMTIgQy03LjYgLTIgLTguNiAtMTIgLTguNCAtMTggQy04LjQgLTIyIC01LjAgLTI3IDAgLTMyLjQwIFoiIGZpbGw9IiM3OTg1NEYiIHN0cm9rZT0iIzRBM0IyQSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48L2c+PGVsbGlwc2UgY3g9Ii0yMi4zNSIgY3k9IjczLjUiIHJ4PSIzLjQwIiByeT0iNS4wIiBmaWxsPSIjREZDMDlGIiBzdHJva2U9IiM0QTNCMkEiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGVsbGlwc2UgY3g9IjIyLjM1IiBjeT0iNzMuNSIgcng9IjMuNDAiIHJ5PSI1LjAiIGZpbGw9IiNERkMwOUYiIHN0cm9rZT0iIzRBM0IyQSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNLTEzLjg1IDYyLjQwIEMtMTkuNjAgNjUuMiAtMTkuNjAgODIuNSAtMTYuMDAgODkuMCBDLTEzLjUwIDkyLjYgLTcuNTAgOTMuNjAgMC4wMCA5My42MCBDNy41MCA5My42MCAxMy41MCA5Mi42IDE2LjAwIDg5LjAgQzE5LjYwIDgyLjUgMTkuNjAgNjUuMiAxMy44NSA2Mi40MCBaIiBmaWxsPSIjREZDMDlGIiBzdHJva2U9IiM0QTNCMkEiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSI3OS41IiByeD0iMTAuNTAiIHJ5PSI3LjUiIGZpbGw9IiNGN0RFQzQiIHN0cm9rZT0ibm9uZSIvPjxlbGxpcHNlIGN4PSItOS43MCIgY3k9Ijk2LjE1IiByeD0iOC40MCIgcnk9IjIuNTUiIGZpbGw9IiNCRjc2NDYiIHN0cm9rZT0iIzRBM0IyQSIgc3Ryb2tlLXdpZHRoPSIxLjAiLz48cGF0aCBkPSJNLTEyLjMwIDkzLjk4IFEtMTIuNjEgOTYuMTUgLTEyLjMwIDk4LjMyIiBzdHJva2U9IiM5QzVCMzAiIHN0cm9rZS13aWR0aD0iMS4xIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNLTcuMTAgOTMuOTggUS02Ljc5IDk2LjE1IC03LjEwIDk4LjMyIiBzdHJva2U9IiM5QzVCMzAiIHN0cm9rZS13aWR0aD0iMS4xIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48ZWxsaXBzZSBjeD0iOS43MCIgY3k9Ijk2LjE1IiByeD0iOC40MCIgcnk9IjIuNTUiIGZpbGw9IiNCRjc2NDYiIHN0cm9rZT0iIzRBM0IyQSIgc3Ryb2tlLXdpZHRoPSIxLjAiLz48cGF0aCBkPSJNNy4xMCA5My45OCBRNi43OSA5Ni4xNSA3LjEwIDk4LjMyIiBzdHJva2U9IiM5QzVCMzAiIHN0cm9rZS13aWR0aD0iMS4xIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTIuMzAgOTMuOTggUTEyLjYxIDk2LjE1IDEyLjMwIDk4LjMyIiBzdHJva2U9IiM5QzVCMzAiIHN0cm9rZS13aWR0aD0iMS4xIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjQuMjUgNDcuNTBMMjQuMjAgNDguNTBMMjQuMDQgNDkuNTBMMjMuNzggNTAuNDhMMjMuNDIgNTEuNDZMMjIuOTYgNTIuNDJMMjIuNDAgNTMuMzZMMjEuNzUgNTQuMjdMMjEuMDAgNTUuMTVMMjAuMTYgNTYuMDBMMTkuMjQgNTYuODFMMTguMjMgNTcuNTlMMTcuMTUgNTguMzJMMTUuOTkgNTkuMDBMMTQuNzYgNTkuNjRMMTMuNDcgNjAuMjJMMTIuMTMgNjAuNzVMMTAuNzMgNjEuMjJMOS4yOCA2MS42NEw3Ljc5IDYxLjk5TDYuMjggNjIuMjhMNC43MyA2Mi41MUwzLjE3IDYyLjY3TDEuNTkgNjIuNzdMMC4wMCA2Mi44MEwtMS41OSA2Mi43N0wtMy4xNyA2Mi42N0wtNC43MyA2Mi41MUwtNi4yOCA2Mi4yOEwtNy43OSA2MS45OUwtOS4yOCA2MS42NEwtMTAuNzMgNjEuMjJMLTEyLjEyIDYwLjc1TC0xMy40NyA2MC4yMkwtMTQuNzYgNTkuNjRMLTE1Ljk5IDU5LjAwTC0xNy4xNSA1OC4zMkwtMTguMjMgNTcuNTlMLTE5LjI0IDU2LjgxTC0yMC4xNiA1Ni4wMEwtMjEuMDAgNTUuMTVMLTIxLjc1IDU0LjI3TC0yMi40MCA1My4zNkwtMjIuOTYgNTIuNDJMLTIzLjQyIDUxLjQ2TC0yMy43OCA1MC40OEwtMjQuMDQgNDkuNTBMLTI0LjIwIDQ4LjUwTC0yNC4yNSA0Ny41MEwtMjQuMjAgNDYuNTBMLTI0LjA0IDQ1LjUwTC0yMy43OCA0NC41MkwtMjMuNDIgNDMuNTRMLTIyLjk2IDQyLjU4TC0yMi40MCA0MS42NEwtMjEuNzUgNDAuNzNMLTIxLjAwIDM5Ljg1TC0yMC4xNiAzOS4wMEwtMTkuMjQgMzguMTlMLTE4LjIzIDM3LjQxTC0xNy4xNSAzNi42OEwtMTUuOTkgMzYuMDBMLTE0Ljc2IDM1LjM2TC0xMy40NyAzNC43OEwtMTIuMTMgMzQuMjVMLTEwLjczIDMzLjc4TC05LjI4IDMzLjM2TC03Ljc5IDMzLjAxTC02LjI4IDMyLjcyTC00LjczIDMyLjQ5TC0zLjE3IDMyLjMzTC0xLjU5IDMyLjIzTC0wLjAwIDMyLjIwTDEuNTkgMzIuMjNMMy4xNyAzMi4zM0w0LjczIDMyLjQ5TDYuMjggMzIuNzJMNy43OSAzMy4wMUw5LjI4IDMzLjM2TDEwLjczIDMzLjc4TDEyLjEzIDM0LjI1TDEzLjQ3IDM0Ljc4TDE0Ljc2IDM1LjM2TDE1Ljk5IDM2LjAwTDE3LjE1IDM2LjY4TDE4LjIzIDM3LjQxTDE5LjI0IDM4LjE5TDIwLjE2IDM5LjAwTDIxLjAwIDM5Ljg1TDIxLjc1IDQwLjczTDIyLjQwIDQxLjY0TDIyLjk2IDQyLjU4TDIzLjQyIDQzLjU0TDIzLjc4IDQ0LjUyTDI0LjA0IDQ1LjUwTDI0LjIwIDQ2LjUwWiIgZmlsbD0iI0RGQzA5RiIgc3Ryb2tlPSIjNEEzQjJBIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxlbGxpcHNlIGN4PSItMTQuNTAiIGN5PSI1Ny4wMCIgcng9IjQuNDAiIHJ5PSIyLjkwIiBmaWxsPSIjRTlBOUEyIi8+PGVsbGlwc2UgY3g9IjE0LjUwIiBjeT0iNTcuMDAiIHJ4PSI0LjQwIiByeT0iMi45MCIgZmlsbD0iI0U5QTlBMiIvPjxlbGxpcHNlIGN4PSItMTEuNTAiIGN5PSI1MC41MCIgcng9IjUuOTAiIHJ5PSI1LjkwIiBmaWxsPSIjMkUyMDE4Ii8+PHBhdGggZD0iTS0xNi41MiA1My45MiBRLTExLjUwIDU2LjUyIC02LjQ4IDUzLjkyIFEtMTEuNTAgNTUuMTAgLTE2LjUyIDUzLjkyIFoiIGZpbGw9IiM5QzVCMzAiLz48ZWxsaXBzZSBjeD0iLTEzLjA5IiBjeT0iNDguMDIiIHJ4PSIxLjU5IiByeT0iMS43MSIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik0tMTcuMTEgNDMuODkgUS0xMy41MSA0Mi4xMiAtOS4wOCA0Mi45NSIgc3Ryb2tlPSIjQzdBMjgwIiBzdHJva2Utd2lkdGg9IjEuMSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGVsbGlwc2UgY3g9IjExLjUwIiBjeT0iNTAuNTAiIHJ4PSI1LjkwIiByeT0iNS45MCIgZmlsbD0iIzJFMjAxOCIvPjxwYXRoIGQ9Ik02LjQ4IDUzLjkyIFExMS41MCA1Ni41MiAxNi41MiA1My45MiBRMTEuNTAgNTUuMTAgNi40OCA1My45MiBaIiBmaWxsPSIjOUM1QjMwIi8+PGVsbGlwc2UgY3g9IjkuOTEiIGN5PSI0OC4wMiIgcng9IjEuNTkiIHJ5PSIxLjcxIiBmaWxsPSIjRkZGRkZGIi8+PHBhdGggZD0iTTUuODkgNDMuODkgUTkuNDkgNDIuMTIgMTMuOTIgNDIuOTUiIHN0cm9rZT0iI0M3QTI4MCIgc3Ryb2tlLXdpZHRoPSIxLjEiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSIwLjAwIiBjeT0iNTUuMDAiIHJ4PSIyLjg1IiByeT0iMS41MCIgZmlsbD0iIzZCNEEzMiIvPjxwYXRoIGQ9Ik0tNS4wMCA1OC40MCBRMC4wMCA2My42MCA1LjAwIDU4LjQwIiBzdHJva2U9IiMyRTIwMTgiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNLTIuMjAgNjAuNjAgUTAuMDAgNjIuNjAgMi4yMCA2MC42MCBaIiBmaWxsPSIjQzQ1MzVFIi8+PC9zdmc+") center/contain no-repeat;
+  pointer-events:none;
+}
+@media (max-width:340px){
+  .card:has(> .eyebrow) .eyebrow,
+  .card:has(> .eyebrow) h1{padding-inline-start:0}
+  .card:has(> .eyebrow)::after{position:static;display:block;margin:0 auto 8px}
+}
+
+/* ---------- البديل ١: الشخصية تأخد مساحة من الكارت كله ----------
+.card:has(> .eyebrow){padding-inline-start:96px}
+.card:has(> .eyebrow)::after{inset-inline-start:12px;top:12px;width:76px;height:76px}
+   مقاس: ارتفاع الهيرو ١٧٥ → ٢٠١px (+٢٦). النص الأساسي بيضيق لـ٤ سطور.
+*/
+
+/* ---------- البديل ٢: علامة مائية على اليسار ----------
+.card:has(> .eyebrow)::after{
+  content:"";position:absolute;inset-inline-start:4px;bottom:4px;
+  width:118px;height:118px;opacity:.16;pointer-events:none;
+  background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii01MCAtMiAxMDAgMTA0IiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTEuODAgMzAuNTApIHJvdGF0ZSgtMjAuMCkiPjxwYXRoIGQ9Ik0wIC0zMi40MCBDNS4wIC0yNyA4LjQgLTIyIDguNCAtMTggQzguNiAtMTIgNy42IC0yIDcuMCAxMiBMLTcuMCAxMiBDLTcuNiAtMiAtOC42IC0xMiAtOC40IC0xOCBDLTguNCAtMjIgLTUuMCAtMjcgMCAtMzIuNDAgWiIgZmlsbD0iIzc5ODU0RiIgc3Ryb2tlPSIjNEEzQjJBIiBzdHJva2Utd2lkdGg9IjEuMiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMS44MCAzMC41MCkgcm90YXRlKDIwLjApIj48cGF0aCBkPSJNMCAtMzIuNDAgQzUuMCAtMjcgOC40IC0yMiA4LjQgLTE4IEM4LjYgLTEyIDcuNiAtMiA3LjAgMTIgTC03LjAgMTIgQy03LjYgLTIgLTguNiAtMTIgLTguNCAtMTggQy04LjQgLTIyIC01LjAgLTI3IDAgLTMyLjQwIFoiIGZpbGw9IiM3OTg1NEYiIHN0cm9rZT0iIzRBM0IyQSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48L2c+PGVsbGlwc2UgY3g9Ii0yMi4zNSIgY3k9IjczLjUiIHJ4PSIzLjQwIiByeT0iNS4wIiBmaWxsPSIjREZDMDlGIiBzdHJva2U9IiM0QTNCMkEiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGVsbGlwc2UgY3g9IjIyLjM1IiBjeT0iNzMuNSIgcng9IjMuNDAiIHJ5PSI1LjAiIGZpbGw9IiNERkMwOUYiIHN0cm9rZT0iIzRBM0IyQSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNLTEzLjg1IDYyLjQwIEMtMTkuNjAgNjUuMiAtMTkuNjAgODIuNSAtMTYuMDAgODkuMCBDLTEzLjUwIDkyLjYgLTcuNTAgOTMuNjAgMC4wMCA5My42MCBDNy41MCA5My42MCAxMy41MCA5Mi42IDE2LjAwIDg5LjAgQzE5LjYwIDgyLjUgMTkuNjAgNjUuMiAxMy44NSA2Mi40MCBaIiBmaWxsPSIjREZDMDlGIiBzdHJva2U9IiM0QTNCMkEiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGVsbGlwc2UgY3g9IjAiIGN5PSI3OS41IiByeD0iMTAuNTAiIHJ5PSI3LjUiIGZpbGw9IiNGN0RFQzQiIHN0cm9rZT0ibm9uZSIvPjxlbGxpcHNlIGN4PSItOS43MCIgY3k9Ijk2LjE1IiByeD0iOC40MCIgcnk9IjIuNTUiIGZpbGw9IiNCRjc2NDYiIHN0cm9rZT0iIzRBM0IyQSIgc3Ryb2tlLXdpZHRoPSIxLjAiLz48cGF0aCBkPSJNLTEyLjMwIDkzLjk4IFEtMTIuNjEgOTYuMTUgLTEyLjMwIDk4LjMyIiBzdHJva2U9IiM5QzVCMzAiIHN0cm9rZS13aWR0aD0iMS4xIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNLTcuMTAgOTMuOTggUS02Ljc5IDk2LjE1IC03LjEwIDk4LjMyIiBzdHJva2U9IiM5QzVCMzAiIHN0cm9rZS13aWR0aD0iMS4xIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48ZWxsaXBzZSBjeD0iOS43MCIgY3k9Ijk2LjE1IiByeD0iOC40MCIgcnk9IjIuNTUiIGZpbGw9IiNCRjc2NDYiIHN0cm9rZT0iIzRBM0IyQSIgc3Ryb2tlLXdpZHRoPSIxLjAiLz48cGF0aCBkPSJNNy4xMCA5My45OCBRNi43OSA5Ni4xNSA3LjEwIDk4LjMyIiBzdHJva2U9IiM5QzVCMzAiIHN0cm9rZS13aWR0aD0iMS4xIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTIuMzAgOTMuOTggUTEyLjYxIDk2LjE1IDEyLjMwIDk4LjMyIiBzdHJva2U9IiM5QzVCMzAiIHN0cm9rZS13aWR0aD0iMS4xIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjQuMjUgNDcuNTBMMjQuMjAgNDguNTBMMjQuMDQgNDkuNTBMMjMuNzggNTAuNDhMMjMuNDIgNTEuNDZMMjIuOTYgNTIuNDJMMjIuNDAgNTMuMzZMMjEuNzUgNTQuMjdMMjEuMDAgNTUuMTVMMjAuMTYgNTYuMDBMMTkuMjQgNTYuODFMMTguMjMgNTcuNTlMMTcuMTUgNTguMzJMMTUuOTkgNTkuMDBMMTQuNzYgNTkuNjRMMTMuNDcgNjAuMjJMMTIuMTMgNjAuNzVMMTAuNzMgNjEuMjJMOS4yOCA2MS42NEw3Ljc5IDYxLjk5TDYuMjggNjIuMjhMNC43MyA2Mi41MUwzLjE3IDYyLjY3TDEuNTkgNjIuNzdMMC4wMCA2Mi44MEwtMS41OSA2Mi43N0wtMy4xNyA2Mi42N0wtNC43MyA2Mi41MUwtNi4yOCA2Mi4yOEwtNy43OSA2MS45OUwtOS4yOCA2MS42NEwtMTAuNzMgNjEuMjJMLTEyLjEyIDYwLjc1TC0xMy40NyA2MC4yMkwtMTQuNzYgNTkuNjRMLTE1Ljk5IDU5LjAwTC0xNy4xNSA1OC4zMkwtMTguMjMgNTcuNTlMLTE5LjI0IDU2LjgxTC0yMC4xNiA1Ni4wMEwtMjEuMDAgNTUuMTVMLTIxLjc1IDU0LjI3TC0yMi40MCA1My4zNkwtMjIuOTYgNTIuNDJMLTIzLjQyIDUxLjQ2TC0yMy43OCA1MC40OEwtMjQuMDQgNDkuNTBMLTI0LjIwIDQ4LjUwTC0yNC4yNSA0Ny41MEwtMjQuMjAgNDYuNTBMLTI0LjA0IDQ1LjUwTC0yMy43OCA0NC41MkwtMjMuNDIgNDMuNTRMLTIyLjk2IDQyLjU4TC0yMi40MCA0MS42NEwtMjEuNzUgNDAuNzNMLTIxLjAwIDM5Ljg1TC0yMC4xNiAzOS4wMEwtMTkuMjQgMzguMTlMLTE4LjIzIDM3LjQxTC0xNy4xNSAzNi42OEwtMTUuOTkgMzYuMDBMLTE0Ljc2IDM1LjM2TC0xMy40NyAzNC43OEwtMTIuMTMgMzQuMjVMLTEwLjczIDMzLjc4TC05LjI4IDMzLjM2TC03Ljc5IDMzLjAxTC02LjI4IDMyLjcyTC00LjczIDMyLjQ5TC0zLjE3IDMyLjMzTC0xLjU5IDMyLjIzTC0wLjAwIDMyLjIwTDEuNTkgMzIuMjNMMy4xNyAzMi4zM0w0LjczIDMyLjQ5TDYuMjggMzIuNzJMNy43OSAzMy4wMUw5LjI4IDMzLjM2TDEwLjczIDMzLjc4TDEyLjEzIDM0LjI1TDEzLjQ3IDM0Ljc4TDE0Ljc2IDM1LjM2TDE1Ljk5IDM2LjAwTDE3LjE1IDM2LjY4TDE4LjIzIDM3LjQxTDE5LjI0IDM4LjE5TDIwLjE2IDM5LjAwTDIxLjAwIDM5Ljg1TDIxLjc1IDQwLjczTDIyLjQwIDQxLjY0TDIyLjk2IDQyLjU4TDIzLjQyIDQzLjU0TDIzLjc4IDQ0LjUyTDI0LjA0IDQ1LjUwTDI0LjIwIDQ2LjUwWiIgZmlsbD0iI0RGQzA5RiIgc3Ryb2tlPSIjNEEzQjJBIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxlbGxpcHNlIGN4PSItMTQuNTAiIGN5PSI1Ny4wMCIgcng9IjQuNDAiIHJ5PSIyLjkwIiBmaWxsPSIjRTlBOUEyIi8+PGVsbGlwc2UgY3g9IjE0LjUwIiBjeT0iNTcuMDAiIHJ4PSI0LjQwIiByeT0iMi45MCIgZmlsbD0iI0U5QTlBMiIvPjxlbGxpcHNlIGN4PSItMTEuNTAiIGN5PSI1MC41MCIgcng9IjUuOTAiIHJ5PSI1LjkwIiBmaWxsPSIjMkUyMDE4Ii8+PHBhdGggZD0iTS0xNi41MiA1My45MiBRLTExLjUwIDU2LjUyIC02LjQ4IDUzLjkyIFEtMTEuNTAgNTUuMTAgLTE2LjUyIDUzLjkyIFoiIGZpbGw9IiM5QzVCMzAiLz48ZWxsaXBzZSBjeD0iLTEzLjA5IiBjeT0iNDguMDIiIHJ4PSIxLjU5IiByeT0iMS43MSIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik0tMTcuMTEgNDMuODkgUS0xMy41MSA0Mi4xMiAtOS4wOCA0Mi45NSIgc3Ryb2tlPSIjQzdBMjgwIiBzdHJva2Utd2lkdGg9IjEuMSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGVsbGlwc2UgY3g9IjExLjUwIiBjeT0iNTAuNTAiIHJ4PSI1LjkwIiByeT0iNS45MCIgZmlsbD0iIzJFMjAxOCIvPjxwYXRoIGQ9Ik02LjQ4IDUzLjkyIFExMS41MCA1Ni41MiAxNi41MiA1My45MiBRMTEuNTAgNTUuMTAgNi40OCA1My45MiBaIiBmaWxsPSIjOUM1QjMwIi8+PGVsbGlwc2UgY3g9IjkuOTEiIGN5PSI0OC4wMiIgcng9IjEuNTkiIHJ5PSIxLjcxIiBmaWxsPSIjRkZGRkZGIi8+PHBhdGggZD0iTTUuODkgNDMuODkgUTkuNDkgNDIuMTIgMTMuOTIgNDIuOTUiIHN0cm9rZT0iI0M3QTI4MCIgc3Ryb2tlLXdpZHRoPSIxLjEiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSIwLjAwIiBjeT0iNTUuMDAiIHJ4PSIyLjg1IiByeT0iMS41MCIgZmlsbD0iIzZCNEEzMiIvPjxwYXRoIGQ9Ik0tNS4wMCA1OC40MCBRMC4wMCA2My42MCA1LjAwIDU4LjQwIiBzdHJva2U9IiMyRTIwMTgiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNLTIuMjAgNjAuNjAgUTAuMDAgNjIuNjAgMi4yMCA2MC42MCBaIiBmaWxsPSIjQzQ1MzVFIi8+PC9zdmc+") center/contain no-repeat}
+   مقاس: ارتفاع ثابت، بس العلامة بتتقاطع مع آخر سطر في النص.
+*/
 </style>
 </head>
 <body>
 <div class="app">
   <header class="head">
-    <img src="data:image/png;base64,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" alt="">
+    <img src="data:image/png;base64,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" alt="">
     <div><b>أصوات</b><span>الحروف ومخارجها</span></div>
     
   </header>
@@ -299,38 +420,36 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
     var pageSize = 40;
     var more = el('button', 'ghost more-btn', 'عرض المزيد'); more.type = 'button';
     more.onclick = function () { pageSize += 40; draw(); };
-    var curCat = '';
-    var catRow = null;
-    var curSrc = '';
-    if (o.sources && o.sources.length > 1) {
-      var srcLbl = el('div', 'flabel', 'المصدر');
-      box.appendChild(srcLbl);
-      var srcRow = el('div', 'chips wrap');
-      var mkS = function (label, val) {
-        var b = el('button', 'chip' + (val === '' ? ' on' : ''), label); b.type = 'button';
-        b.onclick = function () { curSrc = val; [].forEach.call(srcRow.children, function (c) { c.classList.remove('on'); }); b.classList.add('on'); draw(); };
-        srcRow.appendChild(b);
-      };
-      mkS('كل المصادر', '');
-      o.sources.forEach(function (s) { mkS(s, s); });
-      box.appendChild(srcRow);
-    }
-    if (o.cats && o.cats.length) {
-      var catN = items.filter(function (i) { return i.k; }).length;
-      box.appendChild(el('div', 'flabel', 'التصنيف — بيغطي ' + ar(catN) + ' من ' + ar(items.length) + ' مادة'));
-      catRow = el('div', 'chips wrap');
-      var mk = function (label, val) {
-        var b = el('button', 'chip' + (val === '' ? ' on' : ''), label); b.type = 'button';
-        b.onclick = function () {
-          curCat = val;
-          [].forEach.call(catRow.children, function (c) { c.classList.remove('on'); });
-          b.classList.add('on'); draw();
+    var curCat = '', curSrc = '';
+    var hasSrc = o.sources && o.sources.length > 1;
+    var hasCat = o.cats && o.cats.length;
+    if (hasSrc || hasCat) {
+      /* صف واحد: المصادر، وبعده التصنيف كملحق في آخره — التصنيف بيغطي شريحة صغيرة
+         من المحتوى، فمكانه مش فوق. صف النوع لازم يفضل ملاصق للقايمة (ملف العلامات). */
+      var f1 = el('div', 'chips wrap frow');
+      var srcChips = [];
+      if (hasSrc) {
+        var mkS = function (label, val) {
+          var b = el('button', 'chip' + (val === '' ? ' on' : ''), label); b.type = 'button';
+          b.onclick = function () { curSrc = val; srcChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); draw(); };
+          srcChips.push(b); f1.appendChild(b);
         };
-        catRow.appendChild(b);
-      };
-      mk('الكل', '');
-      o.cats.forEach(function (c) { mk(c, c); });
-      box.appendChild(catRow);
+        mkS('كل المصادر', '');
+        o.sources.forEach(function (x) { mkS(x, x); });
+      }
+      if (hasCat) {
+        var catN = items.filter(function (i) { return i.k; }).length;
+        f1.appendChild(el('span', 'fsep', 'التصنيف — ' + ar(catN) + ' من ' + ar(items.length)));
+        var catChips = [];
+        var mk = function (label, val) {
+          var b = el('button', 'chip' + (val === '' ? ' on' : ''), label); b.type = 'button';
+          b.onclick = function () { curCat = val; catChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); draw(); };
+          catChips.push(b); f1.appendChild(b);
+        };
+        mk('الكل', '');
+        o.cats.forEach(function (x) { mk(x, x); });
+      }
+      box.appendChild(f1);
     }
     var curCt = '';
     var ctNames = {article:'مقال', entry:'مدخل قاموس', scale:'مقياس', comparison:'مقارنة', news:'خبر', experiment:'تجربة', theory:'نظرية', theorist:'منظّر', statistic:'إحصاء', unknown:'غير مصنّف'};
@@ -340,7 +459,7 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
     if (ctKeys.length > 1) {
       var ctN = items.filter(function (i) { return i.ct; }).length;
       box.appendChild(el('div', 'flabel', 'النوع — ' + ar(ctKeys.length) + ' أنواع، و' + ar(ctN) + ' من ' + ar(items.length) + ' مادة مصنّفة'));
-      var ctRow = el('div', 'chips wrap');
+      var ctRow = el('div', 'chips wrap frow');
       var mkT = function (label, val) {
         var b = el('button', 'chip' + (val === '' ? ' on' : ''), label); b.type = 'button';
         b.onclick = function () {
@@ -351,7 +470,8 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
         ctRow.appendChild(b);
       };
       mkT('كل الأنواع', '');
-      ctKeys.forEach(function (k) { mkT((ctNames[k] || 'غير مصنّف') + ' · ' + ar(ctCount[k]), k); });
+      var partial = o.more ? '…' : '';
+      ctKeys.forEach(function (k) { mkT((ctNames[k] || 'غير مصنّف') + ' · ' + ar(ctCount[k]) + partial, k); });
       box.appendChild(ctRow);
     }
     box.appendChild(list);
@@ -900,24 +1020,50 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
     var have = (o.items || []).length;
     var note = el('div', 'loadnote', 'بيتم تحميل باقي المكتبة… (' + ar(have) + ' من ' + ar(info.total) + ')');
     card.insertBefore(note, inner);
-    var asked = '';
-    fetch(info.src, { cache: 'force-cache' })
-      .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
-      .then(function (rows) {
-        if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
-        o.items = (o.items || []).concat(rows);
-        o.more = null;
-        inner.innerHTML = '';
-        WIDGETS[b.name](inner, o);
-        if (note.parentNode) note.parentNode.removeChild(note);
-        var inp = inner.querySelector('input[type=search]');
-        if (inp && asked) { inp.value = asked; inp.dispatchEvent(new Event('input', { bubbles: true })); }
-      })
-      .catch(function (e) {
-        note.textContent = 'مش قادر أحمّل باقي المكتبة دلوقتي (' + (e && e.message ? e.message : 'خطأ') +
-          ') — البحث شغال على ' + ar(have) + ' مادة بس، والباقي ' + ar(info.total - have) + ' محتاج نت.';
-      });
-    inner.addEventListener('input', function (ev) { if (ev.target && ev.target.type === 'search') asked = ev.target.value; });
+    var asked = '', started = false, done = false;
+    function start() {
+      if (started || done) return;
+      started = true;
+      fetch(info.src)
+        .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+        .then(function (rows) {
+          if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
+          done = true;
+          o.items = (o.items || []).concat(rows);
+          o.more = null;
+          inner.innerHTML = '';
+          WIDGETS[b.name](inner, o);
+          if (note.parentNode) note.parentNode.removeChild(note);
+          var inp = inner.querySelector('input[type=search]');
+          if (inp && asked) { inp.value = asked; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+        })
+        .catch(function (e) {
+          started = false;
+          note.textContent = 'مش قادر أحمّل باقي المكتبة — البحث شغال على ' + ar(have) +
+            ' مادة بس، والـ' + ar(info.total - have) + ' محتاج نت.';
+          var again = el('button', 'chip retry', 'جرّب تاني');
+          again.type = 'button';
+          again.onclick = function () {
+            if (again.parentNode) again.parentNode.removeChild(again);
+            note.textContent = 'بيتم تحميل باقي المكتبة… (' + ar(have) + ' من ' + ar(info.total) + ')';
+            start();
+          };
+          again.style.marginTop = '8px';
+          note.appendChild(el('br'));
+          note.appendChild(again);
+        });
+    }
+    /* التحميل مش بيبدأ مع الرسم: بيستنى الصفحة تبقى جاهزة + ٣ ثواني،
+       أو أول تفاعل من المستخدم (بحث أو فلتر) — أيهم أسبق. */
+    function later() { setTimeout(start, 3000); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later);
+    else later();
+    inner.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.type === 'search') { asked = ev.target.value; start(); }
+    }, true);
+    inner.addEventListener('click', function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest('.chip')) start();
+    }, true);
   }
 
   /* ---------- page ---------- */
@@ -962,6 +1108,38 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
   if (foot) foot.textContent = DATA.foot || 'ملف واحد · بيفتح أوفلاين';
 
   
+})();
+</script>
+<script>/* 12-guard-rev.js — حارس سطر المراجعة.
+   المشكلة: حقل r في ٢٣٥٥ من ٢٤٥٢ صف مقياس فيه كود CSS خام، والكارت بيرسمه في .rev
+   فيشوفه الزائر. الحارس بيمسح العنصر لو محتواه شكله كود، وبيسيب النص الحقيقي زي ما هو.
+   محتاج JS لأن CSS مالهاش طريقة تختبر محتوى النص. بيشتغل على أول رسم وعلى كل
+   إعادة رسم (الفلترة بتبني الكروت من جديد) عن طريق MutationObserver. */
+(function () {
+  var CSSY = /^\s*\{[\s\S]*\}\s*$|\{[^{}]*:[^{}]*;[^{}]*\}/;
+  function sweep(root) {
+    var list = (root || document).querySelectorAll('.rev');
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i], t = el.textContent || '';
+      if (t.indexOf('{') > -1 && CSSY.test(t)) { el.textContent = ''; }
+    }
+  }
+  function boot() {
+    sweep(document);
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var added = ms[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          if (added[j].nodeType === 1) {
+            if (added[j].classList && added[j].classList.contains('rev')) sweep(added[j].parentNode);
+            else sweep(added[j]);
+          }
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
 </script>
 </body>
