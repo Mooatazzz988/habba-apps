@@ -162,6 +162,9 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .beat.tick{transform:scale(1.03)}
 .beat.hit{transform:scale(.96)}
 .beat.live{background:var(--m-accent)}
+.pulse{width:22px;height:22px;border-radius:50%;background:var(--m-text-subtle);opacity:.35;margin:0 auto 10px;transition:transform .09s ease,opacity .09s ease}
+.pulse.tick{transform:scale(1.7);opacity:1;background:var(--m-accent)}
+.outhead{margin:0;font-size:17px;font-weight:800;line-height:1.7}
 .chips.wrap{display:flex;flex-wrap:wrap;gap:8px}
 .chip.on{background:var(--m-brand-text);color:var(--m-on-brand);border-color:var(--m-brand-text)}
 .opts{display:grid;gap:8px}
@@ -1402,15 +1405,15 @@ section.card{scroll-margin-top:58px}
     return b;
   }
   /* نهاية التمرين: صندوق السؤال بيتشال (كان بيفضل فاضي)، والنتيجة والزرار بيقفوا مكانه */
-  function finish(box, stage, out, CH, o, right, total, extra) {
+  function finish(box, stage, out, CH, o, right, total, extra, head) {
     if (stage) stage.style.display = 'none';
     var bar = box.querySelector('.bar');
     if (bar) bar.style.display = 'none';
-    score(out, right, total, extra);
+    score(out, right, total, extra, head);
     if (CH) CH.celebrate(o.donefile);
     box.appendChild(againBtn(box));
   }
-  function score(out, right, total, extra) {
+  function score(out, right, total, extra, head) {
     var pct = total ? Math.round((right / total) * 100) : 0;
     try {
       var k = out.dataset.k;
@@ -1428,7 +1431,7 @@ section.card{scroll-margin-top:58px}
         }
       }
     } catch (e) {}
-    out.innerHTML = '<div class="stat-line"><b>' + ar(right) + ' من ' + ar(total) + '</b></div>' +
+    out.innerHTML = (head ? '<p class="outhead">' + esc(head) + '</p>' : '<div class="stat-line"><b>' + ar(right) + ' من ' + ar(total) + '</b></div>') +
       (extra ? '<p class="outp">' + esc(extra) + '</p>' : '');
     store('bedaya_last_' + (out.dataset.k || 'g'), right + '/' + total);
   }
@@ -1514,7 +1517,9 @@ section.card{scroll-margin-top:58px}
   }
 
   /* محاكي الإيقاع: نبضة بتسمعها/بتشوفها، والطفل بيدوس معاها.
-     المهمة: دوسة قريبة من النبضة (±٦٠ مللي ثانية). النتيجة: كام دوسة جوه الوقت. */
+     المهمة: دوسة قريبة من النبضة (±١٥٠ مللي ثانية — دقة طفل، مش دقة موسيقي).
+     النتيجة: جملة تشجيع فيها الرقم، مش «٠ من ١٦» في وش الطفل. */
+  var RHYTHM_TOL = 150;
   function wRhythm(box, o) {
     var bpm = o.bpm || 80, beats = o.beats || 16, per = 60000 / bpm;
     var bar = el('div', 'bar'), stage = el('div', 'stage2 note'), dot = el('div', 'pulse'), pad = el('button', 'beat', 'دوس مع النغمة'), out = el('div', 'out');
@@ -1540,10 +1545,16 @@ section.card{scroll-margin-top:58px}
     }
     function stop() {
       on = false; clearInterval(timer); pad.classList.remove('live'); dot.classList.remove('tick');
-      var tight = offsets.filter(function (v) { return Math.abs(v) <= 60; }).length;
-      finish(box, stage, out, CH, o, tight, beats, offsets.length ? ar(tight) + ' من ' + ar(offsets.length) + ' دوسة جوه ±٦٠ مللي ثانية' : 'مفيش دوسات');
+      var tight = offsets.filter(function (v) { return Math.abs(v) <= RHYTHM_TOL; }).length;
+      var head;
+      if (tight >= Math.round(beats * 0.75)) head = 'إنت ماشي مع النبضة في ' + ar(tight) + ' من ' + ar(beats) + ' — تمام كده';
+      else if (tight >= 1) head = 'قربت من النبضة في ' + ar(tight) + ' من ' + ar(beats) + ' — جرّب تاني وهتلاقيها';
+      else head = 'النبضة محتاجة منك دوسة مع الصوت — جرّب تاني وهتلاقيها';
+      finish(box, stage, out, CH, o, tight, beats, null, head);
       ended = true;
       dot.style.display = 'none';
+      /* منطقة التفاعل بتختفي في الحالة النهائية — نفس قاعدة صندوق السؤال */
+      pad.remove();
     }
     pad.onclick = function () {
       if (!on) return;
