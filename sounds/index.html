@@ -1095,7 +1095,18 @@ section.card{scroll-margin-top:58px}
     /* ملف -done حالة مستقلة من التصميم: بيتحط جوه حاوية لوحدها،
        والصفحة مش بتحط عليه أي كلاس حالة. لو حطّينا عليه st-done كنا بنغيّر ملف التصميم
        بدل ما نعرضه — والكلاس الغلط بيظهر على حيوان مش متعمول له. */
-    function celebrate(file) {
+    /* تنظيف حالة الاحتفال — مكان واحد، بيتنادى من التلات مواضع:
+       توزيع مستوى جديد (deal) · «جولة جديدة» (unlock/restore) · بداية تمرين جديد (reset).
+       بيشيل .simdone والنص اللي بيقول «خلصت»، وبيرجّع الحالة لـ«مستنية اختيارك». */
+    function clearDone() {
+      clearTimeout(timer);
+      locked = false; svg = null; base = 'owl'; state = 'waiting';
+      cbox.innerHTML = '';
+      cap.textContent = SIMCAP.waiting || '';
+    }
+    /* capText: النص اللي بيتقال مع الاحتفال. افتراضي «خلصت! برافو عليك» لنهاية التمرين،
+       وبيتبدّل لما الاحتفال يكون على مستوى ولسه فيه مستوى بعده — عشان النص مايكذبش. */
+    function celebrate(file, capText) {
       clearTimeout(timer);
       if (!file) { set('correct'); return; }
       locked = true;
@@ -1106,15 +1117,28 @@ section.card{scroll-margin-top:58px}
         cbox.appendChild(doneBox);
         svg = null;               /* apply() مبقاش ليه هدف — ملف الاحتفال بريء من كلاسات الحالة */
         base = 'owl';
-        cap.textContent = SIMCAP.done || '';
-        set('done');              /* الصوت بس */
+        set('done');              /* الصوت والحالة */
+        cap.textContent = capText || SIMCAP.done || '';
       }).catch(function () { locked = false; set('correct'); });
     }
-    function unlock() { locked = false; }
+    function unlock() { clearDone(); }
+    function reset() { clearDone(); }
+    /* رجوع من ملف الاحتفال للشخصية الحيّة: بيتنادى لما التمرين يوزّع جولة جديدة،
+       عشان رسمة الاحتفال و«خلصت!» مايفضلوش ظاهرين في مستوى جديد. */
+    function restore() {
+      clearDone();
+      if (o.charsvg) { cbox.innerHTML = o.charsvg; attach(); return; }
+      if (!o.charfile) return;
+      fetch(o.charfile).then(function (r) { return r.text(); }).then(function (t) {
+        cbox.innerHTML = t; attach();
+      }).catch(function () {});
+    }
     return {
       el: wrapC,
       celebrate: celebrate,
       unlock: unlock,
+      reset: reset,
+      restore: restore,
       set: set,
       state: function () { return state; },
       ready: function () { ready = true; },
@@ -1214,6 +1238,7 @@ section.card{scroll-margin-top:58px}
     function deal() {
       var set = sets[level % sets.length];
       var cards = set.concat(set).map(function (s) { return { s: s, k: Math.random() }; }).sort(function (a, b) { return a.k - b.k; });
+      if (CH) CH.restore();   /* نشيل رسمة الاحتفال قبل توزيع مستوى جديد */
       first = null; lock = false; moves = 0; found = 0; grid.innerHTML = '';
       cards.forEach(function (c) {
         var b = el('button', 'tile'); b.type = 'button'; b.textContent = BACK; b.setAttribute('aria-label', 'كارت مقفول');
@@ -1227,16 +1252,19 @@ section.card{scroll-margin-top:58px}
             first.b.classList.add('done'); b.classList.add('done'); found++;
             first = null; say(found === set.length ? 'خلصت المستوى في ' + moves + ' محاولة' : '');
             if (CH) { CH.set('correct'); CH.later(function () { CH.set('waiting'); }, 1200); }
-            /* الاحتفال في آخر التمرين بس. قبل كده كان بيحصل بين المستويات، وملف
-               الاحتفال بيفضل في الصندوق (svg = null) فالمستوى الجديد يبدأ ورسمة
-               الاحتفال و«خلصت!» لسه ظاهرين — الطفل يشوف «خلصت» وهو في أول مستوى. */
+            /* الاحتفال عند اكتمال أي مستوى — ومنطق الفوز زي ما هو.
+               اللي بيتغيّر: التوزيع الجاي بيشيل رسمة الاحتفال قبل ما البلاطات تنزل،
+               فمافيش «خلصت!» في وش طفل بدأ مستوى جديد. */
             if (found === set.length) {
+              /* احتفال عند نهاية كل مستوى — النص بيقول الحقيقة:
+                 آخر مستوى «خلصت! برافو عليك»، ومستوى لسه فيه بعده «برافو عليك! خلصت المستوى». */
+              if (CH) CH.celebrate(o.donefile, level + 1 < sets.length ? 'برافو عليك! خلصت المستوى' : '');
+
               if (level + 1 < sets.length) {
                 level++;
-                setTimeout(function () { deal(); say('المستوى ' + ar(level + 1)); }, 1600);
+                setTimeout(function () { deal(); say('المستوى ' + ar(level + 1)); }, 2400);
               } else {
                 say('خلصت التمرين في ' + ar(moves) + ' محاولة');
-                if (CH) CH.celebrate(o.donefile);
               }
             }
           } else {
