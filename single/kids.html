@@ -1515,7 +1515,8 @@ section.card{scroll-margin-top:58px}
   /* محاكي الإيقاع: نبضة بتسمعها/بتشوفها، والطفل بيدوس معاها.
      المهمة: دوسة قريبة من النبضة (±١٥٠ مللي ثانية — دقة طفل، مش دقة موسيقي).
      النتيجة: جملة تشجيع فيها الرقم، مش «٠ من ١٦» في وش الطفل. */
-  var RHYTHM_TOL = 150;
+  var RHYTHM_TOL = 150;      /* التسامح حوالين النبضة */
+  var RHYTHM_SPREAD = 80;    /* أقصى فرق مسموح بين دوسة ودوسة (بعد شيل دوسة من كل طرف) */
   function wRhythm(box, o) {
     var bpm = o.bpm || 80, beats = o.beats || 16, per = 60000 / bpm;
     var bar = el('div', 'bar'), stage = el('div', 'stage2 note'), dot = el('div', 'pulse'), pad = el('button', 'beat', 'دوس مع النغمة'), out = el('div', 'out');
@@ -1541,12 +1542,26 @@ section.card{scroll-margin-top:58px}
     }
     function stop() {
       on = false; clearInterval(timer); pad.classList.remove('live'); dot.classList.remove('tick');
-      var tight = offsets.filter(function (v) { return Math.abs(v) <= RHYTHM_TOL; }).length;
+      /* الإيقاع مهارته الثبات مش الإزاحة: الطفل اللي متأخر بثبات ماسك النبضة،
+         والطفل اللي بيجيلها مرة قبل ومرة بعد مش ماسكها حتى لو قرب. */
+      var sorted = offsets.slice().sort(function (a, b) { return a - b; });
+      var n = sorted.length;
+      var mid = n >= 4 ? sorted.slice(1, n - 1) : sorted;
+      var spread = mid.length ? Math.round(mid[mid.length - 1] - mid[0]) : 999;
+      var mean = n ? Math.round(sorted.reduce(function (a, b) { return a + b; }, 0) / n) : 0;
+      var near = offsets.filter(function (v) { return Math.abs(v) <= RHYTHM_TOL; }).length;
+      var held = n >= 8 && spread <= RHYTHM_SPREAD;
       var head;
-      if (tight >= Math.round(beats * 0.75)) head = 'إنت ماشي مع النبضة في ' + ar(tight) + ' من ' + ar(beats) + ' — تمام كده';
-      else if (tight >= 1) head = 'قربت من النبضة في ' + ar(tight) + ' من ' + ar(beats) + ' — جرّب تاني وهتلاقيها';
+      if (held && mean > 60) head = 'إنت ماسك النبضة، بس دايمًا بتيجي بعدها شوية — جرّب تسبقها';
+      else if (held && mean < -60) head = 'إنت ماسك النبضة، بس دايمًا بتيجي قبلها شوية — استنى النبضة';
+      else if (held) head = 'إنت ماسك النبضة — تمام كده';
+      else if (near >= 1) head = 'قربت من النبضة في ' + ar(near) + ' من ' + ar(beats) + ' — جرّب تمسكها في نفس الوقت كل مرة';
       else head = 'النبضة محتاجة منك دوسة مع الصوت — جرّب تاني وهتلاقيها';
-      finish(box, stage, out, CH, o, tight, beats, null, head);
+      out.dataset.verdict = held ? 'held' : 'loose';
+      out.dataset.spread = String(spread);
+      out.dataset.mean = String(mean);
+      out.dataset.near = String(near);
+      finish(box, stage, out, CH, o, held ? beats : near, beats, null, head);
       ended = true;
       dot.style.display = 'none';
       /* منطقة التفاعل بتختفي في الحالة النهائية — نفس قاعدة صندوق السؤال */
