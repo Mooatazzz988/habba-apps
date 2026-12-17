@@ -356,6 +356,11 @@ a.btn,.row .yt,.app{min-height:44px}
 .row > .tag.cat{order:2}
 .row > .rev{order:5;flex:1 1 60%;min-width:0;font-size:10.5px;color:var(--m-text-muted);
   white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.divider{margin:34px 0 6px;padding:0 6px}
+.divider h2{font-size:17px;font-weight:800;color:var(--m-text);margin:0 0 4px;line-height:1.4}
+.divider p{font-size:13px;color:var(--m-text-muted);margin:0;line-height:1.6}
+section.card{scroll-margin-top:58px}
+.backpick{position:fixed;inset-inline:0;top:0;z-index:40;width:100%;min-height:46px;padding:0 16px;border:0;border-bottom:1px solid var(--m-line-strong);background:var(--m-page);color:var(--m-text);font:inherit;font-size:14px;font-weight:700;text-align:center;cursor:pointer}
 .row > .rowfoot{order:6;flex:0 0 auto}
 .row > .rowfoot .yt{font-size:11.5px;font-weight:700;
   padding:6px 13px;border-radius:999px;border:1px solid var(--m-line-strong);
@@ -1396,8 +1401,13 @@ a.btn,.row .yt,.app{min-height:44px}
       var b = el('button', 'chip', it.label); b.type = 'button';
       b.onclick = function () {
         var t = document.querySelector('[data-title="' + it.target.replace(/"/g, '\\"') + '"]');
+        var firstEl = null;
         if (!t) return;
-        t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var y = t.getBoundingClientRect().top + window.scrollY - 58;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+        setTimeout(function () {
+          if (Math.abs(window.scrollY - y) > 40) window.scrollTo({ top: y, behavior: 'auto' });
+        }, 800);
         t.classList.add('hit');
         setTimeout(function () { t.classList.remove('hit'); }, 1400);
         var first = t.querySelector('.opt, .chip');
@@ -1412,6 +1422,20 @@ a.btn,.row .yt,.app{min-height:44px}
 
   /* ---------- page ---------- */
   var app = document.getElementById('app');
+  /* زر الرجوع للاختيار — يظهر بس لما الصف يغيب عن الشاشة */
+  function mountBackToPicker() {
+    var pk = document.querySelector('[data-title="ابدأ من اللي يشبه حالتك"]');
+    if (!pk || !window.IntersectionObserver) return;
+    var btn = el('button', 'backpick', '↑ ارجع للاختيار');
+    btn.type = 'button';
+    btn.style.display = 'none';
+    btn.onclick = function () { pk.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    document.body.appendChild(btn);
+    new IntersectionObserver(function (es) {
+      btn.style.display = es[0].isIntersecting ? 'none' : 'block';
+    }, { threshold: 0.15 }).observe(pk);
+  }
+
   DATA.blocks.forEach(function (b) {
     if (b.type === 'hero') {
       var c = el('section', 'card');
@@ -1419,6 +1443,11 @@ a.btn,.row .yt,.app{min-height:44px}
       c.appendChild(el('h1', null, b.title));
       if (b.body) c.appendChild(el('p', null, b.body));
       app.appendChild(c);
+    } else if (b.type === 'divider') {
+      var dv = el('section', 'divider');
+      dv.appendChild(el('h2', null, b.title));
+      if (b.note) dv.appendChild(el('p', null, b.note));
+      app.appendChild(dv);
     } else if (b.type === 'tool') {
       var s = el('section', 'card');
       if (b.title) { s.appendChild(el('div', 'eyebrow', b.title)); s.setAttribute('data-title', b.title); }
@@ -1451,6 +1480,7 @@ a.btn,.row .yt,.app{min-height:44px}
   if (foot) foot.textContent = DATA.foot || 'ملف واحد · بيفتح أوفلاين';
 
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  mountBackToPicker();
 })();
 </script>
 <script>/* 12-guard-rev.js — حارس سطر المراجعة.
