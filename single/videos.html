@@ -171,8 +171,9 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .dot.held{transform:scale(1.12)}
 .pics{display:flex;flex-direction:column;gap:4px;font-size:20px;line-height:1.4;margin-bottom:10px;word-break:normal}
 .gridn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
-.cell{aspect-ratio:1;border-radius:10px;background:var(--m-page);color:var(--m-text-disabled);font-size:18px;padding:0}
-.cell.diff{color:var(--m-brand-text);background:var(--m-surface);border:2px solid var(--c)}
+.cell{aspect-ratio:1;border-radius:10px;background:var(--m-page);color:var(--m-text-disabled);font-size:18px;padding:0;border:2px solid transparent;display:flex;align-items:center;justify-content:center}
+.cell.ok{border-color:var(--m-success-line);background:var(--m-success-bg)}
+.cell.bad{border-color:var(--m-danger-line);background:var(--m-danger-bg)}
 .stat-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}
 .stat-line b{font-weight:800}
 .stat-line span{font-size:12px;color:var(--m-text-muted)}
@@ -461,6 +462,7 @@ section.card{scroll-margin-top:58px}
 /* ---------- شخصيات المحاكيات: الشكل بيتغيّر مع العقدة، مش الحركة بس ---------- */
 .simcharwrap{display:flex;flex-direction:column;align-items:center;gap:2px;margin:2px 0 8px}
 .pico{width:20px;height:20px;display:inline-block;vertical-align:middle;margin:0 1px}
+.pico-lg{width:38px;height:38px;margin:0}
 .pics > div{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
 .simchar{width:96px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .simchar .owl{width:96px;margin:0}
@@ -1593,12 +1595,15 @@ section.card{scroll-margin-top:58px}
     dot: '<circle cx="12" cy="12" r="7.6" fill="#5b7181"/>'
   };
   var GMAP = { '🍎': 'apple', '⭐': 'star', '⚽': 'ball', '🔺': 'triangle', '🟩': 'square', '❤️': 'heart', '🌙': 'moon' };
-  function pico(glyph, n) {
+  function pico(glyph, n, cls) {
     var kind = GMAP[glyph] || (PICO[glyph] ? glyph : 'dot');
     var body = PICO[kind], out = '';
-    for (var i = 0; i < n; i++) out += '<svg class="pico" viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>';
+    var c = 'pico' + (cls ? ' ' + cls : '');
+    for (var i = 0; i < n; i++) out += '<svg class="' + c + '" viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>';
     return out;
   }
+  /* اسم الشكل بالعربي — للقارئ الصوتي، مش علامة على الإجابة */
+  var SHAPE_AR = { apple: 'تفاحة', star: 'نجمة', ball: 'كورة', triangle: 'مثلث', square: 'مربع', heart: 'قلب', moon: 'قمر', dot: 'دايرة' };
 
   function wMath(box, o) {
     var rounds = o.rounds || 6, max = o.max || 5, glyph = o.glyph || '🍎';
@@ -1653,41 +1658,73 @@ section.card{scroll-margin-top:58px}
   }
 
   function wOdd(box, o) {
-    var rounds = o.rounds || 8, n = o.size || 16, glyphs = o.glyphs || ['●', '◆', '▲', '■'];
+    var rounds = o.rounds || 8, n = o.size || 16;
+    var shapes = o.shapes || ['star', 'ball', 'triangle', 'square', 'heart', 'moon'];
+    var pairs = o.pairs || null;
     var bar = el('div', 'bar'), grid = el('div', 'gridn'), out = el('div', 'out');
     out.dataset.k = 'odd';
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
     box.appendChild(bar); box.appendChild(grid); box.appendChild(out);
-    var i = 0, right = 0, t0 = 0, times = [], target = -1;
+    var i = 0, right = 0, wrong = 0, t0 = 0, times = [], lock = false, target = -1;
     function deal() {
+      lock = false;
       if (i >= rounds) {
         var avg = times.length ? Math.round(times.reduce(function (a, b) { return a + b; }, 0) / times.length) : 0;
         bar.textContent = 'خلصت';
         grid.innerHTML = '';
-        score(out, right, rounds, avg ? 'متوسط ' + avg + ' مللي ثانية للّقطة' : null);
+        score(out, right, rounds, (avg ? 'متوسط ' + avg + ' مللي ثانية للّقطة' : '') + (wrong ? ' · غلط ' + ar(wrong) + ' مرة' : ''));
+        if (CH) CH.celebrate(o.donefile);
         return;
       }
+      if (CH) CH.set('waiting');
       i++;
-      var base = glyphs[Math.floor(Math.random() * glyphs.length)];
-      var other = glyphs.filter(function (g) { return g !== base; })[Math.floor(Math.random() * (glyphs.length - 1))];
+      var base, other;
+      if (pairs && pairs.length) {
+        /* أزواج مختارة: الفرق بينهم واضح من أول نظرة — مش أي شكلين عشوائيين */
+        var pr = pairs[(i - 1) % pairs.length];
+        base = pr[0]; other = pr[1];
+      } else {
+        var a = Math.floor(Math.random() * shapes.length), b = Math.floor(Math.random() * (shapes.length - 1));
+        if (b >= a) b++;
+        base = shapes[a]; other = shapes[b];
+      }
       target = Math.floor(Math.random() * n);
       bar.textContent = 'الجولة ' + ar(i) + ' من ' + ar(rounds);
       grid.innerHTML = '';
       for (var k = 0; k < n; k++) {
-        var b = el('button', 'cell' + (k === target ? ' diff' : ''), k === target ? other : base);
-        b.type = 'button'; b.disabled = true;
-        grid.appendChild(b);
+        var cell = el('button', 'cell'); cell.type = 'button';
+        var kind = k === target ? other : base;
+        cell.innerHTML = pico(kind, 1, 'pico-lg');
+        cell.setAttribute('aria-label', SHAPE_AR[kind] || 'شكل');
+        cell.onclick = pick(k, cell);
+        grid.appendChild(cell);
       }
-      grid.querySelector('.diff').disabled = false;
-      grid.querySelector('.diff').onclick = function () {
-        times.push(Math.round(performance.now() - t0));
-        right++;
-        deal();
-      };
       t0 = performance.now();
     }
+    function pick(k, cell) {
+      return function () {
+        if (lock) return;
+        if (CH) CH.set('listening');
+        if (k === target) {
+          lock = true;
+          times.push(Math.round(performance.now() - t0));
+          right++;
+          cell.classList.add('ok');
+          if (CH) CH.set('correct');
+          out.textContent = 'صح — ده المختلف';
+          setTimeout(deal, 700);
+        } else {
+          wrong++;
+          cell.classList.add('bad'); cell.disabled = true;
+          if (CH) { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
+          out.textContent = 'لأ — دوّر على الشكل اللي مش زي الباقي';
+        }
+      };
+    }
     deal();
+    if (CH) CH.ready();
   }
-
 
   /* ---------- مستويات: نفس اللعبة بثلاث صعوبات ---------- */
   var LEVEL_PATCH = {
@@ -1696,7 +1733,7 @@ section.card{scroll-margin-top:58px}
     rhythm:  function (o, L) { var c = Object.assign({}, o); c.bpm = [80, 100, 120][L]; return c; },
     focus:   function (o, L) { var c = Object.assign({}, o); c.seconds = [20, 25, 30][L]; return c; },
     math:    function (o, L) { var c = Object.assign({}, o); c.max = [5, 8, 10][L]; c.rounds = [6, 8, 10][L]; return c; },
-    odd:     function (o, L) { var c = Object.assign({}, o); c.size = [16, 20, 25][L]; return c; },
+    odd:     function (o, L) { var c = Object.assign({}, o); c.size = [16, 20, 24][L]; return c; },
     recall:  function (o, L) { var c = Object.assign({}, o); c.count = [5, 6, 7][L]; c.seconds = [8, 7, 6][L]; return c; },
     memory:  function (o, L) { var c = Object.assign({}, o); c.sets = [o.sets[0], o.sets[1] || o.sets[0], ['ا','س','ع','ك','م','د','ه','ر']]; return c; },
     seq:     function (o, L) { return o; },
