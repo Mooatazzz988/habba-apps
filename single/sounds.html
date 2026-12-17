@@ -983,25 +983,48 @@ section.card{scroll-margin-top:58px}
     function setSt(s) {
       var prev = chState;
       chState = s;
+      if (chReady && s !== prev) playSnd(s);
       if (!chSvg) return;
       chSvg.setAttribute('class', chBase + ' st-' + s);
       chCap.textContent = SIMCAP[s] || '';
-      if (chReady && s !== prev) playSnd(s);
     }
     function restSt() {
       var nd0 = nodes[cur] || {};
       if (nd0.end) setSt(nd0.outcome === 'good' ? 'correct' : (nd0.outcome === 'mixed' ? 'trying' : 'wrong'));
       else setSt('waiting');
     }
-    if (o.charsvg) {
+    if (o.charfile || o.charsvg) {
       var wrapC = el('div', 'simcharwrap');
       var cbox = el('div', 'simchar');
-      cbox.innerHTML = o.charsvg;
-      chSvg = cbox.querySelector('svg');
-      chBase = chSvg.getAttribute('class') || 'owl';
+      if (o.charsvg) cbox.innerHTML = o.charsvg;
       chCap = el('div', 'simcap', '');
       wrapC.appendChild(cbox); wrapC.appendChild(chCap);
       box.insertBefore(wrapC, out);
+      var attach = function () {
+        chSvg = cbox.querySelector('svg');
+        if (!chSvg) return;
+        chBase = chSvg.getAttribute('class') || 'owl';
+        setSt(chState);
+      };
+      if (o.charsvg) { attach(); }
+      /* الشخصية ملف لوحدها: بتتطلب لما الكارت يبقى قريب من الشاشة */
+      if (o.charfile && !o.charsvg) {
+        var loaded = false;
+        var load = function () {
+          if (loaded) return; loaded = true;
+          try {
+            fetch(o.charfile).then(function (r) { return r.text(); }).then(function (t) {
+              cbox.innerHTML = t; attach();
+            }).catch(function () {});
+          } catch (e) {}
+        };
+        if (window.IntersectionObserver) {
+          var io = new IntersectionObserver(function (es) {
+            for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { load(); io.disconnect(); break; }
+          }, { rootMargin: '300px' });
+          io.observe(cbox);
+        } else { load(); }
+      }
       setSt('waiting');
       var lookAt = function (cx, cy) {
         var r = chSvg.getBoundingClientRect();
