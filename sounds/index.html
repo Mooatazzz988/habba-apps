@@ -1550,10 +1550,17 @@ section.card{scroll-margin-top:58px}
     var rounds = o.rounds || 6, max = o.max || 5, glyph = o.glyph || '🍎';
     var bar = el('div', 'bar'), stage = el('div', 'stage2'), pics = el('div', 'pics'), row = el('div', 'opts'), out = el('div', 'out');
     out.dataset.k = 'math';
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
     box.appendChild(bar); box.appendChild(stage); box.appendChild(pics); box.appendChild(row); box.appendChild(out);
     var i = 0, right = 0, answer = 0;
     function deal() {
-      if (i >= rounds) { stage.textContent = 'خلصت'; pics.innerHTML = ''; row.innerHTML = ''; score(out, right, rounds, null); return; }
+      if (i >= rounds) {
+        stage.textContent = 'خلصت'; pics.innerHTML = ''; row.innerHTML = '';
+        score(out, right, rounds, null);
+        if (CH) CH.set('correct');
+        return;
+      }
       i++;
       var a = 1 + Math.floor(Math.random() * max), b = 1 + Math.floor(Math.random() * max);
       var plus = Math.random() > 0.35 || a <= b;
@@ -1573,6 +1580,11 @@ section.card{scroll-margin-top:58px}
         var btn = el('button', 'opt num', String(c)); btn.type = 'button';
         btn.onclick = function () {
           [].forEach.call(row.children, function (x) { x.disabled = true; });
+          if (CH) {
+            CH.set('listening');
+            if (c === answer) { CH.set('correct'); }
+            else { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
+          }
           if (c === answer) { right++; btn.classList.add('ok'); }
           else { btn.classList.add('bad'); [].forEach.call(row.children, function (x) { if (x.textContent === String(answer)) x.classList.add('ok'); }); }
           out.textContent = c === answer ? 'صح' : 'الإجابة ' + answer;
@@ -1580,8 +1592,10 @@ section.card{scroll-margin-top:58px}
         };
         row.appendChild(btn);
       });
+      if (CH) CH.set('waiting');
     }
     deal();
+    if (CH) CH.ready();
   }
 
   function wOdd(box, o) {
