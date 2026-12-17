@@ -151,6 +151,7 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .stage.show{background:var(--tint)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
 .bar{font-size:12px;color:var(--m-text-muted);margin-bottom:8px}
+.stage2.note{font-size:15px;font-weight:700;line-height:1.8;padding:12px 10px;min-height:44px}
 .stage2{font-size:26px;font-weight:800;line-height:1.6;text-align:center;padding:18px 10px;border-radius:16px;background:var(--tint);margin-bottom:10px;min-height:74px;display:flex;align-items:center;justify-content:center}
 .baskets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .basket{background:var(--m-page);color:var(--m-text);border:2px solid transparent;min-height:52px;font-size:13px}
@@ -1480,7 +1481,7 @@ section.card{scroll-margin-top:58px}
 
   function wSeq(box, o) {
     var stories = o.stories || [], rounds = o.rounds || stories.length;
-    var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'chips wrap'), out = el('div', 'out');
+    var bar = el('div', 'bar'), stage = el('div', 'stage2 note'), row = el('div', 'chips wrap'), out = el('div', 'out');
     out.dataset.k = 'seq';
     var CH = simChar(o);
     if (CH) box.insertBefore(CH.el, box.firstChild);
