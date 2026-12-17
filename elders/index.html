@@ -581,7 +581,7 @@ section.card{scroll-margin-top:58px}
   <div class="foot" id="foot"></div>
   <a class="offline" href="../single/elders.html">نسخة بدون نت · ملف واحد</a>
 </div>
-<script>window.__DATA__={"blocks":[{"type":"hero","eyebrow":"تمرين الذاكرة","title":"شوف الكلمات وافتكرها","body":"الكلمات بتظهر ثواني وتختفي، وانت تكتب اللي فاكره. التمرين بيتكرر بكلمات مختلفة كل جولة."},{"type":"tool","name":"recall","opts":{"seconds":8,"count":5,"words":["شاي","باب","نور","مفتاح","ساعة","كرسي","شباك","قلم","ملح","طبق","منديل","مظلة","تفاح","جريدة","سلم","فانوس","بطانية","سكين","طبق","حبل"]}}],"foot":"٢٠ كلمة · ملف واحد · بيفتح أوفلاين"};</script>
+<script>window.__DATA__={"blocks":[{"type":"hero","eyebrow":"تمرين الذاكرة","title":"شوف الكلمات وافتكرها","body":"الكلمات بتظهر ثواني وتختفي، وانت تكتب اللي فاكره. التمرين بيتكرر بكلمات مختلفة كل جولة."}],"foot":"٠ كلمة · ملف واحد · بيفتح أوفلاين"};</script>
 <script>/* Shared runtime for every Bedaya app. Each app is one HTML file; this code
    renders its blocks from DATA and nothing here touches the network. */
 (function () {
@@ -1198,7 +1198,7 @@ section.card{scroll-margin-top:58px}
             if (found === set.length && level + 1 < sets.length) {
         if (CH) CH.celebrate(o.donefile);
         level++;
-        setTimeout(function () { if (CH) CH.unlock(); deal(); say('المستوى ' + (level + 1)); }, 2400);
+        setTimeout(function () { if (CH) CH.unlock(); deal(); say('المستوى ' + ar(level + 1)); }, 2400);
       }
           } else {
             lock = true; var f = first; first = null;
@@ -1212,7 +1212,7 @@ section.card{scroll-margin-top:58px}
         };
         grid.appendChild(b);
       });
-      say('المستوى ' + (level + 1) + ' · ' + set.length + ' أزواج');
+      say('المستوى ' + ar(level + 1) + ' · ' + ar(set.length) + ' أزواج');
       if (CH) CH.set('waiting');
     }
     function say(t) { msg.textContent = t; }
@@ -1285,7 +1285,7 @@ section.card{scroll-margin-top:58px}
     var games = o.games || [];
     var sel = el('select');
     (o.goals || []).forEach(function (g) { var op = el('option', null, g); op.value = g; sel.appendChild(op); });
-    var mins = el('select'); [10, 15, 20, 30].forEach(function (m) { var op = el('option', null, m + ' دقيقة'); op.value = m; mins.appendChild(op); });
+    var mins = el('select'); [10, 15, 20, 30].forEach(function (m) { var op = el('option', null, ar(m) + ' دقيقة'); op.value = m; mins.appendChild(op); });
     mins.value = '15';
     var row = el('div', 'srow'); row.appendChild(sel); row.appendChild(mins);
     var out = el('div', 'plan'); box.appendChild(row); box.appendChild(out);
@@ -1297,8 +1297,8 @@ section.card{scroll-margin-top:58px}
                                : games.filter(function (g) { return (g.who || []).indexOf(o.audience) > -1; });
       if (!fit.length) fit = games.slice();
       var each = Math.max(3, Math.round(total / Math.min(fit.length, 3)));
-      var plan = fit.slice(0, 3).map(function (g, i) { return '<div class="step"><span>' + ar(i + 1) + '</span><div><b>' + esc(g.name) + '</b><p>' + esc(g.blurb) + '</p><i>' + each + ' دقيقة · ' + esc(g.skill) + '</i></div></div>'; });
-      out.innerHTML = '<div class="sum">' + esc(goal) + ' · ' + total + ' دقيقة · ' + Math.min(fit.length, 3) + ' أنشطة</div>' + plan.join('');
+      var plan = fit.slice(0, 3).map(function (g, i) { return '<div class="step"><span>' + ar(i + 1) + '</span><div><b>' + esc(g.name) + '</b><p>' + esc(g.blurb) + '</p><i>' + ar(each) + ' دقيقة · ' + esc(g.skill) + '</i></div></div>'; });
+      out.innerHTML = '<div class="sum">' + esc(goal) + ' · ' + ar(total) + ' دقيقة · ' + ar(Math.min(fit.length, 3)) + ' أنشطة</div>' + plan.join('');
     }
     sel.onchange = build; mins.onchange = build; build();
   }
@@ -1465,7 +1465,7 @@ section.card{scroll-margin-top:58px}
     out.dataset.k = 'rhythm';
     box.appendChild(bar); box.appendChild(pad); box.appendChild(out);
     var t0 = 0, timer = null, hit = 0, offsets = [], on = false;
-    bar.textContent = 'الإيقاع ' + bpm + ' نبضة في الدقيقة · ' + beats + ' نبضة';
+    bar.textContent = 'الإيقاع ' + ar(bpm) + ' نبضة في الدقيقة · ' + ar(beats) + ' نبضة';
     function start() {
       on = true; hit = 0; offsets = []; t0 = performance.now();
       pad.classList.add('live'); pad.textContent = 'دوس مع النغمة';
@@ -1651,7 +1651,7 @@ section.card{scroll-margin-top:58px}
     dot.addEventListener('pointerdown', grab); dot.addEventListener('mousedown', grab); dot.addEventListener('touchstart', grab, { passive: false });
     window.addEventListener('pointerup', drop); window.addEventListener('mouseup', drop); window.addEventListener('touchend', drop);
     dot.addEventListener('pointercancel', drop); dot.addEventListener('touchcancel', drop);
-    var go = el('button', null, 'ابدأ ' + seconds + ' ثانية'); go.type = 'button';
+    var go = el('button', null, 'ابدأ ' + ar(seconds) + ' ثانية'); go.type = 'button';
     go.onclick = function () { go.remove(); begin(); };
     box.appendChild(go);
   }
@@ -1700,7 +1700,7 @@ section.card{scroll-margin-top:58px}
       if (!plus && a < b) { var t = a; a = b; b = t; }
       answer = plus ? a + b : a - b;
       bar.textContent = 'السؤال ' + ar(i) + ' من ' + ar(rounds);
-      stage.textContent = plus ? a + ' + ' + b + ' = ؟' : a + ' − ' + b + ' = ؟';
+      stage.textContent = plus ? ar(a) + ' + ' + ar(b) + ' = ؟' : ar(a) + ' − ' + ar(b) + ' = ؟';
       pics.innerHTML = '<div>' + pico(glyph, a) + '</div>' + (plus ? '<div>' + pico(glyph, b) + '</div>' : '');
       var choices = [answer];
       while (choices.length < 4) {
