@@ -1224,33 +1224,65 @@ section.card{scroll-margin-top:58px}
     if (CH) CH.ready();
   }
 
+  /* ذاكرة القائمة: الكلمات بتظهر ثواني، بتختفي، والطفل بيكتب اللي فاكره.
+     الشخصية بتستقبل كل كلمة: صح → أخضر، غلط → أحمر، وفي الآخر النتيجة. */
   function wRecall(box, o) {
-    var words = o.words || [];
-    var n = Math.min(o.count || 5, words.length);
-    var out = el('div', 'out'); var stage = el('div', 'stage'); var row = el('div', 'srow');
-    var input = el('input'); input.placeholder = 'اكتب اللي فاكره…';
-    var check = el('button', null, 'صحّح'); var start = el('button', 'ghost', 'ابدأ جولة');
-    row.appendChild(input); row.appendChild(check);
-    box.appendChild(stage); box.appendChild(row); box.appendChild(start); box.appendChild(out);
-    var picked = [], timer = null;
+    var words = o.words || [], n = Math.min(o.count || 5, words.length), secs = o.seconds || 8;
+    var bar = el('div', 'bar'), stage = el('div', 'stage'), row = el('div', 'srow'), out = el('div', 'out');
+    out.dataset.k = 'recall';
+    var input = el('input'); input.type = 'text'; input.placeholder = 'اكتب كلمة فاكرهـا';
+    var add = el('button', null, 'أضف'); var startBtn = el('button', 'ghost', 'ابدأ');
+    row.appendChild(input); row.appendChild(add);
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(startBtn); box.appendChild(out);
+    var picked = [], said = [], timer = null, left = 0, phase = 'idle';
     function begin() {
-      var pool = words.slice(); picked = [];
+      var pool = words.slice(); picked = []; said = [];
       while (picked.length < n && pool.length) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      phase = 'show';
+      if (CH) CH.set('waiting');
       stage.textContent = picked.join(' · '); stage.classList.add('show');
-      out.textContent = 'شوف الكلمات ' + (o.seconds || 8) + ' ثانية…';
-      input.value = ''; var left = o.seconds || 8;
+      input.value = ''; input.disabled = true; add.disabled = true;
+      left = secs;
+      bar.textContent = 'فاضل ' + ar(left) + ' ثانية';
       clearInterval(timer);
       timer = setInterval(function () {
-        left--; if (left <= 0) { clearInterval(timer); stage.textContent = '···'; stage.classList.remove('show'); out.textContent = 'اكتب اللي فاكره دلوقتي'; }
-        else out.textContent = 'فاضل ' + left + ' ثانية';
+        left--;
+        if (left <= 0) { clearInterval(timer); hide(); return; }
+        bar.textContent = 'فاضل ' + ar(left) + ' ثانية';
       }, 1000);
     }
-    check.onclick = function () {
-      var said = input.value.split(/[\s،,]+/).filter(Boolean);
-      var hit = picked.filter(function (w) { return said.indexOf(w) > -1; });
-      out.textContent = 'جبت ' + ar(hit.length) + ' من ' + ar(picked.length) + (hit.length ? ' — ' + hit.join(' · ') : '');
+    function hide() {
+      phase = 'type';
+      stage.textContent = ''; stage.classList.remove('show');
+      input.disabled = false; add.disabled = false;
+      bar.textContent = 'اكتب اللي فاكره — ' + ar(said.length) + ' من ' + ar(picked.length);
+      out.textContent = 'اكتب كلمة واضغط «أضف»';
+      input.focus();
+    }
+    function finishRound() {
+      clearInterval(timer); phase = 'done';
+      var hit = said.filter(function (w) { return picked.indexOf(w) > -1; });
+      stage.classList.remove('show');
+      finish(box, stage, out, CH, o, hit.length, picked.length, hit.length ? 'جبت: ' + hit.join(' · ') : 'ولا كلمة');
+    }
+    add.onclick = function () {
+      if (phase !== 'type') return;
+      var w = (input.value || '').trim();
+      if (!w) return;
+      input.value = '';
+      var ok = picked.indexOf(w) > -1 && said.indexOf(w) === -1;
+      said.push(w);
+      if (CH) { CH.set('listening'); CH.set(ok ? 'correct' : 'wrong'); if (!ok) CH.later(function () { CH.set('trying'); }, 700); }
+      var chip = el('span', 'chip' + (ok ? ' ok' : ' bad'), w);
+      stage.appendChild(chip); stage.classList.add('show');
+      bar.textContent = 'اكتب اللي فاكره — ' + ar(said.length) + ' من ' + ar(picked.length);
+      if (said.length >= picked.length) setTimeout(finishRound, 700);
     };
-    start.onclick = begin; stage.textContent = '···';
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') add.click(); });
+    startBtn.onclick = begin;
+    if (CH) CH.ready();
   }
 
   function wBooking(box, o) {
