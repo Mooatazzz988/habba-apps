@@ -179,8 +179,10 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .idxitem{background:var(--m-page);color:var(--m-text);border:2px solid transparent;border-radius:14px;padding:8px 10px;min-height:64px;text-align:right;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:flex-start}
 .idxitem b{font-size:13.5px;line-height:1.5}
 .idxchar{width:48px;height:48px;display:block;margin-bottom:2px}
-.idxbadge{display:block;margin-bottom:2px;line-height:0}
-.pico-sm{width:22px;height:22px;margin:0}
+.idxart{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:2px;line-height:0}
+.idxbadge2{display:block;line-height:0}
+.pico-sm{width:30px;height:30px;margin:0}
+.idxart .pico-big,.idxart svg{width:48px;height:48px;margin:0}
 .idxmeta{font-size:11px;color:var(--m-text-muted)}
 .navrow{display:flex;gap:8px;margin:0 0 8px;position:sticky;top:0;z-index:6;background:var(--m-surface);padding:6px 0}
 .navbtn{min-height:44px;flex:1}
@@ -1947,9 +1949,9 @@ section.card{scroll-margin-top:58px}
   var ITEMS = [], IDX = null, CUR = null, CURLIST = null, CURIDX = 0;
 
   /* شارة كل كارت: الشكل اللي بيميّز التمرين. الكارت = شخصية + شارة، فمفيش كارتين متطابقين */
-  var IDX_BADGE = { memory: 'square', hunt: 'triangle', seq: 'diamond', social: 'heart', sort: 'moon',
+  var IDX_SHAPE = { memory: 'square', hunt: 'triangle', seq: 'diamond', social: 'heart', sort: 'moon',
                     focus: 'circle', math: 'apple', odd: 'star', recall: 'cloud',
-                    planner: 'circle', catalogue: 'star', branch: null };
+                    planner: 'circle', catalogue: 'star' };
 
   function paintItem(it) {
     it.inner.innerHTML = '';
@@ -2013,17 +2015,22 @@ section.card{scroll-margin-top:58px}
       var grid = el('div', 'idxgrid');
       list.forEach(function (it, i) {
         var card = el('button', 'idxitem'); card.type = 'button';
-        /* رسمة الكارت: شخصية التمرين نفسها — الطفل بيختار بالشكل مش بالكلام */
-        var cf = (it.b.opts && it.b.opts.charfile) || 'chars/c8.svg';
-        var im = el('img', 'idxchar'); im.src = cf; im.alt = '';
-        im.setAttribute('loading', 'lazy'); im.setAttribute('width', '48'); im.setAttribute('height', '48');
-        card.appendChild(im);
-        var bk = IDX_BADGE[it.b.name];
-        if (bk) {
-          var bd = el('span', 'idxbadge');
-          bd.innerHTML = pico(bk, 1, 'pico-sm');
-          card.appendChild(bd);
+        /* رسمة الكارت:
+           التمارين → الشكل بتاعها (نجمة · معين · …) — ٩ أشكال متمايزة
+           المواقف → الحيوان بتاع المحاكي (لحد ما رسمات المواقف توصل)
+           الأدوات → الحيوان + شارة كبيرة تفرّقهم */
+        var art = el('span', 'idxart');
+        if (it.kind === 'ex') {
+          art.innerHTML = pico(IDX_SHAPE[it.b.name] || 'star', 1, 'pico-big');
+        } else {
+          var cf = (it.b.opts && it.b.opts.charfile) || 'chars/c8.svg';
+          var im = el('img', 'idxchar'); im.src = cf; im.alt = '';
+          im.setAttribute('loading', 'lazy'); im.setAttribute('width', '48'); im.setAttribute('height', '48');
+          art.appendChild(im);
+          if (it.kind === 'tool') art.appendChild(el('span', 'idxbadge2', ''));
+          if (it.kind === 'tool') art.lastChild.innerHTML = pico(IDX_SHAPE[it.b.name] || 'cloud', 1, 'pico-sm');
         }
+        card.appendChild(art);
         card.appendChild(el('b', null, it.title));
         var bv = store('bedaya_best_' + it.b.name + '_L0');
         card.appendChild(el('span', 'idxmeta', bv ? 'أفضل نتيجة: ' + ar(bv) : 'لسه ما اتلعبتش'));
