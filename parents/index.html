@@ -1450,7 +1450,7 @@ section.card{scroll-margin-top:58px}
           }
           if (w === pr.ok) { right++; b.classList.add('ok'); out.textContent = 'صح — ' + w; }
           else { b.classList.add('bad'); [].forEach.call(row.children, function (x) { if (x.textContent === pr.ok) x.classList.add('ok'); }); out.textContent = 'لأ — الصح: ' + pr.ok; }
-          setTimeout(deal, 800);
+          setTimeout(deal, w === pr.ok ? 1500 : 700);
         };
         row.appendChild(b);
       });
@@ -1554,7 +1554,7 @@ section.card{scroll-margin-top:58px}
           out.textContent = picked.map(function (p) { return p.s; }).join(' ← ');
           if (picked.length === st.steps.length) {
             lock = true;
-            setTimeout(function () { si++; deal(); }, 800);
+            setTimeout(function () { si++; deal(); }, 1500);
           }
         } else {
           wrong++;
@@ -1788,7 +1788,7 @@ section.card{scroll-margin-top:58px}
           if (c === answer) { right++; btn.classList.add('ok'); }
           else { btn.classList.add('bad'); [].forEach.call(row.children, function (x) { if (x.textContent === ar(String(answer))) x.classList.add('ok'); }); }
           out.textContent = c === answer ? 'صح' : 'الإجابة ' + answer;
-          setTimeout(deal, 800);
+          setTimeout(deal, c === answer ? 1500 : 700);
         };
         row.appendChild(btn);
       });
@@ -1853,7 +1853,7 @@ section.card{scroll-margin-top:58px}
           cell.classList.add('ok');
           if (CH) CH.set('correct');
           out.textContent = 'صح — ده المختلف';
-          setTimeout(deal, 700);
+          setTimeout(deal, 1500);
         } else {
           wrong++;
           cell.classList.add('bad'); cell.disabled = true;
