@@ -442,6 +442,22 @@ section.card{scroll-margin-top:58px}
 .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 8px}
 .chip.clearf{background:var(--m-brand-text);color:var(--m-on-brand);font-weight:700}
 
+/* نور — بومة تطبيق الكلية. مصدر: سورس صفحة نور. */
+.simcharwrap .owl .float{animation:owl-floaty 4.2s cubic-bezier(.45,0,.55,1) infinite}
+.simcharwrap .owl .breath{transform-box:fill-box;transform-origin:50% 90%;animation:owl-breath 3.8s cubic-bezier(.4,0,.6,1) infinite}
+.simcharwrap .owl .eye{transform-box:fill-box;transform-origin:center;animation:owl-blink 4.8s infinite}
+.simcharwrap .owl .pupil{transform:translate(var(--lookX),var(--lookY));transition:transform .14s ease-out}
+.simcharwrap .owl .wing-wave{transform-box:fill-box;transform-origin:12% 18%;animation:owl-wave 6s cubic-bezier(.34,.02,.36,1) infinite}
+.simcharwrap .owl .tassel{transform-box:fill-box;transform-origin:top center;animation:owl-sway 4.4s cubic-bezier(.42,0,.58,1) infinite}
+@keyframes owl-floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes owl-breath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.03)}}
+@keyframes owl-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes owl-wave{0%,76%,100%{transform:rotate(0)}82%{transform:rotate(-22deg)}88%{transform:rotate(-6deg)}94%{transform:rotate(-18deg)}}
+@keyframes owl-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+@media (prefers-reduced-motion: reduce){
+  .simcharwrap .owl .float,.simcharwrap .owl .breath,.simcharwrap .owl .eye,.simcharwrap .owl .wing-wave,.simcharwrap .owl .tassel{animation:none}
+}
+
 /* ---------- شخصيات المحاكيات: الشكل بيتغيّر مع العقدة، مش الحركة بس ---------- */
 .simcharwrap{display:flex;flex-direction:column;align-items:center;gap:2px;margin:2px 0 8px}
 .simchar{width:96px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
@@ -471,56 +487,56 @@ section.card{scroll-margin-top:58px}
 .simcharwrap .owl.st-wrong .wing-wave{animation:none;transform:rotate(11deg)}
 .simcharwrap .owl.st-wrong .head-stars{opacity:0!important;animation:none!important}
 
-/* ===== حالات شخصيات التصميم: منقولة من family-49.html ===== */
-.simcharwrap .owl .ac,.simcharwrap .owl .bb,.simcharwrap .owl .mn,.simcharwrap .owl .sr,
-.simcharwrap .owl .ll,.simcharwrap .owl .tp,.simcharwrap .owl .bw,
-.simcharwrap .owl [id^="mouthBig__"],.simcharwrap .owl [id^="mouthFrown__"]{opacity:0}
-.simcharwrap .owl .ba,.simcharwrap .owl [id^="mouth__"],.simcharwrap .owl .bw,.simcharwrap .owl .sr{transform-box:fill-box;transform-origin:center}
+/* ===== حالات الشخصيات بالأسماء الكانونية: منقولة من family-49.html ===== */
+.simcharwrap .owl .ac,.simcharwrap .owl .think-bubble,.simcharwrap .owl .sr,
+.simcharwrap .owl .eyelid-line,.simcharwrap .owl .brows,
+.simcharwrap .owl .mouth-big,.simcharwrap .owl .mouth-frown{opacity:0}
+.simcharwrap .owl .ba,.simcharwrap .owl .mouth-normal,.simcharwrap .owl .brows,.simcharwrap .owl .sr{transform-box:fill-box;transform-origin:center}
 .simcharwrap .owl .ea{transform-box:fill-box;transform-origin:bottom center}
-.simcharwrap .owl .fl,.simcharwrap .owl .fr{transform-box:fill-box;transform-origin:center}
+.simcharwrap .owl .foot-l,.simcharwrap .owl .foot-r{transform-box:fill-box;transform-origin:center}
 .simcharwrap .owl .hg{transform-box:view-box;transform-origin:100px 100px}
 .simcharwrap .owl .al,.simcharwrap .owl .ar{transform-box:fill-box;transform-origin:top center}
 .simcharwrap .owl .pp{transform:translate(var(--lookX,0px),var(--lookY,0px));transform-box:fill-box;transform-origin:center;transition:transform .14s ease-out}
 /* ٢ بتسمع */
-.simcharwrap .owl.st-listening .bw{opacity:1}
+.simcharwrap .owl.st-listening .brows{opacity:1}
 .simcharwrap .owl.st-listening .el{transform:rotate(-17deg)}
 .simcharwrap .owl.st-listening .er{transform:rotate(11deg)}
 .simcharwrap .owl.st-listening .hg{transform:rotate(-7deg) translateY(1px)}
 /* ٣ هادية */
 .simcharwrap .owl.st-calm .ba{transform:scaleY(.58)}
-.simcharwrap .owl.st-calm .ll{opacity:1}
+.simcharwrap .owl.st-calm .eyelid-line{opacity:1}
 .simcharwrap .owl.st-calm .hg{transform:rotate(2deg)}
 /* ٤ ماشية معاك (اسمها في التصميم walking) */
 .simcharwrap .owl.st-follow .mn{opacity:1}
-.simcharwrap .owl.st-follow .fl{transform:translate(7px,-3px)}
-.simcharwrap .owl.st-follow .fr{transform:translate(-7px,2px)}
+.simcharwrap .owl.st-follow .foot-l{transform:translate(7px,-3px)}
+.simcharwrap .owl.st-follow .foot-r{transform:translate(-7px,2px)}
 .simcharwrap .owl.st-follow .hg{transform:rotate(6deg) translate(3px,1px)}
 .simcharwrap .owl.st-follow .al{transform:rotate(14deg)}
 .simcharwrap .owl.st-follow .ar{transform:rotate(-16deg)}
 /* ٥ بتحاول */
 .simcharwrap .owl.st-trying .ba{transform:scaleY(.55)}
-.simcharwrap .owl.st-trying .bw{opacity:1}
-.simcharwrap .owl.st-trying .bwl{transform:translateY(-6px) rotate(-16deg)}
-.simcharwrap .owl.st-trying .bwr{transform:translateY(-6px) rotate(16deg)}
-.simcharwrap .owl.st-trying .bb{opacity:1}
+.simcharwrap .owl.st-trying .brows{opacity:1}
+.simcharwrap .owl.st-trying .brow-l{transform:translateY(-6px) rotate(-16deg)}
+.simcharwrap .owl.st-trying .brow-r{transform:translateY(-6px) rotate(16deg)}
+.simcharwrap .owl.st-trying .think-bubble{opacity:1}
 .simcharwrap .owl.st-trying .hg{transform:rotate(10deg)}
-.simcharwrap .owl.st-trying [id^="mouth__"]{opacity:0}
-.simcharwrap .owl.st-trying [id^="mouthFrown__"]{opacity:1;transform:scaleY(.6)}
+.simcharwrap .owl.st-trying .mouth-normal{opacity:0}
+.simcharwrap .owl.st-trying .mouth-frown{opacity:1;transform:scaleY(.6)}
 /* ٦ صح */
 .simcharwrap .owl.st-correct .ac{opacity:1}
 .simcharwrap .owl.st-correct .ba{opacity:0}
 .simcharwrap .owl.st-correct .sr{opacity:1}
-.simcharwrap .owl.st-correct [id^="mouth__"]{opacity:0}
-.simcharwrap .owl.st-correct [id^="mouthBig__"]{opacity:1}
+.simcharwrap .owl.st-correct .mouth-normal{opacity:0}
+.simcharwrap .owl.st-correct .mouth-big{opacity:1}
 .simcharwrap .owl.st-correct .el{transform:rotate(-9deg)}
 .simcharwrap .owl.st-correct .er{transform:rotate(9deg)}
 .simcharwrap .owl.st-correct .al{transform:rotate(-24deg)}
 .simcharwrap .owl.st-correct .ar{transform:rotate(24deg)}
 /* ٧ غلط */
 .simcharwrap .owl.st-wrong .ba{transform:scaleY(.45)}
-.simcharwrap .owl.st-wrong .ll{opacity:1}
-.simcharwrap .owl.st-wrong [id^="mouth__"]{opacity:0}
-.simcharwrap .owl.st-wrong [id^="mouthFrown__"]{opacity:1}
+.simcharwrap .owl.st-wrong .eyelid-line{opacity:1}
+.simcharwrap .owl.st-wrong .mouth-normal{opacity:0}
+.simcharwrap .owl.st-wrong .mouth-frown{opacity:1}
 .simcharwrap .owl.st-wrong .el{transform:rotate(20deg)}
 .simcharwrap .owl.st-wrong .er{transform:rotate(-20deg)}
 .simcharwrap .owl.st-wrong .hg{transform:rotate(-4deg)}
