@@ -637,8 +637,16 @@ a.btn,.row .yt,.app{min-height:44px}
     /* شرائح المشكلة (التصنيف) ظاهرة فوق شرائح النوع — خمسة بس، بأسماء قصيرة.
        «الكل» و«الطفل ثنائي اللغة» والمصادر جوّه «تصفية». وزر «امسح الاختيار» بيظهر
        لما فيه فلتر شغّال — عشان محدش يتقفل في فلتر ومفيش مخرج. */
-    var CAT_SHOW = ['تأخر الكلام', 'النطق والحروف', 'تمارين وألعاب في البيت', 'جلسات تخاطب حسب البلد', 'متى نطلب مساعدة'];
-    var CAT_LABEL = { 'تمارين وألعاب في البيت': 'تمارين في البيت', 'جلسات تخاطب حسب البلد': 'جلسات حسب بلدك' };
+    /* الشرائح من الداتا (data-sections.json) — مفيش اسم ولا عدد مكتوب في الكود.
+       لو الملف مش موجود، بنرجع لتصنيفات المكتبة زي ما هي. */
+    var SECT = (o.sections && o.sections.length) ? o.sections : null;
+    var CAT_LABEL = {};
+    if (SECT) { SECT.forEach(function (x) { if (x.label) CAT_LABEL[x.value] = x.label; }); }
+    function secCount(val) {
+      if (!SECT) return null;
+      for (var i = 0; i < SECT.length; i++) if (SECT[i].value === val) return SECT[i].count;
+      return null;
+    }
     var catChips = [], srcChips = [], clearBtn = null, allCatChip = null;
     function syncClear() {
       if (!clearBtn) return;
@@ -656,17 +664,25 @@ a.btn,.row .yt,.app{min-height:44px}
       var mkCat = function (label, val) {
         var b = el('button', 'chip' + (val === curCat ? ' on' : ''), label); b.type = 'button';
         b.setAttribute('aria-pressed', val === curCat ? 'true' : 'false');
-        b.onclick = function () { curCat = val; S.cat = val; catChips.forEach(function (c) { c.classList.remove('on'); c.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); S.pageSize = 40; pageSize = 40; draw(); syncClear(); if (val && CH && !loaded.allDone) loadAll(); };
+        b.onclick = function () {
+          curCat = val; S.cat = val;
+          catChips.forEach(function (c) { c.classList.remove('on'); c.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
+          var n = secCount(val);
+          S.pageSize = pageSize = (val && n) ? Math.max(40, Math.min(n, 60)) : 40;
+          draw(); syncClear();
+          if (val && CH && !loaded.allDone) loadAll();
+        };
         catChips.push(b); catRow.appendChild(b);
       };
-      (o.cats || []).filter(function (x) { return CAT_SHOW.indexOf(x) > -1; }).sort(function (a, b) { return CAT_SHOW.indexOf(a) - CAT_SHOW.indexOf(b); })
-        .forEach(function (x) { mkCat(CAT_LABEL[x] || x, x); });
+      var rowVals = SECT ? SECT.map(function (x) { return x.value; }) : (o.cats || []);
+      rowVals.forEach(function (x) { var n = secCount(x); mkCat((CAT_LABEL[x] || x) + (n == null ? '' : ' ' + ar(n)), x); });
       box.appendChild(catRow);
     }
     if (hasSrc || hasCat) {
       var f1 = el('div', 'chips wrap frow');
       if (hasCat) {
-        var restCats = (o.cats || []).filter(function (x) { return CAT_SHOW.indexOf(x) === -1; });
+        var restCats = (o.cats || []).filter(function (x) { return rowVals.indexOf(x) === -1; });
         if (restCats.length) {
           f1.appendChild(el('span', 'fsep', 'تصنيفات تانية'));
           var mkCat2 = function (label, val) {
