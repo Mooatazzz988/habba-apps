@@ -173,7 +173,10 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .stage3{position:relative;height:240px;border-radius:16px;background:var(--tint);overflow:hidden;margin-bottom:10px}
 .dot{position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;background:var(--c);border:none;padding:0;transition:transform .18s ease}
 .dot.held{transform:scale(1.12)}
-.pics{display:flex;flex-direction:column;gap:4px;font-size:20px;line-height:1.4;margin-bottom:10px;word-break:normal}
+.pics{display:flex;flex-direction:column;align-items:center;gap:0;font-size:20px;line-height:1.2;margin-bottom:10px;word-break:normal}
+.pics .grp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.pics .plus{font-size:22px;font-weight:800;color:var(--m-text-muted);margin:8px 0}
+.pics .pico{width:30px;height:30px;margin:0}
 .gridn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .cell{aspect-ratio:1;border-radius:10px;background:var(--m-page);color:var(--m-text-disabled);font-size:18px;padding:0;border:2px solid transparent;display:flex;align-items:center;justify-content:center}
 .cell.ok{border-color:var(--m-success-line);background:var(--m-success-bg)}
@@ -1650,6 +1653,7 @@ section.card{scroll-margin-top:58px}
             if (found >= targets) { setTimeout(end, 450); }
           } else {
             wrong++;
+            left = Math.max(0, left - 2);   /* الغلطة بتكلّف ثانيتين من العشرين */
             c.classList.add('bad');
             if (CH) { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
             out.textContent = 'لأ — المطلوب ' + (SHAPE_AR[want] || 'الشكل') + ' بس';
@@ -1691,7 +1695,7 @@ section.card{scroll-margin-top:58px}
 
   function wMath(box, o) {
     var rounds = o.rounds || 6, max = o.max || 5, glyph = o.glyph || '🍎';
-    var bar = el('div', 'bar'), stage = el('div', 'stage2'), pics = el('div', 'pics'), row = el('div', 'opts'), out = el('div', 'out');
+    var bar = el('div', 'bar'), stage = el('div', 'stage2 note'), pics = el('div', 'pics'), row = el('div', 'opts'), out = el('div', 'out');
     out.dataset.k = 'math';
     var CH = simChar(o);
     if (CH) box.insertBefore(CH.el, box.firstChild);
@@ -1710,7 +1714,9 @@ section.card{scroll-margin-top:58px}
       answer = plus ? a + b : a - b;
       bar.textContent = 'السؤال ' + ar(i) + ' من ' + ar(rounds);
       stage.textContent = plus ? ar(a) + ' + ' + ar(b) + ' = ؟' : ar(a) + ' − ' + ar(b) + ' = ؟';
-      pics.innerHTML = '<div>' + pico(glyph, a) + '</div>' + (plus ? '<div>' + pico(glyph, b) + '</div>' : '');
+      /* مجموعتين منفصلتين — الطفل لازم يشوف «حاجتين» الأول، مش كتلة واحدة */
+      pics.innerHTML = '<div class="grp">' + pico(glyph, a) + '</div>' +
+        (plus ? '<div class="plus">+</div><div class="grp">' + pico(glyph, b) + '</div>' : '');
       var choices = [answer];
       while (choices.length < 4) {
         var c = Math.max(0, answer + (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 3)));
