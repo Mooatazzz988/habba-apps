@@ -1223,11 +1223,18 @@ section.card{scroll-margin-top:58px}
             first.b.classList.add('done'); b.classList.add('done'); found++;
             first = null; say(found === set.length ? 'خلصت المستوى في ' + moves + ' محاولة' : '');
             if (CH) { CH.set('correct'); CH.later(function () { CH.set('waiting'); }, 1200); }
-            if (found === set.length && level + 1 < sets.length) {
-        if (CH) CH.celebrate(o.donefile);
-        level++;
-        setTimeout(function () { if (CH) CH.unlock(); deal(); say('المستوى ' + ar(level + 1)); }, 2400);
-      }
+            /* الاحتفال في آخر التمرين بس. قبل كده كان بيحصل بين المستويات، وملف
+               الاحتفال بيفضل في الصندوق (svg = null) فالمستوى الجديد يبدأ ورسمة
+               الاحتفال و«خلصت!» لسه ظاهرين — الطفل يشوف «خلصت» وهو في أول مستوى. */
+            if (found === set.length) {
+              if (level + 1 < sets.length) {
+                level++;
+                setTimeout(function () { deal(); say('المستوى ' + ar(level + 1)); }, 1600);
+              } else {
+                say('خلصت التمرين في ' + ar(moves) + ' محاولة');
+                if (CH) CH.celebrate(o.donefile);
+              }
+            }
           } else {
             lock = true; var f = first; first = null;
             if (CH) {
