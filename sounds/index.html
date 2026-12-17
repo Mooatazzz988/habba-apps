@@ -2035,6 +2035,7 @@ section.card{scroll-margin-top:58px}
   var IDX_SHAPE = { memory: 'square', hunt: 'triangle', seq: 'diamond', social: 'heart', sort: 'moon',
                     focus: 'circle', math: 'apple', odd: 'star', recall: 'cloud',
                     planner: 'circle', catalogue: 'star', rhythm: 'bars' };
+  var TOOL_SHAPE = { catalogue: 'cloud', planner: 'heart', picker: 'moon', booking: 'square', note: 'triangle', letters: 'circle' };
 
   function paintItem(it) {
     it.inner.innerHTML = '';
@@ -2114,7 +2115,14 @@ section.card{scroll-margin-top:58px}
                                        : ((it.b.opts && it.b.opts.charfile) || '');
           cf = cf.replace('-live.svg', '.svg');
           if (!cf) {
-            art.innerHTML = pico(IDX_SHAPE[it.b.name] || 'star', 1, 'pico-big');
+            art.innerHTML = pico(IDX_SHAPE[it.b.name] || 'diamond', 1, 'pico-big');
+            /* الأدوات اللي مالهاش شخصية بتاخد شارة صغيرة كمان — عشان الكارت مايتطابقش
+               مع كارت تمرين شكله الأساسي زي شكله */
+            if (it.kind === 'tool') {
+              var bd = el('span', 'idxbadge2');
+              bd.innerHTML = pico(TOOL_SHAPE[it.b.name] || 'cloud', 1, 'pico-sm');
+              art.appendChild(bd);
+            }
             card.appendChild(art);
             card.appendChild(el('b', null, it.title));
             var bv0 = store('bedaya_best_' + it.b.name + '_L0');
