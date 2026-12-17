@@ -1723,7 +1723,7 @@ section.card{scroll-margin-top:58px}
       choices.sort(function () { return Math.random() - 0.5; });
       row.innerHTML = '';
       choices.forEach(function (c) {
-        var btn = el('button', 'opt num', String(c)); btn.type = 'button';
+        var btn = el('button', 'opt num', ar(String(c))); btn.type = 'button';
         btn.onclick = function () {
           [].forEach.call(row.children, function (x) { x.disabled = true; });
           if (CH) {
@@ -1732,7 +1732,7 @@ section.card{scroll-margin-top:58px}
             else { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
           }
           if (c === answer) { right++; btn.classList.add('ok'); }
-          else { btn.classList.add('bad'); [].forEach.call(row.children, function (x) { if (x.textContent === String(answer)) x.classList.add('ok'); }); }
+          else { btn.classList.add('bad'); [].forEach.call(row.children, function (x) { if (x.textContent === ar(String(answer))) x.classList.add('ok'); }); }
           out.textContent = c === answer ? 'صح' : 'الإجابة ' + answer;
           setTimeout(deal, 800);
         };
