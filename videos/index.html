@@ -431,6 +431,9 @@ a.btn,.row .yt,.app{min-height:44px}
 .bend.good{background:var(--tint);color:var(--m-text)}
 .bend.bad{background:var(--m-page);color:var(--m-text)}
 .bchoices{margin-top:4px}
+/* شرائح المشكلة: أضيق عشان تاخد سطرين مش خمسة، والهدف لسه ٤٤ */
+.chips.wrap.frow.cats > .chip{font-size:11.5px;padding:6px 10px;letter-spacing:0}
+.chips.wrap.frow.cats{gap:6px;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -627,36 +630,35 @@ a.btn,.row .yt,.app{min-height:44px}
     var curCat = S.cat || '', curSrc = S.src || '';
     var hasSrc = o.sources && o.sources.length > 1;
     var hasCat = o.cats && o.cats.length;
-    if (hasSrc || hasCat) {
+    /* شرائح المشكلة (التصنيف) ظاهرة فوق شرائح النوع — ده اللي الأب بيدوّر بيه.
+       المصادر بس هي اللي مقفولة تحت «تصفية». */
+    if (hasCat) {
+      var catAll = CH ? CH.total : items.length;
+      var catN = null;
+      if (CH && CH.catCounts) { var _s = 0; for (var _c in CH.catCounts) _s += CH.catCounts[_c]; catN = _s; }
+      else if (!CH) catN = items.filter(function (i) { return i.k; }).length;
+      box.appendChild(el('div', 'flabel', (catN == null ? 'التصنيف — …' : 'التصنيف — ' + ar(catN) + ' من ' + ar(catAll))));
+      var catRow = el('div', 'chips wrap frow cats');
+      var catChips = [];
+      var mk = function (label, val) {
+        var b = el('button', 'chip' + (val === curCat ? ' on' : ''), label); b.type = 'button';
+        b.onclick = function () { curCat = val; S.cat = val; catChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); if (val && CH && !loaded.allDone) loadAll(); };
+        catChips.push(b); catRow.appendChild(b);
+      };
+      mk('الكل', '');
+      o.cats.forEach(function (x) { mk(x, x); });
+      box.appendChild(catRow);
+    }
+    if (hasSrc) {
       var f1 = el('div', 'chips wrap frow');
       var srcChips = [];
-      if (hasSrc) {
-        var mkS = function (label, val) {
-          var b = el('button', 'chip' + (val === curSrc ? ' on' : ''), label); b.type = 'button';
-          b.onclick = function () { curSrc = val; S.src = val; srcChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); if (val && CH && !loaded.allDone) loadAll(); };
-          srcChips.push(b); f1.appendChild(b);
-        };
-        mkS('كل المصادر', '');
-        o.sources.forEach(function (x) { mkS(x, x); });
-      }
-      if (hasCat) {
-        /* عدد المتصنّفين محسوب وقت البناء من الفهرس كله — مش من اللي اتحمّل، فالرقم مش بيتغيّر ولا بيفضل فاضي */
-        var catAll = CH ? CH.total : items.length;
-        var catN = null;
-        if (CH && CH.catCounts) { var _s = 0; for (var _c in CH.catCounts) _s += CH.catCounts[_c]; catN = _s; }
-        else if (!CH) catN = items.filter(function (i) { return i.k; }).length;
-        var catLbl = (catN == null) ? 'التصنيف — …' : ('التصنيف — ' + ar(catN) + ' من ' + ar(catAll));
-        f1.appendChild(el('span', 'fsep', catLbl));
-        var catChips = [];
-        var mk = function (label, val) {
-          var b = el('button', 'chip' + (val === curCat ? ' on' : ''), label); b.type = 'button';
-          b.onclick = function () { curCat = val; S.cat = val; catChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); if (val && CH && !loaded.allDone) loadAll(); };
-          catChips.push(b); f1.appendChild(b);
-        };
-        mk('الكل', '');
-        o.cats.forEach(function (x) { mk(x, x); });
-      }
-      /* المصادر والتصنيف مقفولين تحت «تصفية» — القايمة تبان على الشاشة الأولى */
+      var mkS = function (label, val) {
+        var b = el('button', 'chip' + (val === curSrc ? ' on' : ''), label); b.type = 'button';
+        b.onclick = function () { curSrc = val; S.src = val; srcChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); if (val && CH && !loaded.allDone) loadAll(); };
+        srcChips.push(b); f1.appendChild(b);
+      };
+      mkS('كل المصادر', '');
+      o.sources.forEach(function (x) { mkS(x, x); });
       var ftoggle = el('button', 'chip ftoggle', 'تصفية'); ftoggle.type = 'button';
       ftoggle.setAttribute('aria-expanded', 'false');
       var fwrap = el('div', 'filters'); fwrap.style.display = 'none';
@@ -796,7 +798,7 @@ a.btn,.row .yt,.app{min-height:44px}
       var d = el('div', 'bsrc');
       if (s.kind === 'source') {
         d.className = 'bsrc from';
-        d.appendChild(el('span', 'btag', 'من المادة'));
+        d.appendChild(el('span', 'btag', 'من المادة' + (s.sec ? ' · ' + s.sec : '')));
         d.appendChild(el('span', 'bquote', '«' + s.quote + '»'));
         if (s.url) {
           var a = el('a', 'blink', 'المصدر');
@@ -824,7 +826,7 @@ a.btn,.row .yt,.app{min-height:44px}
       out.appendChild(srcChip(nd));
       if (nd.end) {
         var res = el('div', 'bend ' + (nd.outcome === 'good' ? 'good' : 'bad'));
-        res.textContent = (nd.outcome === 'good' ? 'نتيجة: الطريق ده بيبني' : 'نتيجة: الطريق ده بيوقف') + (nd.why ? ' — ' + nd.why : '');
+        res.textContent = 'نتيجة: ' + (nd.outcome === 'good' ? 'الطريق ده بيبني' : (nd.outcome === 'mixed' ? 'بيمشي، بس محتاج تصحيح' : 'الطريق ده بيوقف')) + (nd.why ? ' — ' + nd.why : '');
         out.appendChild(res);
         var again = el('button', 'chip', 'من الأول');
         again.type = 'button';
