@@ -434,6 +434,8 @@ a.btn,.row .yt,.app{min-height:44px}
 /* شرائح المشكلة: أضيق عشان تاخد سطرين مش خمسة، والهدف لسه ٤٤ */
 .chips.wrap.frow.cats > .chip{font-size:11.5px;padding:6px 10px;letter-spacing:0}
 .chips.wrap.frow.cats{gap:6px;margin-bottom:6px}
+.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 8px}
+.chip.clearf{background:var(--m-brand-text);color:var(--m-on-brand);font-weight:700}
 </style>
 </head>
 <body>
@@ -630,8 +632,17 @@ a.btn,.row .yt,.app{min-height:44px}
     var curCat = S.cat || '', curSrc = S.src || '';
     var hasSrc = o.sources && o.sources.length > 1;
     var hasCat = o.cats && o.cats.length;
-    /* شرائح المشكلة (التصنيف) ظاهرة فوق شرائح النوع — ده اللي الأب بيدوّر بيه.
-       المصادر بس هي اللي مقفولة تحت «تصفية». */
+    /* شرائح المشكلة (التصنيف) ظاهرة فوق شرائح النوع — خمسة بس، بأسماء قصيرة.
+       «الكل» و«الطفل ثنائي اللغة» والمصادر جوّه «تصفية». وزر «امسح الاختيار» بيظهر
+       لما فيه فلتر شغّال — عشان محدش يتقفل في فلتر ومفيش مخرج. */
+    var CAT_SHOW = ['تأخر الكلام', 'النطق والحروف', 'تمارين وألعاب في البيت', 'جلسات تخاطب حسب البلد', 'متى نطلب مساعدة'];
+    var CAT_LABEL = { 'تمارين وألعاب في البيت': 'تمارين في البيت', 'جلسات تخاطب حسب البلد': 'جلسات حسب بلدك' };
+    var catChips = [], srcChips = [], clearBtn = null, allCatChip = null;
+    function syncClear() {
+      if (!clearBtn) return;
+      var on = !!(curCat || curSrc);
+      clearBtn.style.display = on ? 'inline-flex' : 'none';
+    }
     if (hasCat) {
       var catAll = CH ? CH.total : items.length;
       var catN = null;
@@ -639,26 +650,40 @@ a.btn,.row .yt,.app{min-height:44px}
       else if (!CH) catN = items.filter(function (i) { return i.k; }).length;
       box.appendChild(el('div', 'flabel', (catN == null ? 'التصنيف — …' : 'التصنيف — ' + ar(catN) + ' من ' + ar(catAll))));
       var catRow = el('div', 'chips wrap frow cats');
-      var catChips = [];
-      var mk = function (label, val) {
+      var mkCat = function (label, val) {
         var b = el('button', 'chip' + (val === curCat ? ' on' : ''), label); b.type = 'button';
-        b.onclick = function () { curCat = val; S.cat = val; catChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); if (val && CH && !loaded.allDone) loadAll(); };
+        b.setAttribute('aria-pressed', val === curCat ? 'true' : 'false');
+        b.onclick = function () { curCat = val; S.cat = val; catChips.forEach(function (c) { c.classList.remove('on'); c.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); S.pageSize = 40; pageSize = 40; draw(); syncClear(); if (val && CH && !loaded.allDone) loadAll(); };
         catChips.push(b); catRow.appendChild(b);
       };
-      mk('الكل', '');
-      o.cats.forEach(function (x) { mk(x, x); });
+      (o.cats || []).filter(function (x) { return CAT_SHOW.indexOf(x) > -1; }).sort(function (a, b) { return CAT_SHOW.indexOf(a) - CAT_SHOW.indexOf(b); })
+        .forEach(function (x) { mkCat(CAT_LABEL[x] || x, x); });
       box.appendChild(catRow);
     }
-    if (hasSrc) {
+    if (hasSrc || hasCat) {
       var f1 = el('div', 'chips wrap frow');
-      var srcChips = [];
-      var mkS = function (label, val) {
-        var b = el('button', 'chip' + (val === curSrc ? ' on' : ''), label); b.type = 'button';
-        b.onclick = function () { curSrc = val; S.src = val; srcChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); if (val && CH && !loaded.allDone) loadAll(); };
-        srcChips.push(b); f1.appendChild(b);
-      };
-      mkS('كل المصادر', '');
-      o.sources.forEach(function (x) { mkS(x, x); });
+      if (hasCat) {
+        var restCats = (o.cats || []).filter(function (x) { return CAT_SHOW.indexOf(x) === -1; });
+        if (restCats.length) {
+          f1.appendChild(el('span', 'fsep', 'تصنيفات تانية'));
+          var mkCat2 = function (label, val) {
+            var b = el('button', 'chip' + (val === curCat ? ' on' : ''), label); b.type = 'button';
+            b.onclick = function () { curCat = val; S.cat = val; catChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); syncClear(); if (val && CH && !loaded.allDone) loadAll(); };
+            catChips.push(b); f1.appendChild(b);
+          };
+          mkCat2('الكل', '');
+          restCats.forEach(function (x) { mkCat2(CAT_LABEL[x] || x, x); });
+        }
+      }
+      if (hasSrc) {
+        var mkS = function (label, val) {
+          var b = el('button', 'chip' + (val === curSrc ? ' on' : ''), label); b.type = 'button';
+          b.onclick = function () { curSrc = val; S.src = val; srcChips.forEach(function (c) { c.classList.remove('on'); }); b.classList.add('on'); S.pageSize = 40; pageSize = 40; draw(); syncClear(); if (val && CH && !loaded.allDone) loadAll(); };
+          srcChips.push(b); f1.appendChild(b);
+        };
+        mkS('كل المصادر', '');
+        o.sources.forEach(function (x) { mkS(x, x); });
+      }
       var ftoggle = el('button', 'chip ftoggle', 'تصفية'); ftoggle.type = 'button';
       ftoggle.setAttribute('aria-expanded', 'false');
       var fwrap = el('div', 'filters'); fwrap.style.display = 'none';
@@ -669,8 +694,19 @@ a.btn,.row .yt,.app{min-height:44px}
         ftoggle.classList.toggle('on', !open);
         ftoggle.setAttribute('aria-expanded', open ? 'false' : 'true');
       };
-      box.appendChild(ftoggle);
+      var bar = el('div', 'fbar');
+      clearBtn = el('button', 'chip clearf', 'امسح الاختيار'); clearBtn.type = 'button';
+      clearBtn.style.display = 'none';
+      clearBtn.onclick = function () {
+        curCat = ''; curSrc = ''; S.cat = ''; S.src = '';
+        catChips.forEach(function (c) { c.classList.remove('on'); c.setAttribute('aria-pressed', 'false'); });
+        srcChips.forEach(function (c) { c.classList.remove('on'); });
+        S.pageSize = 40; pageSize = 40; draw(); syncClear();
+      };
+      bar.appendChild(clearBtn); bar.appendChild(ftoggle);
+      box.appendChild(bar);
       box.appendChild(fwrap);
+      syncClear();
     }
     var curCt = S.ct || '';
     var ctNames = {article:'مقال', entry:'مدخل قاموس', scale:'مقياس', comparison:'مقارنة', news:'خبر', experiment:'تجربة', theory:'نظرية', theorist:'منظّر', statistic:'إحصاء', unknown:'غير مصنّف'};
