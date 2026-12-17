@@ -1126,8 +1126,7 @@ section.card{scroll-margin-top:58px}
       var nd0 = nodes[cur] || {};
       if (nd0.end) {
         setSt(nd0.outcome === 'good' ? 'correct' : (nd0.outcome === 'mixed' ? 'trying' : 'wrong'));
-        /* نهاية مسار ناجحة = لحظة «خلصت» — مش وقفة على «صح» */
-        if (CH && nd0.outcome === 'good' && o.donefile && !nd0._celebrated) { nd0._celebrated = true; CH.celebrate(o.donefile); }
+        /* المواقف مالهاش حالة «خلصت»: مفيش إنجاز — الوالد بيقرا. النتيجة وزرار «من الأول» كفاية */
       } else setSt('waiting');
     }
     function srcChip(nd) {
@@ -1514,42 +1513,45 @@ section.card{scroll-margin-top:58px}
     next();
   }
 
+  /* محاكي الإيقاع: نبضة بتسمعها/بتشوفها، والطفل بيدوس معاها.
+     المهمة: دوسة قريبة من النبضة (±٦٠ مللي ثانية). النتيجة: كام دوسة جوه الوقت. */
   function wRhythm(box, o) {
     var bpm = o.bpm || 80, beats = o.beats || 16, per = 60000 / bpm;
-    var bar = el('div', 'bar'), pad = el('button', 'beat', 'دوس مع النغمة'), out = el('div', 'out');
+    var bar = el('div', 'bar'), stage = el('div', 'stage2 note'), dot = el('div', 'pulse'), pad = el('button', 'beat', 'دوس مع النغمة'), out = el('div', 'out');
     out.dataset.k = 'rhythm';
-    box.appendChild(bar); box.appendChild(pad); box.appendChild(out);
-    var t0 = 0, timer = null, hit = 0, offsets = [], on = false;
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(dot); box.appendChild(pad); box.appendChild(out);
+    var t0 = 0, timer = null, offsets = [], on = false, ended = false;
     bar.textContent = 'الإيقاع ' + ar(bpm) + ' نبضة في الدقيقة · ' + ar(beats) + ' نبضة';
+    stage.textContent = 'دوس على الزرار مع كل نبضة';
     function start() {
-      on = true; hit = 0; offsets = []; t0 = performance.now();
-      pad.classList.add('live'); pad.textContent = 'دوس مع النغمة';
+      if (ended) return;
+      on = true; offsets = []; t0 = performance.now();
+      pad.classList.add('live');
+      if (CH) CH.set('waiting');
       var n = 0;
       timer = setInterval(function () {
         n++;
         if (n > beats) { stop(); return; }
-        pad.classList.remove('tick'); void pad.offsetWidth; pad.classList.add('tick');
+        dot.classList.remove('tick'); void dot.offsetWidth; dot.classList.add('tick');
         bar.textContent = 'النبضة ' + ar(n) + ' من ' + ar(beats);
       }, per);
     }
     function stop() {
-      on = false; clearInterval(timer); pad.classList.remove('live');
-      var avg = offsets.length ? Math.round(offsets.reduce(function (a, b) { return a + Math.abs(b); }, 0) / offsets.length) : null;
+      on = false; clearInterval(timer); pad.classList.remove('live'); dot.classList.remove('tick');
       var tight = offsets.filter(function (v) { return Math.abs(v) <= 60; }).length;
-      out.innerHTML = '<div class="stat-line"><b>' + offsets.length + ' دوسة</b><span>' + (avg === null ? '—' : avg + ' مللي ثانية فرق') + '</span></div>' +
-        '<p class="outp">' + (offsets.length ? tight + ' من ' + ar(offsets.length) + ' جوه ±٦٠ مللي ثانية' : 'مفيش دوسات — جرّب تاني') + '</p>';
-      pad.textContent = 'ابدأ من جديد';
-      pad.onclick = function () { pad.onclick = tap; start(); };
+      finish(box, stage, out, CH, o, tight, beats, offsets.length ? ar(tight) + ' من ' + ar(offsets.length) + ' دوسة جوه ±٦٠ مللي ثانية' : 'مفيش دوسات');
+      ended = true;
+      dot.style.display = 'none';
     }
-    function tap() {
+    pad.onclick = function () {
       if (!on) return;
-      var now = performance.now(), n = Math.floor((now - t0) / per);
+      var now = performance.now();
       var nearest = Math.round((now - t0) / per) * per + t0;
       offsets.push(now - nearest);
-      hit++;
       pad.classList.add('hit'); setTimeout(function () { pad.classList.remove('hit'); }, 90);
-    }
-    pad.onclick = tap;
+    };
     start();
   }
 
@@ -1740,8 +1742,15 @@ section.card{scroll-margin-top:58px}
     circle: "<g fill=\"#7FB6D9\" stroke=\"#3B2B1E\" stroke-width=\"1.0\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"12.0\" cy=\"12.0\" r=\"9.3\"/></g>",
     cloud: "<g fill=\"#9AAEC0\" stroke=\"#3B2B1E\" stroke-width=\"1.0\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M6.4 18.9 C4.0 18.9 2.5 17.1 2.5 15.0 C2.5 13.0 4.0 11.3 6.0 11.1 C6.3 8.3 8.7 6.3 11.5 6.3 C13.4 6.3 15.1 7.2 16.1 8.7 C16.6 8.1 17.4 7.7 18.3 7.7 C19.9 7.7 21.2 9.0 21.2 10.6 C21.9 11.3 22.3 12.2 22.3 13.2 C22.3 16.3 20.3 18.9 17.7 18.9 Z\"/></g>"
   };
+  /* شكل النبضات: رسم الفريق (مش من التصميم) — بس عشان كارت الإيقاع يبقى متمايز */
+  var BARS_SVG = '<rect x="3.4" y="10" width="4" height="9" rx="2" fill="#2A9D8F"/><rect x="10" y="5" width="4" height="14" rx="2" fill="#E07B39"/><rect x="16.6" y="12" width="4" height="7" rx="2" fill="#E4572E"/>';
   var GMAP = { '🍎': 'apple', '⭐': 'star', '⚽': 'circle', '🔵': 'circle', '🔺': 'triangle', '🟩': 'square', '❤️': 'heart', '🌙': 'moon', '◆': 'diamond' };
   function pico(glyph, n, cls) {
+    if (glyph === 'bars') {
+      var o2 = '';
+      for (var j = 0; j < n; j++) o2 += '<svg class="pico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + BARS_SVG + '</svg>';
+      return o2;
+    }
     var kind = GMAP[glyph] || (PICO[glyph] ? glyph : 'circle');
     var body = PICO[kind], out = '';
     var c = 'pico' + (cls ? ' ' + cls : '');
@@ -1957,7 +1966,7 @@ section.card{scroll-margin-top:58px}
   /* شارة كل كارت: الشكل اللي بيميّز التمرين. الكارت = شخصية + شارة، فمفيش كارتين متطابقين */
   var IDX_SHAPE = { memory: 'square', hunt: 'triangle', seq: 'diamond', social: 'heart', sort: 'moon',
                     focus: 'circle', math: 'apple', odd: 'star', recall: 'cloud',
-                    planner: 'circle', catalogue: 'star' };
+                    planner: 'circle', catalogue: 'star', rhythm: 'bars' };
 
   function paintItem(it) {
     it.inner.innerHTML = '';
