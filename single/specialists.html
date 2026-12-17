@@ -162,6 +162,12 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .pulse{width:22px;height:22px;border-radius:50%;background:var(--m-text-subtle);opacity:.35;margin:0 auto 10px;transition:transform .09s ease,opacity .09s ease}
 .pulse.tick{transform:scale(1.7);opacity:1;background:var(--m-accent)}
 .outhead{margin:0;font-size:17px;font-weight:800;line-height:1.7}
+.htarget{display:flex;align-items:center;justify-content:center;margin:2px 0 10px}
+.hglyph{display:flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:22px;background:var(--tint);font-size:54px;font-weight:800;color:var(--m-text);line-height:1}
+.hrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hbtn{min-height:76px;font-size:36px;font-weight:800;border-radius:16px;background:var(--m-page);color:var(--m-text);border:2px solid transparent}
+.hbtn.ok{border-color:var(--m-success-line);background:var(--m-success-bg)}
+.hbtn.bad{border-color:var(--m-danger-line);background:var(--m-danger-bg)}
 .chips.wrap{display:flex;flex-wrap:wrap;gap:8px}
 .chip.on{background:var(--m-brand-text);color:var(--m-on-brand);border-color:var(--m-brand-text)}
 .opts{display:grid;gap:8px}
@@ -1433,38 +1439,55 @@ section.card{scroll-margin-top:58px}
   }
 
 
+  /* صيّاد الحروف: ملاقاة شكل الحرف — مش صوت الحرف.
+     الطفل اللي مش بيقرأ بيشوف حرف كبير فوق وتلات حروف تحت، واحد منهم زي اللي فوق.
+     المشتتات من نفس مجموعة الحروف المتشابهة (ب · ت · ن · ث) عشان الجولة تقيس التمييز. */
   function wHunt(box, o) {
-    var rounds = o.rounds || 6, pairs = o.pairs || [];
-    var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'opts'), out = el('div', 'out');
+    var rounds = o.rounds || 6;
+    var groups = o.groups || [['ب', 'ت', 'ن', 'ث', 'ي'], ['ج', 'ح', 'خ'], ['د', 'ذ', 'ر', 'ز'], ['س', 'ش', 'ص', 'ض'], ['ط', 'ظ', 'ع', 'غ'], ['ف', 'ق'], ['ك', 'ل', 'م']];
+    var bar = el('div', 'bar'), stage = el('div', 'stage2 note'), target = el('div', 'htarget'), row = el('div', 'hrow'), out = el('div', 'out');
     out.dataset.k = 'hunt';
     var CH = simChar(o);
     if (CH) box.insertBefore(CH.el, box.firstChild);
-    box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(out);
-    var i = 0, right = 0, pr = null;
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(target); box.appendChild(row); box.appendChild(out);
+    var i = 0, right = 0, want = '';
+    stage.textContent = 'لاقي الحرف زي اللي فوق';
     function deal() {
-      if (i >= rounds || !pairs.length) {
-        row.innerHTML = '';
+      row.innerHTML = ''; target.innerHTML = '';
+      if (i >= rounds || !groups.length) {
         finish(box, stage, out, CH, o, right, rounds, null);
         return;
       }
       if (CH) CH.set('waiting');
-      i++; pr = pairs[(i - 1) % pairs.length];
+      i++;
+      var g = groups[Math.floor(Math.random() * groups.length)];
+      want = g[Math.floor(Math.random() * g.length)];
+      var pool = g.filter(function (c) { return c !== want; });
+      /* المشتتات من نفس مجموعة الحروف المتشابهة — مفيش سحب من مجموعة تانية */
+      if (pool.length < 2) return;
+      var choices = [want];
+      while (choices.length < 3 && pool.length) choices.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      choices.sort(function () { return Math.random() - 0.5; });
       bar.textContent = 'الجولة ' + ar(i) + ' من ' + ar(rounds);
-      stage.textContent = 'كلمة تبدأ بحرف ' + pr.l;
-      var choices = [pr.ok].concat(pr.bad).sort(function () { return Math.random() - 0.5; });
-      row.innerHTML = '';
-      choices.forEach(function (w) {
-        var b = el('button', 'opt'); b.type = 'button'; b.appendChild(el('b', null, w));
+      var big = el('span', 'hglyph', want);
+      target.appendChild(big);
+      choices.forEach(function (c) {
+        var b = el('button', 'hbtn', c); b.type = 'button';
+        b.setAttribute('aria-label', 'حرف ' + c);
         b.onclick = function () {
+          if (b.disabled) return;
           [].forEach.call(row.children, function (x) { x.disabled = true; });
           if (CH) {
             CH.set('listening');
-            if (w === pr.ok) { CH.set('correct'); }
-            else { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
+            if (c === want) { CH.set('correct'); } else { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
           }
-          if (w === pr.ok) { right++; b.classList.add('ok'); out.textContent = 'صح — ' + w; }
-          else { b.classList.add('bad'); [].forEach.call(row.children, function (x) { if (x.textContent === pr.ok) x.classList.add('ok'); }); out.textContent = 'لأ — الصح: ' + pr.ok; }
-          setTimeout(deal, w === pr.ok ? 1500 : 700);
+          if (c === want) { right++; b.classList.add('ok'); out.textContent = 'صح — ' + want; }
+          else {
+            b.classList.add('bad');
+            [].forEach.call(row.children, function (x) { if (x.textContent === want) x.classList.add('ok'); });
+            out.textContent = 'لأ — الصح: ' + want;
+          }
+          setTimeout(deal, c === want ? 1200 : 900);
         };
         row.appendChild(b);
       });
