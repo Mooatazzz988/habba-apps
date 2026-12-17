@@ -441,6 +441,42 @@ section.card{scroll-margin-top:58px}
 .entrylabel{font-size:11.5px;font-weight:800;color:var(--m-text-strong);margin:6px 2px 2px}
 .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 8px}
 .chip.clearf{background:var(--m-brand-text);color:var(--m-on-brand);font-weight:700}
+
+/* ---------- شخصيات المحاكيات: الشكل بيتغيّر مع العقدة، مش الحركة بس ---------- */
+.simcharwrap{display:flex;flex-direction:column;align-items:center;gap:2px;margin:2px 0 8px}
+.simchar{width:96px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.simchar .owl{width:96px;margin:0}
+.simcap{font-size:12.5px;color:var(--m-text-link);font-weight:700;min-height:18px}
+.simcharwrap .owl .happy-eyes{opacity:0}
+.simcharwrap .owl .follow-mark{opacity:0}
+.simcharwrap .owl.st-listening .eye{animation:none;transform:scaleY(1.14)}
+.simcharwrap .owl.st-listening .pupil{transform:translate(var(--lookX),calc(var(--lookY) - 2px))}
+.simcharwrap .owl.st-listening .wing-wave{animation:none;transform:rotate(-7deg)}
+.simcharwrap .owl.st-calm .eye{animation:none;transform:scaleY(.7)}
+.simcharwrap .owl.st-calm .wing-wave{animation:none;transform:rotate(7deg)}
+.simcharwrap .owl.st-calm .breath{animation-duration:6s}
+.simcharwrap .owl.st-follow{transform:rotate(6deg)}
+.simcharwrap .owl.st-follow .pupil{transform:translate(var(--lookX),var(--lookY))}
+.simcharwrap .owl.st-follow .follow-mark{opacity:1;animation:sim-follow 1.5s ease-in-out infinite}
+.simcharwrap .owl.st-trying{transform:rotate(-12deg)}
+.simcharwrap .owl.st-trying .eye{animation:none;transform:scaleY(.85)}
+.simcharwrap .owl.st-trying .pupil{transform:translate(0,-3.5px)}
+.simcharwrap .owl.st-trying .think{opacity:1}
+.simcharwrap .owl.st-correct .happy-eyes{opacity:1}
+.simcharwrap .owl.st-correct .eye{animation:none;opacity:0}
+.simcharwrap .owl.st-correct .head-stars{opacity:1;animation:sim-stars 1.4s ease-out 1}
+.simcharwrap .owl.st-wrong{transform:rotate(-5deg) translateY(3px)}
+.simcharwrap .owl.st-wrong .eye{animation:none;transform:scaleY(.5)}
+.simcharwrap .owl.st-wrong .pupil{transform:translate(0,3px)}
+.simcharwrap .owl.st-wrong .wing-wave{animation:none;transform:rotate(11deg)}
+.simcharwrap .owl.st-wrong .head-stars{opacity:0!important;animation:none!important}
+@keyframes sim-follow{0%,100%{opacity:.45;transform:translateX(0)}50%{opacity:1;transform:translateX(-3px)}}
+@keyframes sim-stars{0%{opacity:0;transform:translateY(5px)}30%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion: reduce){
+  .simcharwrap .owl *{animation:none!important;transition:none!important}
+  .simcharwrap .owl.st-correct .head-stars{opacity:1}
+  .simcharwrap .owl.st-follow .follow-mark{opacity:1}
+}
 </style>
 </head>
 <body>
@@ -850,6 +886,57 @@ section.card{scroll-margin-top:58px}
     var path = [];
     var out = el('div', 'branch');
     box.appendChild(out);
+
+    /* الشخصية: حالتها من العقدة اللي إنت واقف عليها، مش من زرار.
+       لمس = بتسمع · ضغط مطوّل = بتهدى · سحب من جسمها = بتتابع. */
+    var SIMCAP = { waiting: 'مستنية اختيارك', listening: 'سامعاك', calm: 'خد وقتك، أنا معاك',
+                   follow: 'ماشية معاك', trying: 'بتحاول، كمّل', correct: 'كده صح', wrong: 'معلش، جرّب تاني' };
+    var chSvg = null, chCap = null, chState = 'waiting', chTimer = null, pressT = 0, chMoved = false, chX = 0, chY = 0;
+    function setSt(s) {
+      chState = s;
+      if (!chSvg) return;
+      chSvg.setAttribute('class', 'owl st-' + s);
+      chCap.textContent = SIMCAP[s] || '';
+    }
+    function restSt() {
+      var nd0 = nodes[cur] || {};
+      if (nd0.end) setSt(nd0.outcome === 'good' ? 'correct' : (nd0.outcome === 'mixed' ? 'trying' : 'wrong'));
+      else setSt('waiting');
+    }
+    if (o.charsvg) {
+      var wrapC = el('div', 'simcharwrap');
+      var cbox = el('div', 'simchar');
+      cbox.innerHTML = o.charsvg;
+      chSvg = cbox.querySelector('svg');
+      chCap = el('div', 'simcap', '');
+      wrapC.appendChild(cbox); wrapC.appendChild(chCap);
+      box.insertBefore(wrapC, out);
+      setSt('waiting');
+      var lookAt = function (cx, cy) {
+        var r = chSvg.getBoundingClientRect();
+        var dx = (cx - (r.left + r.width / 2)) / (r.width / 2), dy = (cy - (r.top + r.height / 2)) / (r.height / 2);
+        dx = Math.max(-1, Math.min(1, dx)); dy = Math.max(-1, Math.min(1, dy));
+        chSvg.style.setProperty('--lookX', (dx * 4).toFixed(2) + 'px');
+        chSvg.style.setProperty('--lookY', (dy * 3).toFixed(2) + 'px');
+      };
+      cbox.addEventListener('pointerdown', function (e) {
+        pressT = Date.now(); chMoved = false; chX = e.clientX; chY = e.clientY;
+        lookAt(e.clientX, e.clientY); setSt('listening'); clearTimeout(chTimer);
+        chTimer = setTimeout(function () { if (!chMoved) setSt('calm'); }, 600);
+        if (cbox.setPointerCapture) { try { cbox.setPointerCapture(e.pointerId); } catch (_) {} }
+        e.preventDefault();
+      });
+      cbox.addEventListener('pointermove', function (e) {
+        if (!pressT) return;
+        if (Math.hypot(e.clientX - chX, e.clientY - chY) > 8) { chMoved = true; clearTimeout(chTimer); setSt('follow'); lookAt(e.clientX, e.clientY); }
+      });
+      cbox.addEventListener('pointerup', function () {
+        clearTimeout(chTimer); var held = Date.now() - pressT; pressT = 0;
+        setSt(chMoved ? 'listening' : (held >= 600 ? 'calm' : 'listening'));
+        chTimer = setTimeout(restSt, 1400);
+      });
+      cbox.addEventListener('pointercancel', function () { pressT = 0; clearTimeout(chTimer); restSt(); });
+    }
     function srcChip(nd) {
       var s = nd.src || {};
       var d = el('div', 'bsrc');
@@ -890,16 +977,21 @@ section.card{scroll-margin-top:58px}
         again.type = 'button';
         again.onclick = function () { cur = o.start; path = []; paint(); };
         out.appendChild(again);
+        restSt();
         return;
       }
       var row = el('div', 'chips wrap bchoices');
       (nd.choices || []).forEach(function (c) {
         var b = el('button', 'chip', c.label);
         b.type = 'button';
-        b.onclick = function () { path.push(c.label); cur = c.next; paint(); };
+        b.onclick = function () {
+          path.push(c.label); cur = c.next; paint();
+          if (!(nodes[cur] || {}).end) { setSt('listening'); clearTimeout(chTimer); chTimer = setTimeout(restSt, 900); }
+        };
         row.appendChild(b);
       });
       out.appendChild(row);
+      restSt();
     }
     paint();
   }
