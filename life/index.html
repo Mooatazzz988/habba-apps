@@ -1124,8 +1124,11 @@ section.card{scroll-margin-top:58px}
     function setSt(s) { if (CH) CH.set(s); }
     function restSt() {
       var nd0 = nodes[cur] || {};
-      if (nd0.end) setSt(nd0.outcome === 'good' ? 'correct' : (nd0.outcome === 'mixed' ? 'trying' : 'wrong'));
-      else setSt('waiting');
+      if (nd0.end) {
+        setSt(nd0.outcome === 'good' ? 'correct' : (nd0.outcome === 'mixed' ? 'trying' : 'wrong'));
+        /* نهاية مسار ناجحة = لحظة «خلصت» — مش وقفة على «صح» */
+        if (CH && nd0.outcome === 'good' && o.donefile && !nd0._celebrated) { nd0._celebrated = true; CH.celebrate(o.donefile); }
+      } else setSt('waiting');
     }
     function srcChip(nd) {
       var s = nd.src || {};
@@ -1476,15 +1479,17 @@ section.card{scroll-margin-top:58px}
     var rounds = o.rounds || 8, baskets = o.baskets || [], pool = (o.items || []).slice();
     var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'baskets'), out = el('div', 'out');
     out.dataset.k = 'sort';
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
     box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(out);
     var i = 0, right = 0, wrong = 0, cur = null, lock = false;
     function next() {
       if (i >= rounds || !pool.length) {
-        stage.textContent = 'خلصت';
         row.innerHTML = '';
-        score(out, right, rounds, wrong ? 'غلط ' + wrong + ' مرة' : 'من غير ولا غلطة');
+        finish(box, stage, out, CH, o, right, rounds, wrong ? 'غلط ' + ar(wrong) + ' مرة' : 'من غير ولا غلطة');
         return;
       }
+      if (CH) CH.set('waiting');
       cur = pool[i % pool.length]; lock = false;
       stage.textContent = cur.w;
       bar.textContent = 'البطاقة ' + ar(i + 1) + ' من ' + ar(rounds);
@@ -1494,6 +1499,7 @@ section.card{scroll-margin-top:58px}
       btn.onclick = function () {
         if (lock || !cur) return;
         lock = true;
+        if (CH) { CH.set('listening'); CH.set(idx === cur.b ? 'correct' : 'wrong'); if (idx !== cur.b) CH.later(function () { CH.set('trying'); }, 700); }
         if (idx === cur.b) { right++; btn.classList.add('ok'); }
         else { wrong++; btn.classList.add('bad'); var c = row.children[cur.b]; if (c) c.classList.add('hint'); }
         out.textContent = idx === cur.b ? 'صح — ' + cur.w + ' في ' + baskets[cur.b].t : 'لأ — ' + cur.w + ' في ' + baskets[cur.b].t;
