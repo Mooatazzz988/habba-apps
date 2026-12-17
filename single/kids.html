@@ -960,11 +960,12 @@ section.card{scroll-margin-top:58px}
      نفس الشخصية بتشتغل في المحاكيات وفي التمارين. الحالة من عقدة/خطوة، مش من زرار.
      لمس = بتسمع · ضغط مطوّل = بتهدى · سحب = بتتابع. ولكل حالة ملف صوت. */
   var SIMCAP = { waiting: 'مستنية اختيارك', listening: 'سامعاك', calm: 'خد وقتك، أنا معاك',
-                 follow: 'ماشية معاك', trying: 'بتحاول، كمّل', correct: 'كده صح', wrong: 'معلش، جرّب تاني' };
+                 follow: 'ماشية معاك', trying: 'بتحاول، كمّل', correct: 'كده صح', wrong: 'معلش، جرّب تاني',
+                 done: 'خلصت! برافو' };
   var SND = { correct: 'audio/state-correct.wav', wrong: 'audio/state-wrong.wav',
               trying: 'audio/state-trying.wav', waiting: 'audio/state-waiting.wav',
               listening: 'audio/state-listening.wav', calm: 'audio/state-calm.wav',
-              follow: 'audio/state-follow.wav' };
+              follow: 'audio/state-follow.wav', done: 'audio/state-done.wav' };
   var sndCache = {};
 
   function playSnd(s) {
@@ -1046,8 +1047,17 @@ section.card{scroll-margin-top:58px}
       timer = setTimeout(function () { set('waiting'); }, 1400);
     });
     cbox.addEventListener('pointercancel', function () { pressT = 0; clearTimeout(timer); set('waiting'); });
+    function celebrate(file) {
+      if (!file) { set('correct'); return; }
+      fetch(file).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+        cbox.innerHTML = t; svg = cbox.querySelector('svg');
+        base = (svg && svg.getAttribute('class')) || 'owl';
+        set('done');
+      }).catch(function () { set('correct'); });
+    }
     return {
       el: wrapC,
+      celebrate: celebrate,
       set: set,
       state: function () { return state; },
       ready: function () { ready = true; },
@@ -1158,7 +1168,7 @@ section.card{scroll-margin-top:58px}
             first.b.classList.add('done'); b.classList.add('done'); found++;
             first = null; say(found === set.length ? 'خلصت المستوى في ' + moves + ' محاولة' : '');
             if (CH) { CH.set('correct'); CH.later(function () { CH.set('waiting'); }, 1200); }
-            if (found === set.length && level + 1 < sets.length) { level++; setTimeout(function () { deal(); say('المستوى ' + (level + 1)); }, 900); }
+            if (found === set.length && level + 1 < sets.length) { if (CH) CH.celebrate(o.donefile); level++; setTimeout(function () { deal(); say('المستوى ' + (level + 1)); }, 900); }
           } else {
             lock = true; var f = first; first = null;
             if (CH) {
@@ -1554,7 +1564,7 @@ section.card{scroll-margin-top:58px}
       if (i >= rounds) {
         stage.textContent = 'خلصت'; pics.innerHTML = ''; row.innerHTML = '';
         score(out, right, rounds, null);
-        if (CH) CH.set('correct');
+        if (CH) CH.celebrate(o.donefile);
         return;
       }
       i++;
