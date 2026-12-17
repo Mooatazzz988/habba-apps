@@ -173,6 +173,14 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .stage3{position:relative;height:240px;border-radius:16px;background:var(--tint);overflow:hidden;margin-bottom:10px}
 .dot{position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;background:var(--c);border:none;padding:0;transition:transform .18s ease}
 .dot.held{transform:scale(1.12)}
+.idxgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.idxhead{font-size:12px;font-weight:800;color:var(--m-text-muted);margin:10px 0 6px}
+.idxnote{font-size:12.5px;color:var(--m-text-muted);margin:2px 0 8px}
+.idxitem{background:var(--m-page);color:var(--m-text);border:2px solid transparent;border-radius:14px;padding:10px 12px;min-height:64px;text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.idxitem b{font-size:13.5px;line-height:1.5}
+.idxmeta{font-size:11px;color:var(--m-text-muted)}
+.navrow{display:flex;gap:8px;margin:0 0 8px}
+.navbtn{min-height:44px;flex:1}
 .pics{display:flex;flex-direction:column;align-items:center;gap:0;font-size:20px;line-height:1.2;margin-bottom:10px;word-break:normal}
 .pics .grp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .pics .plus{font-size:22px;font-weight:800;color:var(--m-text-muted);margin:8px 0}
@@ -1930,6 +1938,80 @@ section.card{scroll-margin-top:58px}
     }, { threshold: 0.15 }).observe(pk);
   }
 
+  /* ---------- فهرس + تمرين واحد في الشاشة ----------
+     الفهرس بيعرض كل حاجة ككارت. لما الطفل يفتح حاجة، بتتحمّل لوحدها في الشاشة،
+     والباقي بيتشال من الـDOM — مفيش تمارين شغالة في الخلفية. */
+  var ITEMS = [], IDX = null, CUR = null, CURLIST = null, CURIDX = 0;
+
+  function paintItem(it) {
+    it.inner.innerHTML = '';
+    if (LEVEL_PATCH[it.b.name]) {
+      [].forEach.call(it.lrow.children, function (c, i) { c.classList.toggle('on', i === it.lv); });
+      var bv = store('bedaya_best_' + it.b.name + '_L' + it.lv);
+      it.best.textContent = bv ? 'أفضل نتيجة في ' + LEVEL_NAME[it.lv] + ': ' + ar(bv) : 'لسه مفيش نتيجة في ' + LEVEL_NAME[it.lv];
+      WIDGETS[it.b.name](it.inner, LEVEL_PATCH[it.b.name](it.b.opts || {}, it.lv));
+    } else {
+      WIDGETS[it.b.name](it.inner, it.b.opts || {});
+    }
+  }
+
+  function openItem(it, list, i) {
+    if (CUR) closeItem();
+    CUR = it; CURLIST = list; CURIDX = i;
+    if (IDX) IDX.style.display = 'none';
+    it.s.style.display = '';
+    var nav = el('div', 'navrow');
+    var back = el('button', 'ghost navbtn', '→ الفهرس'); back.type = 'button';
+    back.onclick = backToIndex;
+    nav.appendChild(back);
+    if (list.length > 1) {
+      var nx = el('button', 'ghost navbtn', 'اللي بعده ←'); nx.type = 'button';
+      nx.onclick = function () { var j = (CURIDX + 1) % list.length; openItem(list[j], list, j); };
+      nav.appendChild(nx);
+    }
+    it.s.insertBefore(nav, it.s.firstChild);
+    paintItem(it);
+    window.scrollTo(0, 0);
+  }
+
+  function closeItem() {
+    if (!CUR) return;
+    var nav = CUR.s.querySelector('.navrow');
+    if (nav) nav.remove();
+    CUR.inner.innerHTML = '';
+    CUR.s.style.display = 'none';
+    CUR = null;
+  }
+
+  function backToIndex() {
+    closeItem();
+    if (IDX) IDX.style.display = '';
+    window.scrollTo(0, 0);
+  }
+
+  function buildIndex() {
+    if (!ITEMS.length) return;
+    IDX = el('section', 'card idx');
+    IDX.appendChild(el('h2', null, 'اختار اللي تلعبه'));
+    IDX.appendChild(el('p', 'idxnote', 'المواقف قرارات، والتمارين ألعاب قصيرة. كل واحد بيتفتح لوحده.'));
+    [['مواقف', 'sim'], ['تمارين', 'ex'], ['أدوات', 'tool']].forEach(function (g) {
+      var list = ITEMS.filter(function (it) { return it.kind === g[1]; });
+      if (!list.length) return;
+      IDX.appendChild(el('div', 'idxhead', g[0] + ' · ' + ar(list.length)));
+      var grid = el('div', 'idxgrid');
+      list.forEach(function (it, i) {
+        var card = el('button', 'idxitem'); card.type = 'button';
+        card.appendChild(el('b', null, it.title));
+        var bv = store('bedaya_best_' + it.b.name + '_L0');
+        card.appendChild(el('span', 'idxmeta', bv ? 'أفضل نتيجة: ' + ar(bv) : 'لسه ما اتلعبتش'));
+        card.onclick = function () { openItem(it, list, i); };
+        grid.appendChild(card);
+      });
+      IDX.appendChild(grid);
+    });
+    app.appendChild(IDX);
+  }
+
   DATA.blocks.forEach(function (b) {
     if (b.type === 'hero') {
       var c = el('section', 'card');
@@ -1938,38 +2020,44 @@ section.card{scroll-margin-top:58px}
       if (b.body) c.appendChild(el('p', null, b.body));
       app.appendChild(c);
     } else if (b.type === 'divider') {
-      var dv = el('section', 'divider');
-      dv.appendChild(el('h2', null, b.title));
-      if (b.note) dv.appendChild(el('p', null, b.note));
-      app.appendChild(dv);
+      return;   /* الفاصل مالوش لازمة في الفهرس */
     } else if (b.type === 'tool') {
       var s = el('section', 'card');
       if (b.title) { s.appendChild(el('div', 'eyebrow', b.title)); s.setAttribute('data-title', b.title); }
-      var inner = el('div', 'tool'); s.appendChild(inner); app.appendChild(s);
+      var inner = el('div', 'tool'); s.appendChild(inner);
+      s.style.display = 'none';
+      app.appendChild(s);
+      var it = {b: b, s: s, inner: inner, lv: 0, lrow: null, best: null,
+                title: b.title || b.name,
+                kind: (b.name === 'branch' ? 'sim' : (b.name === 'picker' ? 'helper' : (b.name === 'planner' || b.name === 'catalogue' ? 'tool' : 'ex')))};
       if (LEVEL_PATCH[b.name]) {
-        var lv = 0;
-        var lrow = el('div', 'chips wrap lv');
-        var best = el('div', 'best');
-        var paint = function () {
-          [].forEach.call(lrow.children, function (c, i) { c.classList.toggle('on', i === lv); });
-          var bv = store('bedaya_best_' + b.name + '_L' + lv);
-          best.textContent = bv ? 'أفضل نتيجة في ' + LEVEL_NAME[lv] + ': ' + ar(bv) : 'لسه مفيش نتيجة في ' + LEVEL_NAME[lv];
-          inner.innerHTML = '';
-          WIDGETS[b.name](inner, LEVEL_PATCH[b.name](b.opts || {}, lv));
-        };
+        it.lrow = el('div', 'chips wrap lv');
+        it.best = el('div', 'best');
         LEVEL_NAME.forEach(function (nm, i) {
           var btn = el('button', 'chip', nm); btn.type = 'button';
-          btn.onclick = function () { lv = i; paint(); };
-          lrow.appendChild(btn);
+          btn.onclick = function () { it.lv = i; paintItem(it); };
+          it.lrow.appendChild(btn);
         });
-        s.insertBefore(best, inner);
-        s.insertBefore(lrow, best);
-        paint();
-      } else {
-        WIDGETS[b.name](inner, b.opts || {});
+        s.insertBefore(it.best, inner); s.insertBefore(it.lrow, it.best);
       }
+      if (it.kind !== 'helper') ITEMS.push(it);
     }
   });
+
+  buildIndex();
+
+  /* شرائح «ابدأ من اللي يشبه حالتك» بتفتح المحاكي، مش بتنزل له */
+  var pk = document.querySelector('section.card[data-title="ابدأ من اللي يشبه حالتك"]');
+  if (pk) {
+    var sims = ITEMS.filter(function (it) { return it.kind === 'sim'; });
+    [].forEach.call(pk.querySelectorAll('.chip'), function (chip) {
+      var t = chip.textContent.trim();
+      var k = -1;
+      for (var q = 0; q < sims.length; q++) if (sims[q].title === t) { k = q; break; }
+      if (k >= 0) { chip.onclick = function () { openItem(sims[k], sims, k); }; }
+    });
+  }
+
   var foot = document.getElementById('foot');
   if (foot) foot.textContent = DATA.foot || 'ملف واحد · بيفتح أوفلاين';
 
