@@ -455,21 +455,77 @@ section.card{scroll-margin-top:58px}
 .simcharwrap .owl.st-calm .eye{animation:none;transform:scaleY(.7)}
 .simcharwrap .owl.st-calm .wing-wave{animation:none;transform:rotate(7deg)}
 .simcharwrap .owl.st-calm .breath{animation-duration:6s}
-.simcharwrap .owl.st-follow{transform:rotate(6deg)}
+.simcharwrap .owl.st-follow:not(.dc){transform:rotate(6deg)}
 .simcharwrap .owl.st-follow .pupil{transform:translate(var(--lookX),var(--lookY))}
 .simcharwrap .owl.st-follow .follow-mark{opacity:1;animation:sim-follow 1.5s ease-in-out infinite}
-.simcharwrap .owl.st-trying{transform:rotate(-12deg)}
+.simcharwrap .owl.st-trying:not(.dc){transform:rotate(-12deg)}
 .simcharwrap .owl.st-trying .eye{animation:none;transform:scaleY(.85)}
 .simcharwrap .owl.st-trying .pupil{transform:translate(0,-3.5px)}
 .simcharwrap .owl.st-trying .think{opacity:1}
 .simcharwrap .owl.st-correct .happy-eyes{opacity:1}
 .simcharwrap .owl.st-correct .eye{animation:none;opacity:0}
 .simcharwrap .owl.st-correct .head-stars{opacity:1;animation:sim-stars 1.4s ease-out 1}
-.simcharwrap .owl.st-wrong{transform:rotate(-5deg) translateY(3px)}
+.simcharwrap .owl.st-wrong:not(.dc){transform:rotate(-5deg) translateY(3px)}
 .simcharwrap .owl.st-wrong .eye{animation:none;transform:scaleY(.5)}
 .simcharwrap .owl.st-wrong .pupil{transform:translate(0,3px)}
 .simcharwrap .owl.st-wrong .wing-wave{animation:none;transform:rotate(11deg)}
 .simcharwrap .owl.st-wrong .head-stars{opacity:0!important;animation:none!important}
+
+/* ===== حالات شخصيات التصميم: منقولة من family-49.html ===== */
+.simcharwrap .owl .ac,.simcharwrap .owl .bb,.simcharwrap .owl .mn,.simcharwrap .owl .sr,
+.simcharwrap .owl .ll,.simcharwrap .owl .tp,.simcharwrap .owl .bw,
+.simcharwrap .owl [id^="mouthBig__"],.simcharwrap .owl [id^="mouthFrown__"]{opacity:0}
+.simcharwrap .owl .ba,.simcharwrap .owl [id^="mouth__"],.simcharwrap .owl .bw,.simcharwrap .owl .sr{transform-box:fill-box;transform-origin:center}
+.simcharwrap .owl .ea{transform-box:fill-box;transform-origin:bottom center}
+.simcharwrap .owl .fl,.simcharwrap .owl .fr{transform-box:fill-box;transform-origin:center}
+.simcharwrap .owl .hg{transform-box:view-box;transform-origin:100px 100px}
+.simcharwrap .owl .al,.simcharwrap .owl .ar{transform-box:fill-box;transform-origin:top center}
+.simcharwrap .owl .pp{transform:translate(var(--lookX,0px),var(--lookY,0px));transform-box:fill-box;transform-origin:center;transition:transform .14s ease-out}
+/* ٢ بتسمع */
+.simcharwrap .owl.st-listening .bw{opacity:1}
+.simcharwrap .owl.st-listening .el{transform:rotate(-17deg)}
+.simcharwrap .owl.st-listening .er{transform:rotate(11deg)}
+.simcharwrap .owl.st-listening .hg{transform:rotate(-7deg) translateY(1px)}
+/* ٣ هادية */
+.simcharwrap .owl.st-calm .ba{transform:scaleY(.58)}
+.simcharwrap .owl.st-calm .ll{opacity:1}
+.simcharwrap .owl.st-calm .hg{transform:rotate(2deg)}
+/* ٤ ماشية معاك (اسمها في التصميم walking) */
+.simcharwrap .owl.st-follow .mn{opacity:1}
+.simcharwrap .owl.st-follow .fl{transform:translate(7px,-3px)}
+.simcharwrap .owl.st-follow .fr{transform:translate(-7px,2px)}
+.simcharwrap .owl.st-follow .hg{transform:rotate(6deg) translate(3px,1px)}
+.simcharwrap .owl.st-follow .al{transform:rotate(14deg)}
+.simcharwrap .owl.st-follow .ar{transform:rotate(-16deg)}
+/* ٥ بتحاول */
+.simcharwrap .owl.st-trying .ba{transform:scaleY(.55)}
+.simcharwrap .owl.st-trying .bw{opacity:1}
+.simcharwrap .owl.st-trying .bwl{transform:translateY(-6px) rotate(-16deg)}
+.simcharwrap .owl.st-trying .bwr{transform:translateY(-6px) rotate(16deg)}
+.simcharwrap .owl.st-trying .bb{opacity:1}
+.simcharwrap .owl.st-trying .hg{transform:rotate(10deg)}
+.simcharwrap .owl.st-trying [id^="mouth__"]{opacity:0}
+.simcharwrap .owl.st-trying [id^="mouthFrown__"]{opacity:1;transform:scaleY(.6)}
+/* ٦ صح */
+.simcharwrap .owl.st-correct .ac{opacity:1}
+.simcharwrap .owl.st-correct .ba{opacity:0}
+.simcharwrap .owl.st-correct .sr{opacity:1}
+.simcharwrap .owl.st-correct [id^="mouth__"]{opacity:0}
+.simcharwrap .owl.st-correct [id^="mouthBig__"]{opacity:1}
+.simcharwrap .owl.st-correct .el{transform:rotate(-9deg)}
+.simcharwrap .owl.st-correct .er{transform:rotate(9deg)}
+.simcharwrap .owl.st-correct .al{transform:rotate(-24deg)}
+.simcharwrap .owl.st-correct .ar{transform:rotate(24deg)}
+/* ٧ غلط */
+.simcharwrap .owl.st-wrong .ba{transform:scaleY(.45)}
+.simcharwrap .owl.st-wrong .ll{opacity:1}
+.simcharwrap .owl.st-wrong [id^="mouth__"]{opacity:0}
+.simcharwrap .owl.st-wrong [id^="mouthFrown__"]{opacity:1}
+.simcharwrap .owl.st-wrong .el{transform:rotate(20deg)}
+.simcharwrap .owl.st-wrong .er{transform:rotate(-20deg)}
+.simcharwrap .owl.st-wrong .hg{transform:rotate(-4deg)}
+.simcharwrap .owl.st-wrong .al{transform:rotate(10deg)}
+.simcharwrap .owl.st-wrong .ar{transform:rotate(-10deg)}
 @keyframes sim-follow{0%,100%{opacity:.45;transform:translateX(0)}50%{opacity:1;transform:translateX(-3px)}}
 @keyframes sim-stars{0%{opacity:0;transform:translateY(5px)}30%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
 @media (prefers-reduced-motion: reduce){
@@ -891,12 +947,30 @@ section.card{scroll-margin-top:58px}
        لمس = بتسمع · ضغط مطوّل = بتهدى · سحب من جسمها = بتتابع. */
     var SIMCAP = { waiting: 'مستنية اختيارك', listening: 'سامعاك', calm: 'خد وقتك، أنا معاك',
                    follow: 'ماشية معاك', trying: 'بتحاول، كمّل', correct: 'كده صح', wrong: 'معلش، جرّب تاني' };
-    var chSvg = null, chCap = null, chState = 'waiting', chTimer = null, pressT = 0, chMoved = false, chX = 0, chY = 0;
+    /* صوت لكل حالة: ملفه، ويتشغّل بعد ما الحالة تتغيّر (مش قبلها) */
+    var SND = { correct: 'audio/state-correct.wav', wrong: 'audio/state-wrong.wav',
+                trying: 'audio/state-trying.wav', waiting: 'audio/state-waiting.wav',
+                listening: 'audio/state-listening.wav', calm: 'audio/state-calm.wav',
+                follow: 'audio/state-follow.wav' };
+    var sndCache = {}, chReady = false;
+    function playSnd(s) {
+      var u = SND[s];
+      if (!u) return;
+      try {
+        var a = sndCache[u] || (sndCache[u] = new Audio(u));
+        a.currentTime = 0;
+        var pr = a.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } catch (e) {}
+    }
+    var chSvg = null, chCap = null, chState = 'waiting', chTimer = null, pressT = 0, chMoved = false, chX = 0, chY = 0, chBase = 'owl';
     function setSt(s) {
+      var prev = chState;
       chState = s;
       if (!chSvg) return;
-      chSvg.setAttribute('class', 'owl st-' + s);
+      chSvg.setAttribute('class', chBase + ' st-' + s);
       chCap.textContent = SIMCAP[s] || '';
+      if (chReady && s !== prev) playSnd(s);
     }
     function restSt() {
       var nd0 = nodes[cur] || {};
@@ -908,6 +982,7 @@ section.card{scroll-margin-top:58px}
       var cbox = el('div', 'simchar');
       cbox.innerHTML = o.charsvg;
       chSvg = cbox.querySelector('svg');
+      chBase = chSvg.getAttribute('class') || 'owl';
       chCap = el('div', 'simcap', '');
       wrapC.appendChild(cbox); wrapC.appendChild(chCap);
       box.insertBefore(wrapC, out);
@@ -994,6 +1069,7 @@ section.card{scroll-margin-top:58px}
       restSt();
     }
     paint();
+    chReady = true;
   }
 
   function wMemory(box, o) {
