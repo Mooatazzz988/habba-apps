@@ -1351,10 +1351,18 @@ section.card{scroll-margin-top:58px}
     var rounds = o.rounds || 6, pairs = o.pairs || [];
     var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'opts'), out = el('div', 'out');
     out.dataset.k = 'hunt';
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
     box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(out);
     var i = 0, right = 0, pr = null;
     function deal() {
-      if (i >= rounds || !pairs.length) { stage.textContent = 'خلصت'; row.innerHTML = ''; score(out, right, rounds, null); return; }
+      if (i >= rounds || !pairs.length) {
+        stage.textContent = 'خلصت'; row.innerHTML = '';
+        score(out, right, rounds, null);
+        if (CH) CH.celebrate(o.donefile);
+        return;
+      }
+      if (CH) CH.set('waiting');
       i++; pr = pairs[(i - 1) % pairs.length];
       bar.textContent = 'الجولة ' + ar(i) + ' من ' + ar(rounds);
       stage.textContent = 'كلمة تبدأ بحرف ' + pr.l;
@@ -1364,6 +1372,11 @@ section.card{scroll-margin-top:58px}
         var b = el('button', 'opt'); b.type = 'button'; b.appendChild(el('b', null, w));
         b.onclick = function () {
           [].forEach.call(row.children, function (x) { x.disabled = true; });
+          if (CH) {
+            CH.set('listening');
+            if (w === pr.ok) { CH.set('correct'); }
+            else { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
+          }
           if (w === pr.ok) { right++; b.classList.add('ok'); out.textContent = 'صح — ' + w; }
           else { b.classList.add('bad'); [].forEach.call(row.children, function (x) { if (x.textContent === pr.ok) x.classList.add('ok'); }); out.textContent = 'لأ — الصح: ' + pr.ok; }
           setTimeout(deal, 800);
@@ -1372,6 +1385,7 @@ section.card{scroll-margin-top:58px}
       });
     }
     deal();
+    if (CH) CH.ready();
   }
 
   function wSort(box, o) {
@@ -1573,10 +1587,18 @@ section.card{scroll-margin-top:58px}
     apple: '<path d="M12 8.2c-3.4 0-6.2 2.4-6.2 6.1 0 3.2 2.4 5.9 6.2 5.9s6.2-2.7 6.2-5.9c0-3.7-2.8-6.1-6.2-6.1Z" fill="#c8452f"/>' +
            '<path d="M12 8.4V3.6" stroke="#6b4a2f" stroke-width="1.9" stroke-linecap="round"/>' +
            '<path d="M12.6 5.4c1.6-1.7 3.6-2 4.8-1.2-.8 1.9-3 2.4-4.8 1.2Z" fill="#3f8f4e"/>',
+    star: '<path d="M12 3.6l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z" fill="#e0b64a"/>',
+    ball: '<circle cx="12" cy="12" r="8.4" fill="#3f7fd0"/>' +
+          '<path d="M4.2 9.6c4 2.2 11.6 2.2 15.6 0M4.2 14.4c4-2.2 11.6-2.2 15.6 0" stroke="#fff" stroke-width="1.5" fill="none"/>',
+    triangle: '<path d="M12 4.4l8.2 14.6H3.8Z" fill="#c9713c"/>',
+    square: '<rect x="4.4" y="4.4" width="15.2" height="15.2" rx="2.4" fill="#4f9d6b"/>',
+    heart: '<path d="M12 20.2S4.6 15.6 4.6 10.4A3.9 3.9 0 0 1 12 8.2a3.9 3.9 0 0 1 7.4 2.2c0 5.2-7.4 9.8-7.4 9.8Z" fill="#c8452f"/>',
+    moon: '<path d="M14.6 3.8a8.6 8.6 0 1 0 5.6 12.2A6.9 6.9 0 0 1 14.6 3.8Z" fill="#e0b64a"/>',
     dot: '<circle cx="12" cy="12" r="7.6" fill="#5b7181"/>'
   };
+  var GMAP = { '🍎': 'apple', '⭐': 'star', '⚽': 'ball', '🔺': 'triangle', '🟩': 'square', '❤️': 'heart', '🌙': 'moon' };
   function pico(glyph, n) {
-    var kind = (glyph === '🍎') ? 'apple' : 'dot';
+    var kind = GMAP[glyph] || (PICO[glyph] ? glyph : 'dot');
     var body = PICO[kind], out = '';
     for (var i = 0; i < n; i++) out += '<svg class="pico" viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>';
     return out;
