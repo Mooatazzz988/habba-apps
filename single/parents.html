@@ -174,6 +174,7 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .pics .grp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .pics .plus{font-size:22px;font-weight:800;color:var(--m-text-muted);margin:8px 0}
 .pics .pico{width:30px;height:30px;margin:0}
+.pics .pico.taken{opacity:.45}
 .gridn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .cell{aspect-ratio:1;border-radius:10px;background:var(--m-page);color:var(--m-text-disabled);font-size:18px;padding:0;border:2px solid transparent;display:flex;align-items:center;justify-content:center}
 .cell.ok{border-color:var(--m-success-line);background:var(--m-success-bg)}
@@ -1652,7 +1653,7 @@ section.card{scroll-margin-top:58px}
             left = Math.max(0, left - 2);   /* الغلطة بتكلّف ثانيتين من العشرين */
             c.classList.add('bad');         /* وتفضل معلّمة غلط لحد آخر الجولة — الغلط بيبان */
             if (CH) { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
-            out.textContent = 'لأ — المطلوب ' + (SHAPE_AR[want] || 'الشكل') + ' بس';
+            out.textContent = 'لأ، دوّر على ' + (SHAPE_AR[want] || 'الشكل') + ' بس';
           }
         };
         grid.appendChild(c);
@@ -1690,6 +1691,18 @@ section.card{scroll-margin-top:58px}
   /* اسم الشكل بالعربي — للقارئ الصوتي، مش علامة على الإجابة */
   var SHAPE_AR = { apple: 'تفاحة', star: 'نجمة', diamond: 'معين', triangle: 'مثلث', square: 'مربع', heart: 'قلب', moon: 'قمر', circle: 'دايرة' };
 
+  /* الطرح بالصور: المجموعة الكاملة ظاهرة، واللي بيتشال عليه علامة شطب — الطفل بيشوف العملية بتحصل، مش نتيجتها */
+  function picoTaken(glyph, n, taken) {
+    var kind = GMAP[glyph] || (PICO[glyph] ? glyph : 'circle');
+    var body = PICO[kind], out = '';
+    for (var i = 0; i < n; i++) {
+      var isTaken = i >= n - taken;
+      out += '<svg class="pico' + (isTaken ? ' taken' : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + body +
+        (isTaken ? '<path d="M4.5 4.5L19.5 19.5M19.5 4.5L4.5 19.5" stroke="#c8452f" stroke-width="2.4" stroke-linecap="round"/>' : '') + '</svg>';
+    }
+    return out;
+  }
+
   function wMath(box, o) {
     var rounds = o.rounds || 6, max = o.max || 5, glyph = o.glyph || '🍎';
     var bar = el('div', 'bar'), stage = el('div', 'stage2 note'), pics = el('div', 'pics'), row = el('div', 'opts'), out = el('div', 'out');
@@ -1712,8 +1725,9 @@ section.card{scroll-margin-top:58px}
       bar.textContent = 'السؤال ' + ar(i) + ' من ' + ar(rounds);
       stage.textContent = plus ? ar(a) + ' + ' + ar(b) + ' = ؟' : ar(a) + ' − ' + ar(b) + ' = ؟';
       /* مجموعتين منفصلتين — الطفل لازم يشوف «حاجتين» الأول، مش كتلة واحدة */
-      pics.innerHTML = '<div class="grp">' + pico(glyph, a) + '</div>' +
-        (plus ? '<div class="plus">+</div><div class="grp">' + pico(glyph, b) + '</div>' : '');
+      pics.innerHTML = plus
+        ? '<div class="grp">' + pico(glyph, a) + '</div><div class="plus">+</div><div class="grp">' + pico(glyph, b) + '</div>'
+        : '<div class="grp">' + picoTaken(glyph, a, b) + '</div>';
       var choices = [answer];
       while (choices.length < 4) {
         var c = Math.max(0, answer + (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 3)));
