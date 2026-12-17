@@ -1571,14 +1571,16 @@ section.card{scroll-margin-top:58px}
     var scenes = o.scenes || [], i = 0, right = 0, total = 0;
     var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'opts'), out = el('div', 'out');
     out.dataset.k = 'social';
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
     box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(out);
     function deal() {
       if (i >= scenes.length) {
-        stage.textContent = 'خلصت المواقف';
         row.innerHTML = '';
-        score(out, right, total, 'التمرين تدريب مش تشخيص');
+        finish(box, stage, out, CH, o, right, total, 'التمرين تدريب مش تشخيص');
         return;
       }
+      if (CH) CH.set('waiting');
       var sc = scenes[i];
       bar.textContent = 'الموقف ' + ar(i + 1) + ' من ' + ar(scenes.length);
       stage.textContent = sc.t;
@@ -1589,6 +1591,7 @@ section.card{scroll-margin-top:58px}
         b.onclick = function () {
           [].forEach.call(row.children, function (c) { c.disabled = true; });
           b.classList.add(op.ok ? 'ok' : 'bad');
+          if (CH) { CH.set('listening'); CH.set(op.ok ? 'correct' : 'wrong'); if (!op.ok) CH.later(function () { CH.set('trying'); }, 700); }
           total++;
           if (op.ok) right++;
           out.innerHTML = '<p class="outp">' + esc(op.why) + '</p>';
@@ -1599,6 +1602,7 @@ section.card{scroll-margin-top:58px}
       });
     }
     deal();
+    if (CH) CH.ready();
   }
 
   function wFocus(box, o) {
