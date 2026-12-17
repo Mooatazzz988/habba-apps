@@ -1601,55 +1601,64 @@ section.card{scroll-margin-top:58px}
     if (CH) CH.ready();
   }
 
+  /* عين الصقر: مهمة بحث بصري حقيقية — شكل مطلوب، والطفل بيلاقي كل نسخة منه
+     وسط أشكال تانية، والوقت ماشي. مش مؤقت فاضي ودايرة. */
   function wFocus(box, o) {
-    var seconds = o.seconds || 20, size = o.size || 44;
-    var bar = el('div', 'bar'), stage = el('div', 'stage3'), dot = el('button', 'dot'), out = el('div', 'out');
+    var seconds = o.seconds || 20, n = o.size || 16, targets = o.targets || 4;
+    var shapes = o.shapes || ['star', 'diamond', 'triangle', 'square', 'heart', 'moon', 'apple', 'circle', 'cloud'];
+    var bar = el('div', 'bar'), stage = el('div', 'stage2'), grid = el('div', 'gridn'), out = el('div', 'out');
     out.dataset.k = 'focus';
-    dot.type = 'button'; dot.setAttribute('aria-label', 'النقطة المتحركة — خلّي صباعك عليها');
-    stage.appendChild(dot);
-    box.appendChild(bar); box.appendChild(stage); box.appendChild(out);
-    var running = false, onMs = 0, last = 0, totalMs = 0, raf = null, ptr = null, moveTimer = null, t0 = 0;
-    function center() {
-      var r = dot.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 };
-    }
-    function move() {
-      var w = Math.max(0, stage.clientWidth - size), h = Math.max(0, stage.clientHeight - size);
-      dot.style.transform = 'translate(' + (Math.random() * w) + 'px,' + (Math.random() * h) + 'px)';
-    }
-    var held = false;
-    function loop(t) {
-      if (!running) return;
-      if (last) { var d = t - last; totalMs += d; if (held) onMs += d; }
-      last = t;
-      raf = requestAnimationFrame(loop);
-    }
-    function begin() {
-      running = true; onMs = 0; totalMs = 0; last = 0; t0 = performance.now();
-      bar.textContent = 'امسك النقطة بصباعك وسيبها لما تخلص';
-      move(); raf = requestAnimationFrame(loop);
-      moveTimer = setInterval(function () { if (running && !held) move(); }, 1400);
-      setTimeout(end, seconds * 1000);
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(grid); box.appendChild(out);
+    var found = 0, wrong = 0, left = seconds, tId = null, ended = false, want = '';
+    function line() {
+      bar.textContent = 'فاضل ' + ar(left) + ' ثانية · لقيت ' + ar(found) + ' من ' + ar(targets);
     }
     function end() {
-      running = false; clearInterval(moveTimer); cancelAnimationFrame(raf);
-      var pct = totalMs ? Math.round((onMs / totalMs) * 100) : 0;
-      bar.textContent = 'خلص الوقت';
-      out.innerHTML = '<div class="stat-line"><b>' + pct + '%</b><span>على الهدف</span></div><p class="outp">' +
-        ar((onMs / 1000).toFixed(1)) + ' ثانية على النقطة من ' + ar(seconds) + '</p>';
-      dot.style.display = 'none';
-      var again = el('button', 'ghost', 'جرّب تاني'); again.type = 'button';
-      again.onclick = function () { again.remove(); dot.style.display = ''; begin(); };
-      box.appendChild(again);
+      if (ended) return;
+      ended = true; clearInterval(tId); grid.innerHTML = '';
+      finish(box, stage, out, CH, o, found, found + wrong, 'الوقت ' + ar(seconds) + ' ثانية');
     }
-    function grab(e) { if (e && e.preventDefault) e.preventDefault(); held = true; dot.classList.add('held'); }
-    function drop() { held = false; dot.classList.remove('held'); }
-    dot.addEventListener('pointerdown', grab); dot.addEventListener('mousedown', grab); dot.addEventListener('touchstart', grab, { passive: false });
-    window.addEventListener('pointerup', drop); window.addEventListener('mouseup', drop); window.addEventListener('touchend', drop);
-    dot.addEventListener('pointercancel', drop); dot.addEventListener('touchcancel', drop);
-    var go = el('button', null, 'ابدأ ' + ar(seconds) + ' ثانية'); go.type = 'button';
-    go.onclick = function () { go.remove(); begin(); };
-    box.appendChild(go);
+    function tick() { if (ended) return; left--; if (left <= 0) { left = 0; line(); end(); return; } line(); }
+    function deal() {
+      if (CH) CH.set('waiting');
+      var pick = shapes.slice().sort(function () { return Math.random() - 0.5; });
+      want = pick[0];
+      var others = pick.slice(1);
+      stage.innerHTML = 'دوّر على كل ' + pico(want, 1, 'pico-lg') + ' واضغط عليها';
+      var cells = [];
+      for (var i = 0; i < n; i++) cells.push(i < targets ? want : others[i % others.length]);
+      cells.sort(function () { return Math.random() - 0.5; });
+      grid.innerHTML = '';
+      cells.forEach(function (kind) {
+        var c = el('button', 'cell'); c.type = 'button';
+        c.innerHTML = pico(kind, 1, 'pico-lg');
+        c.setAttribute('aria-label', SHAPE_AR[kind] || 'شكل');
+        c.onclick = function () {
+          if (ended || c.disabled) return;
+          if (CH) CH.set('listening');
+          if (kind === want) {
+            c.disabled = true; c.classList.add('ok'); found++;
+            if (CH) CH.set('correct');
+            out.textContent = 'لقيت ' + ar(found) + ' من ' + ar(targets);
+            line();
+            if (found >= targets) { setTimeout(end, 450); }
+          } else {
+            wrong++;
+            c.classList.add('bad');
+            if (CH) { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
+            out.textContent = 'لأ — المطلوب ' + (SHAPE_AR[want] || 'الشكل') + ' بس';
+            setTimeout(function () { c.classList.remove('bad'); }, 700);
+          }
+        };
+        grid.appendChild(c);
+      });
+      line();
+    }
+    deal();
+    if (CH) CH.ready();
+    tId = setInterval(tick, 1000);
   }
 
   /* صور العدّ: SVG مرسوم جوه الصفحة، مش إيموجي.
@@ -1802,7 +1811,7 @@ section.card{scroll-margin-top:58px}
     hunt:    function (o, L) { var c = Object.assign({}, o); c.rounds = [6, 8, 10][L]; return c; },
     sort:    function (o, L) { var c = Object.assign({}, o); c.rounds = [8, 12, 16][L]; return c; },
     rhythm:  function (o, L) { var c = Object.assign({}, o); c.bpm = [80, 100, 120][L]; return c; },
-    focus:   function (o, L) { var c = Object.assign({}, o); c.seconds = [20, 25, 30][L]; return c; },
+    focus:   function (o, L) { var c = Object.assign({}, o); c.seconds = [20, 25, 30][L]; c.targets = [4, 5, 6][L]; c.size = [16, 20, 24][L]; return c; },
     math:    function (o, L) { var c = Object.assign({}, o); c.max = [5, 8, 10][L]; c.rounds = [6, 8, 10][L]; return c; },
     odd:     function (o, L) { var c = Object.assign({}, o); c.size = [16, 20, 24][L]; return c; },
     recall:  function (o, L) { var c = Object.assign({}, o); c.count = [5, 6, 7][L]; c.seconds = [8, 7, 6][L]; return c; },
