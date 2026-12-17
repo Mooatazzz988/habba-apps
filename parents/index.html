@@ -1654,10 +1654,9 @@ section.card{scroll-margin-top:58px}
           } else {
             wrong++;
             left = Math.max(0, left - 2);   /* الغلطة بتكلّف ثانيتين من العشرين */
-            c.classList.add('bad');
+            c.classList.add('bad');         /* وتفضل معلّمة غلط لحد آخر الجولة — الغلط بيبان */
             if (CH) { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
             out.textContent = 'لأ — المطلوب ' + (SHAPE_AR[want] || 'الشكل') + ' بس';
-            setTimeout(function () { c.classList.remove('bad'); }, 700);
           }
         };
         grid.appendChild(c);
