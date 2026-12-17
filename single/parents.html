@@ -466,6 +466,8 @@ section.card{scroll-margin-top:58px}
 .pics > div{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
 .simchar{width:96px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .simchar .owl{width:96px;margin:0}
+.simchar .simdone{width:96px}
+.simchar .simdone svg{width:96px;height:96px;display:block}
 .simcap{font-size:12.5px;color:var(--m-text-link);font-weight:700;min-height:18px}
 .simcharwrap .owl .happy-eyes{opacity:0}
 .simcharwrap .owl .follow-mark{opacity:0}
@@ -1052,14 +1054,22 @@ section.card{scroll-margin-top:58px}
       timer = setTimeout(function () { set('waiting'); }, 1400);
     });
     cbox.addEventListener('pointercancel', function () { pressT = 0; clearTimeout(timer); set('waiting'); });
+    /* ملف -done حالة مستقلة من التصميم: بيتحط جوه حاوية لوحدها،
+       والصفحة مش بتحط عليه أي كلاس حالة. لو حطّينا عليه st-done كنا بنغيّر ملف التصميم
+       بدل ما نعرضه — والكلاس الغلط بيظهر على حيوان مش متعمول له. */
     function celebrate(file) {
       clearTimeout(timer);
       if (!file) { set('correct'); return; }
       locked = true;
       fetch(file).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
-        cbox.innerHTML = t; svg = cbox.querySelector('svg');
-        base = (svg && svg.getAttribute('class')) || 'owl';
-        set('done');
+        var doneBox = el('div', 'simdone');
+        doneBox.innerHTML = t;
+        cbox.innerHTML = '';
+        cbox.appendChild(doneBox);
+        svg = null;               /* apply() مبقاش ليه هدف — ملف الاحتفال بريء من كلاسات الحالة */
+        base = 'owl';
+        cap.textContent = SIMCAP.done || '';
+        set('done');              /* الصوت بس */
       }).catch(function () { locked = false; set('correct'); });
     }
     function unlock() { locked = false; }
