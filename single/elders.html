@@ -2065,6 +2065,9 @@ section.card{scroll-margin-top:58px}
           /* المواقف: رسمة الموقف نفسها (sit-01..08) — مش الحيوان */
           var cf = (it.kind === 'sim') ? ('sit/sit-0' + (i + 1) + '.svg')
                                        : ((it.b.opts && it.b.opts.charfile) || 'chars/c8.svg');
+          /* كارت الفهرس ساكن دايمًا: الشخصية الحيّة بتتحرك جوه التمرين بس،
+             مش في شبكة الكروت — الحركة في الشبكة بتشد العين عن اللعبة */
+          cf = cf.replace('-live.svg', '.svg');
           var im = el('img', 'idxchar'); im.src = cf; im.alt = '';
           im.setAttribute('loading', 'lazy'); im.setAttribute('width', '48'); im.setAttribute('height', '48');
           art.appendChild(im);
