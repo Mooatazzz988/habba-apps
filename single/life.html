@@ -460,6 +460,8 @@ section.card{scroll-margin-top:58px}
 
 /* ---------- شخصيات المحاكيات: الشكل بيتغيّر مع العقدة، مش الحركة بس ---------- */
 .simcharwrap{display:flex;flex-direction:column;align-items:center;gap:2px;margin:2px 0 8px}
+.pico{width:20px;height:20px;display:inline-block;vertical-align:middle;margin:0 1px}
+.pics > div{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
 .simchar{width:96px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .simchar .owl{width:96px;margin:0}
 .simcap{font-size:12.5px;color:var(--m-text-link);font-weight:700;min-height:18px}
@@ -528,7 +530,9 @@ section.card{scroll-margin-top:58px}
 .simcharwrap .owl.st-trying .hg{transform:rotate(10deg)}
 .simcharwrap .owl.st-trying .mouth-normal{opacity:0}
 .simcharwrap .owl.st-trying .mouth-frown{opacity:1;transform:scaleY(.6)}
-/* ٦ صح */
+/* ٦ صح — الأيدي مرفوعة على الجنبين: أصل اللفة على الكتف مش على مركز الكادر */
+.simcharwrap .owl.st-correct .al{transform-box:fill-box;transform-origin:100% 0%;transform:rotate(24deg)}
+.simcharwrap .owl.st-correct .ar{transform-box:fill-box;transform-origin:0% 0%;transform:rotate(-24deg)}
 .simcharwrap .owl.st-correct .ac{opacity:1}
 .simcharwrap .owl.st-correct .ba{opacity:0}
 .simcharwrap .owl.st-correct .sr{opacity:1}
@@ -536,8 +540,6 @@ section.card{scroll-margin-top:58px}
 .simcharwrap .owl.st-correct .mouth-big{opacity:1}
 .simcharwrap .owl.st-correct .el{transform:rotate(-9deg)}
 .simcharwrap .owl.st-correct .er{transform:rotate(9deg)}
-.simcharwrap .owl.st-correct .al{transform:rotate(-24deg)}
-.simcharwrap .owl.st-correct .ar{transform:rotate(24deg)}
 /* ٧ غلط */
 .simcharwrap .owl.st-wrong .ba{transform:scaleY(.45)}
 .simcharwrap .owl.st-wrong .eyelid-line{opacity:1}
@@ -961,7 +963,7 @@ section.card{scroll-margin-top:58px}
      لمس = بتسمع · ضغط مطوّل = بتهدى · سحب = بتتابع. ولكل حالة ملف صوت. */
   var SIMCAP = { waiting: 'مستنية اختيارك', listening: 'سامعاك', calm: 'خد وقتك، أنا معاك',
                  follow: 'ماشية معاك', trying: 'بتحاول، كمّل', correct: 'كده صح', wrong: 'معلش، جرّب تاني',
-                 done: 'خلصت! برافو' };
+                 done: 'خلصت! برافو عليك' };
   var SND = { correct: 'audio/state-correct.wav', wrong: 'audio/state-wrong.wav',
               trying: 'audio/state-trying.wav', waiting: 'audio/state-waiting.wav',
               listening: 'audio/state-listening.wav', calm: 'audio/state-calm.wav',
@@ -986,7 +988,7 @@ section.card{scroll-margin-top:58px}
     if (o.charsvg) cbox.innerHTML = o.charsvg;
     var cap = el('div', 'simcap', '');
     wrapC.appendChild(cbox); wrapC.appendChild(cap);
-    var svg = null, base = 'owl', state = 'waiting', ready = false, timer = null, pressT = 0, moved = false, sx = 0, sy = 0;
+    var svg = null, base = 'owl', state = 'waiting', ready = false, timer = null, pressT = 0, moved = false, sx = 0, sy = 0, locked = false;
     function attach() {
       svg = cbox.querySelector('svg');
       if (!svg) return;
@@ -999,6 +1001,7 @@ section.card{scroll-margin-top:58px}
       cap.textContent = SIMCAP[s] || '';
     }
     function set(s) {
+      if (locked && s !== 'done') return;   /* الاحتفال مش بيتقاطع مع مؤقت قديم */
       var prev = state;
       state = s;
       if (ready && s !== prev) playSnd(s);
@@ -1048,16 +1051,20 @@ section.card{scroll-margin-top:58px}
     });
     cbox.addEventListener('pointercancel', function () { pressT = 0; clearTimeout(timer); set('waiting'); });
     function celebrate(file) {
+      clearTimeout(timer);
       if (!file) { set('correct'); return; }
+      locked = true;
       fetch(file).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
         cbox.innerHTML = t; svg = cbox.querySelector('svg');
         base = (svg && svg.getAttribute('class')) || 'owl';
         set('done');
-      }).catch(function () { set('correct'); });
+      }).catch(function () { locked = false; set('correct'); });
     }
+    function unlock() { locked = false; }
     return {
       el: wrapC,
       celebrate: celebrate,
+      unlock: unlock,
       set: set,
       state: function () { return state; },
       ready: function () { ready = true; },
@@ -1168,7 +1175,11 @@ section.card{scroll-margin-top:58px}
             first.b.classList.add('done'); b.classList.add('done'); found++;
             first = null; say(found === set.length ? 'خلصت المستوى في ' + moves + ' محاولة' : '');
             if (CH) { CH.set('correct'); CH.later(function () { CH.set('waiting'); }, 1200); }
-            if (found === set.length && level + 1 < sets.length) { if (CH) CH.celebrate(o.donefile); level++; setTimeout(function () { deal(); say('المستوى ' + (level + 1)); }, 900); }
+            if (found === set.length && level + 1 < sets.length) {
+        if (CH) CH.celebrate(o.donefile);
+        level++;
+        setTimeout(function () { if (CH) CH.unlock(); deal(); say('المستوى ' + (level + 1)); }, 2400);
+      }
           } else {
             lock = true; var f = first; first = null;
             if (CH) {
@@ -1552,6 +1563,21 @@ section.card{scroll-margin-top:58px}
     box.appendChild(go);
   }
 
+  /* صور العدّ: SVG مرسوم جوه الصفحة، مش إيموجي.
+     الإيموجي بيعتمد على خط في الجهاز — من غيره بيطلع مربعات فاضية (اتقاس: نفس عرض محرف مش موجود). */
+  var PICO = {
+    apple: '<path d="M12 8.2c-3.4 0-6.2 2.4-6.2 6.1 0 3.2 2.4 5.9 6.2 5.9s6.2-2.7 6.2-5.9c0-3.7-2.8-6.1-6.2-6.1Z" fill="#c8452f"/>' +
+           '<path d="M12 8.4V3.6" stroke="#6b4a2f" stroke-width="1.9" stroke-linecap="round"/>' +
+           '<path d="M12.6 5.4c1.6-1.7 3.6-2 4.8-1.2-.8 1.9-3 2.4-4.8 1.2Z" fill="#3f8f4e"/>',
+    dot: '<circle cx="12" cy="12" r="7.6" fill="#5b7181"/>'
+  };
+  function pico(glyph, n) {
+    var kind = (glyph === '🍎') ? 'apple' : 'dot';
+    var body = PICO[kind], out = '';
+    for (var i = 0; i < n; i++) out += '<svg class="pico" viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>';
+    return out;
+  }
+
   function wMath(box, o) {
     var rounds = o.rounds || 6, max = o.max || 5, glyph = o.glyph || '🍎';
     var bar = el('div', 'bar'), stage = el('div', 'stage2'), pics = el('div', 'pics'), row = el('div', 'opts'), out = el('div', 'out');
@@ -1574,7 +1600,7 @@ section.card{scroll-margin-top:58px}
       answer = plus ? a + b : a - b;
       bar.textContent = 'السؤال ' + i + ' من ' + rounds;
       stage.textContent = plus ? a + ' + ' + b + ' = ؟' : a + ' − ' + b + ' = ؟';
-      pics.innerHTML = '<div>' + glyph.repeat(a) + '</div>' + (plus ? '<div>' + glyph.repeat(b) + '</div>' : '');
+      pics.innerHTML = '<div>' + pico(glyph, a) + '</div>' + (plus ? '<div>' + pico(glyph, b) + '</div>' : '');
       var choices = [answer];
       while (choices.length < 4) {
         var c = Math.max(0, answer + (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 3)));
