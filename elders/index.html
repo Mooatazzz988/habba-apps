@@ -451,6 +451,7 @@ a.btn,.row .yt,.app{min-height:44px}
     var items = o.items || [];
     var lastRows = 0;
     function pad(n) { return ('00' + n).slice(-3); }
+    function brk() { return el('br'); }
     function hasMore(kind) {
       if (!CH) return false;
       if (kind === 'all') return loaded.m < CH.m;
@@ -502,29 +503,60 @@ a.btn,.row .yt,.app{min-height:44px}
         });
       return true;
     }
-    /* البحث محتاج الفهرس كله: بيمشي ملف ورا ملف والنتايج بتكبر وهو ماشي */
+    /* البحث محتاج الفهرس كله: أول ملف لوحده عشان النتايج تظهر بسرعة،
+       وبعد كده ٤ ملفات بالتوازي. العداد بيفضل يقول «لسه بيعد» لحد ما يخلص.
+       وأول ما السؤال يتغيّر، المسح القديم بيتلغي (مفيش بايت على سؤال مش قائم). */
+    var SAVE_DATA = !!(navigator.connection && navigator.connection.saveData);
+    var AC = null;
+    function abortSweep() {
+      if (AC) { try { AC.abort(); } catch (e) {} AC = null; }
+      S._all = false;
+    }
     function loadAll() {
-      if (!CH || loaded.allDone || S._all) return;
+      if (!CH || loaded.allDone) return;
+      if (S._all) return;
       S._all = true;
-      (function step() {
-        if (loaded.allDone || !hasMore('all')) { S._all = false; clearNote(); draw(); return; }
-        setNote('بيتم تحميل المكتبة كلها… ' + ar(Math.round(loaded.m * 100 / CH.m)) + '٪');
-        var idx = loaded.m + 1;
-        fetch(chunkUrl('all', idx))
-          .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
-          .then(function (rows) {
-            if (!Array.isArray(rows)) throw new Error('bad');
-            merge(rows); loaded.m = idx; if (loaded.m >= CH.m) loaded.allDone = true;
-            draw(); step();
-          })
-          .catch(function () {
-            S._all = false;
-            var n = setNote('التحميل وقف — النتايج دي من ' + ar(items.length) + ' مادة.');
-            var b2 = el('button', 'chip retry', 'كمّل');
-            b2.type = 'button';
-            b2.onclick = function () { clearNote(); loadAll(); };
-            n.appendChild(b2);
-          });
+      S._gen = (S._gen || 0) + 1;
+      var gen = S._gen;
+      AC = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      (function batch() {
+        if (gen !== S._gen) { return; }
+        /* صاحب الجهاز طالب توفير الداتا: نقف عند ٦ ملفات (٣٠٠ كيلو) ونسيبه هو يقرر */
+        if (SAVE_DATA && !S._force && loaded.m >= 6) {
+          S._all = false;
+          var sn = setNote('النتايج من ' + ar(loaded.m) + ' من ' + ar(CH.m) + ' ملف — جهازك طالب توفير الداتا.');
+          var sb = el('button', 'chip retry', 'كمّل البحث في المكتبة كلها');
+          sb.type = 'button';
+          sb.onclick = function () { S._force = true; clearNote(); loadAll(); };
+          sn.appendChild(brk()); sn.appendChild(sb);
+          draw();
+          return;
+        }
+        if (loaded.allDone || loaded.m >= CH.m) { loaded.allDone = true; S._all = false; clearNote(); draw(); return; }
+        var left = CH.m - loaded.m;
+        var n = loaded.m === 0 ? 1 : Math.min(4, left);
+        if (SAVE_DATA && !S._force) n = Math.min(n, Math.max(1, 6 - loaded.m));
+        var from = loaded.m + 1;
+        var jobs = [];
+        for (var i = 0; i < n; i++) jobs.push(from + i);
+        setNote('بيتم تحميل المكتبة كلها… ' + ar(loaded.m) + ' من ' + ar(CH.m));
+        Promise.all(jobs.map(function (idx) {
+          return fetch(chunkUrl('all', idx), AC ? { signal: AC.signal } : undefined).then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); });
+        })).then(function (lists) {
+          if (gen !== S._gen) return;
+          lists.forEach(function (rows) { if (Array.isArray(rows)) merge(rows); });
+          loaded.m = from + n - 1;
+          if (loaded.m >= CH.m) loaded.allDone = true;
+          draw(); batch();
+        }).catch(function () {
+          if (gen !== S._gen) return;
+          S._all = false;
+          var nt = setNote('التحميل وقف — النتايج دي من ' + ar(loaded.m) + ' من ' + ar(CH.m) + ' ملف.');
+          var b2 = el('button', 'chip retry', 'كمّل');
+          b2.type = 'button';
+          b2.onclick = function () { clearNote(); S._all = false; loadAll(); };
+          nt.appendChild(brk()); nt.appendChild(b2);
+        });
       })();
     }
     /* إعادة بناء الشرايط بس (زر «الباقي») — الحالة كلها في o، فمفيش حاجة بتضيع */
@@ -661,7 +693,9 @@ a.btn,.row .yt,.app{min-height:44px}
       else if (srcOnly && CH.srcCounts) matchTotal = CH.srcCounts[curSrc] || 0;
       else if (loaded.allDone) matchTotal = rows.length;
       lastRows = rows.length;
-      cnt.textContent = items.length ? (matchTotal == null ? 'بيتحمّل…' : (none ? ar(total) + ' مادة' : ar(matchTotal) + ' من ' + ar(total))) : '';
+      cnt.textContent = items.length ? (matchTotal == null
+        ? (ar(rows.length) + ' · لسه بيعد (' + ar(loaded.m) + ' من ' + ar(CH.m) + ')')
+        : (none ? ar(total) + ' مادة' : ar(matchTotal) + ' من ' + ar(total))) : '';
       var shown = Math.min(rows.length, pageSize);
       list.innerHTML = rows.slice(0, shown).map(function (it) {
         var body = (it.x ? '<p>' + esc(it.x) + '</p>' : '');
@@ -699,7 +733,7 @@ a.btn,.row .yt,.app{min-height:44px}
     });
     q.addEventListener('input', function () {
       S.q = q.value; S.pageSize = 40; pageSize = 40;
-      if (S.q && CH && !loaded.allDone) loadAll();
+      if (CH && !loaded.allDone) { abortSweep(); if (S.q) loadAll(); }
       draw();
     });
     box.appendChild(more); draw();
