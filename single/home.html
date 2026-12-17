@@ -2105,11 +2105,22 @@ section.card{scroll-margin-top:58px}
           art.innerHTML = pico(IDX_SHAPE[it.b.name] || 'star', 1, 'pico-big');
         } else {
           /* المواقف: رسمة الموقف نفسها (sit-01..08) — مش الحيوان */
+          /* كارت الفهرس ساكن دايمًا، وبياخد صورة بس لو التمرين عنده شخصية فعلًا.
+             قبل كده كان بيرجع لـ`chars/c8.svg` في أي تطبيق، فصفحة المقالات (مفيش فيها
+             مجلد chars) كانت بتطلب ملف مش موجود وتطلع أيقونة مكسورة. */
           var cf = (it.kind === 'sim') ? ('sit/sit-0' + (i + 1) + '.svg')
-                                       : ((it.b.opts && it.b.opts.charfile) || 'chars/c8.svg');
-          /* كارت الفهرس ساكن دايمًا: الشخصية الحيّة بتتحرك جوه التمرين بس،
-             مش في شبكة الكروت — الحركة في الشبكة بتشد العين عن اللعبة */
+                                       : ((it.b.opts && it.b.opts.charfile) || '');
           cf = cf.replace('-live.svg', '.svg');
+          if (!cf) {
+            art.innerHTML = pico(IDX_SHAPE[it.b.name] || 'star', 1, 'pico-big');
+            card.appendChild(art);
+            card.appendChild(el('b', null, it.title));
+            var bv0 = store('bedaya_best_' + it.b.name + '_L0');
+            card.appendChild(el('span', 'idxmeta', bv0 ? 'أفضل نتيجة: ' + ar(bv0) : 'لسه ما اتلعبتش'));
+            card.onclick = function () { openItem(it, list, i); };
+            grid.appendChild(card);
+            return;
+          }
           var im = el('img', 'idxchar'); im.src = cf; im.alt = '';
           im.setAttribute('loading', 'lazy'); im.setAttribute('width', '48'); im.setAttribute('height', '48');
           art.appendChild(im);
