@@ -2029,7 +2029,9 @@ section.card{scroll-margin-top:58px}
         if (it.kind === 'ex') {
           art.innerHTML = pico(IDX_SHAPE[it.b.name] || 'star', 1, 'pico-big');
         } else {
-          var cf = (it.b.opts && it.b.opts.charfile) || 'chars/c8.svg';
+          /* المواقف: رسمة الموقف نفسها (sit-01..08) — مش الحيوان */
+          var cf = (it.kind === 'sim') ? ('sit/sit-0' + (i + 1) + '.svg')
+                                       : ((it.b.opts && it.b.opts.charfile) || 'chars/c8.svg');
           var im = el('img', 'idxchar'); im.src = cf; im.alt = '';
           im.setAttribute('loading', 'lazy'); im.setAttribute('width', '48'); im.setAttribute('height', '48');
           art.appendChild(im);
