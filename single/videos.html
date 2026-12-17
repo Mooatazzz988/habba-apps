@@ -357,6 +357,7 @@ a.btn,.row .yt,.app{min-height:44px}
 .divider h2{font-size:17px;font-weight:800;color:var(--m-text);margin:0 0 4px;line-height:1.4}
 .divider p{font-size:13px;color:var(--m-text-muted);margin:0;line-height:1.6}
 section.card{scroll-margin-top:58px}
+.bown{flex-basis:100%;font-size:11.5px;line-height:1.5;color:var(--m-text-muted-2);margin-top:2px}
 .backpick{position:fixed;inset-inline:0;top:0;z-index:40;width:100%;min-height:46px;padding:0 16px;border:0;border-bottom:1px solid var(--m-line-strong);background:var(--m-page);color:var(--m-text);font:inherit;font-size:14px;font-weight:700;text-align:center;cursor:pointer}
 .row > .rowfoot{order:6;flex:0 0 auto}
 .row > .rowfoot .yt{font-size:11.5px;font-weight:700;
@@ -854,13 +855,14 @@ section.card{scroll-margin-top:58px}
       var d = el('div', 'bsrc');
       if (s.kind === 'source') {
         d.className = 'bsrc from';
-        d.appendChild(el('span', 'btag', 'من المادة' + (s.sec ? ' · ' + s.sec : '')));
+        d.appendChild(el('span', 'btag', 'مقتبس من المادة' + (s.sec ? ' · ' + s.sec : '')));
         d.appendChild(el('span', 'bquote', '«' + s.quote + '»'));
         if (s.url) {
-          var a = el('a', 'blink', 'المصدر');
+          var a = el('a', 'blink', 'افتح المصدر');
           a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
           d.appendChild(a);
         }
+        if (s.title) d.appendChild(el('span', 'bown', 'صياغة الفريق · المصدر: ' + s.title));
       } else {
         d.className = 'bsrc frame';
         d.appendChild(el('span', 'btag', 'صياغة الفريق'));
