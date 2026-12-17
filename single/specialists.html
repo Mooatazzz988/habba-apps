@@ -1386,7 +1386,25 @@ a.btn,.row .yt,.app{min-height:44px}
   };
   var LEVEL_NAME = ['سهل', 'متوسط', 'صعب'];
 
-  var WIDGETS = { branch: wBranch, catalogue: wCatalogue, memory: wMemory, recall: wRecall, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote, sort: wSort, rhythm: wRhythm, seq: wSeq, social: wSocial, focus: wFocus, math: wMath, odd: wOdd, hunt: wHunt };
+  function wPicker(inner, o) {
+    var wrap = el('div', 'chips wrap picker');
+    (o.items || []).forEach(function (it) {
+      var b = el('button', 'chip', it.label); b.type = 'button';
+      b.onclick = function () {
+        var t = document.querySelector('[data-title="' + it.target.replace(/"/g, '\\"') + '"]');
+        if (!t) return;
+        t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        t.classList.add('hit');
+        setTimeout(function () { t.classList.remove('hit'); }, 1400);
+        var first = t.querySelector('.opt, .chip');
+        if (first && first.focus) first.focus({ preventScroll: true });
+      };
+      wrap.appendChild(b);
+    });
+    if (o.hint) inner.appendChild(el('p', null, o.hint));
+    inner.appendChild(wrap);
+  }
+  var WIDGETS = { picker: wPicker, branch: wBranch, catalogue: wCatalogue, memory: wMemory, recall: wRecall, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote, sort: wSort, rhythm: wRhythm, seq: wSeq, social: wSocial, focus: wFocus, math: wMath, odd: wOdd, hunt: wHunt };
 
   /* ---------- page ---------- */
   var app = document.getElementById('app');
@@ -1399,7 +1417,7 @@ a.btn,.row .yt,.app{min-height:44px}
       app.appendChild(c);
     } else if (b.type === 'tool') {
       var s = el('section', 'card');
-      if (b.title) s.appendChild(el('div', 'eyebrow', b.title));
+      if (b.title) { s.appendChild(el('div', 'eyebrow', b.title)); s.setAttribute('data-title', b.title); }
       var inner = el('div', 'tool'); s.appendChild(inner); app.appendChild(s);
       if (LEVEL_PATCH[b.name]) {
         var lv = 0;
