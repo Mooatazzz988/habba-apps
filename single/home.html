@@ -175,7 +175,7 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .cell{aspect-ratio:1;border-radius:10px;background:var(--m-page);color:var(--m-text-disabled);font-size:18px;padding:0;border:2px solid transparent;display:flex;align-items:center;justify-content:center}
 .cell.ok{border-color:var(--m-success-line);background:var(--m-success-bg)}
 .cell.bad{border-color:var(--m-danger-line);background:var(--m-danger-bg)}
-.stat-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}
+.stat-line{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;font-size:15px}
 .stat-line b{font-weight:800}
 .stat-line span{font-size:12px;color:var(--m-text-muted)}
 .outp{margin:6px 0 0;font-size:13px}
@@ -1293,7 +1293,7 @@ section.card{scroll-margin-top:58px}
                                : games.filter(function (g) { return (g.who || []).indexOf(o.audience) > -1; });
       if (!fit.length) fit = games.slice();
       var each = Math.max(3, Math.round(total / Math.min(fit.length, 3)));
-      var plan = fit.slice(0, 3).map(function (g, i) { return '<div class="step"><span>' + (i + 1) + '</span><div><b>' + esc(g.name) + '</b><p>' + esc(g.blurb) + '</p><i>' + each + ' دقيقة · ' + esc(g.skill) + '</i></div></div>'; });
+      var plan = fit.slice(0, 3).map(function (g, i) { return '<div class="step"><span>' + ar(i + 1) + '</span><div><b>' + esc(g.name) + '</b><p>' + esc(g.blurb) + '</p><i>' + each + ' دقيقة · ' + esc(g.skill) + '</i></div></div>'; });
       out.innerHTML = '<div class="sum">' + esc(goal) + ' · ' + total + ' دقيقة · ' + Math.min(fit.length, 3) + ' أنشطة</div>' + plan.join('');
     }
     sel.onchange = build; mins.onchange = build; build();
@@ -1349,6 +1349,8 @@ section.card{scroll-margin-top:58px}
   /* نهاية التمرين: صندوق السؤال بيتشال (كان بيفضل فاضي)، والنتيجة والزرار بيقفوا مكانه */
   function finish(box, stage, out, CH, o, right, total, extra) {
     if (stage) stage.style.display = 'none';
+    var bar = box.querySelector('.bar');
+    if (bar) bar.style.display = 'none';
     score(out, right, total, extra);
     if (CH) CH.celebrate(o.donefile);
     box.appendChild(againBtn(box));
@@ -1367,11 +1369,11 @@ section.card{scroll-margin-top:58px}
         if (total && (right / total) * 100 > prev) {
           store(key, right + '/' + total);
           var bEl = card ? card.querySelector('.best') : null;
-          if (bEl) bEl.textContent = 'أفضل نتيجة في ' + (LEVEL_NAME[lv] || '') + ': ' + right + '/' + total;
+          if (bEl) bEl.textContent = 'أفضل نتيجة في ' + (LEVEL_NAME[lv] || '') + ': ' + ar(right) + '/' + ar(total);
         }
       }
     } catch (e) {}
-    out.innerHTML = '<div class="stat-line"><b>' + ar(right) + ' من ' + ar(total) + '</b><span>' + ar(pct) + '%</span></div>' +
+    out.innerHTML = '<div class="stat-line"><b>' + ar(right) + ' من ' + ar(total) + '</b></div>' +
       (extra ? '<p class="outp">' + esc(extra) + '</p>' : '');
     store('bedaya_last_' + (out.dataset.k || 'g'), right + '/' + total);
   }
@@ -1476,7 +1478,7 @@ section.card{scroll-margin-top:58px}
       var avg = offsets.length ? Math.round(offsets.reduce(function (a, b) { return a + Math.abs(b); }, 0) / offsets.length) : null;
       var tight = offsets.filter(function (v) { return Math.abs(v) <= 60; }).length;
       out.innerHTML = '<div class="stat-line"><b>' + offsets.length + ' دوسة</b><span>' + (avg === null ? '—' : avg + ' مللي ثانية فرق') + '</span></div>' +
-        '<p class="outp">' + (offsets.length ? tight + ' من ' + offsets.length + ' جوه ±60 مللي ثانية' : 'مفيش دوسات — جرّب تاني') + '</p>';
+        '<p class="outp">' + (offsets.length ? tight + ' من ' + ar(offsets.length) + ' جوه ±٦٠ مللي ثانية' : 'مفيش دوسات — جرّب تاني') + '</p>';
       pad.textContent = 'ابدأ من جديد';
       pad.onclick = function () { pad.onclick = tap; start(); };
     }
@@ -1574,7 +1576,7 @@ section.card{scroll-margin-top:58px}
         return;
       }
       var sc = scenes[i];
-      bar.textContent = 'الموقف ' + (i + 1) + ' من ' + scenes.length;
+      bar.textContent = 'الموقف ' + ar(i + 1) + ' من ' + ar(scenes.length);
       stage.textContent = sc.t;
       row.innerHTML = '';
       sc.opts.forEach(function (op) {
@@ -1630,7 +1632,7 @@ section.card{scroll-margin-top:58px}
       var pct = totalMs ? Math.round((onMs / totalMs) * 100) : 0;
       bar.textContent = 'خلص الوقت';
       out.innerHTML = '<div class="stat-line"><b>' + pct + '%</b><span>على الهدف</span></div><p class="outp">' +
-        (onMs / 1000).toFixed(1) + ' ثانية على النقطة من ' + seconds + '</p>';
+        ar((onMs / 1000).toFixed(1)) + ' ثانية على النقطة من ' + ar(seconds) + '</p>';
       dot.style.display = 'none';
       var again = el('button', 'ghost', 'جرّب تاني'); again.type = 'button';
       again.onclick = function () { again.remove(); dot.style.display = ''; begin(); };
@@ -1691,7 +1693,7 @@ section.card{scroll-margin-top:58px}
       var plus = Math.random() > 0.35 || a <= b;
       if (!plus && a < b) { var t = a; a = b; b = t; }
       answer = plus ? a + b : a - b;
-      bar.textContent = 'السؤال ' + i + ' من ' + rounds;
+      bar.textContent = 'السؤال ' + ar(i) + ' من ' + ar(rounds);
       stage.textContent = plus ? a + ' + ' + b + ' = ؟' : a + ' − ' + b + ' = ؟';
       pics.innerHTML = '<div>' + pico(glyph, a) + '</div>' + (plus ? '<div>' + pico(glyph, b) + '</div>' : '');
       var choices = [answer];
@@ -1871,7 +1873,7 @@ section.card{scroll-margin-top:58px}
         var paint = function () {
           [].forEach.call(lrow.children, function (c, i) { c.classList.toggle('on', i === lv); });
           var bv = store('bedaya_best_' + b.name + '_L' + lv);
-          best.textContent = bv ? 'أفضل نتيجة في ' + LEVEL_NAME[lv] + ': ' + bv : 'لسه مفيش نتيجة في ' + LEVEL_NAME[lv];
+          best.textContent = bv ? 'أفضل نتيجة في ' + LEVEL_NAME[lv] + ': ' + ar(bv) : 'لسه مفيش نتيجة في ' + LEVEL_NAME[lv];
           inner.innerHTML = '';
           WIDGETS[b.name](inner, LEVEL_PATCH[b.name](b.opts || {}, lv));
         };
