@@ -1018,6 +1018,10 @@ section.card{scroll-margin-top:58px}
   function simChar(o) {
     if (!o || (!o.charfile && !o.charsvg)) return null;
     var wrapC = el('div', 'simcharwrap');
+    /* الشخصية بتظهر بتلاشي ٢٠٠ms — عشان التبديل من الاحتفال للحيّ ميلعبش نطة */
+    wrapC.style.opacity = '0';
+    wrapC.style.transition = 'opacity 200ms ease';
+    requestAnimationFrame(function () { wrapC.style.opacity = '1'; });
     var cbox = el('div', 'simchar');
     if (o.charsvg) cbox.innerHTML = o.charsvg;
     var cap = el('div', 'simcap', '');
@@ -1401,8 +1405,15 @@ section.card{scroll-margin-top:58px}
     b.onclick = function () {
       var card = box.closest ? box.closest('section.card') : null;
       var on = card ? card.querySelector('.lv .chip.on') : null;
-      if (on) { on.click(); return; }
-      box.innerHTML = '';
+      /* انتقال ٢٠٠ms بدل تبديل فريم: الاحتفال بيرجع للحيّ بالحركة، مش بقفزة.
+         ولو الطفل دوس قبل ما الاحتفال يخلص، بنقفل الصندوق فورًا ومنستناش. */
+      var wrap = box.querySelector('.simcharwrap');
+      var go = function () { if (on) on.click(); else box.innerHTML = ''; };
+      if (wrap) {
+        wrap.style.transition = 'opacity 200ms ease';
+        wrap.style.opacity = '0';
+        setTimeout(go, 200);
+      } else go();
     };
     return b;
   }
