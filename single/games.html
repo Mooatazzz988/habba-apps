@@ -1647,7 +1647,13 @@ section.card{scroll-margin-top:58px}
     var CH = simChar(o);
     if (CH) box.insertBefore(CH.el, box.firstChild);
     box.appendChild(bar); box.appendChild(stage); box.appendChild(grid); box.appendChild(out);
-    var found = 0, wrong = 0, left = seconds, tId = null, ended = false, want = '';
+    var found = 0, wrong = 0, left = seconds, tId = null, ended = false, want = '', started = false;
+    /* المؤقت مش بيبدأ مع رسم الصفحة — بيبدأ مع أول لمسة للطفل جوه التمرين */
+    function startClock() {
+      if (started || ended) return;
+      started = true; line();
+      tId = setInterval(tick, 1000);
+    }
     function line() {
       bar.textContent = 'فاضل ' + ar(left) + ' ثانية · لقيت ' + ar(found) + ' من ' + ar(targets);
     }
@@ -1673,6 +1679,7 @@ section.card{scroll-margin-top:58px}
         c.setAttribute('aria-label', SHAPE_AR[kind] || 'شكل');
         c.onclick = function () {
           if (ended || c.disabled) return;
+          startClock();
           if (CH) CH.set('listening');
           if (kind === want) {
             c.disabled = true; c.classList.add('ok'); found++;
@@ -1694,7 +1701,7 @@ section.card{scroll-margin-top:58px}
     }
     deal();
     if (CH) CH.ready();
-    tId = setInterval(tick, 1000);
+    box.addEventListener('pointerdown', startClock);
   }
 
   /* صور العدّ: SVG مرسوم جوه الصفحة، مش إيموجي.
