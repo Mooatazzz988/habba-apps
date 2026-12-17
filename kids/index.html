@@ -433,7 +433,9 @@ a.btn,.row .yt,.app{min-height:44px}
 .bchoices{margin-top:4px}
 /* شرائح المشكلة: أضيق عشان تاخد سطرين مش خمسة، والهدف لسه ٤٤ */
 .chips.wrap.frow.cats > .chip{font-size:11.5px;padding:6px 10px;letter-spacing:0}
-.chips.wrap.frow.cats{gap:6px;margin-bottom:6px}
+.chips.wrap.frow.cats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:5px;margin-bottom:6px;overflow-x:visible}
+.chips.wrap.frow.cats > .chip{flex:0 1 auto;line-height:1.25;padding:8px 9px;font-size:11.5px;min-height:44px}
+.entrylabel{font-size:11.5px;font-weight:800;color:var(--m-text-strong);margin:6px 2px 2px}
 .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 8px}
 .chip.clearf{background:var(--m-brand-text);color:var(--m-on-brand);font-weight:700}
 </style>
@@ -648,7 +650,8 @@ a.btn,.row .yt,.app{min-height:44px}
       var catN = null;
       if (CH && CH.catCounts) { var _s = 0; for (var _c in CH.catCounts) _s += CH.catCounts[_c]; catN = _s; }
       else if (!CH) catN = items.filter(function (i) { return i.k; }).length;
-      box.appendChild(el('div', 'flabel', (catN == null ? 'التصنيف — …' : 'التصنيف — ' + ar(catN) + ' من ' + ar(catAll))));
+      /* عنوان الصف: «ابدأ من المشكلة» بدل «التصنيف — ٦٩ من ١٤٦٦٢» — الأب بيدوّر بمشكلته */
+      box.appendChild(el('div', 'entrylabel', 'ابدأ من المشكلة'));
       var catRow = el('div', 'chips wrap frow cats');
       var mkCat = function (label, val) {
         var b = el('button', 'chip' + (val === curCat ? ' on' : ''), label); b.type = 'button';
