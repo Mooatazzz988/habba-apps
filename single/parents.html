@@ -201,6 +201,9 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .filters{margin:0}
 /* أهداف لمس ≥ ٤٤px على كل عنصر بيتضغط */
 .chip{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.chip.ok{border:2px solid var(--m-success-line);background:var(--m-success-bg);color:var(--m-text)}
+.chip.bad{border:2px solid var(--m-danger-line);background:var(--m-danger-bg);color:var(--m-text)}
+.stepfixed{border:2px solid var(--m-success-line);background:var(--m-success-bg);color:var(--m-text);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 input[type=search]{min-height:44px}
 /* نص خانة البحث بلون صريح، مش لون المتصفح الافتراضي (كان ٣٫٥٦ في الدارك) */
 input::placeholder,textarea::placeholder{color:var(--m-text-muted);opacity:1}
@@ -1472,36 +1475,73 @@ section.card{scroll-margin-top:58px}
   }
 
   function wSeq(box, o) {
-    var stories = o.stories || [], si = 0, picked = [], right = 0, total = 0;
+    var stories = o.stories || [], rounds = o.rounds || stories.length;
     var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'chips wrap'), out = el('div', 'out');
     out.dataset.k = 'seq';
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
     box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(out);
-    function deal() {
-      var st = stories[si % stories.length];
-      picked = [];
-      bar.textContent = 'الحكاية ' + ar(si + 1) + ' من ' + ar(stories.length) + ' · ' + st.t;
-      stage.textContent = 'رتّب الخطوات بالترتيب الصح';
-      var steps = st.steps.map(function (s, i) { return { s: s, i: i, k: Math.random() }; }).sort(function (a, b) { return a.k - b.k; });
-      row.innerHTML = '';
-      steps.forEach(function (s) {
-        var b = el('button', 'chip', s.s); b.type = 'button';
-        b.onclick = function () {
-          if (b.disabled) return;
-          b.disabled = true; b.classList.add('on');
-          picked.push(s);
+    var si = 0, right = 0, wrong = 0, picked = [], lock = false, st = null;
+    function tap(s, b) {
+      return function () {
+        if (lock || b.disabled) return;
+        if (CH) CH.set('listening');
+        var want = st.steps[picked.length];
+        if (s.s === want) {
+          b.disabled = true; b.classList.add('ok');
+          picked.push(s); right++;
+          if (CH) CH.set('correct');
           out.textContent = picked.map(function (p) { return p.s; }).join(' ← ');
-          if (picked.length === steps.length) {
-            var ok = picked.filter(function (p, idx) { return p.i === idx; }).length;
-            right += ok; total += steps.length;
-            score(out, right, total, ok === steps.length ? 'الترتيب صح كله' : 'الترتيب الصح: ' + st.steps.join(' ← '));
-            si++;
-            setTimeout(deal, 1600);
+          if (picked.length === st.steps.length) {
+            lock = true;
+            setTimeout(function () { si++; deal(); }, 800);
           }
-        };
+        } else {
+          wrong++;
+          b.classList.add('bad'); b.disabled = true;
+          if (CH) { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
+          var last = picked.length ? picked[picked.length - 1].s : 'البداية';
+          out.textContent = 'لأ — إيه اللي بيجي بعد «' + last + '»؟';
+          setTimeout(function () { b.classList.remove('bad'); b.disabled = false; }, 900);
+        }
+      };
+    }
+    function deal() {
+      if (si >= rounds || !stories.length) {
+        bar.textContent = 'خلصت'; stage.textContent = ''; row.innerHTML = '';
+        score(out, right, right + wrong, wrong ? 'غلط ' + ar(wrong) + ' مرة' : 'من غير ولا غلطة');
+        if (CH) CH.celebrate(o.donefile);
+        return;
+      }
+      if (CH) CH.set('waiting');
+      st = stories[si % stories.length];
+      picked = []; lock = false;
+      bar.textContent = 'الحكاية ' + ar(si + 1) + ' من ' + ar(rounds) + ' · ' + st.t;
+      stage.textContent = o.hint ? 'الخطوة الأولى محطوطة — كمّل اللي بعدها' : 'رتّب الخطوات بالترتيب الصح';
+      var list = st.steps.map(function (x, i) { return { s: x, i: i, k: Math.random() }; });
+      if (o.distract) {
+        var others = [];
+        stories.forEach(function (x) {
+          if (x === st) return;
+          x.steps.forEach(function (y) { if (st.steps.indexOf(y) < 0) others.push(y); });
+        });
+        if (others.length) list.push({ s: others[Math.floor(Math.random() * others.length)], i: -1, k: Math.random() });
+      }
+      list.sort(function (a, b) { return a.k - b.k; });
+      row.innerHTML = '';
+      if (o.hint) {
+        row.appendChild(el('div', 'stepfixed', st.steps[0]));
+        picked.push({ s: st.steps[0], i: 0 });
+      }
+      list.forEach(function (x) {
+        if (o.hint && x.i === 0) return;
+        var b = el('button', 'chip', x.s); b.type = 'button';
+        b.onclick = tap(x, b);
         row.appendChild(b);
       });
     }
     deal();
+    if (CH) CH.ready();
   }
 
   function wSocial(box, o) {
@@ -1746,7 +1786,8 @@ section.card{scroll-margin-top:58px}
     odd:     function (o, L) { var c = Object.assign({}, o); c.size = [16, 20, 24][L]; return c; },
     recall:  function (o, L) { var c = Object.assign({}, o); c.count = [5, 6, 7][L]; c.seconds = [8, 7, 6][L]; return c; },
     memory:  function (o, L) { var c = Object.assign({}, o); c.sets = [o.sets[0], o.sets[1] || o.sets[0], ['ا','س','ع','ك','م','د','ه','ر']]; return c; },
-    seq:     function (o, L) { return o; },
+    seq:     function (o, L) { var c = Object.assign({}, o); c.hint = (L === 0); c.distract = (L === 2);
+                                 c.rounds = [3, 4, 4][L]; return c; },
     social:  function (o, L) { return o; }
   };
   var LEVEL_NAME = ['سهل', 'متوسط', 'صعب'];
