@@ -2013,7 +2013,25 @@ section.card{scroll-margin-top:58px}
     math:    function (o, L) { var c = Object.assign({}, o); c.max = [5, 8, 10][L]; c.rounds = [6, 8, 10][L]; return c; },
     odd:     function (o, L) { var c = Object.assign({}, o); c.size = [16, 20, 24][L]; return c; },
     recall:  function (o, L) { var c = Object.assign({}, o); c.count = [5, 6, 7][L]; c.seconds = [8, 7, 6][L]; return c; },
-    memory:  function (o, L) { var c = Object.assign({}, o); c.sets = [o.sets[0], o.sets[1] || o.sets[0], ['ا','س','ع','ك','م','د','ه','ر']]; return c; },
+    /* ذاكرة الأزواج: عدد الأزواج بيتغيّر مع الصعوبة — سهل ٣·٤·٥ · متوسط ٤·٦·٨ · صعب ٦·٨·١٠.
+       الحروف بتتاخد من حروف التمرين نفسه (بترتيبها)، وبتتزوّد من مخزون عربي لو الحروف مش كفاية.
+       الصف اللي قبل كده كان بيدي ٤·٤·٨ في التلات صعوبات — يعني الزرار مابيغيّرش حاجة. */
+    memory:  function (o, L) {
+      var pool = [];
+      (o.sets || []).forEach(function (st) { st.forEach(function (ch) { if (pool.indexOf(ch) < 0) pool.push(ch); }); });
+      ['ه','ن','ت','ص','ق','ش','ز','ط','ح','ض','ظ','ث'].forEach(function (ch) { if (pool.length < 12 && pool.indexOf(ch) < 0) pool.push(ch); });
+      var counts = [[3,4,5],[4,6,8],[6,8,10]][L] || [3,4,5];
+      var sets = counts.map(function (n, i) {
+        var out = [], k = 0;
+        while (out.length < n && k < pool.length * 4) {
+          var ch = pool[(i * 2 + k) % pool.length];
+          if (out.indexOf(ch) < 0) out.push(ch);
+          k++;
+        }
+        return out;
+      });
+      var c = Object.assign({}, o); c.sets = sets; return c;
+    },
     seq:     function (o, L) { var c = Object.assign({}, o); c.hint = (L === 0); c.distract = (L === 2);
                                  c.rounds = [3, 4, 4][L]; return c; },
     social:  function (o, L) { return o; }
