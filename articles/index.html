@@ -960,6 +960,106 @@ section.card{scroll-margin-top:58px}
   }
 
 
+  /* ---------- شخصية المحاكي: مصنع واحد لكل الأقسام ----------
+     نفس الشخصية بتشتغل في المحاكيات وفي التمارين. الحالة من عقدة/خطوة، مش من زرار.
+     لمس = بتسمع · ضغط مطوّل = بتهدى · سحب = بتتابع. ولكل حالة ملف صوت. */
+  var SIMCAP = { waiting: 'مستنية اختيارك', listening: 'سامعاك', calm: 'خد وقتك، أنا معاك',
+                 follow: 'ماشية معاك', trying: 'بتحاول، كمّل', correct: 'كده صح', wrong: 'معلش، جرّب تاني' };
+  var SND = { correct: 'audio/state-correct.wav', wrong: 'audio/state-wrong.wav',
+              trying: 'audio/state-trying.wav', waiting: 'audio/state-waiting.wav',
+              listening: 'audio/state-listening.wav', calm: 'audio/state-calm.wav',
+              follow: 'audio/state-follow.wav' };
+  var sndCache = {};
+
+  function playSnd(s) {
+    var u = SND[s];
+    if (!u) return;
+    try {
+      var a = sndCache[u] || (sndCache[u] = new Audio(u));
+      a.currentTime = 0;
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  }
+
+  function simChar(o) {
+    if (!o || (!o.charfile && !o.charsvg)) return null;
+    var wrapC = el('div', 'simcharwrap');
+    var cbox = el('div', 'simchar');
+    if (o.charsvg) cbox.innerHTML = o.charsvg;
+    var cap = el('div', 'simcap', '');
+    wrapC.appendChild(cbox); wrapC.appendChild(cap);
+    var svg = null, base = 'owl', state = 'waiting', ready = false, timer = null, pressT = 0, moved = false, sx = 0, sy = 0;
+    function attach() {
+      svg = cbox.querySelector('svg');
+      if (!svg) return;
+      base = svg.getAttribute('class') || 'owl';
+      apply(state);
+    }
+    function apply(s) {
+      if (!svg) return;
+      svg.setAttribute('class', base + ' st-' + s);
+      cap.textContent = SIMCAP[s] || '';
+    }
+    function set(s) {
+      var prev = state;
+      state = s;
+      if (ready && s !== prev) playSnd(s);
+      apply(s);
+    }
+    if (o.charsvg) attach();
+    if (o.charfile && !o.charsvg) {
+      var loaded = false;
+      var load = function () {
+        if (loaded) return; loaded = true;
+        try {
+          fetch(o.charfile).then(function (r) { return r.text(); }).then(function (t) {
+            cbox.innerHTML = t; attach();
+          }).catch(function () {});
+        } catch (e) {}
+      };
+      if (window.IntersectionObserver) {
+        var io = new IntersectionObserver(function (es) {
+          for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { load(); io.disconnect(); break; }
+        }, { rootMargin: '300px' });
+        io.observe(cbox);
+      } else { load(); }
+    }
+    function lookAt(cx, cy) {
+      if (!svg) return;
+      var r = svg.getBoundingClientRect();
+      var dx = (cx - (r.left + r.width / 2)) / (r.width / 2), dy = (cy - (r.top + r.height / 2)) / (r.height / 2);
+      dx = Math.max(-1, Math.min(1, dx)); dy = Math.max(-1, Math.min(1, dy));
+      svg.style.setProperty('--lookX', (dx * 4).toFixed(2) + 'px');
+      svg.style.setProperty('--lookY', (dy * 3).toFixed(2) + 'px');
+    }
+    cbox.addEventListener('pointerdown', function (e) {
+      pressT = Date.now(); moved = false; sx = e.clientX; sy = e.clientY;
+      lookAt(e.clientX, e.clientY); set('listening'); clearTimeout(timer);
+      timer = setTimeout(function () { if (!moved) set('calm'); }, 600);
+      if (cbox.setPointerCapture) { try { cbox.setPointerCapture(e.pointerId); } catch (_) {} }
+      e.preventDefault();
+    });
+    cbox.addEventListener('pointermove', function (e) {
+      if (!pressT) return;
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) { moved = true; clearTimeout(timer); set('follow'); lookAt(e.clientX, e.clientY); }
+    });
+    cbox.addEventListener('pointerup', function () {
+      clearTimeout(timer); var held = Date.now() - pressT; pressT = 0;
+      set(moved ? 'listening' : (held >= 600 ? 'calm' : 'listening'));
+      timer = setTimeout(function () { set('waiting'); }, 1400);
+    });
+    cbox.addEventListener('pointercancel', function () { pressT = 0; clearTimeout(timer); set('waiting'); });
+    return {
+      el: wrapC,
+      set: set,
+      state: function () { return state; },
+      ready: function () { ready = true; },
+      later: function (fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); },
+      stop: function () { clearTimeout(timer); }
+    };
+  }
+
   /* ---------- موقف بقرارات متفرعة ----------
      كل عقدة نص + مصدرها (مادة من المكتبة أو صياغة من الفريق) + اختيارات بتوصل لعقدة تانية. */
   function wBranch(box, o) {
@@ -969,97 +1069,13 @@ section.card{scroll-margin-top:58px}
     var out = el('div', 'branch');
     box.appendChild(out);
 
-    /* الشخصية: حالتها من العقدة اللي إنت واقف عليها، مش من زرار.
-       لمس = بتسمع · ضغط مطوّل = بتهدى · سحب من جسمها = بتتابع. */
-    var SIMCAP = { waiting: 'مستنية اختيارك', listening: 'سامعاك', calm: 'خد وقتك، أنا معاك',
-                   follow: 'ماشية معاك', trying: 'بتحاول، كمّل', correct: 'كده صح', wrong: 'معلش، جرّب تاني' };
-    /* صوت لكل حالة: ملفه، ويتشغّل بعد ما الحالة تتغيّر (مش قبلها) */
-    var SND = { correct: 'audio/state-correct.wav', wrong: 'audio/state-wrong.wav',
-                trying: 'audio/state-trying.wav', waiting: 'audio/state-waiting.wav',
-                listening: 'audio/state-listening.wav', calm: 'audio/state-calm.wav',
-                follow: 'audio/state-follow.wav' };
-    var sndCache = {}, chReady = false;
-    function playSnd(s) {
-      var u = SND[s];
-      if (!u) return;
-      try {
-        var a = sndCache[u] || (sndCache[u] = new Audio(u));
-        a.currentTime = 0;
-        var pr = a.play();
-        if (pr && pr.catch) pr.catch(function () {});
-      } catch (e) {}
-    }
-    var chSvg = null, chCap = null, chState = 'waiting', chTimer = null, pressT = 0, chMoved = false, chX = 0, chY = 0, chBase = 'owl';
-    function setSt(s) {
-      var prev = chState;
-      chState = s;
-      if (chReady && s !== prev) playSnd(s);
-      if (!chSvg) return;
-      chSvg.setAttribute('class', chBase + ' st-' + s);
-      chCap.textContent = SIMCAP[s] || '';
-    }
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, out);
+    function setSt(s) { if (CH) CH.set(s); }
     function restSt() {
       var nd0 = nodes[cur] || {};
       if (nd0.end) setSt(nd0.outcome === 'good' ? 'correct' : (nd0.outcome === 'mixed' ? 'trying' : 'wrong'));
       else setSt('waiting');
-    }
-    if (o.charfile || o.charsvg) {
-      var wrapC = el('div', 'simcharwrap');
-      var cbox = el('div', 'simchar');
-      if (o.charsvg) cbox.innerHTML = o.charsvg;
-      chCap = el('div', 'simcap', '');
-      wrapC.appendChild(cbox); wrapC.appendChild(chCap);
-      box.insertBefore(wrapC, out);
-      var attach = function () {
-        chSvg = cbox.querySelector('svg');
-        if (!chSvg) return;
-        chBase = chSvg.getAttribute('class') || 'owl';
-        setSt(chState);
-      };
-      if (o.charsvg) { attach(); }
-      /* الشخصية ملف لوحدها: بتتطلب لما الكارت يبقى قريب من الشاشة */
-      if (o.charfile && !o.charsvg) {
-        var loaded = false;
-        var load = function () {
-          if (loaded) return; loaded = true;
-          try {
-            fetch(o.charfile).then(function (r) { return r.text(); }).then(function (t) {
-              cbox.innerHTML = t; attach();
-            }).catch(function () {});
-          } catch (e) {}
-        };
-        if (window.IntersectionObserver) {
-          var io = new IntersectionObserver(function (es) {
-            for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { load(); io.disconnect(); break; }
-          }, { rootMargin: '300px' });
-          io.observe(cbox);
-        } else { load(); }
-      }
-      setSt('waiting');
-      var lookAt = function (cx, cy) {
-        var r = chSvg.getBoundingClientRect();
-        var dx = (cx - (r.left + r.width / 2)) / (r.width / 2), dy = (cy - (r.top + r.height / 2)) / (r.height / 2);
-        dx = Math.max(-1, Math.min(1, dx)); dy = Math.max(-1, Math.min(1, dy));
-        chSvg.style.setProperty('--lookX', (dx * 4).toFixed(2) + 'px');
-        chSvg.style.setProperty('--lookY', (dy * 3).toFixed(2) + 'px');
-      };
-      cbox.addEventListener('pointerdown', function (e) {
-        pressT = Date.now(); chMoved = false; chX = e.clientX; chY = e.clientY;
-        lookAt(e.clientX, e.clientY); setSt('listening'); clearTimeout(chTimer);
-        chTimer = setTimeout(function () { if (!chMoved) setSt('calm'); }, 600);
-        if (cbox.setPointerCapture) { try { cbox.setPointerCapture(e.pointerId); } catch (_) {} }
-        e.preventDefault();
-      });
-      cbox.addEventListener('pointermove', function (e) {
-        if (!pressT) return;
-        if (Math.hypot(e.clientX - chX, e.clientY - chY) > 8) { chMoved = true; clearTimeout(chTimer); setSt('follow'); lookAt(e.clientX, e.clientY); }
-      });
-      cbox.addEventListener('pointerup', function () {
-        clearTimeout(chTimer); var held = Date.now() - pressT; pressT = 0;
-        setSt(chMoved ? 'listening' : (held >= 600 ? 'calm' : 'listening'));
-        chTimer = setTimeout(restSt, 1400);
-      });
-      cbox.addEventListener('pointercancel', function () { pressT = 0; clearTimeout(chTimer); restSt(); });
     }
     function srcChip(nd) {
       var s = nd.src || {};
@@ -1110,7 +1126,7 @@ section.card{scroll-margin-top:58px}
         b.type = 'button';
         b.onclick = function () {
           path.push(c.label); cur = c.next; paint();
-          if (!(nodes[cur] || {}).end) { setSt('listening'); clearTimeout(chTimer); chTimer = setTimeout(restSt, 900); }
+          if (!(nodes[cur] || {}).end) { setSt('listening'); if (CH) CH.later(restSt, 900); }
         };
         row.appendChild(b);
       });
@@ -1118,7 +1134,7 @@ section.card{scroll-margin-top:58px}
       restSt();
     }
     paint();
-    chReady = true;
+    if (CH) CH.ready();
   }
 
   function wMemory(box, o) {
@@ -1127,6 +1143,8 @@ section.card{scroll-margin-top:58px}
     var bar = el('div', 'bar'); var grid = el('div', 'grid'); var msg = el('p', 'out');
     var again = el('button', 'ghost', 'جولة جديدة');
     var BACK = '؟';  /* وش الكارت المقفول — من غيره الطفل مش عارف إنه كارت */
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
     box.appendChild(bar); box.appendChild(grid); box.appendChild(msg); box.appendChild(again);
     function deal() {
       var set = sets[level % sets.length];
@@ -1137,14 +1155,20 @@ section.card{scroll-margin-top:58px}
         b.onclick = function () {
           if (lock || b.classList.contains('open') || b.classList.contains('done')) return;
           b.textContent = c.s; b.classList.add('open'); b.setAttribute('aria-label', 'كارت مفتوح');
+          if (CH) CH.set('listening');
           if (!first) { first = { b: b, c: c }; return; }
           moves++;
           if (first.c.s === c.s) {
             first.b.classList.add('done'); b.classList.add('done'); found++;
             first = null; say(found === set.length ? 'خلصت المستوى في ' + moves + ' محاولة' : '');
+            if (CH) { CH.set('correct'); CH.later(function () { CH.set('waiting'); }, 1200); }
             if (found === set.length && level + 1 < sets.length) { level++; setTimeout(function () { deal(); say('المستوى ' + (level + 1)); }, 900); }
           } else {
             lock = true; var f = first; first = null;
+            if (CH) {
+              CH.set('wrong');
+              CH.later(function () { CH.set('trying'); CH.later(function () { CH.set('waiting'); }, 1300); }, 800);
+            }
             setTimeout(function () { f.b.textContent = BACK; f.b.classList.remove('open'); b.textContent = BACK; b.classList.remove('open'); lock = false; }, 700);
           }
           say('محاولات: ' + ar(moves) + ' · أزواج: ' + ar(found) + ' من ' + ar(set.length));
@@ -1152,9 +1176,11 @@ section.card{scroll-margin-top:58px}
         grid.appendChild(b);
       });
       say('المستوى ' + (level + 1) + ' · ' + set.length + ' أزواج');
+      if (CH) CH.set('waiting');
     }
     function say(t) { msg.textContent = t; }
     again.onclick = deal; deal();
+    if (CH) CH.ready();
   }
 
   function wRecall(box, o) {
