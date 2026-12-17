@@ -1407,13 +1407,21 @@ section.card{scroll-margin-top:58px}
       var on = card ? card.querySelector('.lv .chip.on') : null;
       /* انتقال ٢٠٠ms بدل تبديل فريم: الاحتفال بيرجع للحيّ بالحركة، مش بقفزة.
          ولو الطفل دوس قبل ما الاحتفال يخلص، بنقفل الصندوق فورًا ومنستناش. */
+      /* تداخل ٢٠٠ms: نسخة من الشخصية الحالية بتفضل واقفة مكانها وبتتلاشى،
+         والحيّة بتظهر تحتها وبتطفى — الاتنين موجودين في نفس اللحظة. */
       var wrap = box.querySelector('.simcharwrap');
       var go = function () { if (on) on.click(); else box.innerHTML = ''; };
       if (wrap) {
-        wrap.style.transition = 'opacity 200ms ease';
-        wrap.style.opacity = '0';
-        setTimeout(go, 200);
-      } else go();
+        var r = wrap.getBoundingClientRect();
+        var ghost = wrap.cloneNode(true);
+        ghost.style.cssText += ';position:fixed;margin:0;left:' + r.left + 'px;top:' + r.top +
+          'px;width:' + r.width + 'px;height:' + r.height + 'px;z-index:40;pointer-events:none;' +
+          'transition:opacity 200ms ease;opacity:1';
+        document.body.appendChild(ghost);
+        requestAnimationFrame(function () { ghost.style.opacity = '0'; });
+        setTimeout(function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 280);
+      }
+      go();
     };
     return b;
   }
