@@ -173,8 +173,9 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .idxgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
 .idxhead{font-size:12px;font-weight:800;color:var(--m-text-muted);margin:10px 0 6px}
 .idxnote{font-size:12.5px;color:var(--m-text-muted);margin:2px 0 8px}
-.idxitem{background:var(--m-page);color:var(--m-text);border:2px solid transparent;border-radius:14px;padding:10px 12px;min-height:64px;text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.idxitem{background:var(--m-page);color:var(--m-text);border:2px solid transparent;border-radius:14px;padding:8px 10px;min-height:64px;text-align:right;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:flex-start}
 .idxitem b{font-size:13.5px;line-height:1.5}
+.idxchar{width:48px;height:48px;display:block;margin-bottom:2px}
 .idxmeta{font-size:11px;color:var(--m-text-muted)}
 .navrow{display:flex;gap:8px;margin:0 0 8px}
 .navbtn{min-height:44px;flex:1}
@@ -1999,6 +2000,11 @@ section.card{scroll-margin-top:58px}
       var grid = el('div', 'idxgrid');
       list.forEach(function (it, i) {
         var card = el('button', 'idxitem'); card.type = 'button';
+        /* رسمة الكارت: شخصية التمرين نفسها — الطفل بيختار بالشكل مش بالكلام */
+        var cf = (it.b.opts && it.b.opts.charfile) || 'chars/c8.svg';
+        var im = el('img', 'idxchar'); im.src = cf; im.alt = '';
+        im.setAttribute('loading', 'lazy'); im.setAttribute('width', '48'); im.setAttribute('height', '48');
+        card.appendChild(im);
         card.appendChild(el('b', null, it.title));
         var bv = store('bedaya_best_' + it.b.name + '_L0');
         card.appendChild(el('span', 'idxmeta', bv ? 'أفضل نتيجة: ' + ar(bv) : 'لسه ما اتلعبتش'));
