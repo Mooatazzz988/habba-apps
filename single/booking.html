@@ -149,7 +149,7 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
 .bar{font-size:12px;color:var(--m-text-muted);margin-bottom:8px}
 .stage2.note{font-size:15px;font-weight:700;line-height:1.8;padding:12px 10px;min-height:44px}
-.stage2{font-size:26px;font-weight:800;line-height:1.6;text-align:center;padding:18px 10px;border-radius:16px;background:var(--tint);margin-bottom:10px;min-height:74px;display:flex;align-items:center;justify-content:center}
+.stage2{font-size:18px;font-weight:800;line-height:1.6;text-align:center;padding:18px 10px;border-radius:16px;background:var(--tint);margin-bottom:10px;min-height:74px;display:flex;align-items:center;justify-content:center}
 .baskets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .basket{background:var(--m-page);color:var(--m-text);border:2px solid transparent;min-height:52px;font-size:13px}
 .basket.ok{border-color:var(--m-success-line);background:var(--m-success-bg)}
@@ -1335,6 +1335,24 @@ section.card{scroll-margin-top:58px}
 
 
   /* ---------- ألعاب حقيقية: فرز · إيقاع · تسلسل · مواقف · تركيز · حساب · المختلف ---------- */
+  /* «العب تاني»: بيدوس على شريحة المستوى النشطة، فالتمرين بيتبني من الأول بنفس المستوى */
+  function againBtn(box) {
+    var b = el('button', 'ghost', 'العب تاني'); b.type = 'button';
+    b.onclick = function () {
+      var card = box.closest ? box.closest('section.card') : null;
+      var on = card ? card.querySelector('.lv .chip.on') : null;
+      if (on) { on.click(); return; }
+      box.innerHTML = '';
+    };
+    return b;
+  }
+  /* نهاية التمرين: صندوق السؤال بيتشال (كان بيفضل فاضي)، والنتيجة والزرار بيقفوا مكانه */
+  function finish(box, stage, out, CH, o, right, total, extra) {
+    if (stage) stage.style.display = 'none';
+    score(out, right, total, extra);
+    if (CH) CH.celebrate(o.donefile);
+    box.appendChild(againBtn(box));
+  }
   function score(out, right, total, extra) {
     var pct = total ? Math.round((right / total) * 100) : 0;
     try {
@@ -1369,9 +1387,8 @@ section.card{scroll-margin-top:58px}
     var i = 0, right = 0, pr = null;
     function deal() {
       if (i >= rounds || !pairs.length) {
-        stage.textContent = 'خلصت'; row.innerHTML = '';
-        score(out, right, rounds, null);
-        if (CH) CH.celebrate(o.donefile);
+        row.innerHTML = '';
+        finish(box, stage, out, CH, o, right, rounds, null);
         return;
       }
       if (CH) CH.set('waiting');
@@ -1509,9 +1526,8 @@ section.card{scroll-margin-top:58px}
     }
     function deal() {
       if (si >= rounds || !stories.length) {
-        bar.textContent = 'خلصت'; stage.textContent = ''; row.innerHTML = '';
-        score(out, right, right + wrong, wrong ? 'غلط ' + ar(wrong) + ' مرة' : 'من غير ولا غلطة');
-        if (CH) CH.celebrate(o.donefile);
+        bar.textContent = 'خلصت'; row.innerHTML = '';
+        finish(box, stage, out, CH, o, right, right + wrong, wrong ? 'غلط ' + ar(wrong) + ' مرة' : 'من غير ولا غلطة');
         return;
       }
       if (CH) CH.set('waiting');
@@ -1645,16 +1661,16 @@ section.card{scroll-margin-top:58px}
     moon: '<path d="M14.6 3.8a8.6 8.6 0 1 0 5.6 12.2A6.9 6.9 0 0 1 14.6 3.8Z" fill="#e0b64a"/>',
     dot: '<circle cx="12" cy="12" r="7.6" fill="#5b7181"/>'
   };
-  var GMAP = { '🍎': 'apple', '⭐': 'star', '⚽': 'ball', '🔺': 'triangle', '🟩': 'square', '❤️': 'heart', '🌙': 'moon' };
+  var GMAP = { '🍎': 'apple', '⭐': 'star', '⚽': 'circle', '🔵': 'circle', '🔺': 'triangle', '🟩': 'square', '❤️': 'heart', '🌙': 'moon', '◆': 'diamond' };
   function pico(glyph, n, cls) {
-    var kind = GMAP[glyph] || (PICO[glyph] ? glyph : 'dot');
+    var kind = GMAP[glyph] || (PICO[glyph] ? glyph : 'circle');
     var body = PICO[kind], out = '';
     var c = 'pico' + (cls ? ' ' + cls : '');
     for (var i = 0; i < n; i++) out += '<svg class="' + c + '" viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>';
     return out;
   }
   /* اسم الشكل بالعربي — للقارئ الصوتي، مش علامة على الإجابة */
-  var SHAPE_AR = { apple: 'تفاحة', star: 'نجمة', ball: 'كورة', triangle: 'مثلث', square: 'مربع', heart: 'قلب', moon: 'قمر', dot: 'دايرة' };
+  var SHAPE_AR = { apple: 'تفاحة', star: 'نجمة', diamond: 'معين', triangle: 'مثلث', square: 'مربع', heart: 'قلب', moon: 'قمر', circle: 'دايرة' };
 
   function wMath(box, o) {
     var rounds = o.rounds || 6, max = o.max || 5, glyph = o.glyph || '🍎';
@@ -1666,9 +1682,8 @@ section.card{scroll-margin-top:58px}
     var i = 0, right = 0, answer = 0;
     function deal() {
       if (i >= rounds) {
-        stage.textContent = 'خلصت'; pics.innerHTML = ''; row.innerHTML = '';
-        score(out, right, rounds, null);
-        if (CH) CH.celebrate(o.donefile);
+        pics.innerHTML = ''; row.innerHTML = '';
+        finish(box, stage, out, CH, o, right, rounds, null);
         return;
       }
       i++;
@@ -1724,8 +1739,7 @@ section.card{scroll-margin-top:58px}
         var avg = times.length ? Math.round(times.reduce(function (a, b) { return a + b; }, 0) / times.length) : 0;
         bar.textContent = 'خلصت';
         grid.innerHTML = '';
-        score(out, right, rounds, (avg ? 'متوسط ' + avg + ' مللي ثانية للّقطة' : '') + (wrong ? ' · غلط ' + ar(wrong) + ' مرة' : ''));
-        if (CH) CH.celebrate(o.donefile);
+        finish(box, null, out, CH, o, right, rounds, (avg ? 'متوسط ' + avg + ' مللي ثانية للّقطة' : '') + (wrong ? ' · غلط ' + ar(wrong) + ' مرة' : ''));
         return;
       }
       if (CH) CH.set('waiting');
