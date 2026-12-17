@@ -1721,6 +1721,8 @@ section.card{scroll-margin-top:58px}
       var a = 1 + Math.floor(Math.random() * max), b = 1 + Math.floor(Math.random() * max);
       var plus = Math.random() > 0.35 || a <= b;
       if (!plus && a < b) { var t = a; a = b; b = t; }
+      /* الطرح بنتيجته ٢ على الأقل: عشان الاختيارات الأربعة كلها تبقى جوّه ±٢ */
+      if (!plus && a - b < 2) { a = b + 2 + Math.floor(Math.random() * 2); }
       answer = plus ? a + b : a - b;
       bar.textContent = 'السؤال ' + ar(i) + ' من ' + ar(rounds);
       stage.textContent = plus ? ar(a) + ' + ' + ar(b) + ' = ؟' : ar(a) + ' − ' + ar(b) + ' = ؟';
@@ -1728,9 +1730,14 @@ section.card{scroll-margin-top:58px}
       pics.innerHTML = plus
         ? '<div class="grp">' + pico(glyph, a) + '</div><div class="plus">+</div><div class="grp">' + pico(glyph, b) + '</div>'
         : '<div class="grp">' + picoTaken(glyph, a, b) + '</div>';
+      /* المشتّتات قريبة من الإجابة (±١ أو ±٢) — الغلط بيبقى معلومة، مش رقم عشوائي */
       var choices = [answer];
-      while (choices.length < 4) {
-        var c = Math.max(0, answer + (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 3)));
+      var offs = [1, -1, 2, -2].sort(function () { return Math.random() - 0.5; });
+      for (var oi = 0; oi < offs.length && choices.length < 4; oi++) {
+        var c = answer + offs[oi];
+        if (c < 0) continue;
+        if (!plus && c === 0 && answer > 0) continue;   /* صفر في الطرح مشتّت ضعيف */
+        if (plus && c === 0) continue;                   /* صفر في الجمع مالوش معنى */
         if (choices.indexOf(c) === -1) choices.push(c);
       }
       choices.sort(function () { return Math.random() - 0.5; });
