@@ -1380,6 +1380,7 @@ section.card{scroll-margin-top:58px}
     box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(grid); box.appendChild(startBtn); box.appendChild(out);
     var picked = [], said = [], timer = null, left = 0, phase = 'idle';
     function begin() {
+      startBtn.hidden = true;   /* الزرار بيختفي أول ما الجولة تبدأ — زرار ظاهر ومش بيعمل حاجة أسوأ من زرار مش موجود */
       var pool = words.slice(); picked = []; said = [];
       while (picked.length < n && pool.length) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
       phase = 'show';
