@@ -236,6 +236,9 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .fsep{flex:none;font-size:11.5px;color:var(--m-text-muted);align-self:center;padding:0 2px 0 8px}
 .ftoggle{align-self:flex-start;margin:0 0 6px}
 .filters{margin:0}
+.home{display:inline-flex;align-items:center;gap:6px}
+.navbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ic{flex:0 0 auto}
 /* رد فعل اللمس: :active كان موجود بس الكلاسات بتغلبه — القاعدة دي بنفس القوة وبتيجي بعده */
 .idxitem:active,.chip:active,.ghost:active,.cell:active,.opt:active,.navbtn:active,.storycell:active{transform:scale(.97);filter:brightness(.94)}
 @media (prefers-reduced-motion: reduce){.idxitem:active,.chip:active,.ghost:active,.cell:active,.opt:active,.navbtn:active,.storycell:active{transform:none;filter:brightness(.9)}}
@@ -402,7 +405,7 @@ a.btn,.row .yt,.app{min-height:44px}
 .divider p{font-size:13px;color:var(--m-text-muted);margin:0;line-height:1.6}
 section.card{scroll-margin-top:58px}
 .bown{flex-basis:100%;font-size:11.5px;line-height:1.5;color:var(--m-text-muted-2);margin-top:2px}
-.backpick{position:fixed;inset-inline:0;top:0;z-index:40;width:100%;min-height:46px;padding:0 16px;border:0;border-bottom:1px solid var(--m-line-strong);background:var(--m-page);color:var(--m-text);font:inherit;font-size:14px;font-weight:700;text-align:center;cursor:pointer}
+.backpick{position:fixed;inset-inline:0;bottom:0;z-index:40;width:100%;min-height:46px;padding:0 16px;border:0;border-top:1px solid var(--m-line-strong);background:var(--m-page);color:var(--m-text);font:inherit;font-size:14px;font-weight:700;text-align:center;cursor:pointer}
 .row > .rowfoot{order:6;flex:0 0 auto}
 .row > .rowfoot .yt{font-size:11.5px;font-weight:700;
   padding:6px 13px;border-radius:999px;border:1px solid var(--m-line-strong);
@@ -611,7 +614,7 @@ section.card{scroll-margin-top:58px}
   <header class="head">
     <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAH4UExURQAAAPCgHO+gHO6fG/GiHPChHO+gG9aRHax5I96VG6R1JGpmQX1qM7mAIeudGeWYGnaCTm5uQZRvKcmHGnmGUHmFT292SIpsLG9tP5txJpdxKHF7S3JpOtOOGm5zRuiaF+KWFYVkLbF7IOaZF3doNptyLaZ3NcmHGXZqTZOAY66UecCjhMmsjs6xk92REoBiMZqEatKzlOjImeHCoeDBoKd2KrKYd9/An6KFXtrCpcGliNy8nJx1O9a5mrmcf7uegtCwj512RNW3mI98a3xxaUI1LHxlTHVqY3xmU+LDoaOIaWddV9HKwSseFpV9ZL+7uTsrIjIjG6WMcsuukYt0Xi8hGbl8F6+TdDooHTIhF9aNEZpzOuSwoKZ7aGtJOJd+ZohoTcWDFNWdleuqpNunmcqGE8GahtmPEYhkK4VrVr2jhNiND9CHDJ6BXLSbes6GDNiXKOnAevPdtvbmyfPbverEg9udNK10GOjLrbuQSv/+/Pjs1+KsUcWoivHWuvfexM+2muTd0Pbx6tOKDuHDouTYyNjMuLejgLahfurOsLuoh+zm2vv49Pbmy82FC7ypiPHs4tCIDbZ4EayQb8WBDZx9U+3RtMy9o/ny59ylR8uEDeGxYNqgP5lpJZxkNaJmO5JdOH1WN4lfIa9tQatpPaVtGp9qHalvF4OegkMAAAABdFJOUwBA5thmAAAAAWJLR0QAiAUdSAAAAAlwSFlzAAAAYAAAAGAA8GtCzwAABCVJREFUSMeNlv1fElkUh0dEBTRE5UVDwDKwsEbGGdMYkZVWY9jNLXS1IDRLC5kJ3DRpYdMUzfJtlawtdoPe3P7NPfMmM+xHdp9fvOfyfe45F4aPIAhPhaJSWYZKRQUipapsWnCqinnFf8dZFGL+fxwvNBHPrxZQ1qjUyuOK21GqVTXF17keVcWEUlNbd0orMZTaU3W1GkmAvUdltVakvk6na2hUH29UqxsbdLq6+uNANQxVoS2WTQ16g95oUosbapMRNpqbikdqKxBFsdCqjAYDGC1i3QJ5g8GokkQUSKWkOm02sLRa+NLSypXm05JIJSIptI2coLcKR6qsek5olGZkgobvoDNx16w36fgOGplgK6JtauaO1MNMUFla+aq5SSsJSQVb2xkdP9NZVjjLT6Q702Y7SbCJU5vabbZ2k3gjWQRpl2CznOPHPmexwZq/EKylGZnQ3t5i1uvMVmut3eGw11qtZp3e3CJPlAgdrcbzF5ydFy8BFzudF84bWzvKCmiXC+vGcYIDx7sxVxdaIrTJ6LlMEL0SCOJyjzwhFzr6rvSWcKWvo4ygcuOlAu5WlREcGEGycFF+RWCOkwW039PrwQa8Hu4enu8GvCTR6+lHTxYGPYTv6vdDwxgYBHb12pDfQ3gG5QIqpd9HBX74cei6C66Cj1z76cbNIOXrl0XkQs8oNXZz6Ofrfhzws6sxarSnjDA+QTlv3b59K0h2dpJBWN1wUhPjZYRQePROZHJyisTu3sXIqcnJyJ3RcKiMgE4P3rs/M0N4vT6f10vMzNy/NziNlhPQWUfkAUa6/ZGI301iDyKO2ZIA8lAOOhsdHnMFpubmpgKuseHoLFoSKBHQkD1GenwY+3hjPg8Zs4fQckJoejxAcA8pC7sIjE+HHtI0qkZp+t8CE37UFceFB4l/9OJdj8KJ+V8eLyw+WeIMJFSETk7gIzFWIKinTym2Ax4bwSd+XUixpH+jIYTQEpIxKvgMBGp5BVimQHgWpJ6vptZYUumlDE0jmSL0eACbA2F9cYVjcR2EuUsbqRfxzc2X8RepbgghjMTIaMJR+Aq9WhF4BV+faP9GamtjbXtt++XObk2GQfZoqZFJDsiFgWTNQur37f2+1f3NnfQ8vYccyIXsaxhpmc8vw0ivs6HHqa3VtdUdtsN85gCRz5Q5fAPv5/pbuMXi23V4d98cMk/gDltbW/E/4A4M/I9jaEaK3Q253nWA/eO2M8xSOrW/Dey8e0+zArSQCrlwjMQFyFg4B1vv09zn8O5PrgGQkxqJbHR4JOiMx53BkeFoNsFuLXXvpne7/8rkxJ8C0CMhcPghny/kP376/PnTR1jkPxxy25b5GkY8nzOgsygUCl++FvJHR/nC1y+FgiAAOUb2e+ZgTzSSR38ffcsmEtlvsEgKeWbvQAj+Awj+9IDlwIWYAAAAAElFTkSuQmCC" alt="">
     <div><b>فيديو</b><span>جلسات مسجّلة</span></div>
-    
+    <a class="home" href="../index.html" aria-label="كل التطبيقات"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" data-state="rest" aria-hidden="true"><use href="#nav-home"></use></svg><span>كل التطبيقات</span></a>
   </header>
   <main id="app"></main>
   <div class="foot" id="foot"></div>
@@ -2472,6 +2475,14 @@ section.card{scroll-margin-top:58px}
 
   var WIDGETS = { picker: wPicker, branch: wBranch, catalogue: wCatalogue, memory: wMemory, recall: wRecall, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote, sort: wSort, rhythm: wRhythm, seq: wSeq, social: wSocial, focus: wFocus, math: wMath, odd: wOdd, hunt: wHunt, listen: wListen, people: wPeople, fast: wFast, story: wStory };
 
+  /* أيقونة من sprite التصميم بالمعرّف — مفيش شكل مكتوب في الكود،
+     عشان تصحيح أي أيقونة عند التصميم ينزل كـdrop-in من غير إعادة شغل. */
+  function ic(id, size, cls) {
+    var vb = id.indexOf('state-') === 0 ? '0 0 64 64' : '0 0 24 24';
+    return '<svg class="ic' + (cls ? ' ' + cls : '') + '" width="' + size + '" height="' + size +
+           '" viewBox="' + vb + '" data-state="rest" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+  }
+
   /* ---------- page ---------- */
   var app = document.getElementById('app');
   /* زر الرجوع للاختيار — يظهر بس لما الصف يغيب عن الشاشة */
@@ -2520,11 +2531,13 @@ section.card{scroll-margin-top:58px}
     if (IDX) IDX.style.display = 'none';
     it.s.style.display = '';
     var nav = el('div', 'navrow');
-    var back = el('button', 'ghost navbtn', '→ الفهرس'); back.type = 'button';
+    var back = el('button', 'ghost navbtn'); back.type = 'button';
+    back.innerHTML = ic('arrow-next', 18) + '<span>الفهرس</span>';
     back.onclick = backToIndex;
     nav.appendChild(back);
     if (list.length > 1) {
-      var nx = el('button', 'ghost navbtn', 'اللي بعده ←'); nx.type = 'button';
+      var nx = el('button', 'ghost navbtn'); nx.type = 'button';
+      nx.innerHTML = '<span>اللي بعده</span>' + ic('arrow-prev', 18);
       nx.onclick = function () { var j = (CURIDX + 1) % list.length; openItem(list[j], list, j); };
       nav.appendChild(nx);
     }
