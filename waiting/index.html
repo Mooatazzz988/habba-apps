@@ -166,7 +166,8 @@ body{background:var(--c-canvas);color:var(--c-ink);font-family:"Cairo","Segoe UI
     now.style.display=isEmpty?'none':'';
     document.querySelector('.head').style.display=isEmpty?'none':'';
     var wc=document.getElementById('waitingCount'); wc.textContent='';
-    if(!isEmpty) count(wc, queue.length, {one:'مستني واحد',two:'مستنيين',few:'{n} مستنيين',many:'{n} مستني'});
+    // count() لما n=0 بتكتب «مفيش» لوحدها — وساعتها الشاشة بتقول «مفيش» تحت كارت فيه حد جوه.
+    if(queue.length) count(wc, queue.length, {one:'مستني واحد',two:'مستنيين',few:'{n} مستنيين',many:'{n} مستني'});
     q.innerHTML='';
     if(isEmpty){
       var em=document.createElement('div'); em.className='emptyq';

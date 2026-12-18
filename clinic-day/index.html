@@ -53,6 +53,10 @@ main{flex:1;padding:14px 14px 120px;display:flex;flex-direction:column;gap:12px;
 .dot{width:8px;height:8px;border-radius:3px;display:inline-block}
 
 /* الطابور */
+.iq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--c-neutral-bg)}
+.iq b{flex:none}
+.iqw{flex:1 1 100%;font-size:12px;color:var(--c-ink-2,var(--c-success-text));line-height:1.6}
+.iq input[type=time]{min-height:44px;border:1px solid var(--c-sand);border-radius:10px;padding:0 8px;font:inherit}
 .queue{display:flex;flex-direction:column;gap:8px}
 .slot{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;
   padding:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;
@@ -210,10 +214,16 @@ html.still .bootbar i{width:100%!important}
     </div>
   </div>
 
+  <div class="card" id="inbox" style="display:none">
+    <div class="row1"><span class="date">وارد جديد من الاستقبال</span><span class="big" id="inboxCount"></span></div>
+    <div id="inboxRows"></div>
+  </div>
+
   <div class="queue" id="queue"></div>
 </main>
 
 <div class="bar">
+  <a class="btn sec" href="../waiting/index.html" id="btnWaiting">شاشة الانتظار</a>
   <button class="btn sec" id="btnAdd">+ موعد جديد</button>
   <button class="btn pri" id="btnNext">اللي بعده</button>
 </div>
@@ -381,6 +391,7 @@ function render(){
     });
   }
   tickIcon();
+  renderInbox();
 }
 
 /* ===== اللمس: دوسة = الحالة اللي بعدها، ضغط مطوّل = اختار حالة ===== */
@@ -496,6 +507,41 @@ $('#btnSaveSlot').onclick = () => {
   save(); closeSheets(); sfx.arrived(); render();
 };
 $('#inName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnSaveSlot').click(); });
+
+/* ===== وارد جديد: الشكاوى اللي اتسجلت في /intake/ =====
+   من غير القسم ده، الاستقبال بيكتب ومحدش بيقرا. السلسلة: استقبال ← يوم العيادة ← انتظار. */
+function readIntakes(){
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem('intakes') || '[]'); } catch(e){ list = []; }
+  const used = new Set((state.slots || []).map(s => s.intakeId).filter(Boolean));
+  return list.filter(it => it && it.id && !used.has(it.id));
+}
+function renderInbox(){
+  const box = $('#inbox'), rows = $('#inboxRows');
+  if (!box || !rows) return;
+  const list = readIntakes().reverse();
+  rows.innerHTML = '';
+  box.style.display = list.length ? '' : 'none';
+  $('#inboxCount').textContent = list.length ? `${ar(list.length)} شكوى` : '';
+  list.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'iq';
+    const nm = document.createElement('b'); nm.textContent = it.name || 'بدون اسم';
+    const wr = document.createElement('span'); wr.className = 'iqw';
+    wr.textContent = (it.worry || '').slice(0, 90);
+    const tm = document.createElement('input'); tm.type = 'time'; tm.value = '09:00'; tm.setAttribute('aria-label','ميعاد');
+    const go = document.createElement('button'); go.className = 'btn pri'; go.type = 'button'; go.textContent = 'حدّد ميعاد';
+    go.onclick = () => {
+      const name = (it.name || '').trim();
+      if (!name) { sfx.noshow(); return; }
+      state.slots.push({ id: 's' + Date.now().toString(36), name, time: tm.value || '09:00',
+        status: 'waiting', note: (it.worry || '').slice(0, 120), intakeId: it.id });
+      save(); sfx.arrived(); render();
+    };
+    row.appendChild(nm); row.appendChild(wr); row.appendChild(tm); row.appendChild(go);
+    rows.appendChild(row);
+  });
+}
 
 /* ===== اللي بعده ===== */
 $('#btnNext').onclick = () => {
