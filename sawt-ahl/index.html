@@ -458,9 +458,9 @@ async function render(){
     return;
   }
   const clips = (await dbAll()).sort((a,b) => b.createdAt - a.createdAt);
-  $('#cnt').textContent = clips.length ? ar(clips.length) + ' تسجيل' : 'لسه فاضي';
+  $('#cnt').textContent = clips.length ? ar(clips.length) + ' تسجيل' : '';
   $('#cnt').style.opacity = clips.length ? '1' : '.55';
-  $('#subline').textContent = clips.length ? `${ar(clips.length)} تسجيل محفوظ` : 'مفيش تسجيلات لسه';
+  $('#subline').textContent = clips.length ? `${ar(clips.length)} تسجيل محفوظ` : '';
   const box = $('#list');
   box.innerHTML = '';
   if (!clips.length){

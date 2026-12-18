@@ -390,7 +390,7 @@ function renderList(){
       box.appendChild(el);
     });
   }
-  $('#subline').textContent = intakes.length ? `${ar(intakes.length)} شكوى محفوظة` : 'لسه مفيش شكاوى';
+  $('#subline').textContent = intakes.length ? `${ar(intakes.length)} شكوى محفوظة` : '';
   if ($('#formView').style.display === 'none'){
     $('#btnNext').textContent = intakes.length ? 'شكوى جديدة' : 'ابدأ';
     $('#btnNext').style.gridColumn = '1 / -1';

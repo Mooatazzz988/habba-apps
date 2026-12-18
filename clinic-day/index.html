@@ -352,10 +352,10 @@ function render(){
   const total = state.slots.length;
   const done = state.slots.filter(s=>s.status==='done').length;
   const settled = state.slots.filter(s=>['done','noshow','moved'].includes(s.status)).length;
-  $('#countLine').textContent = total ? `${ar(total)} موعد · ${ar(done)} خلص` : 'مفيش مواعيد';
+  $('#countLine').textContent = total ? `${ar(total)} موعد · ${ar(done)} خلص` : '';
   const pct = total ? Math.round(settled/total*100) : 0;
   const bar = $('#progBar'); bar.style.width = pct + '%'; bar.style.setProperty('--w', pct + '%');
-  $('#subline').textContent = total ? `${ar(total)} موعد · ${ar(state.slots.filter(s=>s.status==='waiting').length)} مستني` : 'مفيش مواعيد لسه';
+  $('#subline').textContent = total ? `${ar(total)} موعد · ${ar(state.slots.filter(s=>s.status==='waiting').length)} مستني` : '';
 
   const q = $('#queue');
   q.innerHTML = '';

@@ -52,7 +52,8 @@ textarea{min-height:64px;resize:vertical;line-height:1.5}
 .kidpick button.on{background:var(--teal);border-color:var(--teal);color:#f7f4ec}
 .kidpick .nokids{font-size:11px;color:#a39c8b;line-height:1.6}
 .three{display:grid;grid-template-columns:1fr;gap:8px}
-.num{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center}
+.num{display:inline-block;white-space:nowrap;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.three .num{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center}
 .num b{width:26px;height:26px;border-radius:9px;background:#eef7f4;color:var(--teal);display:grid;place-items:center;font-size:12px}
 .tip{display:flex;gap:8px;padding:10px 12px;border-radius:12px;background:#fbf3e6;border:1px solid #efdfc6;
   font-size:11.5px;line-height:1.6;color:#7a5218;margin-top:12px}
@@ -61,6 +62,8 @@ textarea{min-height:64px;resize:vertical;line-height:1.5}
 .hint{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:11px;color:var(--muted);line-height:1.6}
 .hint svg{width:16px;height:16px;flex:none;fill:none;stroke:#0f766e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sec .subh{font-size:11px;font-weight:800;color:var(--muted);margin:8px 0 2px}
+.copylink{margin-top:10px;text-align:center}
+.copylink button{font:600 12px Cairo,system-ui,sans-serif;color:#0f766e;background:none;border:0;padding:8px 12px;text-decoration:underline}
 .pf .num{white-space:nowrap;direction:ltr;unicode-bidi:isolate;display:inline-block}
 /* الورقة */
 .sheetwrap{padding:0 0 8px;display:none}
@@ -221,10 +224,7 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
   <div class="sheetwrap" id="sheetView">
     <div class="hint" id="hint" style="display:none"></div>
     <div class="paper" id="paper"></div>
-    <div class="rowbtns printnote">
-      <button class="btn sec" id="btnCopy">انسخ النص</button>
-      <button class="btn pri" id="btnPrint">اطبع / PDF</button>
-    </div>
+    <div class="copylink"><button id="btnCopy" type="button">انسخ النص</button></div>
   </div>
 </main>
 
