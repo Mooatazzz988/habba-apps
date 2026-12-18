@@ -197,6 +197,16 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .pics .plus{font-size:22px;font-weight:800;color:var(--m-text-muted);margin:8px 0}
 .pics .pico{width:30px;height:30px;margin:0}
 .pics .pico.taken{opacity:.45}
+.storygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.storycell{aspect-ratio:1;padding:6px;background:var(--m-page)}
+.storycell .storyart{width:100%;height:100%;display:block}
+.caps{margin:2px 0 8px}
+.cap{font-size:13px;line-height:1.95;color:var(--m-text)}
+.cap b{font-weight:800;color:var(--m-accent)}
+.pics.fastord{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px;align-items:flex-start;margin-bottom:10px}
+.pics.fastord .pico-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1}
+.pics.fastord .ordn{font-size:11px;font-weight:800;color:var(--m-text-muted)}
+.pics.fastord .pico{width:34px;height:34px}
 .gridn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .cell{aspect-ratio:1;border-radius:10px;background:var(--m-page);color:var(--m-text-disabled);font-size:18px;padding:0;border:2px solid transparent;display:flex;align-items:center;justify-content:center}
 .cell.ok{border-color:var(--m-success-line);background:var(--m-success-bg)}
@@ -1446,6 +1456,175 @@ section.card{scroll-margin-top:58px}
     if (CH) CH.ready();
   }
 
+  /* اديني وخد: التواصل الاجتماعي عند الطفل — بيطلب بحاجة (إشارة/لمسة) وبياخد دوره في تبادل.
+     بيغطي بندين بس من الستة: الإشارة للطلب، والتبادل. مش بيقيس الكلام ولا النظر ولا النبرة. */
+  var PEOPLE_OBJ = ['apple', 'star', 'moon', 'heart', 'square', 'triangle'];
+  var PEOPLE_AR = { apple: 'التفاحة', star: 'النجمة', moon: 'القمر', heart: 'القلب', square: 'المربع', triangle: 'المثلث' };
+  function wPeople(box, o) {
+    var rounds = o.rounds || 5;
+    var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'opts'), grid = el('div', 'gridn'), out = el('div', 'out');
+    out.dataset.k = 'people';
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(grid); box.appendChild(out);
+    var i = 0, right = 0, lock = false, mode = 'request', turn = 0, timer = null;
+    function speak(t) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        var has = speechSynthesis.getVoices().some(function (v) { return v.lang && v.lang.indexOf('ar') === 0; });
+        if (!has) return;
+        var u = new SpeechSynthesisUtterance(t); u.lang = 'ar-EG'; u.rate = 0.9;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function deal() {
+      lock = false; turn = 0;
+      if (i >= rounds) {
+        row.innerHTML = ''; grid.innerHTML = '';
+        finish(box, stage, out, CH, o, right, rounds, 'طلب وتبادل');
+        return;
+      }
+      if (CH) CH.set('waiting');
+      i++;
+      mode = (i % 2 === 1) ? 'request' : 'exchange';
+      bar.textContent = 'الجولة ' + ar(i) + ' من ' + ar(rounds);
+      row.innerHTML = ''; grid.innerHTML = '';
+      if (mode === 'request') {
+        stage.textContent = 'عايز إيه؟ دوس على الصورة';
+        speak('عايز إيه؟');
+        var pool = PEOPLE_OBJ.slice();
+        var cells = [];
+        while (cells.length < 3 && pool.length) cells.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+        cells.forEach(function (k) {
+          var b = el('button', 'cell'); b.type = 'button';
+          b.innerHTML = pico(k, 1, 'pico-lg');
+          b.setAttribute('aria-label', PEOPLE_AR[k] || 'صورة');
+          b.onclick = function () {
+            if (lock) return;
+            lock = true; right++;
+            b.classList.add('ok');
+            if (CH) { CH.set('correct'); CH.later(function () { CH.set('waiting'); }, 800); }
+            out.textContent = 'أشار على ' + (PEOPLE_AR[k] || 'الصورة');
+            setTimeout(deal, 1000);
+          };
+          grid.appendChild(b);
+        });
+      } else {
+        stage.textContent = 'اديني وخد — الدور عليك';
+        speak('اديني');
+        var give = el('button', 'opt'), take = el('button', 'opt');
+        give.appendChild(el('b', null, 'خد'));
+        take.appendChild(el('b', null, 'اديني'));
+        row.appendChild(take); row.appendChild(give);
+        var want = 'اديني';
+        var step = function (btn) {
+          if (lock) return;
+          var txt = btn.textContent.trim();
+          if (txt === want) {
+            btn.classList.add('ok');
+            turn++;
+            if (CH) CH.set('correct');
+            if (turn >= 3) {
+              lock = true; right++;
+              out.textContent = 'تبادل تمام — ' + ar(turn) + ' مرات';
+              if (CH) CH.later(function () { CH.set('waiting'); }, 900);
+              setTimeout(deal, 1200);
+            } else {
+              want = (want === 'اديني') ? 'خد' : 'اديني';
+              setTimeout(function () {
+                [].forEach.call(row.children, function (c) { c.classList.remove('ok'); });
+                speak(want);
+              }, 500);
+            }
+          } else {
+            lock = true;
+            btn.classList.add('bad');
+            out.textContent = 'الدور على «' + want + '»';
+            if (CH) { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
+            setTimeout(deal, 1400);
+          }
+        };
+        give.onclick = function () { step(give); };
+        take.onclick = function () { step(take); };
+      }
+      out.textContent = '';
+    }
+    deal();
+    if (CH) CH.ready();
+  }
+
+  /* سرعة التتابع: يدوس على الصور بالترتيب اللي فوق، وأسرع وقت.
+     ده بيقيس سرعة المعالجة — مش سرعة التسمية اللفظية. الاسم في المحرك بيقول كده. */
+  function wFast(box, o) {
+    var rounds = o.rounds || 3, n = o.items || 6;
+    var bar = el('div', 'bar'), stage = el('div', 'stage2'), order = el('div', 'pics fastord'), grid = el('div', 'gridn'), out = el('div', 'out');
+    out.dataset.k = 'fast';
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(order); box.appendChild(grid); box.appendChild(out);
+    var POOL = ['apple', 'star', 'moon', 'heart', 'square', 'triangle'];
+    var AR = { apple: 'التفاحة', star: 'النجمة', moon: 'القمر', heart: 'القلب', square: 'المربع', triangle: 'المثلث' };
+    var i = 0, seq = [], got = 0, t0 = 0, times = [], lock = false;
+    function deal() {
+      lock = false; got = 0;
+      if (i >= rounds) {
+        var avg = times.length ? Math.round(times.reduce(function (a, b) { return a + b; }, 0) / times.length) : 0;
+        bar.textContent = 'خلصت';
+        order.innerHTML = ''; grid.innerHTML = '';
+        var extra = times.length ? ('متوسط ' + ar(avg) + ' مللي ثانية للتتابع') : 'ولا جولة كملت';
+        if (times.length < rounds) extra += ' · ' + ar(times.length) + ' من ' + ar(rounds) + ' جولة';
+        finish(box, stage, out, CH, o, times.length, rounds, extra);
+        return;
+      }
+      if (CH) CH.set('waiting');
+      i++;
+      var pool = POOL.slice();
+      seq = [];
+      while (seq.length < n && pool.length) seq.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      bar.textContent = 'الجولة ' + ar(i) + ' من ' + ar(rounds);
+      stage.textContent = 'دوس عليهم بالترتيب ده' + (times.length ? ' — الجولة اللي فاتت ' + ar(times[times.length - 1]) + ' مللي' : '');
+      order.innerHTML = seq.map(function (k, ix) {
+        return '<span class="pico-wrap"><b class="ordn">' + ar(ix + 1) + '</b>' + pico(k, 1, 'pico-sm') + '</span>';
+      }).join('');
+      /* الخلط لازم يغيّر الترتيب فعلًا: لو طلع نفس ترتيب الشريط، الجولة بتبقى ببلاش
+         والزمن المقيس بيطلع كدب. بنعيد الخلط لحد ما يختلف، وبحد أقصى ١٢ محاولة. */
+      var cells = seq.slice(), tries = 0;
+      do { cells.sort(function () { return Math.random() - 0.5; }); tries++; }
+      while (cells.join('|') === seq.join('|') && tries < 12);
+      grid.innerHTML = '';
+      cells.forEach(function (k) {
+        var b = el('button', 'cell'); b.type = 'button';
+        b.innerHTML = pico(k, 1, 'pico-lg');
+        b.setAttribute('aria-label', AR[k] || 'صورة');
+        b.onclick = function () {
+          if (lock) return;
+          if (got === 0) { t0 = performance.now(); }
+          if (k === seq[got]) {
+            got++; b.classList.add('ok'); b.disabled = true;
+            if (got === seq.length) {
+              lock = true;
+              var ms = Math.round(performance.now() - t0);
+              times.push(ms);
+              out.textContent = 'خلصت في ' + ar(ms) + ' مللي ثانية';
+              if (CH) { CH.set('correct'); CH.later(function () { CH.set('waiting'); }, 900); }
+              setTimeout(deal, 1100);
+            }
+          } else {
+            lock = true;
+            b.classList.add('bad');
+            out.textContent = 'الترتيب: ' + seq.map(function (x) { return AR[x]; }).join(' ← ');
+            if (CH) { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
+            setTimeout(deal, 1500);
+          }
+        };
+        grid.appendChild(b);
+      });
+      out.textContent = '';
+    }
+    deal();
+    if (CH) CH.ready();
+  }
+
   function wBooking(box, o) {
     var slots = o.slots || [];
     var day = el('input'); day.type = 'date';
@@ -2118,6 +2297,8 @@ section.card{scroll-margin-top:58px}
     math:    function (o, L) { var c = Object.assign({}, o); c.max = [5, 8, 10][L]; c.rounds = [6, 8, 10][L]; return c; },
     odd:     function (o, L) { var c = Object.assign({}, o); c.size = [16, 20, 24][L]; return c; },
     /* فهم اللغة: سهل أمر واحد · متوسط سؤال «فين» · صعب أمر من خطوتين */
+    people:  function (o, L) { var c = Object.assign({}, o); c.rounds = [3, 5, 6][L]; return c; },
+    fast:    function (o, L) { var c = Object.assign({}, o); c.rounds = [2, 3, 4][L]; c.items = [4, 5, 6][L]; return c; },
     listen:  function (o, L) { var c = Object.assign({}, o);
                                c.rounds = [4, 6, 5][L]; c.choices = [3, 4, 4][L];
                                c.twoStep = (L === 2); c.askForm = (L === 1); return c; },
@@ -2172,7 +2353,94 @@ section.card{scroll-margin-top:58px}
     if (o.hint) inner.appendChild(el('p', null, o.hint));
     inner.appendChild(wrap);
   }
-  var WIDGETS = { picker: wPicker, branch: wBranch, catalogue: wCatalogue, memory: wMemory, recall: wRecall, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote, sort: wSort, rhythm: wRhythm, seq: wSeq, social: wSocial, focus: wFocus, math: wMath, odd: wOdd, hunt: wHunt, listen: wListen };
+  /* ---------- متابعة الحكاية: ترتيب صور + جملة حرفية لكل صورة ----------
+     الصور والجمل متولّدة من ملف التصميم وقت البناء (window.__STORY)،
+     مفيش id ولا جملة مكتوبة بالإيد هنا. */
+  function wStory(box, o) {
+    var D = window.__STORY || { stories: [] };
+    var all = (D.stories || []).slice();
+    var rounds = Math.min(o.rounds || 3, all.length);
+    var bar = el('div', 'bar'), stage = el('div', 'stage2'), grid = el('div', 'storygrid'),
+        caps = el('div', 'caps'), out = el('div', 'out');
+    out.dataset.k = 'story';
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(grid); box.appendChild(caps); box.appendChild(out);
+    var i = 0, right = 0, got = 0, seq = [], lock = false, clean = true;
+    function art(id) {
+      return '<svg class="storyart" viewBox="0 0 120 120" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+    }
+    function cap(t, n) {
+      var d = el('div', 'cap');
+      d.appendChild(el('b', null, ar(n) + ' · '));
+      d.appendChild(document.createTextNode(t));
+      caps.appendChild(d);
+    }
+    function deal() {
+      lock = false; got = 0; clean = true;
+      if (i >= rounds) {
+        grid.innerHTML = '';
+        finish(box, stage, out, CH, o, right, rounds, 'حكاية مرتّبة');
+        return;
+      }
+      if (CH) CH.set('waiting');
+      i++;
+      var st = all[i - 1];
+      seq = st.frames.slice();
+      bar.textContent = 'الحكاية ' + ar(i) + ' من ' + ar(rounds);
+      stage.textContent = 'رتب الصور: إيه اللي بيحصل الأول؟';
+      caps.innerHTML = ''; out.textContent = '';
+      /* الخلط لازم يغيّر الترتيب فعلًا — لو طلعت الصور بترتيبها الصح كل مرة،
+         الطفل بيتعلم الترتيب مش الحكاية. */
+      var cells = seq.slice(), tries = 0;
+      do { cells.sort(function () { return Math.random() - 0.5; }); tries++; }
+      while (cells.map(function (x) { return x.id; }).join('|') === seq.map(function (x) { return x.id; }).join('|') && tries < 12);
+      grid.innerHTML = '';
+      cells.forEach(function (f) {
+        var b = el('button', 'cell storycell'); b.type = 'button';
+        b.innerHTML = art(f.id);
+        b.setAttribute('aria-label', 'صورة');
+        b.onclick = function () {
+          if (lock) return;
+          if (f.id === seq[got].id) {
+            got++; b.classList.add('ok'); b.disabled = true;
+            cap(seq[got - 1].t, got);
+            sayAr(seq[got - 1].t);
+            if (CH) { CH.set('correct'); CH.later(function () { CH.set('waiting'); }, 800); }
+            if (got === seq.length) {
+              lock = true;
+              if (clean) right++;
+              out.textContent = clean ? 'الحكاية كاملة' : 'الحكاية كاملة — بس فيها غلط';
+              /* الجمل الثلاثة تفضل مقروءة ٣٫٢ ثانية قبل الحكاية اللي بعدها */
+              setTimeout(deal, 3200);
+            }
+          } else {
+            clean = false;
+            b.classList.add('bad');
+            setTimeout(function () { b.classList.remove('bad'); }, 500);
+            out.textContent = 'مش ده اللي بيحصل بعد كده';
+            if (CH) { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
+          }
+        };
+        grid.appendChild(b);
+      });
+    }
+    deal();
+    if (CH) CH.ready();
+  }
+
+  /* نطق عربي لو الجهاز فيه صوت عربي — لو مفيش، السكوت مش خطأ */
+  function sayAr(t) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      var has = speechSynthesis.getVoices().some(function (v) { return v.lang && v.lang.indexOf('ar') === 0; });
+      if (!has) return;
+      var u = new SpeechSynthesisUtterance(t); u.lang = 'ar-EG'; u.rate = 0.9;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  var WIDGETS = { picker: wPicker, branch: wBranch, catalogue: wCatalogue, memory: wMemory, recall: wRecall, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote, sort: wSort, rhythm: wRhythm, seq: wSeq, social: wSocial, focus: wFocus, math: wMath, odd: wOdd, hunt: wHunt, listen: wListen, people: wPeople, fast: wFast, story: wStory };
 
   /* ---------- page ---------- */
   var app = document.getElementById('app');
@@ -2198,7 +2466,8 @@ section.card{scroll-margin-top:58px}
   /* شارة كل كارت: الشكل اللي بيميّز التمرين. الكارت = شخصية + شارة، فمفيش كارتين متطابقين */
   var IDX_SHAPE = { memory: 'square', hunt: 'triangle', seq: 'diamond', social: 'heart', sort: 'moon',
                     focus: 'circle', math: 'apple', odd: 'star', recall: 'cloud',
-                    planner: 'circle', catalogue: 'star', rhythm: 'bars' };
+                    planner: 'circle', catalogue: 'star', rhythm: 'bars',
+                    people: 'heart', fast: 'bars', story: 'cloud' };
   var TOOL_SHAPE = { catalogue: 'cloud', planner: 'heart', picker: 'moon', booking: 'square', note: 'triangle', letters: 'circle' };
 
   function paintItem(it) {
@@ -2279,13 +2548,12 @@ section.card{scroll-margin-top:58px}
       list.forEach(function (it, i) {
         var card = el('button', 'idxitem'); card.type = 'button';
         /* رسمة الكارت:
-           التمارين → الشكل بتاعها (نجمة · معين · …) — ٩ أشكال متمايزة
-           المواقف → الحيوان بتاع المحاكي (لحد ما رسمات المواقف توصل)
-           الأدوات → الحيوان + شارة كبيرة تفرّقهم */
+           التمارين والأدوات → الشخصية + شارة الشكل بتاعها
+           المواقف → رسمة الموقف نفسها (sit-01..08)
+           الشكل لوحده ميكفيش: ١٠ أشكال و١٦ كارت = كارتين بنفس الصورة،
+           والطفل بيشوف الصورة مش الاسم. الشخصية + الشارة بتفرّق كل كارت. */
         var art = el('span', 'idxart');
-        if (it.kind === 'ex') {
-          art.innerHTML = pico(IDX_SHAPE[it.b.name] || 'star', 1, 'pico-big');
-        } else {
+        {
           /* المواقف: رسمة الموقف نفسها (sit-01..08) — مش الحيوان */
           /* كارت الفهرس ساكن دايمًا، وبياخد صورة بس لو التمرين عنده شخصية فعلًا.
              قبل كده كان بيرجع لـ`chars/c8.svg` في أي تطبيق، فصفحة المقالات (مفيش فيها
@@ -2295,9 +2563,9 @@ section.card{scroll-margin-top:58px}
           cf = cf.replace('-live.svg', '.svg');
           if (!cf) {
             art.innerHTML = pico(IDX_SHAPE[it.b.name] || 'diamond', 1, 'pico-big');
-            /* الأدوات اللي مالهاش شخصية بتاخد شارة صغيرة كمان — عشان الكارت مايتطابقش
-               مع كارت تمرين شكله الأساسي زي شكله */
-            if (it.kind === 'tool') {
+            /* اللي مالهوش شخصية (زي محاكي الإيقاع) بياخد شارة صغيرة كمان — عشان
+               الكارت مايتطابقش مع كارت تاني شكله الأساسي زي شكله */
+            if (it.kind === 'tool' || it.kind === 'ex') {
               var bd = el('span', 'idxbadge2');
               bd.innerHTML = pico(TOOL_SHAPE[it.b.name] || 'cloud', 1, 'pico-sm');
               art.appendChild(bd);
@@ -2313,8 +2581,8 @@ section.card{scroll-margin-top:58px}
           var im = el('img', 'idxchar'); im.src = cf; im.alt = '';
           im.setAttribute('loading', 'lazy'); im.setAttribute('width', '48'); im.setAttribute('height', '48');
           art.appendChild(im);
-          if (it.kind === 'tool') art.appendChild(el('span', 'idxbadge2', ''));
-          if (it.kind === 'tool') art.lastChild.innerHTML = pico(IDX_SHAPE[it.b.name] || 'cloud', 1, 'pico-sm');
+          if (it.kind === 'tool' || it.kind === 'ex') art.appendChild(el('span', 'idxbadge2', ''));
+          if (it.kind === 'tool' || it.kind === 'ex') art.lastChild.innerHTML = pico(IDX_SHAPE[it.b.name] || 'cloud', 1, 'pico-sm');
         }
         card.appendChild(art);
         card.appendChild(el('b', null, it.title));
