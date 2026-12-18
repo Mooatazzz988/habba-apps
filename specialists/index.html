@@ -1379,12 +1379,13 @@ section.card{scroll-margin-top:58px}
     var words = o.words || [], n = Math.min(o.count || 5, words.length), secs = o.seconds || 8;
     var bar = el('div', 'bar'), stage = el('div', 'stage'), row = el('div', 'srow'), out = el('div', 'out');
     out.dataset.k = 'recall';
-    var input = el('input'); input.type = 'text'; input.placeholder = 'اكتب كلمة فاكرهـا';
-    var add = el('button', null, 'أضف'); var startBtn = el('button', 'ghost', 'ابدأ');
-    row.appendChild(input); row.appendChild(add);
+    /* اختيار من شبكة بدل الكتابة: التمرين بيقيس الاسترجاع مش الإملاء. */
+    var grid = el('div', 'gridn');
+    var startBtn = el('button', 'ghost', 'ابدأ');
+    var input = null, add = null;
     var CH = simChar(o);
     if (CH) box.insertBefore(CH.el, box.firstChild);
-    box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(startBtn); box.appendChild(out);
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(row); box.appendChild(grid); box.appendChild(startBtn); box.appendChild(out);
     var picked = [], said = [], timer = null, left = 0, phase = 'idle';
     function begin() {
       var pool = words.slice(); picked = []; said = [];
@@ -1397,7 +1398,7 @@ section.card{scroll-margin-top:58px}
         return '<span class="wcell">' + (_m ? picSvg(_m) : '') + '<span class="word">' + esc(w) + '</span></span>';
       }).join('');
       stage.classList.add('show');
-      input.value = ''; input.disabled = true; add.disabled = true;
+      grid.innerHTML = '';
       left = secs;
       bar.textContent = 'فاضل ' + ar(left) + ' ثانية';
       clearInterval(timer);
@@ -1410,10 +1411,21 @@ section.card{scroll-margin-top:58px}
     function hide() {
       phase = 'type';
       stage.textContent = ''; stage.classList.remove('show');
-      input.disabled = false; add.disabled = false;
-      bar.textContent = 'اكتب اللي فاكره — ' + ar(said.length) + ' من ' + ar(picked.length);
-      out.textContent = 'اكتب كلمة واضغط «أضف»';
-      input.focus();
+      /* خيارات: الكلمات اللي اتقالت + مشتتات من نفس القايمة، كلها بصورة وكلمة */
+      var opts = picked.slice();
+      words.forEach(function (w) { if (opts.length < Math.max(picked.length + 2, 6) && opts.indexOf(w) < 0) opts.push(w); });
+      opts.sort(function () { return Math.random() - 0.5; });
+      grid.innerHTML = '';
+      opts.forEach(function (w) {
+        var b = el('button', 'cell'); b.type = 'button';
+        var m = picMap().items[w];
+        b.innerHTML = (m ? picSvg(m) : '') + '<span class="word">' + esc(w) + '</span>';
+        b.onclick = function () { tap(w, b); };
+        grid.appendChild(b);
+      });
+      fitGrid(grid);
+      bar.textContent = 'دوس على اللي فاكره — ' + ar(said.length) + ' من ' + ar(picked.length);
+      out.textContent = 'دوس على الكلمات اللي سمعتها';
     }
     function finishRound() {
       clearInterval(timer); phase = 'done';
@@ -1421,22 +1433,19 @@ section.card{scroll-margin-top:58px}
       stage.classList.remove('show');
       finish(box, stage, out, CH, o, hit.length, picked.length, hit.length ? 'جبت: ' + hit.join(' · ') : 'ولا كلمة');
     }
-    add.onclick = function () {
+    function tap(w, btn) {
       if (phase !== 'type') return;
-      var w = (input.value || '').trim();
-      if (!w) return;
-      input.value = '';
       var ok = picked.indexOf(w) > -1 && said.indexOf(w) === -1;
+      if (btn) btn.classList.add(ok ? 'ok' : 'bad');
       said.push(w);
       if (CH) { CH.set('listening'); CH.set(ok ? 'correct' : 'wrong'); if (!ok) CH.later(function () { CH.set('trying'); }, 700); }
       var chip = el('span', 'chip' + (ok ? ' ok' : ' bad'));
       var _cm = picMap().items[w];
       chip.innerHTML = (_cm ? picSvg(_cm) : '') + '<span class="word">' + esc(w) + '</span>';
       stage.appendChild(chip); stage.classList.add('show');
-      bar.textContent = 'اكتب اللي فاكره — ' + ar(said.length) + ' من ' + ar(picked.length);
+      bar.textContent = 'دوس على اللي فاكره — ' + ar(said.length) + ' من ' + ar(picked.length);
       if (said.length >= picked.length) setTimeout(finishRound, 700);
-    };
-    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') add.click(); });
+    }
     startBtn.onclick = begin;
     if (CH) CH.ready();
   }
@@ -1919,6 +1928,18 @@ section.card{scroll-margin-top:58px}
 
   /* خريطة الاسم → رسمة، بتتحمّل مرة واحدة. لو مش موجودة، الكلمة بس. */
   function picMap() { return window.__SORTMAP || { items: {}, baskets: {} }; }
+  /* الشبكة بتاخد عدد أعمدتها من عدد خلاياها — مش من رقم ثابت في الـCSS.
+     قبل كده ٣ خلايا في شبكة ٤ أعمدة كانت بتسيب ربع فاضي. */
+  function fitGrid(g) {
+    if (!g) return;
+    function set() {
+      var n = Math.max(1, g.children.length);
+      /* لحد ٤ خلايا: عمود لكل خلية. فوق كده: ٣ أعمدة — ٧ خلايا في صف واحد على ٣٦٠px بتصغّر الكلمة لدرجة مش تتقرا. */
+      g.style.gridTemplateColumns = 'repeat(' + (n <= 4 ? n : 3) + ',1fr)';
+    }
+    set();
+    try { new MutationObserver(set).observe(g, { childList: true }); } catch (e) {}
+  }
   function picSvg(id, cls) {
     return id ? '<svg class="' + (cls || 'pic') + '" viewBox="0 0 100 100" aria-hidden="true"><use href="#' + id + '"/></svg>' : '';
   }
@@ -2578,6 +2599,8 @@ section.card{scroll-margin-top:58px}
     } else {
       WIDGETS[it.b.name](it.inner, it.b.opts || {});
     }
+    /* كل شبكة في التمرين بتاخد عدد أعمدتها من خلاياها */
+    [].forEach.call(it.inner.querySelectorAll('.gridn'), fitGrid);
   }
 
   function openItem(it, list, i) {
