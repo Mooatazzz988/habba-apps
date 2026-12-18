@@ -1428,8 +1428,11 @@ section.card{scroll-margin-top:58px}
     }
     function tap(w, btn) {
       if (phase !== 'type') return;
-      var ok = picked.indexOf(w) > -1 && said.indexOf(w) === -1;
-      if (btn) btn.classList.add(ok ? 'ok' : 'bad');
+      /* الكلمة بتتحسب مرة واحدة. الدوسة التانية على نفس الكلمة كانت بتزوّد العدّاد
+         فطلعت نتيجة 7/5 — العدّاد كان بيعدّ دوسات مش كلمات. */
+      if (said.indexOf(w) > -1) return;
+      var ok = picked.indexOf(w) > -1;
+      if (btn) { btn.classList.add(ok ? 'ok' : 'bad'); btn.disabled = true; }
       said.push(w);
       if (CH) { CH.set('listening'); CH.set(ok ? 'correct' : 'wrong'); if (!ok) CH.later(function () { CH.set('trying'); }, 700); }
       var chip = el('span', 'chip' + (ok ? ' ok' : ' bad'));
@@ -1844,6 +1847,9 @@ section.card{scroll-margin-top:58px}
         if (lv < 0) lv = 0;
         var key = 'bedaya_best_' + k + '_L' + lv;
         var prev = parseFloat(bestOf(k, lv) || '0');
+        /* نتيجة محفوظة أكبر من الحد الأقصى = عدّاد قديم بايظ (7/5). تتشال، مش تتغطى. */
+        var _pv = (bestOf(k, lv) || '').split('/');
+        if (_pv.length === 2 && +_pv[0] > +_pv[1]) { store(key, ''); prev = 0; }
         /* أول نتيجة بتتسجّل حتى لو صفر: اللعبة اتلعبت للآخر، و«لسه ما اتلعبتش» بعدها كذب.
            بعد كده الأفضل بس هو اللي بيتسجّل. */
         if (total && (bestOf(k, lv) === '' || (right / total) * 100 > prev)) {

@@ -322,6 +322,12 @@ $$('#fWho .chip').forEach(c => c.onclick = () => {
   c.classList.add('on'); who = c.dataset.v; sfx.chip();
 });
 
+/* persistChild: بيكتب الطفل في المخزن من غير أي شيت ومن غير صوت.
+   ده اللي السيد بينادي عليه — السيد مش مستخدم، فمينفعش يعدّي على مسار الحفظ
+   اللي بيفتح «اتحفظ»، وإلا كل مستخدم جديد يشوف «اتحفظ» قبل ما يحفظ حاجة. */
+async function persistChild(k){ await putKid(k); await render(); }
+window.__seedChild = async (k) => { await persistChild(k); };
+
 async function saveKid(){
   const name = $('#fName').value.trim();
   if (!name){ $('#err').classList.add('on'); sfx.err(); return; }
@@ -395,7 +401,7 @@ openShared().then(async db => {
   if (toks.includes('new')) openNew();
 }).catch(() => { $('#subline').textContent = 'التخزين مش شغال في المتصفح ده'; });
 </script>
-<link rel="stylesheet" href="demo.css"><script src="demo.js" defer></script>
+<link rel="stylesheet" href="demo.css"><link rel="stylesheet" href="apps-skin.css"><script src="demo.js" defer></script>
 <script src="icons.js" defer></script>
 </body>
 </html>

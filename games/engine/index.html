@@ -722,7 +722,7 @@ button.backpick{background:var(--surface)!important;border:1px solid var(--sand)
 /* ---- جوه اللعبة: مسرح الكروت والخيارات ---- */
 .pics{display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:center}
 .tile{background:var(--surface)!important;border:1px solid var(--sand)!important;border-radius:var(--r3)!important;
-  box-shadow:var(--e1);min-height:88px;min-width:88px;display:grid;place-items:center}
+  box-shadow:var(--e1);min-height:64px;min-width:0;display:grid;place-items:center}
 .tile:focus-visible,.opt:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px}
 .opt{background:var(--surface)!important;border:1px solid var(--sand)!important;border-radius:var(--r3)!important;
   min-height:52px;font-family:inherit;color:var(--ink)!important;font-size:15px!important;font-weight:600}
@@ -773,6 +773,16 @@ button.ghost{background:var(--surface)!important;border:1px solid var(--sand)!im
 .stage,.stage2,.hglyph,.tag,.stage3{background:var(--tint)!important}
 .stage2,.stage{border:1px solid var(--sand)!important;color:var(--ink)!important;font-weight:800}
 
+/* ---- شبكة الكروت: عدد الأعمدة يتبع عدد الكروت ----
+   المحرك بيرسم بشبكة auto-fit/minmax(64px,1fr) — بتاخد أكبر عدد أعمدة يقدر يدخل،
+   فبتسيب آخر صف ناقص: ٦ كروت = 4+2 عند 360px و5+1 عند 1024px.
+   القاعدة: الأعمدة = أكبر قاسم لعدد الكروت ومش أكبر من 4.
+   6 كروت → 3×2 · 8 كروت → 4×2 · 4 كروت → 4×1 (الافتراضي كفاية).
+   مقيس على #memory: القاعدة بتمسك 1 عنصر، و.grid في الصفحة = 1. */
+.grid:has(> :nth-child(6):last-child){grid-template-columns:repeat(3,1fr)!important}
+.grid:has(> :nth-child(8):last-child){grid-template-columns:repeat(4,1fr)!important}
+.grid:has(> :nth-child(6):last-child)>.tile{font-size:30px!important}
+
 /* ---- أزرار عامة: ٤٤px ولمسة واضحة ---- */
 main button{min-height:44px;font-family:inherit}
 main button:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px}
@@ -782,6 +792,9 @@ main button:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px
   .chip,.idxitem,.tile,.opt{transition:none!important}
 }
 
+</style>
+<style id="a11y-touch">
+.chip{min-height:44px!important;display:inline-flex!important;align-items:center!important}
 </style>
 <script>window.__GAMESLUG={"سرعة التتابع": "fast", "متابعة الحكاية": "story", "اديني وخد": "people", "اسمع واعمل": "listen", "صيّاد الحروف": "hunt", "ذاكرة الأزواج": "memory", "سلال الفرز": "sort", "محاكي الإيقاع": "rhythm", "تسلسل الحكاية": "seq", "مدينة المواقف": "social", "عين الصقر": "focus", "الحساب بالصور": "math", "ذاكرة القائمة": "recall", "لقّط المختلف": "odd", "محاكي الجلسة": "planner", "أستنى ولا أروح لأخصائي؟": "sim1", "بيتكلم في البيت وساكت في الروضة": "sim2", "كلامه مش واضح لغيري: كم نفهم منه؟": "sim3", "الإشارة بدل الكلام: قرار في البيت": "sim4", "رصّ القطع: قرار في البيت": "sim5", "كلمة واحدة بدل جملة: إزاي أرد؟": "sim6", "بيرفض جلسة النطق: ماذا نفهم؟": "sim7", "نختلف على التقييم: حوار بين والدين": "sim8"};</script><style id="pic-min">.stage2{display:flex;flex-direction:column;align-items:center;gap:8px}.stage2 .pic{width:84px;height:84px}.stage2 .word{font-size:15px}.basket{display:flex;flex-direction:column;align-items:center;gap:4px}.basket svg{width:30px;height:30px}.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}.cell .pic{width:48px;height:48px;min-width:32px;min-height:32px;flex:none}.cell .word{font-size:12px;line-height:1.2;text-align:center}.wcell{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:0 6px}.wcell .pic{width:32px;height:32px;min-width:32px;min-height:32px}.wcell .word{font-size:12px}.grid{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))!important}.tile{min-width:0!important}button.backpick{position:static!important;inset-inline:auto!important;left:auto!important;right:auto!important;width:100%!important;max-width:100%!important;padding:0!important;box-sizing:border-box!important;margin:10px 0 4px}body>div[aria-hidden="true"]{position:absolute!important;left:0!important;top:0!important;width:0!important;height:0!important;overflow:hidden!important}.app,main,.card{max-width:100%}</style><style id="focus-ring">:focus-visible{outline:2px solid #8A5A2B !important;outline-offset:2px !important}@media (prefers-color-scheme:dark){:focus-visible{outline-color:#E8C79A !important}}</style><style id="pic-min">.stage2{display:flex;flex-direction:column;align-items:center;gap:8px}.stage2 .pic{width:84px;height:84px}.stage2 .word{font-size:15px}.basket{display:flex;flex-direction:column;align-items:center;gap:4px}.basket svg{width:30px;height:30px}.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}.cell .pic{width:48px;height:48px;min-width:32px;min-height:32px;flex:none}.cell .word{font-size:12px;line-height:1.2;text-align:center}.wcell{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:0 6px}.wcell .pic{width:32px;height:32px;min-width:32px;min-height:32px}.wcell .word{font-size:12px}.grid{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))!important}.tile{min-width:0!important}button.backpick{position:static!important;inset-inline:auto!important;left:auto!important;right:auto!important;width:100%!important;max-width:100%!important;padding:0!important;box-sizing:border-box!important;margin:10px 0 4px}body>div[aria-hidden="true"]{position:absolute!important;left:0!important;top:0!important;width:0!important;height:0!important;overflow:hidden!important}.app,main,.card{max-width:100%}</style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" id="sort-sprite"><symbol id="b-animals" viewBox="0 0 100 100">
@@ -1658,8 +1671,11 @@ main button:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px
     }
     function tap(w, btn) {
       if (phase !== 'type') return;
-      var ok = picked.indexOf(w) > -1 && said.indexOf(w) === -1;
-      if (btn) btn.classList.add(ok ? 'ok' : 'bad');
+      /* الكلمة بتتحسب مرة واحدة. الدوسة التانية على نفس الكلمة كانت بتزوّد العدّاد
+         فطلعت نتيجة 7/5 — العدّاد كان بيعدّ دوسات مش كلمات. */
+      if (said.indexOf(w) > -1) return;
+      var ok = picked.indexOf(w) > -1;
+      if (btn) { btn.classList.add(ok ? 'ok' : 'bad'); btn.disabled = true; }
       said.push(w);
       if (CH) { CH.set('listening'); CH.set(ok ? 'correct' : 'wrong'); if (!ok) CH.later(function () { CH.set('trying'); }, 700); }
       var chip = el('span', 'chip' + (ok ? ' ok' : ' bad'));
@@ -2074,6 +2090,9 @@ main button:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px
         if (lv < 0) lv = 0;
         var key = 'bedaya_best_' + k + '_L' + lv;
         var prev = parseFloat(bestOf(k, lv) || '0');
+        /* نتيجة محفوظة أكبر من الحد الأقصى = عدّاد قديم بايظ (7/5). تتشال، مش تتغطى. */
+        var _pv = (bestOf(k, lv) || '').split('/');
+        if (_pv.length === 2 && +_pv[0] > +_pv[1]) { store(key, ''); prev = 0; }
         /* أول نتيجة بتتسجّل حتى لو صفر: اللعبة اتلعبت للآخر، و«لسه ما اتلعبتش» بعدها كذب.
            بعد كده الأفضل بس هو اللي بيتسجّل. */
         if (total && (bestOf(k, lv) === '' || (right / total) * 100 > prev)) {

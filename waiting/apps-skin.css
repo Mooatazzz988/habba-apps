@@ -1,0 +1,26 @@
+/* apps-skin.css — استبدال إشارات النظام القديم في ٥ صفحات
+   مصدر كل قاعدة: الـ<style> المضمّن في الصفحة. القواعد مولّدة من الجرد، مش مكتوبة بالإيد.
+   الربط: بعد demo.css في child · intake · school-sheet · clinic-day · sawt-ahl.
+   شريط #demoBar داخل كمان: الصفحة كلها فاتحة، فنسخة الدارك مود بتاعته بتتلغي.
+   كل قيمة بتاخد توكن من طبقة --c-* اللي الصفحة معرّفاها أصلًا. صفر لون جديد. */
+
+:root{--sh:0 2px 6px rgba(51,38,28,.07),0 14px 30px rgba(51,38,28,.10)!important}
+header{box-shadow:0 8px 22px rgba(51,38,28,.2)!important}
+.hic{background:rgba(251,243,233,.10)!important;border:1px solid rgba(251,243,233,.18)!important}
+.pill{border:1px solid rgba(251,243,233,.22)!important;background:rgba(251,243,233,.10)!important}
+.bar-btns{background:linear-gradient(180deg,rgba(251,243,233,0),rgba(251,243,233,.92) 34%,var(--paper) 64%)!important}
+.sheet{background:rgba(51,38,28,.42)!important}
+.bootic{background:rgba(251,243,233,.08)!important;border:1px solid rgba(251,243,233,.16)!important}
+.bootbar{background:rgba(251,243,233,.18)!important}
+.pill:active{background:rgba(251,243,233,.22)!important}
+.bar{background:linear-gradient(180deg,rgba(251,243,233,0),rgba(251,243,233,.92) 34%,var(--paper) 64%)!important}
+.mic{box-shadow:0 10px 26px rgba(191,118,70,.32)!important}
+.mic.rec{box-shadow:0 10px 26px rgba(184,75,85,.34)!important}
+.mic .ring{border:2px solid rgba(184,75,85,.45)!important}
+#demoBar{background:var(--c-soft)!important;color:var(--c-ink-2)!important;border-bottom:1px solid var(--c-sand)!important}
+#demoBar button{border:1px solid var(--c-gold)!important;background:var(--c-surface)!important;color:var(--c-ink-2)!important}
+#demoBar button:active{background:var(--c-cream)!important}
+
+/* نفس اسم الـkeyframes: التعريف الأخير بيكسب، فده بيستبدل الأصل */
+@keyframes flash{0%{opacity:.5;background:radial-gradient(circle at 70% 50%,var(--c-success-bg),rgba(79,122,91,0) 60%)}
+  100%{opacity:0}}

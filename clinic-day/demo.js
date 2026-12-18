@@ -44,6 +44,15 @@
       if (!list || !add) return;
       if (list.innerText.indexOf('مفيش أطفال') < 0) { clearInterval(t); return; }
       clearInterval(t);
+      /* السيد بيكتب البيانات مباشرة، مش بيدوس «احفظ»:
+         دوس «احفظ» بيمر على مسار الحفظ اللي بيفتح شيت «اتحفظ» — فالمستخدم
+         بيشوف «اتحفظ» وهو لسه ما حفظش حاجة. */
+      if (typeof window.__seedChild === 'function') {
+        try { localStorage.setItem('demoChildSeeded', '1'); } catch (e) {}
+        window.__seedChild({ id: 'k-demo', name: 'طفل تجريبي', years: '4', months: '',
+          who: 'الأم', createdAt: Date.now(), updatedAt: Date.now() });
+        return;
+      }
       add.click();
       setTimeout(function () {
         var f = document.getElementById('fName');
