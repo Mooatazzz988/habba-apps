@@ -148,6 +148,7 @@ body{background:var(--c-canvas);color:var(--c-ink);font-family:"Cairo","Segoe UI
       ft.appendChild(document.createTextNode(' · مع ' + (st.therapist||'الأخصائي'))); now.appendChild(ft);
     } else {
       var e=document.createElement('div'); e.className='lab'; e.textContent='مفيش حد جوه دلوقتي'; now.appendChild(e);
+      // لو الشاشة كلها فاضية، الحالة الفاضية بتتقال مرة واحدة تحت — مش مرتين
     }
     var isEmpty=!queue.length && !inside;
     // «مفيش مواعيد» غير «مش قادر أقرا المواعيد» — التانية مش فاضي، دي خطأ
@@ -167,7 +168,7 @@ body{background:var(--c-canvas);color:var(--c-ink);font-family:"Cairo","Segoe UI
     var wc=document.getElementById('waitingCount'); wc.textContent='';
     if(!isEmpty) count(wc, queue.length, {one:'مستني واحد',two:'مستنيين',few:'{n} مستنيين',many:'{n} مستني'});
     q.innerHTML='';
-    if(!queue.length){
+    if(isEmpty){
       var em=document.createElement('div'); em.className='emptyq';
       em.textContent='مفيش مواعيد النهاردة. الشاشة دي بتقرا من «يوم العيادة». ضيف مواعيد هناك، وهتظهر هنا لوحدها.';
       q.appendChild(em);
