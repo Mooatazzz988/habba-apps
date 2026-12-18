@@ -421,9 +421,18 @@ function paintPaper(){
 // الورقة صفحة واحدة دايماً: نقصّر من الآخر لحد ما تدخل في نسبة A4 — مش بنضيف صفحة
 function fitOnePage(){
   const paper = $('#paper');
+  paper.style.zoom = '1';
   const limit = Math.round(paper.clientWidth * 1.414);
+  // (١) نضغط الخط والمسافات الأول — مفيش خانة بتتشال عشان الحجم
+  for (let k = 1; k >= 0.8; k -= 0.02){
+    paper.style.zoom = String(k);
+    if (paper.getBoundingClientRect().height <= limit + 2){ paper.dataset.fit = k.toFixed(2); return; }
+  }
+  paper.style.zoom = '0.8';
   let guard = 0;
-  while (paper.scrollHeight > limit + 2 && guard++ < 40){
+  paper.dataset.truncated = '0';
+  while (paper.getBoundingClientRect().height > limit + 2 && guard++ < 40){
+    paper.dataset.truncated = '1';
     const items = paper.querySelectorAll('.sec li');
     if (items.length > 1){ items[items.length - 1].remove(); continue; }
     const ps = paper.querySelectorAll('.sec p');
