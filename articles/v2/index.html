@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المكتبة — النص الكامل</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="../icon-48.png">
+<style>
+  /* سطرين تنسيق للمتن الكامل بس — مفيش لون ولا خط جديد، كله من الورقة اللي فوق */
+  .fullbody{white-space:pre-wrap;line-height:1.9;margin:12px 0 0}
+  .v2bar{display:flex;gap:8px;align-items:center;margin:10px 0}
+  .v2bar input{flex:1;min-height:44px;font-family:inherit;font-size:15px;padding:8px 12px;border-radius:12px;border:1px solid currentColor;background:transparent;color:inherit}
+  .v2note{opacity:.8;font-size:13px;margin:6px 0 12px}
+</style>
+</head>
+<body>
+<main class="wrap" id="app">
+  <section class="card">
+    <p class="eyebrow">المكتبة · نسخة تجريبية</p>
+    <h1>المكتبة بالنص الكامل</h1>
+    <p class="v2note" id="note">بيتم تحميل الفهرس…</p>
+    <div class="v2bar">
+      <input id="q" type="search" placeholder="دوّر في المكتبة" aria-label="بحث في المكتبة">
+      <button class="ghost navbtn" id="clear" type="button">امسح</button>
+    </div>
+    <p class="v2note" id="cnt"></p>
+  </section>
+  <section class="card" id="listcard">
+    <div id="list"></div>
+  </section>
+  <section class="card" id="artcard" hidden>
+    <div class="navrow"><button class="ghost navbtn" id="back" type="button">↑ الفهرس</button></div>
+    <h2 id="arttitle"></h2>
+    <div id="artbody" class="fullbody"></div>
+  </section>
+</main>
+<script>
+/* v2: الفهرس المضغوط + chunk لكل مقال. مفيش أي طلب شبكة في البحث. */
+var IDX = [], BYID = {}, SHOWN = 40, CUR = null;
+var note = document.getElementById('note'), cnt = document.getElementById('cnt');
+var list = document.getElementById('list'), artcard = document.getElementById('artcard');
+var artbody = document.getElementById('artbody'), arttitle = document.getElementById('arttitle');
+
+function unzip(buf) {
+  if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('no_stream'));
+  var ds = new DecompressionStream('gzip');
+  return new Response(new Blob([buf]).stream().pipeThrough(ds)).text();
+}
+function loadGz(url) {
+  return fetch(url).then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.arrayBuffer(); })
+    .then(function (b) { return unzip(b); }).then(JSON.parse);
+}
+/* fallback: المتصفح مش داعم DecompressionStream → نقرا الفهرس غير المضغوط */
+function loadIndex() {
+  var t0 = performance.now();
+  return loadGz('../index.json.gz').catch(function () { return fetch('../index.json').then(function (r) { return r.json(); }); })
+    .then(function (rows) {
+      IDX = rows; rows.forEach(function (r) { BYID[r.id] = r; });
+      window.__idxMs = Math.round(performance.now() - t0);
+      window.__bytes = (performance.getEntriesByType('resource') || []).filter(function (e) { return /index\.json/.test(e.name); })
+        .reduce(function (a, e) { return a + (e.transferSize || e.encodedBodySize || 0); }, 0);
+      note.textContent = 'الفهرس جاهز: ' + ar(rows.length) + ' مادة · ' + ar(rows.filter(function (r) { return r.chunk; }).length) + ' بمتن كامل';
+      draw();
+    });
+}
+function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+function draw() {
+  var q = document.getElementById('q').value.trim();
+  var rows = q ? IDX.filter(function (r) { return ((r.title || '') + ' ' + (r.teaser || '') + ' ' + (r.category || '')).indexOf(q) > -1; }) : IDX;
+  cnt.textContent = q ? (ar(rows.length) + ' نتيجة من ' + ar(IDX.length)) : (ar(IDX.length) + ' مادة');
+  list.innerHTML = rows.slice(0, SHOWN).map(function (r) {
+    return '<article class="row" data-id="' + esc(r.id) + '" role="button" tabindex="0">' +
+      '<b>' + esc(r.title) + '</b>' +
+      (r.category ? '<span class="tag kind">' + esc(r.category) + '</span>' : '') +
+      (r.teaser ? '<p>' + esc(r.teaser) + '</p>' : '') +
+      (r.chunk ? '' : '<span class="tag">بلا متن في المصدر</span>') +
+      '</article>';
+  }).join('');
+  [].forEach.call(list.querySelectorAll('.row'), function (el) {
+    var go = function () { open(el.dataset.id); };
+    el.onclick = go;
+    el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  });
+}
+
+function open(id) {
+  var r = BYID[id]; if (!r) return;
+  CUR = r;
+  document.getElementById('listcard').hidden = true;
+  artcard.hidden = false;
+  arttitle.textContent = r.title;
+  artbody.textContent = r.chunk ? 'بيتم تحميل النص…' : (r.teaser || 'المصدر مالوش متن لهذه المادة.');
+  window.scrollTo(0, 0);
+  if (!r.chunk) return;
+  var t0 = performance.now();
+  loadGz('../' + r.chunk).then(function (arts) {
+    var a = null;
+    for (var i = 0; i < arts.length; i++) if (arts[i].id === id) { a = arts[i]; break; }
+    if (!a) { artbody.textContent = 'المقال مش موجود في الملف.'; return; }
+    window.__artMs = Math.round(performance.now() - t0);
+    window.__artChars = (a.text || '').length;
+    window.__artHead = (a.text || '').slice(0, 300);
+    artbody.textContent = a.text || '';
+  }).catch(function (e) {
+    artbody.textContent = 'النص مش بيتحمّل دلوقتي — ' + (r.url || '');
+  });
+}
+document.getElementById('back').onclick = function () {
+  artcard.hidden = true; document.getElementById('listcard').hidden = false; CUR = null;
+  window.scrollTo(0, 0);
+};
+document.getElementById('q').oninput = function () { SHOWN = 40; draw(); };
+document.getElementById('clear').onclick = function () { document.getElementById('q').value = ''; draw(); };
+loadIndex().catch(function (e) { note.textContent = 'الفهرس مش بيتحمّل — ' + e.message; });
+</script>
+</body>
+</html>
