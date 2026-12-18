@@ -2748,6 +2748,21 @@ section.card{scroll-margin-top:58px}
   if (foot) foot.innerHTML = String(DATA.foot || 'ملف واحد · بيفتح أوفلاين').replace(/(\d+)/g, '<span class="num" dir="ltr">$1</span>');
 
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  /* لينك مباشر للعبة: #memory يفتح «ذاكرة الأزواج» على طول */
+  try {
+    var _want = (location.hash || '').replace('#', '');
+    if (_want) {
+      var _hit = -1, _list = [];
+      for (var _i = 0; _i < ITEMS.length; _i++) {
+        if (ITEMS[_i].b && ITEMS[_i].b.name === _want) { _hit = _i; }
+      }
+      if (_hit > -1) {
+        _list = ITEMS.filter(function (x) { return x.kind === ITEMS[_hit].kind; });
+        openItem(ITEMS[_hit], _list, _list.indexOf(ITEMS[_hit]));
+      }
+    }
+  } catch (e) {}
+
   mountBackToPicker();
 })();
 </script>
