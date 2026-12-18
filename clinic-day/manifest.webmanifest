@@ -1,0 +1,37 @@
+{
+ "name": "يوم العيادة — مين جاي النهاردة",
+ "short_name": "يوم العيادة",
+ "description": "مواعيد اليوم وحضورها: لسه، جه، خلص، مجاش، اتأجل. مفيش بيانات طبية.",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f7f4ec",
+ "theme_color": "#0d2b2a",
+ "categories": [
+  "medical",
+  "productivity"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

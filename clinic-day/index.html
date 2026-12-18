@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d2b2a">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>يوم العيادة — مين جاي النهاردة</title>
+<style>
+:root{--ink:#0d2b2a;--paper:#f7f4ec;--card:#fff;--line:#e2dccd;--teal:#0f766e;--teal2:#14b8a6;
+  --bad:#b42318;--badsoft:#fee4e2;--amber:#b45309;--ambersoft:#fdf3e3;--muted:#6b6557;
+  --sh:0 2px 6px rgba(13,43,42,.07),0 14px 30px rgba(13,43,42,.10);
+  --r:18px;--ease:cubic-bezier(.22,.9,.24,1);--spring:cubic-bezier(.2,1.35,.4,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);
+  font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",system-ui,-apple-system,sans-serif;
+  display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font-family:inherit}
+
+header{padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;
+  background:linear-gradient(180deg,#0d2b2a,#12403d);color:#f7f4ec;z-index:5;box-shadow:0 8px 22px rgba(13,43,42,.2)}
+.hic{width:38px;height:38px;border-radius:12px;background:rgba(247,244,236,.10);
+  border:1px solid rgba(247,244,236,.18);display:grid;place-items:center;flex:0 0 auto}
+.hic svg{width:24px;height:24px;fill:none;stroke:#9fe8dc;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hic.tick svg{animation:ticktock .5s var(--spring)}
+@keyframes ticktock{0%{transform:rotate(0)}40%{transform:rotate(14deg)}100%{transform:rotate(0)}}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}
+.brand span{font-size:11px;opacity:.68}
+.spacer{flex:1}
+.pill{border:1px solid rgba(247,244,236,.22);background:rgba(247,244,236,.10);color:#f7f4ec;
+  font-size:11px;font-weight:800;padding:8px 11px;border-radius:11px;
+  transition:transform .14s var(--spring),background .14s}
+.pill:active{transform:scale(.93);background:rgba(247,244,236,.22)}
+
+main{flex:1;padding:14px 14px 120px;display:flex;flex-direction:column;gap:12px;max-width:640px;width:100%;margin:0 auto}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+
+/* شريط اليوم */
+.day{padding:13px 14px}
+.day .row1{display:flex;align-items:baseline;gap:8px}
+.day .date{font-size:12px;color:var(--muted);font-weight:700}
+.day .big{font-size:15px;font-weight:900;margin-inline-start:auto}
+.prog{height:8px;border-radius:6px;background:#eae5d8;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#14b8a6,#0f766e);
+  transition:width .5s var(--ease)}
+.legend{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:4px}
+.dot{width:8px;height:8px;border-radius:3px;display:inline-block}
+
+/* الطابور */
+.queue{display:flex;flex-direction:column;gap:8px}
+.slot{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;
+  padding:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--sh);text-align:right;position:relative;overflow:hidden;
+  animation:slotin .42s var(--ease) backwards;transition:transform .14s var(--spring),background .25s}
+@keyframes slotin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.slot:active{transform:scale(.985)}
+.slot .time{font-size:13px;font-weight:900;color:var(--teal);font-variant-numeric:tabular-nums;text-align:center}
+.slot .info{display:block;text-align:right;min-width:0}
+.slot .who{display:block;font-size:15px;font-weight:800;line-height:1.3}
+.slot .sub{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.slot .st{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;
+  background:#f2eee2;transition:background .25s}
+.slot .st svg{width:22px;height:22px;fill:none;stroke:#8b8577;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.slot.s-arrived{background:#f4fbf9;border-color:#bfe6dd}
+.slot.s-arrived .st{background:#d8f3ee}
+.slot.s-arrived .st svg{stroke:var(--teal)}
+.slot.s-done{background:#eef7f4;border-color:#a9ded3}
+.slot.s-done .st{background:var(--teal)}
+.slot.s-done .st svg{stroke:#fff}
+.slot.s-done .who{opacity:.62;text-decoration:line-through;text-decoration-thickness:1px}
+.slot.s-noshow{background:#fef6f5;border-color:#f6cdc8}
+.slot.s-noshow .st{background:var(--badsoft)}
+.slot.s-noshow .st svg{stroke:var(--bad)}
+.slot.s-moved{background:#fdf9f1;border-color:#f0dcb8}
+.slot.s-moved .st{background:var(--ambersoft)}
+.slot.s-moved .st svg{stroke:var(--amber)}
+.slot .flash{position:absolute;inset:0;pointer-events:none;opacity:0}
+.slot.go .flash{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.5;background:radial-gradient(circle at 70% 50%,#9fe8dc,rgba(159,232,220,0) 60%)}
+  100%{opacity:0}}
+
+.empty{text-align:center;padding:26px 14px;color:#9a9483;font-size:13px;line-height:1.7}
+.empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+
+/* أزرار سفلية */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;
+  background:linear-gradient(180deg,rgba(247,244,236,0),rgba(247,244,236,.92) 34%,var(--paper) 64%)}
+.btn{padding:14px;border-radius:16px;font-size:14px;font-weight:900;text-align:center;
+  transition:transform .14s var(--spring)}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:linear-gradient(180deg,#12a08f,#0f766e);color:#fff;box-shadow:var(--sh)}
+.btn.sec{background:#fff;border:1px solid var(--line);color:var(--ink);box-shadow:var(--sh)}
+
+/* شيتات */
+.sheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(13,43,42,.42);backdrop-filter:blur(2px)}
+.sheet.on{display:flex}
+.sheet .panel{width:100%;max-width:640px;background:var(--paper);border-radius:24px 24px 0 0;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(100%);
+  transition:transform .36s var(--ease);max-height:92vh;overflow:auto}
+.sheet.in .panel{transform:none}
+.panel h3{margin:0 0 4px;font-size:16px;font-weight:900}
+.panel p{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.6}
+label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin:10px 0 5px}
+input{width:100%;font-size:15px;padding:12px;border-radius:12px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);user-select:text}
+.rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.stgrid .stbtn:nth-child(5){grid-column:1 / -1}
+.stbtn{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:14px;border:1px solid var(--line);
+  background:#fff;font-size:13px;font-weight:800;transition:transform .14s var(--spring)}
+.stbtn:active{transform:scale(.97)}
+.stbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stbtn.warn{color:var(--bad)} .stbtn.mid{color:var(--amber)} .stbtn.ok{color:var(--teal)}
+.sumhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sumhead .mark{width:44px;height:44px;border-radius:14px;background:#d8f3ee;display:grid;place-items:center}
+.sumhead .mark svg{width:26px;height:26px;fill:none;stroke:var(--teal);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sumhead .mark path{stroke-dasharray:26;stroke-dashoffset:0}
+.sheet.in .mark path{animation:draw .6s .1s var(--ease) both}
+@keyframes draw{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.kv b{font-weight:900}
+.kv span i{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:2px}
+.sumcheck{margin-top:12px;padding:10px 12px;border-radius:12px;background:#eef7f4;border:1px solid #bfe6dd;
+  font-size:12px;font-weight:800;color:var(--teal);text-align:center;direction:rtl}
+.sumcheck.bad{background:#fef6f5;border-color:#f6cdc8;color:var(--bad)}
+
+/* بوابة الأهل */
+.fam{text-align:center;padding:6px 4px 2px}
+.fam .nm{font-size:22px;font-weight:900;margin-top:6px}
+.fam .tm{font-size:40px;font-weight:900;color:var(--teal);font-variant-numeric:tabular-nums;
+  line-height:1.1;margin:8px 0;letter-spacing:1px;direction:ltr}
+.fam .hint{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* دخول */
+#boot{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#0d2b2a,#12403d);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  transition:opacity .45s ease,visibility .45s}
+#boot.gone{opacity:0;visibility:hidden}
+.bootic{width:74px;height:74px;border-radius:22px;background:rgba(247,244,236,.08);
+  border:1px solid rgba(247,244,236,.16);display:grid;place-items:center}
+.bootic svg{width:44px;height:44px;fill:none;stroke:#9fe8dc;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bootic .hand{transform-origin:24px 24px;animation:sweep 1.1s var(--ease) both}
+@keyframes sweep{from{transform:rotate(-90deg);opacity:.2}to{transform:rotate(0);opacity:1}}
+.bootname{color:#f7f4ec;font-size:20px;font-weight:900}
+.bootsub{color:#9fd8d0;font-size:11px}
+.bootbar{width:150px;height:4px;border-radius:3px;background:rgba(247,244,236,.18);overflow:hidden}
+.bootbar i{display:block;height:100%;width:0;background:#9fe8dc;animation:fill 1s .1s var(--ease) forwards}
+@keyframes fill{to{width:100%}}
+
+html.still *{animation:none!important;transition:none!important}
+html.still .prog i{width:var(--w,0)!important}
+html.still .sumhead .mark path{stroke-dashoffset:0!important}
+html.still .bootbar i{width:100%!important}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="boot">
+  <div class="bootic">
+    <svg viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="17"/>
+      <path class="hand" d="M24 13v11l7 5"/>
+    </svg>
+  </div>
+  <div class="bootname">يوم العيادة</div>
+  <div class="bootsub">بداية ونهاية · مين جاي النهاردة</div>
+  <div class="bootbar"><i></i></div>
+</div>
+
+<header>
+  <div class="hic" id="hic">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path id="hand" d="M12 7.4V12l3.2 2.2"/></svg>
+  </div>
+  <div class="brand"><b>يوم العيادة</b><span id="subline">مفيش مواعيد لسه</span></div>
+  <div class="spacer"></div>
+  <button class="pill" id="btnFamily">الأهل</button>
+  <button class="pill" id="btnClose">اقفل اليوم</button>
+</header>
+
+<main>
+  <div class="card day">
+    <div class="row1">
+      <span class="date" id="dateLine">—</span>
+      <span class="big" id="countLine">٠ موعد</span>
+    </div>
+    <div class="prog"><i id="progBar"></i></div>
+    <div class="legend">
+      <span><i class="dot" style="background:#eae5d8"></i>لسه</span>
+      <span><i class="dot" style="background:#14b8a6"></i>جه</span>
+      <span><i class="dot" style="background:#0f766e"></i>خلص</span>
+      <span><i class="dot" style="background:#b42318"></i>مجاش</span>
+      <span><i class="dot" style="background:#b45309"></i>اتأجل</span>
+    </div>
+  </div>
+
+  <div class="queue" id="queue"></div>
+</main>
+
+<div class="bar">
+  <button class="btn sec" id="btnAdd">+ موعد جديد</button>
+  <button class="btn pri" id="btnNext">اللي بعده</button>
+</div>
+
+<!-- شيت حالة الموعد -->
+<div class="sheet" id="sheetStatus">
+  <div class="panel">
+    <h3 id="stTitle">الموعد</h3>
+    <p>دوسة على الموعد بتقدّم الحالة: لسه ← جه ← خلص. ومن هنا تختار أي حالة.</p>
+    <div class="stgrid" id="stGrid"></div>
+    <div class="rowbtns">
+      <button class="btn sec" id="btnDelSlot">امسح الموعد</button>
+      <button class="btn pri" data-close>تمام</button>
+    </div>
+  </div>
+</div>
+
+<!-- شيت إضافة -->
+<div class="sheet" id="sheetAdd">
+  <div class="panel">
+    <h3>موعد جديد</h3>
+    <p>الاسم والوقت بس. مفيش بيانات طبية هنا.</p>
+    <label>اسم الطفل</label>
+    <input id="inName" placeholder="مثال: يوسف" autocomplete="off">
+    <label>الساعة</label>
+    <input id="inTime" type="time" step="300">
+    <div class="rowbtns">
+      <button class="btn sec" data-close>إلغاء</button>
+      <button class="btn pri" id="btnSaveSlot">أضف</button>
+    </div>
+  </div>
+</div>
+
+<!-- ملخص اليوم -->
+<div class="sheet" id="sheetSum">
+  <div class="panel">
+    <div class="sumhead">
+      <div class="mark"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg></div>
+      <div><h3 style="margin:0">ملخص اليوم</h3><span style="font-size:11px;color:var(--muted)" id="sumWhen"></span></div>
+    </div>
+    <div id="sumBody"></div>
+    <div class="rowbtns">
+      <button class="btn sec" id="btnExport">تصدير JSON</button>
+      <button class="btn pri" data-close>تمام</button>
+    </div>
+  </div>
+</div>
+
+<!-- بوابة الأهل -->
+<div class="sheet" id="sheetFam">
+  <div class="panel">
+    <h3>الميعاد الجاي</h3>
+    <div class="fam">
+      <div class="nm" id="famName">—</div>
+      <div class="tm" id="famTime">—</div>
+      <div class="hint" id="famHint">—</div>
+    </div>
+    <div class="rowbtns"><button class="btn pri" data-close>تمام</button></div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ===== الحالات ===== */
+const STATUS = {
+  waiting: { ar:'لسه',      cls:'',          icon:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 2"/>' },
+  arrived: { ar:'جه',       cls:'s-arrived', icon:'<circle cx="12" cy="12" r="8.4"/><path d="M8 12.6l2.6 2.6L16 9.4"/>' },
+  done:    { ar:'خلص',      cls:'s-done',    icon:'<circle cx="12" cy="12" r="8.4"/><path d="M7.6 12.4l3 3 5.8-6.4"/>' },
+  noshow:  { ar:'مجاش',     cls:'s-noshow',  icon:'<circle cx="12" cy="12" r="8.4"/><path d="M8.6 8.6l6.8 6.8"/><path d="M15.4 8.6l-6.8 6.8"/>' },
+  moved:   { ar:'اتأجل',    cls:'s-moved',   icon:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.6v4.8"/><path d="M9.4 16.4l2.6-2.2 2.6 2.2"/>' }
+};
+const ORDER = ['waiting','arrived','done'];
+
+const today = () => new Date().toISOString().slice(0,10);
+const state = { date: today(), slots: [], closed: null, history: [] };
+try { Object.assign(state, JSON.parse(localStorage.getItem('clinicDay') || '{}')); } catch(e){}
+if (state.date !== today()) {           // يوم جديد: أرشف وابدأ نضيف
+  if (state.slots && state.slots.length) {
+    state.history = (state.history||[]).concat([{ date: state.date, slots: state.slots, closed: state.closed }]).slice(-30);
+  }
+  state.date = today(); state.slots = []; state.closed = null;
+}
+state.slots = state.slots || [];
+function save(){ localStorage.setItem('clinicDay', JSON.stringify(state)); }
+
+/* ===== صوت ===== */
+let AC = null;
+const ac = () => (AC = AC || new (window.AudioContext || window.webkitAudioContext)());
+function tone(f, dur, at, g){
+  try{
+    const c = ac(), o = c.createOscillator(), gn = c.createGain();
+    o.type='sine'; o.frequency.value=f;
+    gn.gain.setValueAtTime(0, c.currentTime+at);
+    gn.gain.linearRampToValueAtTime(g, c.currentTime+at+.01);
+    gn.gain.exponentialRampToValueAtTime(.0001, c.currentTime+at+dur);
+    o.connect(gn); gn.connect(c.destination);
+    o.start(c.currentTime+at); o.stop(c.currentTime+at+dur+.02);
+  }catch(e){}
+}
+const sfx = {
+  tap(){ tone(900,.06,0,.045); },
+  arrived(){ tone(620,.09,0,.06); tone(880,.12,.08,.055); },
+  done(){ tone(660,.09,0,.06); tone(990,.1,.08,.055); tone(1320,.16,.16,.05); },
+  noshow(){ tone(300,.14,0,.06); },
+  moved(){ tone(500,.1,0,.05); tone(400,.12,.09,.05); },
+  close(){ tone(520,.09,0,.06); tone(780,.09,.08,.06); tone(1040,.16,.16,.06); }
+};
+
+/* ===== حركة أيقونة الهيدر ===== */
+function tickIcon(){
+  const h = $('#hic'); h.classList.remove('tick'); void h.offsetWidth; h.classList.add('tick');
+  const done = state.slots.filter(s=>s.status==='done').length;
+  const total = state.slots.length || 1;
+  const deg = Math.round(done/total*300) - 60;
+  const hand = $('#hand'); if (hand) hand.style.transform = `rotate(${deg}deg)`;
+  const svg = h.querySelector('svg'); if (svg){ svg.style.transformOrigin='12px 12px'; svg.style.transition='transform .4s cubic-bezier(.2,1.35,.4,1)';
+    svg.style.transform = `rotate(${Math.round(done/total*180)}deg)`; }
+}
+
+/* ===== رسم ===== */
+const AR_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const ar = n => String(n).replace(/\d/g, d => AR_DIGITS[+d]);
+function fmtDate(d){
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long' });
+}
+function minsOf(t){ const [h,m] = (t||'00:00').split(':').map(Number); return h*60 + (m||0); }
+function nowMins(){ const d = new Date(); return d.getHours()*60 + d.getMinutes(); }
+function sorted(){ return [...state.slots].sort((a,b)=>minsOf(a.time)-minsOf(b.time)); }
+
+function render(){
+  $('#dateLine').textContent = fmtDate(state.date);
+  const total = state.slots.length;
+  const done = state.slots.filter(s=>s.status==='done').length;
+  const settled = state.slots.filter(s=>['done','noshow','moved'].includes(s.status)).length;
+  $('#countLine').textContent = total ? `${ar(total)} موعد · ${ar(done)} خلص` : 'مفيش مواعيد';
+  const pct = total ? Math.round(settled/total*100) : 0;
+  const bar = $('#progBar'); bar.style.width = pct + '%'; bar.style.setProperty('--w', pct + '%');
+  $('#subline').textContent = total ? `${ar(total)} موعد · ${ar(state.slots.filter(s=>s.status==='waiting').length)} مستني` : 'مفيش مواعيد لسه';
+
+  const q = $('#queue');
+  q.innerHTML = '';
+  if (!total){
+    q.innerHTML = `<div class="card empty"><b>مفيش مواعيد النهاردة</b>
+      دوس «+ موعد جديد» وتكتب الاسم والساعة.<br>دوسة على الموعد بتقدّم حالته: لسه ← جه ← خلص.</div>`;
+  } else {
+    sorted().forEach((s, i) => {
+      const st = STATUS[s.status] || STATUS.waiting;
+      const el = document.createElement('button');
+      el.className = 'slot ' + st.cls;
+      el.style.animationDelay = Math.min(i*40, 240) + 'ms';
+      el.dataset.id = s.id;
+      el.innerHTML = `<span class="flash"></span>
+        <span class="time">${ar(s.time)}</span>
+        <span class="info"><span class="who">${s.name}</span><span class="sub">${st.ar}${s.note ? ' · ' + s.note : ''}</span></span>
+        <span class="st"><svg viewBox="0 0 24 24">${st.icon}</svg></span>`;
+      bindSlot(el, s);
+      q.appendChild(el);
+    });
+  }
+  tickIcon();
+}
+
+/* ===== اللمس: دوسة = الحالة اللي بعدها، ضغط مطوّل = اختار حالة ===== */
+let holdTimer = null, held = false;
+function bindSlot(el, slot){
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    held = false;
+    holdTimer = setTimeout(() => { held = true; openStatus(slot); }, 430);
+  });
+  el.addEventListener('pointerup', e => {
+    e.preventDefault();
+    clearTimeout(holdTimer);
+    if (held) return;
+    const i = ORDER.indexOf(slot.status);
+    const next = i === -1 ? 'arrived' : ORDER[(i+1) % ORDER.length];
+    setStatus(slot, next, true);
+  });
+  el.addEventListener('pointercancel', () => clearTimeout(holdTimer));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+function setStatus(slot, status, withFlash){
+  slot.status = status;
+  save();
+  if (status === 'arrived') sfx.arrived();
+  else if (status === 'done') sfx.done();
+  else if (status === 'noshow') sfx.noshow();
+  else if (status === 'moved') sfx.moved();
+  else sfx.tap();
+  render();
+  if (withFlash){
+    const el = document.querySelector(`.slot[data-id="${slot.id}"]`);
+    if (el){ el.classList.add('go'); setTimeout(()=>el.classList.remove('go'), 520); }
+  }
+}
+
+/* ===== شيت الحالة ===== */
+let current = null;
+function openStatus(slot){
+  current = slot;
+  $('#stTitle').textContent = slot.name + ' · ' + slot.time;
+  const g = $('#stGrid'); g.innerHTML = '';
+  Object.entries(STATUS).forEach(([k, v]) => {
+    const b = document.createElement('button');
+    b.className = 'stbtn ' + (k==='done'||k==='arrived' ? 'ok' : k==='noshow' ? 'warn' : k==='moved' ? 'mid' : '');
+    b.innerHTML = `<svg viewBox="0 0 24 24">${v.icon}</svg>${v.ar}`;
+    if (slot.status === k) b.style.borderColor = 'var(--teal)', b.style.borderWidth = '2px';
+    b.onclick = () => { setStatus(slot, k, true); closeSheets(); };
+    g.appendChild(b);
+  });
+  openSheet('#sheetStatus');
+}
+$('#btnDelSlot').onclick = () => {
+  if (!current) return;
+  state.slots = state.slots.filter(s => s.id !== current.id);
+  save(); closeSheets(); sfx.tap(); render();
+};
+
+/* ===== إضافة ===== */
+$('#btnAdd').onclick = () => {
+  sfx.tap();
+  const nextHalf = Math.ceil((nowMins()+10)/30)*30;
+  $('#inTime').value = String(Math.floor(nextHalf/60)%24).padStart(2,'0') + ':' + String(nextHalf%60).padStart(2,'0');
+  $('#inName').value = '';
+  openSheet('#sheetAdd');
+  setTimeout(()=>$('#inName').focus(), 320);
+};
+$('#btnSaveSlot').onclick = () => {
+  const name = $('#inName').value.trim();
+  const time = $('#inTime').value || '09:00';
+  if (!name) { $('#inName').focus(); sfx.noshow(); return; }
+  state.slots.push({ id: 's' + Date.now().toString(36), name, time, status:'waiting', note:'' });
+  save(); closeSheets(); sfx.arrived(); render();
+};
+$('#inName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnSaveSlot').click(); });
+
+/* ===== اللي بعده ===== */
+$('#btnNext').onclick = () => {
+  const next = sorted().find(s => s.status === 'waiting' || s.status === 'arrived');
+  if (!next){ sfx.noshow(); return; }
+  const el = document.querySelector(`.slot[data-id="${next.id}"]`);
+  if (el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('go');
+    setTimeout(()=>el.classList.remove('go'), 520); }
+  sfx.tap();
+};
+
+/* ===== اقفل اليوم ===== */
+function summary(){
+  const c = k => state.slots.filter(s => s.status === k).length;
+  const came = c('arrived') + c('done');
+  return { date: state.date, total: state.slots.length, came,
+           arrived: c('arrived'), done: c('done'), noshow: c('noshow'), moved: c('moved'),
+           waiting: c('waiting'),
+           sum_check: came + c('noshow') + c('moved') + c('waiting') === state.slots.length,
+           closedAt: Date.now(),
+           slots: sorted().map(s => ({ name:s.name, time:s.time, status:s.status })) };
+}
+$('#btnClose').onclick = () => {
+  if (!state.slots.length){ sfx.noshow(); return; }
+  const s = summary();
+  state.closed = s;
+  state.history = (state.history||[]).concat([{ date: state.date, summary: s }]).slice(-30);
+  save(); render(); showSummary(s); sfx.close();
+};
+function showSummary(s){
+  $('#sumWhen').textContent = fmtDate(s.date);
+  const body = $('#sumBody'); body.innerHTML = '';
+  const came = s.arrived + s.done;
+  const sum = came + s.noshow + s.moved + s.waiting;
+  const add = (k, v, note) => {
+    const d = document.createElement('div'); d.className = 'kv';
+    d.innerHTML = `<span>${k}${note ? `<i>${note}</i>` : ''}</span><b>${v}</b>`;
+    body.appendChild(d);
+  };
+  add('المواعيد', ar(s.total));
+  add('جم', ar(came), `منهم خلصوا ${ar(s.done)}`);
+  add('مجاش', ar(s.noshow));
+  add('اتأجل', ar(s.moved));
+  add('لسه مستني', ar(s.waiting));
+  add('المجموع', ar(sum), 'لازم يساوي عدد المواعيد');
+  const chk = document.createElement('div');
+  chk.className = 'sumcheck' + (sum === s.total ? '' : ' bad');
+  chk.textContent = `${ar(came)} جم + ${ar(s.noshow)} مجاش + ${ar(s.moved)} اتأجل + ${ar(s.waiting)} مستني = ${ar(sum)}`
+    + (sum === s.total ? ' ✓' : ` — والمواعيد ${ar(s.total)}، فيه فرق`);
+  body.appendChild(chk);
+  openSheet('#sheetSum');
+}
+$('#btnExport').onclick = () => {
+  const data = { today: state.closed || summary(), history: state.history || [] };
+  const blob = new Blob([JSON.stringify(data, null, 1)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'clinic-day-' + state.date + '.json';
+  a.click(); URL.revokeObjectURL(a.href); sfx.tap();
+};
+
+/* ===== بوابة الأهل ===== */
+$('#btnFamily').onclick = () => {
+  sfx.tap();
+  const nm = nowMins();
+  const next = sorted().find(s => s.status === 'waiting' || s.status === 'arrived');
+  if (!next){
+    $('#famName').textContent = 'مفيش ميعاد جاي';
+    $('#famTime').textContent = '—';
+    $('#famHint').textContent = 'المواعيد خلصت النهاردة.';
+  } else {
+    const diff = minsOf(next.time) - nm;
+    $('#famName').textContent = next.name;
+    $('#famTime').textContent = next.time;
+    $('#famHint').textContent = diff > 0
+      ? (diff >= 60 ? `بعد ${ar(Math.round(diff/60))} ساعة` : `بعد ${ar(diff)} دقيقة`)
+      : (diff > -60 ? `الميعاد فات من ${ar(-diff)} دقيقة` : 'الميعاد فات');
+  }
+  openSheet('#sheetFam');
+};
+
+/* ===== شيتات ===== */
+function openSheet(sel){
+  const s = $(sel); s.classList.add('on');
+  requestAnimationFrame(()=> s.classList.add('in'));
+}
+function closeSheets(){
+  $$('.sheet').forEach(s => { s.classList.remove('in'); setTimeout(()=>s.classList.remove('on'), 320); });
+}
+$$('[data-close]').forEach(b => b.onclick = () => { sfx.tap(); closeSheets(); });
+$$('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s) closeSheets(); }));
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const regSW = () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => { document.documentElement.dataset.sw = 'ok'; })
+      .catch(() => { document.documentElement.dataset.sw = 'fail'; });
+  };
+  if (document.readyState === 'complete') regSW();
+  else window.addEventListener('load', regSW);
+}
+/* ===== دخول + أدوات اختبار ===== */
+const toks = location.hash.replace('#','').split('&').filter(Boolean);
+if (toks.includes('still')) document.documentElement.classList.add('still');
+if (toks.includes('noboot')) localStorage.setItem('clinicDayBooted','1');
+if (toks.includes('demo')){
+  const t = today();
+  state.date = t; state.closed = null;
+  state.slots = [
+    { id:'d1', name:'يوسف',   time:'09:30', status:'done',    note:'' },
+    { id:'d2', name:'مريم',   time:'10:15', status:'done',    note:'' },
+    { id:'d3', name:'عبدالله', time:'11:00', status:'arrived', note:'' },
+    { id:'d4', name:'سلمى',   time:'11:45', status:'waiting', note:'' },
+    { id:'d5', name:'حسن',    time:'12:30', status:'noshow',  note:'اتصلنا' },
+    { id:'d6', name:'نور',    time:'01:15', status:'waiting', note:'' }
+  ].map(s => ({...s, time: s.time.replace('01:15','13:15')}));
+  save();
+}
+render();
+(function boot(){
+  const ov = $('#boot');
+  if (localStorage.getItem('clinicDayBooted')){ ov.classList.add('gone'); return; }
+  setTimeout(()=>{ ov.classList.add('gone'); localStorage.setItem('clinicDayBooted','1'); }, 1100);
+})();
+if (toks.includes('sum')) showSummary(summary());
+if (toks.includes('fam')) $('#btnFamily').click();
+</script>
+</body>
+</html>
