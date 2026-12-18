@@ -1361,6 +1361,95 @@ section.card{scroll-margin-top:58px}
     if (CH) CH.ready();
   }
 
+  /* اسمع واعمل: التمرين بيقيس فهم اللغة عند الطفل — أمر بسيط، سؤال، وأمر من خطوتين.
+     مفيش إشارة بالإيد ولا نص على الشاشة (النص بيظهر بس لو الجهاز مالوش صوت عربي).
+     الحكم على فعل الطفل: بيختار الصورة الصح، والخطوتين بالترتيب. */
+  var LISTEN_OBJ = ['ball', 'door', 'bag', 'cup', 'apple', 'star'];
+  var LISTEN_AR = { ball: 'الكورة', door: 'الباب', bag: 'الشنطة', cup: 'الكوب', apple: 'التفاحة', star: 'النجمة' };
+  function wListen(box, o) {
+    var rounds = o.rounds || 6, nChoice = o.choices || 4, twoStep = !!o.twoStep;
+    var bar = el('div', 'bar'), stage = el('div', 'stage2'), grid = el('div', 'gridn'), out = el('div', 'out');
+    out.dataset.k = 'listen';
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, box.firstChild);
+    box.appendChild(bar); box.appendChild(stage); box.appendChild(grid); box.appendChild(out);
+    var again = el('button', 'ghost', 'اسمع تاني'); again.type = 'button';
+    box.appendChild(again);
+    var i = 0, right = 0, need = [], got = [], lock = false, said = '', hasAr = null;
+    function voice() {
+      if (hasAr !== null) return hasAr;
+      try {
+        hasAr = ('speechSynthesis' in window) && speechSynthesis.getVoices().some(function (v) { return v.lang && v.lang.indexOf('ar') === 0; });
+      } catch (e) { hasAr = false; }
+      return hasAr;
+    }
+    function speak(t) {
+      said = t;
+      if (!voice()) { stage.textContent = t; stage.classList.add('show'); return; }
+      stage.textContent = ''; stage.classList.remove('show');
+      try {
+        var u = new SpeechSynthesisUtterance(t);
+        u.lang = 'ar-EG'; u.rate = 0.9;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+      } catch (e) { stage.textContent = t; }
+    }
+    function deal() {
+      lock = false; got = [];
+      if (i >= rounds) {
+        bar.textContent = 'خلصت';
+        grid.innerHTML = '';
+        finish(box, stage, out, CH, o, right, rounds, twoStep ? 'أوامر من خطوتين' : 'أمر واحد وسؤال');
+        return;
+      }
+      if (CH) CH.set('waiting');
+      i++;
+      var pool = LISTEN_OBJ.slice();
+      var t1 = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+      var t2 = twoStep ? pool.splice(Math.floor(Math.random() * pool.length), 1)[0] : null;
+      need = twoStep ? [t1, t2] : [t1];
+      var cells = need.slice();
+      while (cells.length < Math.max(nChoice, need.length + 1)) {
+        var c = LISTEN_OBJ[Math.floor(Math.random() * LISTEN_OBJ.length)];
+        if (cells.indexOf(c) < 0) cells.push(c);
+      }
+      cells.sort(function () { return Math.random() - 0.5; });
+      bar.textContent = 'الجولة ' + ar(i) + ' من ' + ar(rounds);
+      var txt = twoStep ? ('هات ' + LISTEN_AR[t1] + ' و' + LISTEN_AR[t2])
+                        : (o.askForm ? ('فين ' + LISTEN_AR[t1] + '؟') : ('هات ' + LISTEN_AR[t1]));
+      grid.innerHTML = '';
+      cells.forEach(function (k) {
+        var b = el('button', 'cell'); b.type = 'button';
+        b.innerHTML = pico(k, 1, 'pico-lg');
+        b.setAttribute('aria-label', LISTEN_AR[k] || 'صورة');
+        b.onclick = function () {
+          if (lock) return;
+          if (CH) CH.set('listening');
+          if (k === need[got.length]) {
+            got.push(k);
+            b.classList.add('ok');
+            if (got.length === need.length) {
+              lock = true; right++;
+              if (CH) { CH.set('correct'); CH.later(function () { CH.set('waiting'); }, 1000); }
+              out.textContent = 'صح';
+              setTimeout(deal, 900);
+            } else out.textContent = 'كمّل — فاضل خطوة';
+          } else {
+            lock = true; b.classList.add('bad');
+            if (CH) { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
+            out.textContent = 'لأ — المطلوب ' + need.map(function (x) { return LISTEN_AR[x]; }).join(' وبعدها ');
+            setTimeout(deal, 1300);
+          }
+        };
+        grid.appendChild(b);
+      });
+      out.textContent = '';
+      speak(txt);
+    }
+    again.onclick = function () { speak(said); };
+    deal();
+    if (CH) CH.ready();
+  }
+
   function wBooking(box, o) {
     var slots = o.slots || [];
     var day = el('input'); day.type = 'date';
@@ -2030,6 +2119,10 @@ section.card{scroll-margin-top:58px}
     focus:   function (o, L) { var c = Object.assign({}, o); c.seconds = [20, 25, 30][L]; c.targets = [4, 5, 6][L]; c.size = [16, 20, 24][L]; return c; },
     math:    function (o, L) { var c = Object.assign({}, o); c.max = [5, 8, 10][L]; c.rounds = [6, 8, 10][L]; return c; },
     odd:     function (o, L) { var c = Object.assign({}, o); c.size = [16, 20, 24][L]; return c; },
+    /* فهم اللغة: سهل أمر واحد · متوسط سؤال «فين» · صعب أمر من خطوتين */
+    listen:  function (o, L) { var c = Object.assign({}, o);
+                               c.rounds = [4, 6, 5][L]; c.choices = [3, 4, 4][L];
+                               c.twoStep = (L === 2); c.askForm = (L === 1); return c; },
     recall:  function (o, L) { var c = Object.assign({}, o); c.count = [5, 6, 7][L]; c.seconds = [8, 7, 6][L]; return c; },
     /* ذاكرة الأزواج: عدد الأزواج بيتغيّر مع الصعوبة — سهل ٣·٤·٥ · متوسط ٤·٦·٨ · صعب ٦·٨·١٠.
        الحروف بتتاخد من حروف التمرين نفسه (بترتيبها)، وبتتزوّد من مخزون عربي لو الحروف مش كفاية.
@@ -2081,7 +2174,7 @@ section.card{scroll-margin-top:58px}
     if (o.hint) inner.appendChild(el('p', null, o.hint));
     inner.appendChild(wrap);
   }
-  var WIDGETS = { picker: wPicker, branch: wBranch, catalogue: wCatalogue, memory: wMemory, recall: wRecall, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote, sort: wSort, rhythm: wRhythm, seq: wSeq, social: wSocial, focus: wFocus, math: wMath, odd: wOdd, hunt: wHunt };
+  var WIDGETS = { picker: wPicker, branch: wBranch, catalogue: wCatalogue, memory: wMemory, recall: wRecall, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote, sort: wSort, rhythm: wRhythm, seq: wSeq, social: wSocial, focus: wFocus, math: wMath, odd: wOdd, hunt: wHunt, listen: wListen };
 
   /* ---------- page ---------- */
   var app = document.getElementById('app');

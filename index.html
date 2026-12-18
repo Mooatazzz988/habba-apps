@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>حَبّة — التطبيقات</title>
+<title>تطبيقات بداية ونهاية</title>
 <meta name="theme-color" content="#2F7BE0">
 <link rel="icon" href="icon-48.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -36,12 +36,12 @@ h1{font-size:22px;margin:0 0 4px}
 }
 </style></head><body><div class="wrap">
 <h1>تطبيقات بداية ونهاية</h1>
-<p class="sub">17 تطبيق تحت صفحة البداية دي · اللي فوق للعيادة، واللي تحت لتطبيقات حَبّة · كل واحد بيفتح أوفلاين ويتثبّت لوحده</p>
+<p class="sub">17 تطبيق تحت صفحة البداية دي · اللي فوق للعيادة، واللي تحت تطبيقات المنصة · كل واحد بيفتح أوفلاين ويتثبّت لوحده</p>
 <input class="search" id="q" type="search" placeholder="دوّر على تطبيق…" aria-label="بحث في التطبيقات">
 <div class="grid" id="grid"></div>
 <p class="foot" id="foot"></p>
 <script>
-var APPS = [{"s":"word-bank","t":"بنك الكلمات","g":"كلمات بالصور، متفلترة بالصوت والموضع","i":"pwa-icons/word-bank.svg","h":"word-bank/","n":0,"u":"","nw":1},{"s":"child","t":"ملف الطفل","g":"اسم الطفل وبياناته مرة واحدة، وكل التطبيقات تقراها","i":"pwa-icons/child.svg","h":"child/","n":0,"u":"","nw":1},{"s":"school-sheet","t":"ورقة المدرسة","g":"صفحة واحدة تروح للمدرس","i":"pwa-icons/school-sheet.svg","h":"school-sheet/","n":0,"u":"","nw":1},{"s":"clinic-day","t":"يوم العيادة","g":"مواعيد النهاردة وحضورها","i":"pwa-icons/clinic-day.svg","h":"clinic-day/","n":0,"u":"","nw":1},{"s":"intake","t":"الشكوى الأولى","g":"الحكاية تتكتب مرة واحدة قبل أول زيارة","i":"pwa-icons/intake.svg","h":"intake/","n":0,"u":"","nw":1},{"s":"sawt-ahl","t":"صوت الأهل","g":"الأم بتسجل بصوتها، والأخصائي بيسمع","i":"pwa-icons/sawt-ahl.svg","h":"sawt-ahl/","n":0,"u":"","nw":1},{"s":"waiting","t":"الانتظار","g":"مين جاي دلوقتي في الاستقبال","i":"pwa-icons/waiting.svg","h":"waiting/","n":0,"u":"","nw":1},{"s":"games","t":"ألعاب حَبّة","g":"تمارين بتشتغل أوفلاين","i":"games/icon-48.png","h":"games/index.html","n":10,"u":"تمرين"},{"s":"sounds","t":"أصوات حَبّة","g":"الحروف ومخارجها","i":"sounds/icon-48.png","h":"sounds/index.html","n":28,"u":"حرف"},{"s":"articles","t":"مقالات حَبّة","g":"قراءة قصيرة ومركّزة","i":"articles/icon-48.png","h":"articles/index.html","n":14934,"u":"عنصر"},{"s":"videos","t":"فيديو حَبّة","g":"جلسات مسجّلة","i":"videos/icon-48.png","h":"videos/index.html","n":32,"u":"عنصر"},{"s":"kids","t":"أطفال حَبّة","g":"لعب وتعلّم","i":"kids/icon-48.png","h":"kids/index.html","n":28,"u":"حرف"},{"s":"specialists","t":"أخصائيين حَبّة","g":"تخطيط الجلسة","i":"specialists/icon-48.png","h":"specialists/index.html","n":19,"u":"عنصر"},{"s":"parents","t":"آباء حَبّة","g":"برنامج البيت","i":"parents/icon-48.png","h":"parents/index.html","n":19,"u":"تمرين"},{"s":"elders","t":"كبار السن حَبّة","g":"ذاكرة وانتباه","i":"elders/icon-48.png","h":"elders/index.html","n":0,"u":""},{"s":"booking","t":"حجز حَبّة","g":"مواعيد الجلسات","i":"booking/icon-48.png","h":"booking/index.html","n":5,"u":"ميعاد"},{"s":"life","t":"شخصية حَبّة","g":"النسخة الجديدة","i":"life/icon-48.png","h":"life/index.html","n":0,"u":""}];
+var APPS = [{"s":"word-bank","t":"بنك الكلمات","g":"كلمات بالصور، متفلترة بالصوت والموضع","i":"pwa-icons/word-bank.svg","h":"word-bank/","n":0,"u":"","nw":1},{"s":"child","t":"ملف الطفل","g":"اسم الطفل وبياناته مرة واحدة، وكل التطبيقات تقراها","i":"pwa-icons/child.svg","h":"child/","n":0,"u":"","nw":1},{"s":"school-sheet","t":"ورقة المدرسة","g":"صفحة واحدة تروح للمدرس","i":"pwa-icons/school-sheet.svg","h":"school-sheet/","n":0,"u":"","nw":1},{"s":"clinic-day","t":"يوم العيادة","g":"مواعيد النهاردة وحضورها","i":"pwa-icons/clinic-day.svg","h":"clinic-day/","n":0,"u":"","nw":1},{"s":"intake","t":"الشكوى الأولى","g":"الحكاية تتكتب مرة واحدة قبل أول زيارة","i":"pwa-icons/intake.svg","h":"intake/","n":0,"u":"","nw":1},{"s":"sawt-ahl","t":"صوت الأهل","g":"الأم بتسجل بصوتها، والأخصائي بيسمع","i":"pwa-icons/sawt-ahl.svg","h":"sawt-ahl/","n":0,"u":"","nw":1},{"s":"waiting","t":"الانتظار","g":"مين جاي دلوقتي في الاستقبال","i":"pwa-icons/waiting.svg","h":"waiting/","n":0,"u":"","nw":1},{"s":"games","t":"الألعاب","g":"تمارين بتشتغل أوفلاين","i":"games/icon-48.png","h":"games/index.html","n":11,"u":"تمرين"},{"s":"sounds","t":"الأصوات","g":"الحروف ومخارجها","i":"sounds/icon-48.png","h":"sounds/index.html","n":28,"u":"حرف"},{"s":"articles","t":"المقالات","g":"قراءة قصيرة ومركّزة","i":"articles/icon-48.png","h":"articles/index.html","n":14934,"u":"عنصر"},{"s":"videos","t":"الفيديو","g":"جلسات مسجّلة","i":"videos/icon-48.png","h":"videos/index.html","n":32,"u":"عنصر"},{"s":"kids","t":"الأطفال","g":"لعب وتعلّم","i":"kids/icon-48.png","h":"kids/index.html","n":28,"u":"حرف"},{"s":"specialists","t":"الأخصائيون","g":"تخطيط الجلسة","i":"specialists/icon-48.png","h":"specialists/index.html","n":20,"u":"عنصر"},{"s":"parents","t":"الآباء","g":"برنامج البيت","i":"parents/icon-48.png","h":"parents/index.html","n":20,"u":"تمرين"},{"s":"elders","t":"كبار السن","g":"ذاكرة وانتباه","i":"elders/icon-48.png","h":"elders/index.html","n":0,"u":""},{"s":"booking","t":"الحجز","g":"مواعيد الجلسات","i":"booking/icon-48.png","h":"booking/index.html","n":5,"u":"ميعاد"},{"s":"life","t":"الشخصية","g":"النسخة الجديدة","i":"life/icon-48.png","h":"life/index.html","n":0,"u":""}];
 var grid = document.getElementById('grid'), q = document.getElementById('q'), foot = document.getElementById('foot');
 function last(slug) {
   try { var v = localStorage.getItem('bedaya_last_' + slug); return v ? 'آخر نتيجة: ' + v : ''; } catch (e) { return ''; }
@@ -52,7 +52,7 @@ function draw() {
   var html = '', head = false;
   for (var i = 0; i < rows.length; i++) {
     var a = rows[i];
-    if (!s && a.nw !== 1 && !head) { html += '<div class="grp">تطبيقات حَبّة</div>'; head = true; }
+    if (!s && a.nw !== 1 && !head) { html += '<div class="grp">تطبيقات المنصة</div>'; head = true; }
     var l = last(a.s);
     html += '<a class="app" href="' + a.h + '"><img src="' + a.i + '" alt=""><div><b>' + a.t + '</b>' +
       '<span>' + a.g + '</span>' + (l ? '<i>' + l + '</i>' : '') + '</div>' +
