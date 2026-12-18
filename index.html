@@ -21,6 +21,7 @@ h1{font-size:22px;margin:0 0 4px}
 .app span{font-size:11.5px;color:#5b6b82}
 .app i{display:block;font-size:11px;color:#0f7a6c;font-style:normal;margin-top:2px}
 .cnt{margin-inline-start:auto;font-size:11px;color:#5b6b82;white-space:nowrap;flex:none}
+.cnt.new{background:#e7f7ef;color:#0f7a6c;border-radius:999px;padding:3px 9px;font-weight:600}
 .empty{padding:20px;text-align:center;color:#5b6b82;font-size:13px}
 .foot{margin-top:18px;font-size:11.5px;color:#5b6b82;text-align:center;line-height:1.9}
 @media (prefers-color-scheme:dark){
@@ -30,15 +31,16 @@ h1{font-size:22px;margin:0 0 4px}
   .search::placeholder{color:#a8b8cc}
   .app{background:#16202e;box-shadow:none;border:1px solid #22303f}
   .app i{color:#6fd0b8}
+  .cnt.new{background:#14302a;color:#6fd0b8}
 }
 </style></head><body><div class="wrap">
 <h1>تطبيقات حَبّة</h1>
-<p class="sub">10 تطبيق تحت صفحة البداية دي · كل واحد ملف بيفتح أوفلاين ويتثبّت لوحده · الأرقام محسوبة من محتوى كل تطبيق</p>
+<p class="sub">17 تطبيق تحت صفحة البداية دي · كل واحد ملف بيفتح أوفلاين ويتثبّت لوحده · الأرقام محسوبة من محتوى كل تطبيق</p>
 <input class="search" id="q" type="search" placeholder="دوّر على تطبيق…" aria-label="بحث في التطبيقات">
 <div class="grid" id="grid"></div>
 <p class="foot" id="foot"></p>
 <script>
-var APPS = [{"s":"games","t":"ألعاب حَبّة","g":"تمارين بتشتغل أوفلاين","i":"games/icon-48.png","h":"games/index.html","n":11,"u":"تمرين"},{"s":"sounds","t":"أصوات حَبّة","g":"الحروف ومخارجها","i":"sounds/icon-48.png","h":"sounds/index.html","n":28,"u":"حرف"},{"s":"articles","t":"مقالات حَبّة","g":"قراءة قصيرة ومركّزة","i":"articles/icon-48.png","h":"articles/index.html","n":14934,"u":"عنصر"},{"s":"videos","t":"فيديو حَبّة","g":"جلسات مسجّلة","i":"videos/icon-48.png","h":"videos/index.html","n":32,"u":"عنصر"},{"s":"kids","t":"أطفال حَبّة","g":"لعب وتعلّم","i":"kids/icon-48.png","h":"kids/index.html","n":28,"u":"حرف"},{"s":"specialists","t":"أخصائيين حَبّة","g":"تخطيط الجلسة","i":"specialists/icon-48.png","h":"specialists/index.html","n":12,"u":"عنصر"},{"s":"parents","t":"آباء حَبّة","g":"برنامج البيت","i":"parents/icon-48.png","h":"parents/index.html","n":12,"u":"تمرين"},{"s":"elders","t":"كبار السن حَبّة","g":"ذاكرة وانتباه","i":"elders/icon-48.png","h":"elders/index.html","n":0,"u":""},{"s":"booking","t":"حجز حَبّة","g":"مواعيد الجلسات","i":"booking/icon-48.png","h":"booking/index.html","n":5,"u":"ميعاد"},{"s":"life","t":"شخصية حَبّة","g":"النسخة الجديدة","i":"life/icon-48.png","h":"life/index.html","n":0,"u":""}];
+var APPS = [{"s":"word-bank","t":"بنك الكلمات","g":"كلمات بالصور، متفلترة بالصوت والموضع","i":"word-bank/icons/icon-192.png","h":"word-bank/","n":0,"u":"","nw":1},{"s":"child","t":"ملف الطفل","g":"اسم الطفل وبياناته مرة واحدة، وكل التطبيقات تقراها","i":"child/icons/icon-192.png","h":"child/","n":0,"u":"","nw":1},{"s":"school-sheet","t":"ورقة المدرسة","g":"صفحة واحدة تروح للمدرس","i":"school-sheet/icons/icon-192.png","h":"school-sheet/","n":0,"u":"","nw":1},{"s":"clinic-day","t":"يوم العيادة","g":"مواعيد النهاردة وحضورها","i":"clinic-day/icons/icon-192.png","h":"clinic-day/","n":0,"u":"","nw":1},{"s":"intake","t":"الشكوى الأولى","g":"الحكاية تتكتب مرة واحدة قبل أول زيارة","i":"intake/icons/icon-192.png","h":"intake/","n":0,"u":"","nw":1},{"s":"sawt-ahl","t":"صوت الأهل","g":"الأم بتسجل بصوتها، والأخصائي بيسمع","i":"sawt-ahl/icons/icon-192.png","h":"sawt-ahl/","n":0,"u":"","nw":1},{"s":"waiting","t":"الانتظار","g":"مين جاي دلوقتي في الاستقبال","i":"waiting/icons/icon-192.png","h":"waiting/","n":0,"u":"","nw":1},{"s":"games","t":"ألعاب حَبّة","g":"تمارين بتشتغل أوفلاين","i":"games/icon-48.png","h":"games/index.html","n":11,"u":"تمرين"},{"s":"sounds","t":"أصوات حَبّة","g":"الحروف ومخارجها","i":"sounds/icon-48.png","h":"sounds/index.html","n":28,"u":"حرف"},{"s":"articles","t":"مقالات حَبّة","g":"قراءة قصيرة ومركّزة","i":"articles/icon-48.png","h":"articles/index.html","n":14934,"u":"عنصر"},{"s":"videos","t":"فيديو حَبّة","g":"جلسات مسجّلة","i":"videos/icon-48.png","h":"videos/index.html","n":32,"u":"عنصر"},{"s":"kids","t":"أطفال حَبّة","g":"لعب وتعلّم","i":"kids/icon-48.png","h":"kids/index.html","n":28,"u":"حرف"},{"s":"specialists","t":"أخصائيين حَبّة","g":"تخطيط الجلسة","i":"specialists/icon-48.png","h":"specialists/index.html","n":12,"u":"عنصر"},{"s":"parents","t":"آباء حَبّة","g":"برنامج البيت","i":"parents/icon-48.png","h":"parents/index.html","n":12,"u":"تمرين"},{"s":"elders","t":"كبار السن حَبّة","g":"ذاكرة وانتباه","i":"elders/icon-48.png","h":"elders/index.html","n":0,"u":""},{"s":"booking","t":"حجز حَبّة","g":"مواعيد الجلسات","i":"booking/icon-48.png","h":"booking/index.html","n":5,"u":"ميعاد"},{"s":"life","t":"شخصية حَبّة","g":"النسخة الجديدة","i":"life/icon-48.png","h":"life/index.html","n":0,"u":""}];
 var grid = document.getElementById('grid'), q = document.getElementById('q'), foot = document.getElementById('foot');
 function last(slug) {
   try { var v = localStorage.getItem('bedaya_last_' + slug); return v ? 'آخر نتيجة: ' + v : ''; } catch (e) { return ''; }
@@ -50,7 +52,7 @@ function draw() {
     var l = last(a.s);
     return '<a class="app" href="' + a.h + '"><img src="' + a.i + '" alt=""><div><b>' + a.t + '</b>' +
       '<span>' + a.g + '</span>' + (l ? '<i>' + l + '</i>' : '') + '</div>' +
-      (a.n ? '<span class="cnt">' + a.n + ' ' + a.u + '</span>' : '') + '</a>';
+      (a.nw ? '<span class="cnt new">جديد</span>' : (a.n ? '<span class="cnt">' + a.n + ' ' + a.u + '</span>' : '')) + '</a>';
   }).join('') || '<div class="empty">مفيش تطبيق بالاسم ده</div>';
   foot.textContent = rows.length + ' من ' + APPS.length + ' تطبيق ظاهر';
 }
