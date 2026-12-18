@@ -58,6 +58,9 @@ textarea{min-height:64px;resize:vertical;line-height:1.5}
   font-size:11.5px;line-height:1.6;color:#7a5218;margin-top:12px}
 .tip svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
 
+.hint{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:11px;color:var(--muted);line-height:1.6}
+.hint svg{width:16px;height:16px;flex:none;fill:none;stroke:#0f766e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sec .subh{font-size:11px;font-weight:800;color:var(--muted);margin:8px 0 2px}
 /* الورقة */
 .sheetwrap{padding:0 0 8px;display:none}
 .sheetwrap.on{display:block;animation:slidein .4s var(--ease)}
@@ -215,6 +218,7 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
   </div>
 
   <div class="sheetwrap" id="sheetView">
+    <div class="hint" id="hint" style="display:none"></div>
     <div class="paper" id="paper"></div>
     <div class="rowbtns printnote">
       <button class="btn sec" id="btnCopy">انسخ النص</button>
@@ -329,14 +333,21 @@ function buildPaper(){
     <div><h1>${esc(name || 'اسم الطفل')}</h1>
       <div class="meta">${[cls, date].filter(Boolean).map(esc).join(' · ')}</div></div>
   </div>`;
-  if (helps.length) html += sec('1','حاجات بتساعده في الفصل', li(helps));
-  if (hards.length) html += sec('2','حاجات بتصعّب عليه', li(hards));
-  if (calm) html += sec('3','لما يتضايق', `<p>${esc(calm)}</p>`);
-  if (no)   html += sec('4','إيه اللي مينفعش', `<p>${esc(no)}</p>`);
-  if (ask)  html += sec('5','مطلوب من المدرسة الأسبوعين الجايين', `<p>${esc(ask)}</p>`);
-  if (who || phone) html += sec('6','التواصل', `<p>${esc([who, phone].filter(Boolean).join(' · '))}</p>`);
-  html += `<div class="pf">الورقة دي عملها فريق بداية ونهاية مع أهل الطفل. هي مش تقرير طبي ولا تشخيص،
-    ومفيهاش أي أسماء أدوية. لو محتاجين تفاصيل أكتر، كلموا اللي اسمه فوق.</div>`;
+  const sub = (t, body) => `<div class="subh">${t}</div><p>${esc(body)}</p>`;
+  // قسم ١ — اللي بيساعده، وتحته طلب الأسبوعين الجايين
+  let body1 = helps.length ? li(helps) : '';
+  if (ask) body1 += sub('مطلوب من المدرسة الأسبوعين الجايين', ask);
+  if (body1) html += sec('1','حاجات بتساعده في الفصل', body1);
+  // قسم ٢ — اللي بيصعّب عليه، وتحته لما يتضايق وإيه اللي مينفعش
+  let body2 = hards.length ? li(hards) : '';
+  if (calm) body2 += sub('لما يتضايق', calm);
+  if (no)   body2 += sub('إيه اللي مينفعش', no);
+  if (body2) html += sec('2','حاجات بتصعّب عليه', body2);
+  const contact = who ? esc(who) : '';
+  const tel = phone ? '<span class="num" dir="ltr">' + esc(phone) + '</span>' : '';
+  const line = [contact, tel].filter(Boolean).join(' · ');
+  html += `<div class="pf">${line ? line + ' · ' : ''}الورقة دي عملها فريق بداية ونهاية مع أهل الطفل.
+    هي مش تقرير طبي ولا تشخيص، ومفيهاش أي أسماء أدوية.</div>`;
   return html;
 }
 
@@ -346,11 +357,18 @@ function plainText(){
   const hards = [get('fHard1'),get('fHard2'),get('fHard3')].filter(Boolean);
   const L = [];
   L.push(name + (cls ? ' — ' + cls : '') + (date ? ' — ' + date : ''));
-  if (helps.length) L.push('\nحاجات بتساعده:\n' + helps.map(x => '• ' + x).join('\n'));
-  if (hards.length) L.push('\nحاجات بتصعّب عليه:\n' + hards.map(x => '• ' + x).join('\n'));
-  if (get('fCalm')) L.push('\nلما يتضايق: ' + get('fCalm'));
-  if (get('fNo')) L.push('\nإيه اللي مينفعش: ' + get('fNo'));
-  if (get('fAsk')) L.push('\nمطلوب الأسبوعين الجايين: ' + get('fAsk'));
+  const ask2 = get('fAsk'), calm2 = get('fCalm'), no2 = get('fNo');
+  if (helps.length || ask2){
+    L.push('\nحاجات بتساعده في الفصل:');
+    if (helps.length) L.push(helps.map(x => '• ' + x).join('\n'));
+    if (ask2) L.push('مطلوب من المدرسة الأسبوعين الجايين: ' + ask2);
+  }
+  if (hards.length || calm2 || no2){
+    L.push('\nحاجات بتصعّب عليه:');
+    if (hards.length) L.push(hards.map(x => '• ' + x).join('\n'));
+    if (calm2) L.push('لما يتضايق: ' + calm2);
+    if (no2) L.push('إيه اللي مينفعش: ' + no2);
+  }
   const c = [get('fWho'), get('fPhone')].filter(Boolean).join(' · ');
   if (c) L.push('\nالتواصل: ' + c);
   L.push('\n(ورقة عملها فريق بداية ونهاية — مش تقرير طبي)');
@@ -362,21 +380,75 @@ function showSheet(on){
   $('#sheetView').classList.toggle('on', on);
   $('#tabForm').classList.toggle('on', !on);
   $('#tabSheet').classList.toggle('on', on);
-  $('#btnMake').textContent = on ? 'اطبع' : 'اعمل الورقة';
+  $('#btnMake').textContent = on ? 'اطبع أو احفظ PDF' : 'اعمل الورقة';
+  $('#btnReset').textContent = on ? 'رجّع للمسودة' : 'مسودة جديدة';
   const hic = $('#hic'); hic.classList.toggle('flip', on);
   $('#subline').textContent = on ? (get('fName') || 'الورقة') : 'مسودة';
+  if (on) requestAnimationFrame(() => { if (!isEmptyPaper()) fitOnePage(); });
 }
 $('#tabForm').onclick = () => { sfx.tap(); showSheet(false); };
-$('#tabSheet').onclick = () => { sfx.tap(); $('#paper').innerHTML = buildPaper(); showSheet(true); sfx.flip(); };
+function isEmptyPaper(){
+  return !['fHelp1','fHelp2','fHelp3','fHard1','fHard2','fHard3','fCalm','fNo','fAsk','fWho','fPhone'].some(id => get(id));
+}
+// قاعدة الأعداد: ٠ «مفيش» · ١ مفرد · ٢ مثنى · ٣-١٠ جمع · ١١+ مفرد — والرقم في few/many بس
+function countText(n, f){
+  n = Math.abs(n|0);
+  if (n === 0) return f.zero || 'مفيش';
+  if (n === 1) return f.one;
+  if (n === 2) return f.two;
+  return (n <= 10 ? f.few : f.many).replace('{n}', '<span class="num" dir="ltr">' + n + '</span>');
+}
+const EMPTY_FIELDS = ['fHelp1','fHelp2','fHelp3','fHard1','fHard2','fHard3','fCalm','fNo','fAsk','fWho','fPhone'];
+function paintHint(){
+  const n = EMPTY_FIELDS.filter(id => !get(id)).length;
+  const el = $('#hint');
+  if (n === 0 || isEmptyPaper()){ el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.style.display = '';
+  el.innerHTML = '<svg viewBox="0 0 24 24" class="hintic"><path d="M4 13l5 5L20 6"/></svg><span>الخانات الفاضية مش بتطلع في الورقة — ' +
+    countText(n, {one:'خانة فاضية', two:'خانتين فاضيتين', few:'{n} خانات فاضية', many:'{n} خانة فاضية'}) + '</span>';
+}
+function paintPaper(){
+  paintHint();
+  const empty = isEmptyPaper();
+  $('#paper').innerHTML = empty
+    ? '<p class="empty-note">مفيش حاجة اتكتبت — الورقة مش هتتطبع</p>'
+    : buildPaper();
+  if (!empty) fitOnePage();
+  $('#btnPrint').disabled = empty;
+  $('#btnMake').disabled = empty && $('#sheetView').classList.contains('on');
+  return empty;
+}
+// الورقة صفحة واحدة دايماً: نقصّر من الآخر لحد ما تدخل في نسبة A4 — مش بنضيف صفحة
+function fitOnePage(){
+  const paper = $('#paper');
+  const limit = Math.round(paper.clientWidth * 1.414);
+  let guard = 0;
+  while (paper.scrollHeight > limit + 2 && guard++ < 40){
+    const items = paper.querySelectorAll('.sec li');
+    if (items.length > 1){ items[items.length - 1].remove(); continue; }
+    const ps = paper.querySelectorAll('.sec p');
+    if (ps.length > 1){ ps[ps.length - 1].remove(); continue; }
+    const subs = paper.querySelectorAll('.sec .subh');
+    if (subs.length){ const last = subs[subs.length - 1]; const nxt = last.nextElementSibling;
+      last.remove(); if (nxt) nxt.remove(); continue; }
+    const secs = paper.querySelectorAll('.sec');
+    if (secs.length > 1){ secs[secs.length - 1].remove(); continue; }
+    break;
+  }
+  paper.dataset.pages = '1';
+}
+$('#tabSheet').onclick = () => { sfx.tap(); paintPaper(); showSheet(true); sfx.flip(); };
 $('#btnMake').onclick = () => {
   if ($('#sheetView').classList.contains('on')){ sfx.tap(); window.print(); return; }
   if (!get('fName')){ $('#err').classList.add('on'); sfx.err(); return; }
   $('#err').classList.remove('on');
-  $('#paper').innerHTML = buildPaper();
+  paintPaper();
   showSheet(true); sfx.make();
   window.scrollTo({top:0, behavior:'smooth'});
 };
 $('#btnReset').onclick = () => {
+  // على تاب الورقة: رجوع بس — مفيش مسح للمسودة
+  if ($('#sheetView').classList.contains('on')){ sfx.tap(); showSheet(false); return; }
   F.forEach(id => { if (id !== 'fDate') $('#'+id).value = ''; });
   persist(); $('#paper').innerHTML = ''; showSheet(false); sfx.tap();
 };
@@ -398,7 +470,7 @@ if (toks.includes('still')) document.documentElement.classList.add('still');
 if (toks.includes('noboot')) localStorage.setItem('schoolBooted','1');
 if (toks.includes('demo')){
   const d = {
-    fName:'يوسف', fClass:'KG2 / ب', fDate:$('#fDate').value,
+    fName:'يوسف', fClass:'KG2 / 2-ب', fDate:$('#fDate').value,
     fHelp1:'الجلوس في الصف الأول بعيد عن الباب', fHelp2:'صورة صغيرة للجدول قدامه',
     fHelp3:'تعليمات قصيرة، حاجة واحدة في المرة',
     fHard1:'الانتقال من نشاط لنشاط من غير تنبيه', fHard2:'الأصوات العالية في الطابور',
@@ -410,7 +482,7 @@ if (toks.includes('demo')){
   Object.entries(d).forEach(([k,v]) => { if ($('#'+k)) $('#'+k).value = v; });
   persist();
 }
-if (toks.includes('paper')){ $('#paper').innerHTML = buildPaper(); showSheet(true); }
+if (toks.includes('paper')){ paintPaper(); showSheet(true); }
 fillKidPick();
 (function boot(){ const ov = $('#boot');
   if (localStorage.getItem('schoolBooted')){ ov.classList.add('gone'); return; }
