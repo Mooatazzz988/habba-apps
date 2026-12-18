@@ -17,7 +17,7 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
   display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;line-height:1.35;font-weight:700}
 .apptitle{flex:1;min-width:0}
 .apptitle b{display:block;font-size:20px;font-weight:700;line-height:1.35;color:#33261C}
-.apptitle span{display:block;font-size:12px;font-weight:400;line-height:1.55;color:#8A6A4E}
+.apptitle span{display:block;font-size:12px;font-weight:400;line-height:1.55;color:#8A6A4E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{flex:none;width:44px;height:44px;border-radius:999px;background:#FFFFFF;border:1px solid #DFC09F;
   color:#33261C;display:flex;align-items:center;justify-content:center;padding:0}
 .seg{display:flex;gap:4px;background:#F6EDE0;border-radius:12px;padding:4px;margin:12px 0 16px}
@@ -57,6 +57,9 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
   border-radius:12px;padding:12px;font-size:11px;line-height:1.7;color:#5E4029;margin:16px 0}
 .priv b{display:block;margin-top:4px;color:#33261C}
 .priv .ic{flex:none;margin-top:2px;stroke:#5E4029}
+.errbar{background:#FBEDEE;color:#B84B55;border:1px solid #B84B55;border-radius:12px;
+  padding:12px;font-size:12px;line-height:1.7;margin:12px 0}
+.errbar b{display:block;margin-top:4px}
 .emptyq{border:1px dashed #DFC09F;border-radius:16px;padding:20px;text-align:center;font-size:14px;font-weight:400;line-height:1.6;color:#5E4029}
 .bar{position:fixed;inset-inline:0;bottom:0;background:#FBF3E9;border-top:1px solid #DFC09F;
   padding:12px 16px 16px;z-index:20}
@@ -81,11 +84,13 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
     <button class="on" type="button" role="tab" aria-selected="true">الطابور</button>
     <button type="button" role="tab" aria-selected="false">الطفل</button>
   </div>
+  <div class="errbar" id="readerr" style="display:none">مش عارف أقرا مواعيد النهاردة — البيانات محفوظة على الجهاز بس بايظة.<b>امسح البيانات وأعد.</b></div>
   <section class="now" id="now"></section>
   <div class="head"><b>الطابور</b><span id="waitingCount">—</span></div>
   <div id="queue"></div>
   <div class="priv"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#tool-lock"></use></svg><div><span>الشاشة دي بتعرض أول حرف من الاسم بس. الأسماء الكاملة والملفات مش بتظهر في الطابور — اللي قاعد جنبه مش محتاج يعرف مين.</span><b>رقمك هو اللي على التذكرة اللي خدتها من الاستقبال.</b></div></div>
 </div>
+<div class="errbar" id="saveerr" style="display:none"></div>
 <div class="bar"><button id="callNext" class="is-pressable" type="button"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#tool-check"></use></svg><span>نادي اللي بعده</span></button></div>
 <script>
 (function(){
@@ -104,10 +109,14 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
     el.appendChild(num(n));
     el.appendChild(document.createTextNode(parts[1]||''));
   }
+  var BROKEN=false;
   function read(){
-    try{ return JSON.parse(localStorage.getItem('clinicDay')||'{}'); }catch(e){ return {}; }
+    var raw=localStorage.getItem('clinicDay');
+    if(raw===null||raw===''){ BROKEN=false; return {}; }
+    try{ var o=JSON.parse(raw); BROKEN=!(o&&typeof o==='object'); return BROKEN?{}:o; }
+    catch(e){ BROKEN=true; return {}; }
   }
-  function save(st){ try{ localStorage.setItem('clinicDay', JSON.stringify(st)); }catch(e){} }
+  function save(st){ try{ localStorage.setItem('clinicDay', JSON.stringify(st)); return true; }catch(e){ return false; } }
   function mins(t){
     var m=/^(\d{1,2}):(\d{2})/.exec(t||''); if(!m) return null;
     var d=new Date(); return (d.getHours()*60+d.getMinutes())-(+m[1]*60+ +m[2]);
@@ -118,7 +127,12 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
     var queue=slots.filter(function(s){return s.status==='waiting'||s.status==='noshow';});
     var now=document.getElementById('now'), q=document.getElementById('queue');
     var total=queue.length+(inside?1:0);
-    document.getElementById('sub').textContent=total? (total+' في الطابور · غرفة '+((read().room)||'—')) : '';
+    var room=String(st.room==null?'':st.room).trim();
+    var subEl=document.getElementById('sub'); subEl.textContent='';
+    if(total){
+      subEl.appendChild(document.createTextNode(total+' في الطابور'));
+      if(room){ subEl.appendChild(document.createTextNode(' · غرفة ')); subEl.appendChild(num(room)); }
+    }
     now.className='now'+(inside?'':' empty');
     now.innerHTML='';
     if(inside){
@@ -136,6 +150,17 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
       var e=document.createElement('div'); e.className='lab'; e.textContent='مفيش حد جوه دلوقتي'; now.appendChild(e);
     }
     var isEmpty=!queue.length && !inside;
+    // «مفيش مواعيد» غير «مش قادر أقرا المواعيد» — التانية مش فاضي، دي خطأ
+    var errBox=document.getElementById('readerr');
+    errBox.style.display=BROKEN?'':'none';
+    if(BROKEN){
+      now.style.display='none';
+      document.querySelector('.head').style.display='none';
+      document.getElementById('waitingCount').textContent='';
+      q.innerHTML=''; document.getElementById('callNext').disabled=true;
+      document.getElementById('sub').textContent='';
+      return;
+    }
     // القايمة الفاضية تتقال مرة واحدة: مفيش عدّاد صفر ولا عنوان فاضي ولا كارت «مفيش حد جوه» جنب كارت «مفيش مواعيد»
     now.style.display=isEmpty?'none':'';
     document.querySelector('.head').style.display=isEmpty?'none':'';
@@ -156,9 +181,10 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
         var line=document.createElement('span');
         line.appendChild(document.createTextNode('ميعاد ')); line.appendChild(num(s.time||'—'));
         var late=mins(s.time);
-        if((s.status==='noshow'||s.status==='waiting') && late!==null && late>0){
-          line.appendChild(document.createTextNode(' · متأخر '));
-          var L=num(late); line.appendChild(L); line.appendChild(document.createTextNode(' دقيقة'));
+        if(late!==null && late>0){
+          // الرقم لازم يتوافق مع الوقت اللي جنبه: اللي مستني «مستني»، واللي ميعاده فات ولسه مجاش «متأخر»
+          line.appendChild(document.createTextNode(s.status==='noshow' ? ' · متأخر ' : ' · مستني '));
+          line.appendChild(num(late)); line.appendChild(document.createTextNode(' دقيقة'));
           line.className='late';
         }
         tx.appendChild(line); row.appendChild(tx);
@@ -170,13 +196,17 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
     document.getElementById('callNext').disabled=!queue.length;
   }
   document.getElementById('callNext').addEventListener('click',function(){
-    var btn=this; btn.disabled=true; btn.dataset.busy='1';
+    var btn=this, errEl=document.getElementById('saveerr');
+    errEl.style.display='none';
     var st=read(), slots=st.slots||[];
+    if(BROKEN){ errEl.textContent='مش قادر أقرا المواعيد — امسح البيانات وأعد.'; errEl.style.display=''; return; }
     var next=slots.filter(function(s){return s.status==='waiting';}).sort(function(a,b){return (a.time||'').localeCompare(b.time||'');})[0];
     slots.forEach(function(s){ if(s.status==='arrived') s.status='done'; });
     if(next){ next.status='arrived'; }
-    st.slots=slots; save(st);
-    setTimeout(function(){ btn.dataset.busy=''; render(); }, 400);
+    st.slots=slots;
+    var ok=save(st);
+    if(!ok){ errEl.textContent='مش قادر أحفظ على الجهاز — المساحة مليانة. جرّب تمسح البيانات.'; errEl.style.display=''; return; }
+    render();  // الصف بيتشال لأن الحالة اتغيّرت فعلًا — مفيش «نجحت» من غير ما الصف يختفي
   });
   render();
   setInterval(render, 30000);
