@@ -17,7 +17,7 @@ body{margin:0;background:var(--canvas);color:var(--ink);font-family:"Cairo","IBM
 .card{position:relative;display:flex;flex-direction:column;gap:4px;padding-inline-end:calc(var(--s3) + 20px);background:var(--surface);border:1px solid var(--sand);border-radius:var(--r-r3);padding:var(--s3);margin-bottom:var(--s2);box-shadow:var(--e1);text-decoration:none;color:inherit;animation:rise 280ms cubic-bezier(.2,.7,.3,1) both;animation-delay:min(calc(var(--i,0) * 40ms),120ms)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 /* شبكة بطيئة أو saveData: مفيش تدرّج ولا إزاحة — الصفحة تظهر زي ما هي */
-html.nomotion .card,html.nomotion .sec-h,html.nomotion .hero{animation:none!important}
+html.nomotion .card,html.nomotion .sec-h,html.nomotion .hero{--i:0;animation:none!important}
 /* reduce: opacity بس، 160ms linear، delay صفر */
 @media (prefers-reduced-motion:reduce){.card,.sec-h,.hero{animation:none!important}.card,.sec-h,.hero{opacity:1}}
 /* الرجوع من اللمس أبطأ من الضغط — الكارت بيرجع كإنه جسم */
