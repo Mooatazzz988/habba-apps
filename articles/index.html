@@ -1179,6 +1179,9 @@ section.card{scroll-margin-top:58px}
         base = 'owl';
         set('done');              /* الصوت والحالة */
         cap.textContent = capText || SIMCAP.done || '';
+        /* الاحتفال مرة واحدة: ٢٫٨ ثانية وبيرجع لـ«بيسمع» لوحده — مؤقّت واحد بس،
+           وclearDone بتلغيه لو الطفل بدأ حاجة جديدة قبله. */
+        timer = setTimeout(function () { if (typeof restore === 'function') restore(); }, 2800);
       }).catch(function () { locked = false; set('correct'); });
     }
     function unlock() { clearDone(); }
