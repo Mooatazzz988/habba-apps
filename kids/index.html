@@ -622,6 +622,19 @@ section.card{scroll-margin-top:58px}
     catch (e) { return val === undefined ? null : false; }
   }
 
+  /* أفضل نتيجة: مكان واحد للقراءة. أي قيمة مقامها مش من مقامات التمرين بتترمي هنا
+     (زي «١/١» اللي اتخزنت قبل ما «عين الصقر» يتصلح)، فكارت الفهرس والتمرين بيقروا نضيف. */
+  var BEST_DEN = { focus: [4, 5, 6] };
+  function bestOf(name, lv) {
+    var key = 'bedaya_best_' + name + '_L' + lv;
+    var v = store(key);
+    if (!v) return '';
+    var den = parseInt(String(v).split('/')[1], 10);
+    var ok = BEST_DEN[name] ? BEST_DEN[name].indexOf(den) > -1 : (den >= 1);
+    if (!ok) { try { localStorage.removeItem(key); } catch (e) {} return ''; }
+    return v;
+  }
+
   /* ---------- widgets ---------- */
   function wCatalogue(box, o) {
     var S = o._state || (o._state = { q: '', ct: '', cat: '', src: '', pageSize: 40 });
@@ -1483,7 +1496,7 @@ section.card{scroll-margin-top:58px}
         var lv = lvRow ? [].indexOf.call(lvRow.children, lvRow.querySelector('.on')) : 0;
         if (lv < 0) lv = 0;
         var key = 'bedaya_best_' + k + '_L' + lv;
-        var prev = parseFloat(store(key) || '0');
+        var prev = parseFloat(bestOf(k, lv) || '0');
         if (total && (right / total) * 100 > prev) {
           store(key, right + '/' + total);
           var bEl = card ? card.querySelector('.best') : null;
@@ -2099,14 +2112,7 @@ section.card{scroll-margin-top:58px}
     it.inner.innerHTML = '';
     if (LEVEL_PATCH[it.b.name]) {
       [].forEach.call(it.lrow.children, function (c, i) { c.classList.toggle('on', i === it.lv); });
-      var bv = store('bedaya_best_' + it.b.name + '_L' + it.lv);
-      /* «عين الصقر» كان بيحفظ «١/١» بدل «١/٤» — القيمة القديمة دي بتفضل في الجهاز وبتظهر للأب.
-         بنرميها لو المقام مش من مقامات التمرين (٤ · ٥ · ٦). */
-      if (it.b.name === 'focus' && bv) {
-        var _pp = String(bv).split('/');
-        var _den = parseInt(_pp[1], 10);
-        if (!(_den >= 4 && _den <= 6)) bv = null;
-      }
+      var bv = bestOf(it.b.name, it.lv);
       it.best.textContent = bv ? 'أفضل نتيجة في ' + LEVEL_NAME[it.lv] + ': ' + ar(bv) : 'لسه مفيش نتيجة في ' + LEVEL_NAME[it.lv];
       WIDGETS[it.b.name](it.inner, LEVEL_PATCH[it.b.name](it.b.opts || {}, it.lv));
     } else {
@@ -2190,7 +2196,7 @@ section.card{scroll-margin-top:58px}
             }
             card.appendChild(art);
             card.appendChild(el('b', null, it.title));
-            var bv0 = store('bedaya_best_' + it.b.name + '_L0');
+            var bv0 = bestOf(it.b.name, 0);
             card.appendChild(el('span', 'idxmeta', bv0 ? 'أفضل نتيجة: ' + ar(bv0) : 'لسه ما اتلعبتش'));
             card.onclick = function () { openItem(it, list, i); };
             grid.appendChild(card);
@@ -2204,7 +2210,7 @@ section.card{scroll-margin-top:58px}
         }
         card.appendChild(art);
         card.appendChild(el('b', null, it.title));
-        var bv = store('bedaya_best_' + it.b.name + '_L0');
+        var bv = bestOf(it.b.name, 0);
         card.appendChild(el('span', 'idxmeta', bv ? 'أفضل نتيجة: ' + ar(bv) : 'لسه ما اتلعبتش'));
         card.onclick = function () { openItem(it, list, i); };
         grid.appendChild(card);
