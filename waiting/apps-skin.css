@@ -21,6 +21,14 @@ header{box-shadow:0 8px 22px rgba(51,38,28,.2)!important}
 #demoBar button{border:1px solid var(--c-gold)!important;background:var(--c-surface)!important;color:var(--c-ink-2)!important}
 #demoBar button:active{background:var(--c-cream)!important}
 
+/* ---- التباين: توكنين بس، على مستوى المتغيّر مش على مستوى الكلاس ----
+   --c-brand-2 (#C29B74) معرّف في tokens.json كـ"تعبئة براند هادية" و"text": false،
+   وبيتستخدم في الخمس صفحات كنص بس (٠ استخدام كتعبئة، مقيس في الـCSS المصدري).
+   النص الخافت هو --c-muted: 6.25 على الأبيض بدل 2.55.
+   --teal هو alias لـ--c-success، وبيتستخدم نص وتعبئة. success نفسه 4.37 على
+   success-bg و4.48 على canvas (تحت 4.5). success-text: 5.44 على success-bg و6.13 على الأبيض. */
+:root{--c-brand-2:var(--c-muted)!important;--teal:var(--c-success-text)!important}
+
 /* نفس اسم الـkeyframes: التعريف الأخير بيكسب، فده بيستبدل الأصل */
 @keyframes flash{0%{opacity:.5;background:radial-gradient(circle at 70% 50%,var(--c-success-bg),rgba(79,122,91,0) 60%)}
   100%{opacity:0}}
