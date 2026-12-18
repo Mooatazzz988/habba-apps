@@ -612,7 +612,7 @@ section.card{scroll-margin-top:58px}
   .simcharwrap .owl.st-follow .follow-mark{opacity:1}
 }
 </style>
-<style id="focus-ring">:root{--c-ink:#33261C;--c-ink-2:#5E4029;--c-muted:#7A5A3E;--c-canvas:#FBF3E9;--c-surface:#FFFFFF;--c-cream:#F2DCC4;--c-sand:#DFC09F;--c-brand:#BF7646;--c-brand-2:#C29B74;--c-accent:#B84B55;--c-navy:#12233D;--c-pink:#E4928C;--c-gold:#C9A45C;--c-success:#4F7A5B;--c-success-bg:#EDF3EE;--c-danger-bg:#FBEDEE;--c-neutral-bg:#F6EDE0;--c-brand-fill:#BF7646;--c-brand-text:#8F5227;--c-accent-text:#A2424B;--c-success-text:#456A4F;--c-white:#FFFFFF;--c-soft:#F7EFDF;--c-brand-solid:#8F5227}:focus-visible{outline:2px solid var(--c-brand-text) !important;outline-offset:2px !important}@media (prefers-color-scheme:dark){:focus-visible{outline-color:var(--c-sand) !important}}</style></head>
+<style id="focus-ring">:root{--c-ink:#33261C;--c-ink-2:#5E4029;--c-muted:#7A5A3E;--c-canvas:#FBF3E9;--c-surface:#FFFFFF;--c-cream:#F2DCC4;--c-sand:#DFC09F;--c-brand:#BF7646;--c-brand-2:#C29B74;--c-accent:#B84B55;--c-navy:#12233D;--c-pink:#E4928C;--c-gold:#C9A45C;--c-success:#4F7A5B;--c-success-bg:#EDF3EE;--c-danger-bg:#FBEDEE;--c-neutral-bg:#F6EDE0;--c-brand-fill:#BF7646;--c-brand-text:#8F5227;--c-accent-text:#A2424B;--c-success-text:#456A4F;--c-white:#FFFFFF;--c-soft:#F7EFDF;--c-brand-solid:#8F5227}:focus-visible{outline:2px solid var(--c-brand-text) !important;outline-offset:2px !important}@media (prefers-color-scheme:dark){:focus-visible{outline-color:var(--c-sand) !important}}</style><style id="pic-min">:root{--c-ink:#33261C;--c-ink-2:#5E4029;--c-muted:#7A5A3E;--c-canvas:#FBF3E9;--c-surface:#FFFFFF;--c-cream:#F2DCC4;--c-sand:#DFC09F;--c-brand:#BF7646;--c-brand-2:#C29B74;--c-accent:#B84B55;--c-navy:#12233D;--c-pink:#E4928C;--c-gold:#C9A45C;--c-success:#4F7A5B;--c-success-bg:#EDF3EE;--c-danger-bg:#FBEDEE;--c-neutral-bg:#F6EDE0;--c-brand-fill:#BF7646;--c-brand-text:#8F5227;--c-accent-text:#A2424B;--c-success-text:#456A4F;--c-white:#FFFFFF;--c-soft:#F7EFDF;--c-brand-solid:#8F5227}.stage2{display:flex;flex-direction:column;align-items:center;gap:8px}.stage2 .pic{width:84px;height:84px}.stage2 .word{font-size:15px}.basket{display:flex;flex-direction:column;align-items:center;gap:4px}.basket svg{width:30px;height:30px}.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}.cell .pic{width:48px;height:48px;min-width:32px;min-height:32px;flex:none}.cell .word{font-size:12px;line-height:1.2;text-align:center}.wcell{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:0 6px}.wcell .pic{width:32px;height:32px;min-width:32px;min-height:32px}.wcell .word{font-size:12px}</style></head>
 <body>
 <div class="app">
   <header class="head">
@@ -1391,7 +1391,12 @@ section.card{scroll-margin-top:58px}
       while (picked.length < n && pool.length) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
       phase = 'show';
       if (CH) CH.set('waiting');
-      stage.textContent = picked.join(' · '); stage.classList.add('show');
+      /* كل كلمة بصورة صغيرة تحتها الكلمة — طفل مش بيقرأ، وكبير محتاج يربط */
+      stage.innerHTML = picked.map(function (w) {
+        var _m = picMap().items[w];
+        return '<span class="wcell">' + (_m ? picSvg(_m) : '') + '<span class="word">' + esc(w) + '</span></span>';
+      }).join('');
+      stage.classList.add('show');
       input.value = ''; input.disabled = true; add.disabled = true;
       left = secs;
       bar.textContent = 'فاضل ' + ar(left) + ' ثانية';
@@ -1424,7 +1429,9 @@ section.card{scroll-margin-top:58px}
       var ok = picked.indexOf(w) > -1 && said.indexOf(w) === -1;
       said.push(w);
       if (CH) { CH.set('listening'); CH.set(ok ? 'correct' : 'wrong'); if (!ok) CH.later(function () { CH.set('trying'); }, 700); }
-      var chip = el('span', 'chip' + (ok ? ' ok' : ' bad'), w);
+      var chip = el('span', 'chip' + (ok ? ' ok' : ' bad'));
+      var _cm = picMap().items[w];
+      chip.innerHTML = (_cm ? picSvg(_cm) : '') + '<span class="word">' + esc(w) + '</span>';
       stage.appendChild(chip); stage.classList.add('show');
       bar.textContent = 'اكتب اللي فاكره — ' + ar(said.length) + ' من ' + ar(picked.length);
       if (said.length >= picked.length) setTimeout(finishRound, 700);
@@ -1492,7 +1499,8 @@ section.card{scroll-margin-top:58px}
       grid.innerHTML = '';
       cells.forEach(function (k) {
         var b = el('button', 'cell'); b.type = 'button';
-        b.innerHTML = pico(k, 1, 'pico-lg');
+        var _m = picMap().items[LISTEN_AR[k]];
+        b.innerHTML = _m ? picSvg(_m) + '<span class="word">' + esc(LISTEN_AR[k] || '') + '</span>' : pico(k, 1, 'pico-lg');
         b.setAttribute('aria-label', LISTEN_AR[k] || 'صورة');
         b.onclick = function () {
           if (lock) return;
@@ -1909,8 +1917,16 @@ section.card{scroll-margin-top:58px}
     if (CH) CH.ready();
   }
 
+  /* خريطة الاسم → رسمة، بتتحمّل مرة واحدة. لو مش موجودة، الكلمة بس. */
+  function picMap() { return window.__SORTMAP || { items: {}, baskets: {} }; }
+  function picSvg(id, cls) {
+    return id ? '<svg class="' + (cls || 'pic') + '" viewBox="0 0 100 100" aria-hidden="true"><use href="#' + id + '"/></svg>' : '';
+  }
+
   function wSort(box, o) {
     var rounds = o.rounds || 8, baskets = o.baskets || [], pool = (o.items || []).slice();
+    /* خريطة الاسم → رسمة. لو الملف مش موجود، اللعبة بتشتغل بالكلمة بس. */
+    var MAP = picMap(), pic = picSvg;
     var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'baskets'), out = el('div', 'out');
     out.dataset.k = 'sort';
     var CH = simChar(o);
@@ -1925,11 +1941,12 @@ section.card{scroll-margin-top:58px}
       }
       if (CH) CH.set('waiting');
       cur = pool[i % pool.length]; lock = false;
-      stage.textContent = cur.w;
+      stage.innerHTML = pic(MAP.items[cur.w]) + '<span class="word">' + esc(cur.w) + '</span>';
       bar.textContent = 'البطاقة ' + ar(i + 1) + ' من ' + ar(rounds);
     }
     baskets.forEach(function (b, idx) {
-      var btn = el('button', 'basket', b.t); btn.type = 'button';
+      var btn = el('button', 'basket'); btn.type = 'button';
+      btn.innerHTML = pic(MAP.baskets[b.t], 'bico') + '<span>' + esc(b.t) + '</span>';
       btn.onclick = function () {
         if (lock || !cur) return;
         lock = true;

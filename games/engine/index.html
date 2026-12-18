@@ -612,7 +612,7 @@ section.card{scroll-margin-top:58px}
   .simcharwrap .owl.st-follow .follow-mark{opacity:1}
 }
 </style>
-<style id="engine-skin">
+<script>window.__SORTMAP={"items": {"تفاحة": "o-apple", "موز": "o-banana", "عنب": "o-grapes", "قط": "o-cat", "حصان": "o-horse", "كلب": "o-dog", "أتوبيس": "o-bus", "عربية": "o-car", "التفاحة": "o-apple", "النجمة": "o-star", "القمر": "o-moon", "القلب": "o-heart", "شاي": "o-tea", "باب": "o-door", "نور": "o-light", "مفتاح": "o-key", "ساعة": "o-clock", "كرسي": "o-chair", "شباك": "o-window", "قلم": "o-pen", "ملح": "o-salt", "طبق": "o-plate", "منديل": "o-tissue", "مظلة": "o-umbrella", "تفاح": "o-apple", "جريدة": "o-newspaper", "سلم": "o-ladder", "فانوس": "o-lantern", "نجمة": "o-star", "قمر": "o-moon", "قلب": "o-heart"}, "baskets": {"فواكه": "b-fruit", "حيوانات": "b-animals", "مواصلات": "b-transport"}};</script><style id="engine-skin">
 /* ==========================================================================
    engine-skin.css — نظام التصميم (B) مطبّق على عناصر محرك الألعاب الحقيقية
    الكلاسات مأخوذة من الـDOM المنشور على /habba-apps/games/engine/ (قياس 18 ديسمبر 7:15 م)
@@ -749,6 +749,15 @@ button.backpick{background:var(--surface)!important;border:1px solid var(--sand)
 .basket{background:var(--surface)!important;border:1px solid var(--sand)!important;color:var(--ink)!important;
   border-radius:var(--r3)!important;min-height:52px!important;font-family:inherit;font-weight:700;font-size:13px!important;
   box-shadow:var(--e1)}
+/* صورة العنصر في المسرح ورمز السلة — القواعد دي بتمسك 0 عنصر دلوقتي.
+   المحرك بيرسم الكلمة لوحدها (stage.textContent = cur.w) من غير صورة.
+   لما البيلد يحط <svg class="pic"> جوه .stage2 و<svg> جوه .basket، القواعد دي بتبان.
+   الشكل النهائي في sort-with-pictures.html. */
+.stage2 .pic{width:84px;height:84px;display:block;margin:0 auto var(--s1)}
+.stage2 .word{display:block;font-size:15px;font-weight:700;color:var(--ink-2)}
+.stage2{flex-direction:column;gap:2px}
+.basket svg{width:30px;height:30px;display:block;margin:0 auto 2px}
+.basket{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .basket.ok{border-color:var(--success-text)!important;box-shadow:inset 0 0 0 2px var(--success-text)}
 .basket.bad{border-color:var(--accent-text)!important;box-shadow:inset 0 0 0 2px var(--accent-text)}
 .basket.hint{border-color:var(--gold)!important;box-shadow:inset 0 0 0 2px var(--gold)}
@@ -774,8 +783,57 @@ main button:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px
 }
 
 </style>
-<style id="focus-ring">:focus-visible{outline:2px solid #8A5A2B !important;outline-offset:2px !important}@media (prefers-color-scheme:dark){:focus-visible{outline-color:#E8C79A !important}}</style></head>
-<body>
+<style id="focus-ring">:focus-visible{outline:2px solid #8A5A2B !important;outline-offset:2px !important}@media (prefers-color-scheme:dark){:focus-visible{outline-color:#E8C79A !important}}</style><style id="pic-min">.stage2{display:flex;flex-direction:column;align-items:center;gap:8px}.stage2 .pic{width:84px;height:84px}.stage2 .word{font-size:15px}.basket{display:flex;flex-direction:column;align-items:center;gap:4px}.basket svg{width:30px;height:30px}.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}.cell .pic{width:48px;height:48px;min-width:32px;min-height:32px;flex:none}.cell .word{font-size:12px;line-height:1.2;text-align:center}.wcell{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:0 6px}.wcell .pic{width:32px;height:32px;min-width:32px;min-height:32px}.wcell .word{font-size:12px}</style></head>
+<body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" id="sort-sprite"><symbol id="b-animals" viewBox="0 0 100 100">
+  <ellipse cx="26" cy="46" rx="7" ry="9" fill="#8A6746"/>
+  <ellipse cx="41" cy="34" rx="7" ry="9" fill="#8A6746"/>
+  <ellipse cx="59" cy="34" rx="7" ry="9" fill="#8A6746"/>
+  <ellipse cx="74" cy="46" rx="7" ry="9" fill="#8A6746"/>
+  <ellipse cx="50" cy="68" rx="19" ry="16" fill="#8A6746"/>
+</symbol><symbol id="b-fruit" viewBox="0 0 100 100">
+  <circle cx="34" cy="48" r="10" fill="#C4535E"/>
+  <circle cx="52" cy="42" r="11" fill="#E07B39"/>
+  <circle cx="69" cy="49" r="9" fill="#7FA87A"/>
+  <path d="M18 56h64c0 15-14 26-32 26S18 71 18 56Z" fill="#B06A3C"/>
+  <path d="M30 66c4 6 11 9 20 9s16-3 20-9" stroke="#8A6746" stroke-width="3" fill="none" stroke-linecap="round"/>
+</symbol><symbol id="b-transport" viewBox="0 0 100 100">
+  <circle cx="50" cy="52" r="31" fill="#3B2B1E"/>
+  <circle cx="50" cy="52" r="21" fill="#9AAEC0"/>
+  <path d="M50 34v36M32 52h36" stroke="#FDF6E3" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="50" cy="52" r="8" fill="#3B2B1E"/>
+</symbol><symbol id="o-apple" viewBox="0 0 100 100"><path d="M50 26c-9 0-16 4-20 10-4 7-3 20 3 30 4 7 10 12 17 12s13-5 17-12c6-10 7-23 3-30-4-6-11-10-20-10Z" fill="#C4535E"/><path d="M50 26c-1-7 2-12 8-14" stroke="#7A4E2E" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M58 16c6-5 13-4 16 0-4 5-11 6-16 0Z" fill="#7FA87A"/><ellipse cx="41" cy="42" rx="6" ry="9" fill="#E79A9A" opacity=".7"/></symbol><symbol id="o-ball" viewBox="0 0 100 100"><circle cx="50" cy="52" r="27" fill="#E9A9A2"/><path d="M50 25c8 6 13 15 13 27s-5 21-13 27M50 25c-8 6-13 15-13 27s5 21 13 27M23 52h54" stroke="#FDF6E3" stroke-width="4" fill="none"/><circle cx="40" cy="38" r="4" fill="#FDF6E3" opacity=".85"/></symbol><symbol id="o-banana" viewBox="0 0 100 100"><path d="M22 34c4 26 20 40 42 40 8 0 14-3 18-8-16-2-30-12-38-26-3-5-4-9-4-13-7 1-14 3-18 7Z" fill="#F2C14E"/><path d="M22 34c-2 3-3 6-3 9" stroke="#7A4E2E" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M74 74c4-1 7-4 8-8" stroke="#7A4E2E" stroke-width="4" fill="none" stroke-linecap="round"/></symbol><symbol id="o-bus" viewBox="0 0 100 100"><rect x="16" y="30" width="68" height="42" rx="8" fill="#2A9D8F"/><rect x="24" y="38" width="16" height="14" rx="3" fill="#FDF6E3"/><rect x="44" y="38" width="16" height="14" rx="3" fill="#FDF6E3"/><rect x="64" y="38" width="12" height="14" rx="3" fill="#FDF6E3"/><circle cx="32" cy="76" r="7" fill="#3B2B1E"/><circle cx="70" cy="76" r="7" fill="#3B2B1E"/></symbol><symbol id="o-car" viewBox="0 0 100 100">
+  <rect x="14" y="46" width="72" height="26" rx="9" fill="#C4535E"/>
+  <path d="M30 48V38a8 8 0 0 1 8-8h24a8 8 0 0 1 8 8v10Z" fill="#C4535E"/>
+  <rect x="36" y="34" width="13" height="12" rx="3" fill="#FDF6E3"/>
+  <rect x="53" y="34" width="12" height="12" rx="3" fill="#FDF6E3"/>
+  <circle cx="32" cy="74" r="9" fill="#3B2B1E"/>
+  <circle cx="68" cy="74" r="9" fill="#3B2B1E"/>
+  <circle cx="32" cy="74" r="3.2" fill="#FDF6E3"/>
+  <circle cx="68" cy="74" r="3.2" fill="#FDF6E3"/>
+  <circle cx="80" cy="57" r="3" fill="#F2C14E"/>
+</symbol><symbol id="o-cat" viewBox="0 0 100 100"><path d="M30 34 26 18l14 8M70 34l4-16-14 8" fill="#E8B26A"/><ellipse cx="50" cy="52" rx="24" ry="22" fill="#E8B26A"/><circle cx="41" cy="48" r="3.4" fill="#3B2B1E"/><circle cx="59" cy="48" r="3.4" fill="#3B2B1E"/><path d="M46 58h8l-4 5-4-5Z" fill="#C4535E"/></symbol><symbol id="o-chair" viewBox="0 0 100 100"><rect x="24" y="10" width="13" height="60" rx="4" fill="#8A6746"/><rect x="24" y="58" width="54" height="12" rx="4" fill="#B06A3C"/><rect x="66" y="70" width="11" height="24" rx="3" fill="#8A6746"/><rect x="28" y="70" width="11" height="24" rx="3" fill="#8A6746"/></symbol><symbol id="o-clock" viewBox="0 0 100 100"><circle cx="24" cy="26" r="11" fill="#9AAEC0"/><circle cx="76" cy="26" r="11" fill="#9AAEC0"/><circle cx="50" cy="54" r="34" fill="#9AAEC0"/><circle cx="50" cy="54" r="26" fill="#FDF6E3"/><path d="M50 54V38M50 54l13 9" stroke="#3B2B1E" stroke-width="7" stroke-linecap="round"/></symbol><symbol id="o-dog" viewBox="0 0 100 100">
+  <ellipse cx="26" cy="50" rx="8" ry="15" fill="#7A4E2E"/>
+  <ellipse cx="74" cy="50" rx="8" ry="15" fill="#7A4E2E"/>
+  <ellipse cx="50" cy="54" rx="24" ry="22" fill="#C9A87C"/>
+  <ellipse cx="50" cy="67" rx="13" ry="10" fill="#F6E8D2"/>
+  <ellipse cx="50" cy="60" rx="5.4" ry="4.2" fill="#3B2B1E"/>
+  <path d="M50 64v5" stroke="#3B2B1E" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M46 74c1.6 3 6.4 3 8 0" stroke="#C4535E" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+  <circle cx="40" cy="48" r="3.4" fill="#3B2B1E"/>
+  <circle cx="60" cy="48" r="3.4" fill="#3B2B1E"/>
+</symbol><symbol id="o-door" viewBox="0 0 100 100"><rect x="14" y="6" width="72" height="88" rx="5" fill="#B06A3C"/><rect x="24" y="16" width="52" height="78" rx="4" fill="#8A6746"/><rect x="33" y="24" width="34" height="26" rx="3" fill="#B06A3C"/><rect x="33" y="58" width="34" height="26" rx="3" fill="#B06A3C"/><circle cx="64" cy="52" r="5" fill="#F2C14E"/></symbol><symbol id="o-fish" viewBox="0 0 100 100"><path d="M22 50c10-14 26-18 38-12 6 3 10 8 12 12-2 4-6 9-12 12-12 6-28 2-38-12Z" fill="#7FB6D9"/><path d="M72 50l14-10v20L72 50Z" fill="#7FB6D9"/><circle cx="36" cy="47" r="3" fill="#12233D"/></symbol><symbol id="o-grapes" viewBox="0 0 100 100">
+  <path d="M50 44V30" stroke="#7A4E2E" stroke-width="4" stroke-linecap="round"/>
+  <path d="M50 30c8-9 19-9 23-2-7 7-17 8-23 2Z" fill="#7FA87A"/>
+  <circle cx="34" cy="52" r="9" fill="#8B8797"/>
+  <circle cx="50" cy="52" r="9" fill="#8B8797"/>
+  <circle cx="66" cy="52" r="9" fill="#8B8797"/>
+  <circle cx="42" cy="67" r="9" fill="#8B8797"/>
+  <circle cx="58" cy="67" r="9" fill="#8B8797"/>
+  <circle cx="50" cy="80" r="9" fill="#8B8797"/>
+  <circle cx="31" cy="49" r="2.4" fill="#FDF6E3" opacity=".55"/>
+  <circle cx="47" cy="49" r="2.4" fill="#FDF6E3" opacity=".55"/>
+  <circle cx="39" cy="64" r="2.4" fill="#FDF6E3" opacity=".55"/>
+</symbol><symbol id="o-heart" viewBox="0 0 100 100"><path d="M50 86C24 68 10 52 10 36a20 20 0 0 1 40-8 20 20 0 0 1 40 8c0 16-14 32-40 50Z" fill="#C4535E"/></symbol><symbol id="o-horse" viewBox="0 0 100 100"><path d="M32 34 27 10l18 14M68 34l5-24-18 14" fill="#8A6746"/><path d="M50 24c-11 0-19 8-19 20v18c0 15 8 26 19 26s19-11 19-26V44c0-12-8-20-19-20Z" fill="#8A6746"/><path d="M33 32c4-6 10-9 17-9s13 3 17 9c-3-1-6-2-9-1 2 3 3 6 3 9-2-4-6-7-11-7s-9 3-11 7c0-3 1-6 3-9-3-1-6 0-9 1Z" fill="#7A4E2E"/><ellipse cx="50" cy="82" rx="10" ry="9" fill="#C9A87C"/><circle cx="46.5" cy="83" r="2" fill="#3B2B1E"/><circle cx="53.5" cy="83" r="2" fill="#3B2B1E"/><circle cx="41" cy="56" r="3.2" fill="#3B2B1E"/><circle cx="59" cy="56" r="3.2" fill="#3B2B1E"/></symbol><symbol id="o-key" viewBox="0 0 100 100"><circle cx="30" cy="50" r="15" fill="none" stroke="#C9A45C" stroke-width="11"/><rect x="40" y="45" width="48" height="11" rx="2" fill="#C9A45C"/><rect x="68" y="56" width="10" height="18" rx="2" fill="#C9A45C"/><rect x="82" y="56" width="10" height="14" rx="2" fill="#C9A45C"/></symbol><symbol id="o-ladder" viewBox="0 0 100 100"><rect x="24" y="6" width="11" height="88" rx="3" fill="#B06A3C"/><rect x="65" y="6" width="11" height="88" rx="3" fill="#B06A3C"/><rect x="24" y="22" width="52" height="9" fill="#B06A3C"/><rect x="24" y="46" width="52" height="9" fill="#B06A3C"/><rect x="24" y="70" width="52" height="9" fill="#B06A3C"/></symbol><symbol id="o-lantern" viewBox="0 0 100 100"><path d="M50 6v12" stroke="#C9A45C" stroke-width="7" stroke-linecap="round"/><path d="M32 20h36l-5 10H37Z" fill="#C9A45C"/><path d="M38 30h24l7 22-7 22H38l-7-22Z" fill="#C9A45C"/><path d="M43 38h14l4 14-4 14H43l-4-14Z" fill="#F7C948"/><path d="M30 74h40l-4 14H34Z" fill="#C9A45C"/></symbol><symbol id="o-light" viewBox="0 0 100 100"><circle cx="50" cy="40" r="26" fill="#F7C948"/><path d="M38 60h24l-3 12H41Z" fill="#9AAEC0"/><rect x="40" y="74" width="20" height="14" rx="3" fill="#8B8797"/></symbol><symbol id="o-moon" viewBox="0 0 100 100"><path d="M61 11.5A40 40 0 1 0 61 88.5 40 40 0 0 1 61 11.5Z" fill="#F2C14E"/></symbol><symbol id="o-newspaper" viewBox="0 0 100 100"><rect x="12" y="22" width="76" height="56" rx="5" fill="#FDF6E3" stroke="#9AAEC0" stroke-width="6"/><rect x="22" y="32" width="26" height="18" fill="#9AAEC0"/><path d="M56 34h22M56 44h22M22 60h56M22 70h56" stroke="#9AAEC0" stroke-width="6" stroke-linecap="round"/></symbol><symbol id="o-pen" viewBox="0 0 100 100"><path d="M64 10 90 36 40 86 18 90l4-22Z" fill="#F2C14E"/><path d="M64 10 90 36l8-8a11 11 0 0 0-16-16Z" fill="#C4535E"/><path d="M18 90l4-22 16 16Z" fill="#3B2B1E"/></symbol><symbol id="o-plane" viewBox="0 0 100 100"><path d="M14 56 86 30c4-1 6 3 3 6L58 64l-6 18c-1 4-6 4-7 0l-6-16-18-3c-4-1-4-6-1-7Z" fill="#9AAEC0"/><path d="M52 60 74 36" stroke="#FDF6E3" stroke-width="4" stroke-linecap="round"/></symbol><symbol id="o-plate" viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="40" ry="27" fill="#E6D2BC"/><ellipse cx="50" cy="54" rx="30" ry="19" fill="#F6E8D2"/><ellipse cx="50" cy="52" rx="18" ry="11" fill="#FDF6E3"/></symbol><symbol id="o-salt" viewBox="0 0 100 100"><path d="M28 34h44v34a22 10 0 0 1-44 0Z" fill="#FDF6E3" stroke="#C9BDB2" stroke-width="5"/><ellipse cx="50" cy="34" rx="22" ry="9" fill="#9AAEC0"/><circle cx="42" cy="33" r="3" fill="#3B2B1E"/><circle cx="50" cy="30" r="3" fill="#3B2B1E"/><circle cx="58" cy="33" r="3" fill="#3B2B1E"/></symbol><symbol id="o-star" viewBox="0 0 100 100"><path d="M50 10 62 36 90 40 69 61 75 90 50 76 25 90 31 61 10 40 38 36Z" fill="#F2C14E"/></symbol><symbol id="o-strawberry" viewBox="0 0 100 100"><path d="M50 30c14 0 24 9 24 20 0 12-11 22-24 30-13-8-24-18-24-30 0-11 10-20 24-20Z" fill="#C4535E"/><path d="M50 30c-6-6-14-7-18-4 3 6 9 9 15 9M50 30c6-6 14-7 18-4-3 6-9 9-15 9" fill="#7FA87A"/><circle cx="42" cy="48" r="2" fill="#FDF6E3"/><circle cx="58" cy="48" r="2" fill="#FDF6E3"/><circle cx="50" cy="60" r="2" fill="#FDF6E3"/><circle cx="36" cy="60" r="2" fill="#FDF6E3"/><circle cx="64" cy="60" r="2" fill="#FDF6E3"/></symbol><symbol id="o-tea" viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="36" ry="7" fill="#C9BDB2"/><path d="M30 12h40l-6 62a12 12 0 0 1-12 11H48a12 12 0 0 1-12-11Z" fill="#E3CFA6"/><path d="M34 34h32l-4 40a9 9 0 0 1-9 8H47a9 9 0 0 1-9-8Z" fill="#B06A3C"/></symbol><symbol id="o-tissue" viewBox="0 0 100 100"><path d="M36 50c0-14 6-24 14-32 8 8 14 18 14 32Z" fill="#FDF6E3" stroke="#C9BDB2" stroke-width="4"/><rect x="16" y="50" width="68" height="40" rx="7" fill="#7FB6D9"/><rect x="34" y="50" width="32" height="9" rx="3" fill="#9AAEC0"/></symbol><symbol id="o-umbrella" viewBox="0 0 100 100"><path d="M10 54a40 40 0 0 1 80 0Z" fill="#C4535E"/><path d="M50 54v26a10 10 0 0 1-20 0" stroke="#3B2B1E" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="50" cy="16" r="4" fill="#3B2B1E"/></symbol><symbol id="o-window" viewBox="0 0 100 100"><rect x="14" y="12" width="72" height="76" rx="5" fill="#8A6746"/><rect x="24" y="22" width="52" height="56" fill="#A8D0E8"/><path d="M50 22v56M24 50h52" stroke="#8A6746" stroke-width="8"/></symbol></svg>
 <div class="app">
   <header class="head">
     <img src="icon-48.png" alt="">
@@ -1555,7 +1613,12 @@ main button:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px
       while (picked.length < n && pool.length) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
       phase = 'show';
       if (CH) CH.set('waiting');
-      stage.textContent = picked.join(' · '); stage.classList.add('show');
+      /* كل كلمة بصورة صغيرة تحتها الكلمة — طفل مش بيقرأ، وكبير محتاج يربط */
+      stage.innerHTML = picked.map(function (w) {
+        var _m = picMap().items[w];
+        return '<span class="wcell">' + (_m ? picSvg(_m) : '') + '<span class="word">' + esc(w) + '</span></span>';
+      }).join('');
+      stage.classList.add('show');
       input.value = ''; input.disabled = true; add.disabled = true;
       left = secs;
       bar.textContent = 'فاضل ' + ar(left) + ' ثانية';
@@ -1588,7 +1651,9 @@ main button:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px
       var ok = picked.indexOf(w) > -1 && said.indexOf(w) === -1;
       said.push(w);
       if (CH) { CH.set('listening'); CH.set(ok ? 'correct' : 'wrong'); if (!ok) CH.later(function () { CH.set('trying'); }, 700); }
-      var chip = el('span', 'chip' + (ok ? ' ok' : ' bad'), w);
+      var chip = el('span', 'chip' + (ok ? ' ok' : ' bad'));
+      var _cm = picMap().items[w];
+      chip.innerHTML = (_cm ? picSvg(_cm) : '') + '<span class="word">' + esc(w) + '</span>';
       stage.appendChild(chip); stage.classList.add('show');
       bar.textContent = 'اكتب اللي فاكره — ' + ar(said.length) + ' من ' + ar(picked.length);
       if (said.length >= picked.length) setTimeout(finishRound, 700);
@@ -1656,7 +1721,8 @@ main button:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px
       grid.innerHTML = '';
       cells.forEach(function (k) {
         var b = el('button', 'cell'); b.type = 'button';
-        b.innerHTML = pico(k, 1, 'pico-lg');
+        var _m = picMap().items[LISTEN_AR[k]];
+        b.innerHTML = _m ? picSvg(_m) + '<span class="word">' + esc(LISTEN_AR[k] || '') + '</span>' : pico(k, 1, 'pico-lg');
         b.setAttribute('aria-label', LISTEN_AR[k] || 'صورة');
         b.onclick = function () {
           if (lock) return;
@@ -2073,8 +2139,16 @@ main button:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px
     if (CH) CH.ready();
   }
 
+  /* خريطة الاسم → رسمة، بتتحمّل مرة واحدة. لو مش موجودة، الكلمة بس. */
+  function picMap() { return window.__SORTMAP || { items: {}, baskets: {} }; }
+  function picSvg(id, cls) {
+    return id ? '<svg class="' + (cls || 'pic') + '" viewBox="0 0 100 100" aria-hidden="true"><use href="#' + id + '"/></svg>' : '';
+  }
+
   function wSort(box, o) {
     var rounds = o.rounds || 8, baskets = o.baskets || [], pool = (o.items || []).slice();
+    /* خريطة الاسم → رسمة. لو الملف مش موجود، اللعبة بتشتغل بالكلمة بس. */
+    var MAP = picMap(), pic = picSvg;
     var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'baskets'), out = el('div', 'out');
     out.dataset.k = 'sort';
     var CH = simChar(o);
@@ -2089,11 +2163,12 @@ main button:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px
       }
       if (CH) CH.set('waiting');
       cur = pool[i % pool.length]; lock = false;
-      stage.textContent = cur.w;
+      stage.innerHTML = pic(MAP.items[cur.w]) + '<span class="word">' + esc(cur.w) + '</span>';
       bar.textContent = 'البطاقة ' + ar(i + 1) + ' من ' + ar(rounds);
     }
     baskets.forEach(function (b, idx) {
-      var btn = el('button', 'basket', b.t); btn.type = 'button';
+      var btn = el('button', 'basket'); btn.type = 'button';
+      btn.innerHTML = pic(MAP.baskets[b.t], 'bico') + '<span>' + esc(b.t) + '</span>';
       btn.onclick = function () {
         if (lock || !cur) return;
         lock = true;
