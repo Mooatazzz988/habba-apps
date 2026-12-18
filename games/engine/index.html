@@ -783,7 +783,7 @@ main button:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px
 }
 
 </style>
-<style id="focus-ring">:focus-visible{outline:2px solid #8A5A2B !important;outline-offset:2px !important}@media (prefers-color-scheme:dark){:focus-visible{outline-color:#E8C79A !important}}</style><style id="pic-min">.stage2{display:flex;flex-direction:column;align-items:center;gap:8px}.stage2 .pic{width:84px;height:84px}.stage2 .word{font-size:15px}.basket{display:flex;flex-direction:column;align-items:center;gap:4px}.basket svg{width:30px;height:30px}.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}.cell .pic{width:48px;height:48px;min-width:32px;min-height:32px;flex:none}.cell .word{font-size:12px;line-height:1.2;text-align:center}.wcell{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:0 6px}.wcell .pic{width:32px;height:32px;min-width:32px;min-height:32px}.wcell .word{font-size:12px}</style></head>
+<style id="focus-ring">:focus-visible{outline:2px solid #8A5A2B !important;outline-offset:2px !important}@media (prefers-color-scheme:dark){:focus-visible{outline-color:#E8C79A !important}}</style><style id="pic-min">.stage2{display:flex;flex-direction:column;align-items:center;gap:8px}.stage2 .pic{width:84px;height:84px}.stage2 .word{font-size:15px}.basket{display:flex;flex-direction:column;align-items:center;gap:4px}.basket svg{width:30px;height:30px}.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}.cell .pic{width:48px;height:48px;min-width:32px;min-height:32px;flex:none}.cell .word{font-size:12px;line-height:1.2;text-align:center}.wcell{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:0 6px}.wcell .pic{width:32px;height:32px;min-width:32px;min-height:32px}.wcell .word{font-size:12px}html,body{max-width:100%;overflow-x:hidden}.app{max-width:100%;overflow-x:clip}button.backpick{max-width:100%!important;box-sizing:border-box!important;width:auto!important}.app,main,.card{max-width:100%}</style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" id="sort-sprite"><symbol id="b-animals" viewBox="0 0 100 100">
   <ellipse cx="26" cy="46" rx="7" ry="9" fill="#8A6746"/>
   <ellipse cx="41" cy="34" rx="7" ry="9" fill="#8A6746"/>
@@ -2791,6 +2791,11 @@ main button:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px
     var pk = document.querySelector('[data-title="ابدأ من اللي يشبه حالتك"]');
     if (!pk || !window.IntersectionObserver) return;
     var btn = el('button', 'backpick', '↑ ارجع للاختيار');
+    btn.style.maxWidth = '100%'; btn.style.boxSizing = 'border-box';
+    /* عرض العنصر الثابت بيتقاس على عرض المستند، ولو المستند نفسه اتوسّع بيدور على نفسه.
+       100vw = عرض الشاشة بالظبط. */
+    btn.style.width = '100vw'; btn.style.maxWidth = '100vw'; btn.style.paddingInline = '0';
+    btn.style.left = '0'; btn.style.right = '0';
     btn.type = 'button';
     btn.style.display = 'none';
     btn.onclick = function () { pk.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
