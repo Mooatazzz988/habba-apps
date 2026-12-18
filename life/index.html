@@ -2165,8 +2165,18 @@ section.card{scroll-margin-top:58px}
     IDX = el('section', 'card idx');
     IDX.appendChild(el('h2', null, 'اختار اللي تلعبه'));
     IDX.appendChild(el('p', 'idxnote', 'المواقف قرارات، والتمارين ألعاب قصيرة. كل واحد بيتفتح لوحده.'));
-    [['مواقف', 'sim'], ['تمارين', 'ex'], ['أدوات', 'tool']].forEach(function (g) {
-      var list = ITEMS.filter(function (it) { return it.kind === g[1]; });
+    /* المواقف بتتقسم قسمين: اللي بيدرّب الطفل، واللي بيدرّب تعامل الوالد نفسه.
+       قبل كده كانوا كلهم قسم واحد، فأي فلترة كانت هتقرا الثمانية كأنهم حاجة واحدة. */
+    /* رسمة كل موقف ثابتة بالترتيب العام للمواقف، مش بترتيب القسم:
+       لو خدناها بترتيب القسم، أول موقف في كل قسم بياخد نفس الرسمة ويتكرر. */
+    var simArt = {}, simK = 0;
+    ITEMS.forEach(function (it) { if (it.kind === 'sim') { simK++; simArt[it.title] = 'sit/sit-0' + simK + '.svg'; } });
+    [['مواقف', 'sim'], ['مواقف للأهل', 'simP'], ['تمارين', 'ex'], ['أدوات', 'tool']].forEach(function (g) {
+      var list = ITEMS.filter(function (it) {
+        if (g[1] === 'simP') return it.kind === 'sim' && it.b.parent;
+        if (g[1] === 'sim') return it.kind === 'sim' && !it.b.parent;
+        return it.kind === g[1];
+      });
       if (!list.length) return;
       IDX.appendChild(el('div', 'idxhead', g[0] + ' · ' + ar(list.length)));
       var grid = el('div', 'idxgrid');
@@ -2184,7 +2194,7 @@ section.card{scroll-margin-top:58px}
           /* كارت الفهرس ساكن دايمًا، وبياخد صورة بس لو التمرين عنده شخصية فعلًا.
              قبل كده كان بيرجع لـ`chars/c8.svg` في أي تطبيق، فصفحة المقالات (مفيش فيها
              مجلد chars) كانت بتطلب ملف مش موجود وتطلع أيقونة مكسورة. */
-          var cf = (it.kind === 'sim') ? ('sit/sit-0' + (i + 1) + '.svg')
+          var cf = (it.kind === 'sim') ? (simArt[it.title] || '')
                                        : ((it.b.opts && it.b.opts.charfile) || '');
           cf = cf.replace('-live.svg', '.svg');
           if (!cf) {
@@ -2213,7 +2223,10 @@ section.card{scroll-margin-top:58px}
         card.appendChild(art);
         card.appendChild(el('b', null, it.title));
         var bv = bestOf(it.b.name, 0);
-        card.appendChild(el('span', 'idxmeta', bv ? 'أفضل نتيجة: ' + ar(bv) : 'لسه ما اتلعبتش'));
+        /* الموقف بيعرض مهارته الحقيقية — مش «لسه ما اتلعبتش» لكل الثمانية بنفس الاسم */
+        var metaTxt = (it.kind === 'sim' && it.b.skill) ? it.b.skill
+                    : (bv ? 'أفضل نتيجة: ' + ar(bv) : 'لسه ما اتلعبتش');
+        card.appendChild(el('span', 'idxmeta', metaTxt));
         card.onclick = function () { openItem(it, list, i); };
         grid.appendChild(card);
       });
