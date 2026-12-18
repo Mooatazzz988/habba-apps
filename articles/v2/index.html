@@ -19,16 +19,9 @@
     </div>
     <p class="v2note" id="cnt"></p>
   </section>
-  <section class="card" id="catcard" hidden>
-    <div class="navrow"><button class="ghost navbtn" id="backcat" type="button">↑ الأقسام</button></div>
-    <h2 id="cattitle"></h2>
-    <div id="catlist"></div>
-  </section>
   <section class="card" id="listcard">
-    <div id="list"></div>
-    <div id="morewrap" style="text-align:center;margin:8px 0 0" hidden>
-      <button class="ghost navbtn" id="more" type="button">المزيد</button>
-    </div>
+    <div id="topics"></div>
+    <div id="rows"></div>
   </section>
   <section class="card" id="artcard" hidden>
     <div class="navrow"><button class="ghost navbtn" id="back" type="button">↑ رجوع</button></div>
@@ -37,13 +30,14 @@
   </section>
 </main>
 <script>
-/* v2: الفهرس المضغوط + chunk لكل مقال. البحث على المحمّل — صفر طلبات شبكة. */
-var IDX = [], BYID = {}, PAGE = 40, SHOWN = 40, VIEW = 'home', CAT = null, CUR = null;
+/* v2: الفهرس المضغوط + chunk لكل مقال. البحث والتصفية على المحمّل — صفر طلبات شبكة. */
+var IDX = [], BYID = {}, TOPICS = null, PAGE = 40, SHOWN = 40;
+var VIEW = {kind: 'home', value: null};
+var CUR = null;
 var note = document.getElementById('note'), cnt = document.getElementById('cnt');
-var list = document.getElementById('list'), listcard = document.getElementById('listcard');
-var catcard = document.getElementById('catcard'), catlist = document.getElementById('catlist');
-var artcard = document.getElementById('artcard'), artbody = document.getElementById('artbody'), arttitle = document.getElementById('arttitle');
-var morewrap = document.getElementById('morewrap');
+var rowsBox = document.getElementById('rows'), topicsBox = document.getElementById('topics');
+var listcard = document.getElementById('listcard'), artcard = document.getElementById('artcard');
+var artbody = document.getElementById('artbody'), arttitle = document.getElementById('arttitle');
 
 function unzip(buf) {
   if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('no_stream'));
@@ -56,6 +50,13 @@ function loadGz(url) {
 }
 function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+function renderBody(text) {
+  return text.split(/\n/).map(function (ln) {
+    var t = ln.trim();
+    if (/^https?:\/\/\S+$/.test(t)) return '<span class="srcline">' + esc(t) + '</span>';
+    return esc(ln);
+  }).join('\n');
+}
 
 function loadIndex() {
   var t0 = performance.now();
@@ -65,14 +66,15 @@ function loadIndex() {
       IDX = rows; rows.forEach(function (r) { BYID[r.id] = r; });
       window.__idxMs = Math.round(performance.now() - t0);
       note.textContent = 'الفهرس جاهز: ' + ar(rows.length) + ' مادة · ' + ar(rows.filter(function (r) { return r.chunk; }).length) + ' بمتن كامل';
-      drawCats();
-    });
+      return loadGz('../topics.json.gz').catch(function () { return null; });
+    })
+    .then(function (t) { TOPICS = t; drawHome(); })
+    .catch(function (e) { note.textContent = 'الفهرس مش بيتحمّل دلوقتي. جرّب تاني بعد شوية.'; });
 }
 
-/* كل الأقسام بأعدادها — المستخدم يوصل لأي مادة من غير ما يعرف اسمها */
-function drawCats() {
-  VIEW = 'home'; CAT = null;
-  catcard.hidden = true; artcard.hidden = true; listcard.hidden = false;
+
+/* شرائح المداخل والأنواع — بتتعاد في القايمة عشان المختار يفضل عليه on/aria-pressed */
+function chipsHtml(selKind, selValue) {
   var counts = {}, order = [];
   IDX.forEach(function (r) {
     var c = r.category || 'غير مصنّف';
@@ -80,46 +82,108 @@ function drawCats() {
     counts[c]++;
   });
   order.sort(function (a, b) { return counts[b] - counts[a]; });
-  cnt.textContent = ar(IDX.length) + ' مادة في ' + ar(order.length) + ' قسم';
-  list.innerHTML = order.map(function (c) {
-    return '<button class="catbtn" type="button" data-cat="' + esc(c) + '"><span>' + esc(c) + '</span><b>' + ar(counts[c]) + '</b></button>';
-  }).join('');
-  morewrap.hidden = true;
-  [].forEach.call(list.querySelectorAll('.catbtn'), function (b) {
-    b.onclick = function () { openCat(b.dataset.cat); };
+  var h = '';
+  if (TOPICS && TOPICS.sections && TOPICS.sections.length) {
+    h += '<p class="entrylabel">ابدأ من المشكلة</p><div class="frow">';
+    h += TOPICS.sections.map(function (s) {
+      var n = 0; for (var k in TOPICS.by_id) if (TOPICS.by_id[k] === s.label) n++;
+      var on = (selKind === 'topic' && selValue === s.label);
+      return '<button class="chip tchip' + (on ? ' on' : '') + '" type="button" data-topic="' + esc(s.label) +
+        '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(s.label) + ' <b>' + ar(n) + '</b></button>';
+    }).join('') + '</div>';
+  }
+  h += '<p class="entrylabel">أو اختار النوع</p><div class="frow kinds">';
+  h += order.map(function (c) {
+    var on = (selKind === 'cat' && selValue === c);
+    return '<button class="chip kchip' + (on ? ' on' : '') + '" type="button" data-cat="' + esc(c) +
+      '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(c) + ' <b>' + ar(counts[c]) + '</b></button>';
+  }).join('') + '</div>';
+  return h;
+}
+function bindChips(root, selKind, selValue) {
+  [].forEach.call(root.querySelectorAll('.tchip'), function (b) {
+    b.onclick = function () { if (selKind === 'topic' && selValue === b.dataset.topic) { drawHome(); return; } openTopic(b.dataset.topic, b); };
+  });
+  [].forEach.call(root.querySelectorAll('.kchip'), function (b) {
+    b.onclick = function () { if (selKind === 'cat' && selValue === b.dataset.cat) { drawHome(); return; } openKind(b.dataset.cat, b); };
   });
 }
 
-function openCat(c) {
-  VIEW = 'cat'; CAT = c; SHOWN = PAGE;
-  catcard.hidden = false; listcard.hidden = true; artcard.hidden = true;
-  document.getElementById('cattitle').textContent = c;
-  drawCatList();
+/* الصفحة الأولى */
+function drawHome() {
+  VIEW = {kind: 'home', value: null};
+  listcard.hidden = false; artcard.hidden = true;
+  topicsBox.innerHTML = '';
+  rowsBox.innerHTML = chipsHtml(null, null);
+  var kinds = rowsBox.querySelectorAll('.kchip').length;
+  cnt.textContent = ar(IDX.length) + ' مادة في ' + ar(kinds) + ' نوع';
+  bindChips(rowsBox, null, null);
+}
+
+function bindHome() {
+  [].forEach.call(rowsBox.querySelectorAll('.catbtn'), function (b) {
+    b.onclick = function () { openKind(b.dataset.cat, b); };
+  });
+  [].forEach.call(rowsBox.querySelectorAll('.tchip'), function (b) {
+    b.onclick = function () { openTopic(b.dataset.topic, b); };
+  });
+}
+
+function selectChip(el) {
+  [].forEach.call(rowsBox.querySelectorAll('.chip,.catbtn'), function (c) {
+    c.classList.remove('on'); c.setAttribute('aria-pressed', 'false');
+  });
+  if (el) { el.classList.add('on'); el.setAttribute('aria-pressed', 'true'); }
+}
+
+function openKind(cat, btn) {
+  selectChip(btn);
+  VIEW = {kind: 'cat', value: cat}; SHOWN = PAGE;
+  drawList();
   window.scrollTo(0, 0);
 }
 
-function drawCatList() {
-  var rows = IDX.filter(function (r) { return (r.category || 'غير مصنّف') === CAT; });
-  cnt.textContent = ar(rows.length) + ' مادة في «' + CAT + '»';
-  catlist.innerHTML = rows.slice(0, SHOWN).map(rowHtml).join('');
-  bindRows(catlist);
-  morewrap.hidden = rows.length <= SHOWN;
-  document.getElementById('more').onclick = function () { SHOWN += PAGE; drawCatList(); };
+function openTopic(label, btn) {
+  selectChip(btn);
+  VIEW = {kind: 'topic', value: label}; SHOWN = PAGE;
+  drawList();
+  window.scrollTo(0, 0);
 }
 
-function drawSearch(q) {
-  VIEW = 'search'; CAT = null;
-  catcard.hidden = true; artcard.hidden = true; listcard.hidden = false;
-  var rows = IDX.filter(function (r) { return ((r.title || '') + ' ' + (r.teaser || '') + ' ' + (r.category || '')).indexOf(q) > -1; });
-  cnt.textContent = ar(rows.length) + ' نتيجة من ' + ar(IDX.length);
-  list.innerHTML = rows.slice(0, SHOWN).map(rowHtml).join('');
-  bindRows(list);
-  morewrap.hidden = rows.length <= SHOWN;
-  document.getElementById('more').onclick = function () {
-    SHOWN += PAGE;
-    list.innerHTML = rows.slice(0, SHOWN).map(rowHtml).join(''); bindRows(list);
-    morewrap.hidden = rows.length <= SHOWN;
-  };
+function filterRows() {
+  if (VIEW.kind === 'cat') return IDX.filter(function (r) { return (r.category || 'غير مصنّف') === VIEW.value; });
+  if (VIEW.kind === 'topic') {
+    var ids = {};
+    for (var k in (TOPICS ? TOPICS.by_id : {})) if (TOPICS.by_id[k] === VIEW.value) ids[k] = 1;
+    return IDX.filter(function (r) { return ids[r.id]; });
+  }
+  if (VIEW.kind === 'search') {
+    var q = VIEW.value;
+    return IDX.filter(function (r) { return ((r.title || '') + ' ' + (r.teaser || '') + ' ' + (r.category || '')).indexOf(q) > -1; });
+  }
+  return IDX;
+}
+
+/* قايمة واحدة لكل الحالات: «المزيد» جواها، بعد آخر صف — مش برّه في حاوية مخفية */
+function drawList() {
+  var rows = filterRows();
+  var label = VIEW.kind === 'cat' ? ('«' + VIEW.value + '»') : (VIEW.kind === 'topic' ? ('«' + VIEW.value + '»') : 'البحث');
+  cnt.textContent = ar(rows.length) + ' مادة في ' + label;
+  var html = chipsHtml(VIEW.kind === 'home' ? null : VIEW.kind, VIEW.value);
+  html += '<hr class="sep">';
+  html += rows.slice(0, SHOWN).map(rowHtml).join('');
+  if (rows.length > SHOWN) {
+    html += '<div class="morewrap"><button class="ghost navbtn" type="button" id="more">المزيد (' + ar(rows.length - SHOWN) + ' فاضل)</button></div>';
+  }
+  rowsBox.innerHTML = html;
+  bindChips(rowsBox, VIEW.kind, VIEW.value);
+  [].forEach.call(rowsBox.querySelectorAll('.row'), function (el) {
+    var go = function () { open(el.dataset.id); };
+    el.onclick = go;
+    el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  });
+  var m = document.getElementById('more');
+  if (m) m.onclick = function () { SHOWN += PAGE; drawList(); };
 }
 
 function rowHtml(r) {
@@ -130,18 +194,11 @@ function rowHtml(r) {
     (r.teaser ? '<p>' + esc(r.teaser) + '</p>' : '') +
     '</article>';
 }
-function bindRows(root) {
-  [].forEach.call(root.querySelectorAll('.row'), function (el) {
-    var go = function () { open(el.dataset.id); };
-    el.onclick = go;
-    el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
-  });
-}
 
 function open(id) {
   var r = BYID[id]; if (!r) return;
   CUR = r;
-  listcard.hidden = true; catcard.hidden = true; artcard.hidden = false;
+  listcard.hidden = true; artcard.hidden = false;
   arttitle.textContent = r.title;
   artbody.textContent = r.chunk ? 'بيتم تحميل النص…' : (r.teaser || 'المصدر مالوش متن لهذه المادة.');
   window.scrollTo(0, 0);
@@ -150,30 +207,30 @@ function open(id) {
   loadGz('../' + r.chunk).then(function (arts) {
     var a = null;
     for (var i = 0; i < arts.length; i++) if (arts[i].id === id) { a = arts[i]; break; }
-    if (!a) { artbody.textContent = 'المقال مش موجود في الملف.'; return; }
+    if (!a) { artbody.textContent = 'النص مش موجود في الملف.'; return; }
     window.__artMs = Math.round(performance.now() - t0);
     window.__artChars = (a.text || '').length;
     window.__artHead = (a.text || '').slice(0, 300);
-    artbody.textContent = a.text || '';
+    artbody.innerHTML = renderBody(a.text || '');
   }).catch(function () {
-    artbody.textContent = 'النص مش بيتحمّل دلوقتي — ' + (r.url || '');
+    artbody.textContent = 'النص مش بيتحمّل دلوقتي. جرّب تاني بعد شوية.';
   });
 }
 
 document.getElementById('back').onclick = function () {
-  artcard.hidden = true;
-  if (VIEW === 'cat') { catcard.hidden = false; } else { listcard.hidden = false; }
-  CUR = null; window.scrollTo(0, 0);
+  artcard.hidden = true; listcard.hidden = false; CUR = null; window.scrollTo(0, 0);
 };
-document.getElementById('backcat').onclick = function () { drawCats(); window.scrollTo(0, 0); };
 document.getElementById('q').oninput = function () {
   var q = this.value.trim();
   SHOWN = PAGE;
-  if (!q) { drawCats(); return; }
-  drawSearch(q);
+  if (!q) { drawHome(); return; }
+  VIEW = {kind: 'search', value: q};
+  topicsBox.innerHTML = '<button class="ghost navbtn backtop" type="button" id="backhome">↑ كل الأنواع</button>';
+  document.getElementById('backhome').onclick = function () { drawHome(); };
+  drawList();
 };
-document.getElementById('clear').onclick = function () { document.getElementById('q').value = ''; drawCats(); };
-loadIndex().catch(function (e) { note.textContent = 'الفهرس مش بيتحمّل — ' + e.message; });
+document.getElementById('clear').onclick = function () { document.getElementById('q').value = ''; drawHome(); };
+loadIndex();
 </script>
 </body>
 </html>

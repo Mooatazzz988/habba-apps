@@ -37,6 +37,43 @@ button{font-family:inherit;cursor:pointer}
 .row p{margin:var(--s1) 0 0;color:var(--ink-2);font-size:13px;line-height:1.7}
 .tag{display:inline-block;margin:0 0 0 var(--s1);padding:2px 8px;border-radius:999px;font-size:11px;
   background:var(--cream);color:var(--brand-text);border:1px solid var(--sand)}
-#artbody{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
-  font-size:16px;line-height:1.95;color:var(--ink);margin:var(--s3) 0 0}
-.fullbody{max-width:100%}
+/* قارئ المقال — أرقام spec-reader-type */
+#artbody{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;hyphens:none;
+  text-align:start;text-wrap:pretty;
+  font-size:17px;line-height:1.8;color:var(--ink);margin:var(--s3) 0 0;
+  max-width:510px}
+#artbody p{margin:0 0 16px}
+#artbody h1{font-size:28px;line-height:1.35;font-weight:700;margin:0 0 16px}
+#artbody h2{font-size:20px;line-height:1.35;font-weight:700;margin:40px 0 12px}
+#artbody h3{font-size:17px;line-height:1.45;font-weight:700;margin:24px 0 8px}
+#arttitle{font-size:28px;line-height:1.35;font-weight:700;margin:0 0 12px;max-width:510px}
+.v2note,.eyebrow,.tag{font-size:12px}
+/* سطر مصدر لوحده: بلوك مستقل، LTR معزول، مش جزء من الجملة العربية */
+.srcline{display:block;direction:ltr;unicode-bidi:isolate;text-align:left;
+  font-size:13px;line-height:1.6;color:var(--muted);margin:8px 0;overflow-wrap:anywhere}
+
+/* شرائح «ابدأ من المشكلة» + زر المزيد جوه القايمة */
+.entrylabel{font-size:12px;color:var(--brand-text);font-weight:700;margin:12px 0 6px}
+.frow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;
+  border:1px solid var(--sand);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.chip b{color:var(--brand-text);font-variant-numeric:tabular-nums}
+.chip.on,.catbtn.on{border-color:var(--brand-solid);box-shadow:inset 0 0 0 1px var(--brand-solid);color:var(--brand-text)}
+.chip.on{background:var(--cream)}
+.backtop{margin:0 0 10px}
+.morewrap{display:flex;justify-content:center;margin:12px 0 0}
+/* ٣٢٠px: الشريط بيلف بدل ما يفيض */
+.v2bar{flex-wrap:wrap}
+.v2bar input{min-width:0;width:100%;flex:1 1 100%}
+.v2bar .navbtn{flex:none}
+
+.sep{border:0;border-top:1px solid var(--sand);margin:12px 0}
+.kinds .chip{font-size:12.5px}
+/* الحالة المختارة: خلفية كريمية + حد بلون العلامة — التباين بيتقاس عليها */
+.chip.on{background:var(--cream);border-color:var(--brand-solid);color:var(--brand-text);box-shadow:inset 0 0 0 1px var(--brand-solid)}
+.chip.on b{color:var(--brand-text)}
+
+/* التباين: brand-text على الكريمي ٤٫٦٤ — تحت ٤٫٥ لو خف تاني.
+   ink-2 على نفس الخلفية ٧٫٠٥. نفس اللون البني، أغمق درجة. */
+.tag{color:var(--ink-2);background:var(--cream);border-color:var(--sand)}
+.chip.on,.chip.on b{color:var(--ink-2)}
