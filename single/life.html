@@ -2798,7 +2798,9 @@ section.card{scroll-margin-top:58px}
     if (_want) {
       var _hit = -1, _list = [];
       for (var _i = 0; _i < ITEMS.length; _i++) {
-        if (ITEMS[_i].b && ITEMS[_i].b.name === _want) { _hit = _i; }
+        var _b = ITEMS[_i].b || {};
+        var _slug = (window.__GAMESLUG || {})[ITEMS[_i].title];
+        if (_b.name === _want || _b.slug === _want || _slug === _want) { _hit = _i; }
       }
       if (_hit > -1) {
         _list = ITEMS.filter(function (x) { return x.kind === ITEMS[_hit].kind; });
