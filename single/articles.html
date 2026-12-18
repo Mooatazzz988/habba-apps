@@ -2605,12 +2605,12 @@ section.card{scroll-margin-top:58px}
                                        : ((it.b.opts && it.b.opts.charfile) || '');
           cf = cf.replace('-live.svg', '.svg');
           if (!cf) {
-            art.innerHTML = pico(IDX_SHAPE[it.b.name] || 'diamond', 1, 'pico-big');
+            art.innerHTML = ic('shape-' + (IDX_SHAPE[it.b.name] || 'diamond'), 48);
             /* اللي مالهوش شخصية (زي محاكي الإيقاع) بياخد شارة صغيرة كمان — عشان
                الكارت مايتطابقش مع كارت تاني شكله الأساسي زي شكله */
             if (it.kind === 'tool' || it.kind === 'ex') {
               var bd = el('span', 'idxbadge2');
-              bd.innerHTML = pico(TOOL_SHAPE[it.b.name] || 'cloud', 1, 'pico-sm');
+              bd.innerHTML = ic('shape-' + (TOOL_SHAPE[it.b.name] || 'cloud'), 22);
               art.appendChild(bd);
             }
             card.appendChild(art);
@@ -2625,7 +2625,7 @@ section.card{scroll-margin-top:58px}
           im.setAttribute('loading', 'lazy'); im.setAttribute('width', '48'); im.setAttribute('height', '48');
           art.appendChild(im);
           if (it.kind === 'tool' || it.kind === 'ex') art.appendChild(el('span', 'idxbadge2', ''));
-          if (it.kind === 'tool' || it.kind === 'ex') art.lastChild.innerHTML = pico(IDX_SHAPE[it.b.name] || 'cloud', 1, 'pico-sm');
+          if (it.kind === 'tool' || it.kind === 'ex') art.lastChild.innerHTML = ic('shape-' + (IDX_SHAPE[it.b.name] || 'cloud'), 22);
         }
         card.appendChild(art);
         card.appendChild(el('b', null, it.title));
