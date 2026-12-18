@@ -636,7 +636,9 @@ section.card{scroll-margin-top:58px}
 (function () {
   'use strict';
   var DATA = window.__DATA__;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  // لينك المصدر مايدخلش href غير لو http/https — javascript:data: ممنوعين
+  function safeUrl(u) { u = String(u == null ? '' : u).trim(); return /^https?:\/\//i.test(u) ? esc(u) : ''; }
   var AR_D = '٠١٢٣٤٥٦٧٨٩';
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR_D[+d]; }); }
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
@@ -992,7 +994,7 @@ section.card{scroll-margin-top:58px}
       list.innerHTML = rows.slice(0, shown).map(function (it) {
         var body = (it.x ? '<p>' + esc(it.x) + '</p>' : '');
         var extra = it.u
-          ? '<a class="yt" href="' + esc(it.u) + '" target="_blank" rel="noopener">افتح المصدر</a>'
+          ? (safeUrl(it.u) ? '<a class="yt" href="' + safeUrl(it.u) + '" target="_blank" rel="noopener">افتح المصدر</a>' : '')
           : (o.youtube ? '<a class="yt" href="' + yt(it.t) + '" target="_blank" rel="noopener">هيفتح على يوتيوب</a>' : '');
         return '<article class="row" data-ct="' + esc(it.ct || 'unknown') + '">' +
           '<b>' + esc(it.t) + '</b>' +
