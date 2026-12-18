@@ -2160,6 +2160,11 @@ section.card{scroll-margin-top:58px}
     window.scrollTo(0, 0);
   }
 
+  /* عدّاد القسم بالكلمة مش بالرقم: «٥» العربي بيتقري «٠» بالعين لأنه دايرة،
+     والعدّاد الغلط بيقول للمستخدم إن القسم فاضي. الكلمة مالهاش لبس. */
+  var AR_WORD = ['صفر', 'واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'];
+  function arWord(n) { return AR_WORD[n] !== undefined ? AR_WORD[n] : ar(n); }
+
   function buildIndex() {
     if (!ITEMS.length) return;
     IDX = el('section', 'card idx');
@@ -2178,7 +2183,7 @@ section.card{scroll-margin-top:58px}
         return it.kind === g[1];
       });
       if (!list.length) return;
-      IDX.appendChild(el('div', 'idxhead', g[0] + ' · ' + ar(list.length)));
+      IDX.appendChild(el('div', 'idxhead', g[0] + ' · ' + arWord(list.length)));
       var grid = el('div', 'idxgrid');
       list.forEach(function (it, i) {
         var card = el('button', 'idxitem'); card.type = 'button';
