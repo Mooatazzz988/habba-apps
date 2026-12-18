@@ -93,6 +93,17 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
   var CHIP={arrived:['جه','arrived'],waiting:['لسه','waiting'],noshow:['متأخر','noshow'],
             done:['خلص','done'],postponed:['اتأجل','postponed']};
   function num(t){var s=document.createElement('span');s.className='num';s.setAttribute('dir','ltr');s.textContent=t;return s;}
+  // قاعدة الأعداد في العربي: ٠ «مفيش» · ١ مفرد · ٢ مثنى · ٣-١٠ جمع · ١١+ مفرد — والرقم في few/many بس
+  function count(el,n,f){
+    n=Math.abs(n|0);
+    if(n===0){ el.appendChild(document.createTextNode(f.zero||'مفيش')); return; }
+    if(n===1){ el.appendChild(document.createTextNode(f.one)); return; }
+    if(n===2){ el.appendChild(document.createTextNode(f.two)); return; }
+    var parts=(n<=10?f.few:f.many).split('{n}');
+    el.appendChild(document.createTextNode(parts[0]));
+    el.appendChild(num(n));
+    el.appendChild(document.createTextNode(parts[1]||''));
+  }
   function read(){
     try{ return JSON.parse(localStorage.getItem('clinicDay')||'{}'); }catch(e){ return {}; }
   }
@@ -125,9 +136,11 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
       var e=document.createElement('div'); e.className='lab'; e.textContent='مفيش حد جوه دلوقتي'; now.appendChild(e);
     }
     var isEmpty=!queue.length && !inside;
-    // القايمة الفاضية تتقال مرة واحدة: مفيش عدّاد صفر ولا عنوان فاضي جنب كارت «مفيش»
+    // القايمة الفاضية تتقال مرة واحدة: مفيش عدّاد صفر ولا عنوان فاضي ولا كارت «مفيش حد جوه» جنب كارت «مفيش مواعيد»
+    now.style.display=isEmpty?'none':'';
     document.querySelector('.head').style.display=isEmpty?'none':'';
-    document.getElementById('waitingCount').textContent=isEmpty?'':(queue.length+' مستنيين');
+    var wc=document.getElementById('waitingCount'); wc.textContent='';
+    if(!isEmpty) count(wc, queue.length, {one:'مستني واحد',two:'مستنيين',few:'{n} مستنيين',many:'{n} مستني'});
     q.innerHTML='';
     if(!queue.length){
       var em=document.createElement('div'); em.className='emptyq';
@@ -143,7 +156,7 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
         var line=document.createElement('span');
         line.appendChild(document.createTextNode('ميعاد ')); line.appendChild(num(s.time||'—'));
         var late=mins(s.time);
-        if(s.status==='noshow' && late!==null && late>0){
+        if((s.status==='noshow'||s.status==='waiting') && late!==null && late>0){
           line.appendChild(document.createTextNode(' · متأخر '));
           var L=num(late); line.appendChild(L); line.appendChild(document.createTextNode(' دقيقة'));
           line.className='late';
