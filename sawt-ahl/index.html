@@ -39,7 +39,7 @@ main{flex:1;padding:14px 14px 130px;display:flex;flex-direction:column;gap:12px;
 /* المسجل */
 .rec-card{padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .rec-hint{font-size:12px;color:var(--muted);text-align:center;line-height:1.6;margin:0}
-.mic{width:112px;height:112px;border-radius:50%;background:var(--brand-solid);
+.mic{width:112px;height:112px;border-radius:50%;background:var(--c-brand-solid);
   display:grid;place-items:center;position:relative;transition:transform .18s var(--spring),background .2s;
   box-shadow:0 10px 26px rgba(15,118,110,.32)}
 .mic:active{transform:scale(.94)}
@@ -76,7 +76,9 @@ input[type=text]{width:100%;font-size:15px;padding:12px;border-radius:12px;borde
 .rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .btn{padding:14px;border-radius:16px;font-size:14px;font-weight:900;text-align:center;transition:transform .14s var(--spring)}
 .btn:active{transform:scale(.96)}
-.btn.pri{background:var(--brand-solid);color:var(--c-surface);box-shadow:var(--sh)}
+.btn.pri{background:var(--c-brand-solid);color:var(--c-surface);box-shadow:var(--sh)}
+
+.btn:disabled,.btn[disabled],.btn.pri:disabled{opacity:1;background:var(--neutral-bg);color:var(--muted);box-shadow:none;border-color:var(--sand)}
 .btn.sec{background:var(--c-surface);border:1px solid var(--line);color:var(--ink);box-shadow:var(--sh)}
 .btn.dan{background:var(--c-danger-bg);border:1px solid var(--c-cream);color:var(--rec)}
 

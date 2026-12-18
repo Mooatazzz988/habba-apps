@@ -85,7 +85,9 @@ input[type=text],input[type=number],textarea{width:100%;font-size:15px;padding:1
   background:linear-gradient(180deg,rgba(247,244,236,0),rgba(247,244,236,.92) 34%,var(--paper) 64%)}
 .btn{padding:14px;border-radius:16px;font-size:14px;font-weight:900;text-align:center;transition:transform .14s var(--spring)}
 .btn:active{transform:scale(.96)}
-.btn.pri{background:var(--brand-solid);color:var(--c-surface);box-shadow:var(--sh)}
+.btn.pri{background:var(--c-brand-solid);color:var(--c-surface);box-shadow:var(--sh)}
+
+.btn:disabled,.btn[disabled],.btn.pri:disabled{opacity:1;background:var(--neutral-bg);color:var(--muted);box-shadow:none;border-color:var(--sand)}
 .btn.sec{background:var(--c-surface);border:1px solid var(--line);color:var(--ink);box-shadow:var(--sh)}
 .btn.dan{background:var(--c-danger-bg);border:1px solid var(--c-cream);color:var(--bad)}
 .rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}

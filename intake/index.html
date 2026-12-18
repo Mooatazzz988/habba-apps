@@ -82,7 +82,9 @@ textarea{min-height:88px;resize:vertical;line-height:1.5}
 .btn{padding:14px 16px;border-radius:16px;font-size:14px;font-weight:900;text-align:center;
   transition:transform .14s var(--spring)}
 .btn:active{transform:scale(.96)}
-.btn.pri{background:var(--brand-solid);color:var(--c-surface);box-shadow:var(--sh)}
+.btn.pri{background:var(--c-brand-solid);color:var(--c-surface);box-shadow:var(--sh)}
+
+.btn:disabled,.btn[disabled],.btn.pri:disabled{opacity:1;background:var(--neutral-bg);color:var(--muted);box-shadow:none;border-color:var(--sand)}
 .btn.sec{background:var(--c-surface);border:1px solid var(--line);color:var(--ink);box-shadow:var(--sh)}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);padding:14px 18px}
 
