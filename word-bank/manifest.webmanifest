@@ -1,0 +1,43 @@
+{
+ "id": "./",
+ "name": "بنك الكلمات",
+ "short_name": "بنك الكلمات",
+ "description": "بنك كلمات مصري بالصور، مفلتر بالصوت وموضعه، مع هدف أسبوع.",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./?homescreen=1",
+ "scope": "./",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "fullscreen"
+ ],
+ "orientation": "portrait",
+ "background_color": "#eef7ff",
+ "theme_color": "#1a8fe3",
+ "categories": [
+  "medical",
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": []
+}
