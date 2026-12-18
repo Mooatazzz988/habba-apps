@@ -2100,6 +2100,13 @@ section.card{scroll-margin-top:58px}
     if (LEVEL_PATCH[it.b.name]) {
       [].forEach.call(it.lrow.children, function (c, i) { c.classList.toggle('on', i === it.lv); });
       var bv = store('bedaya_best_' + it.b.name + '_L' + it.lv);
+      /* «عين الصقر» كان بيحفظ «١/١» بدل «١/٤» — القيمة القديمة دي بتفضل في الجهاز وبتظهر للأب.
+         بنرميها لو المقام مش من مقامات التمرين (٤ · ٥ · ٦). */
+      if (it.b.name === 'focus' && bv) {
+        var _pp = String(bv).split('/');
+        var _den = parseInt(_pp[1], 10);
+        if (!(_den >= 4 && _den <= 6)) bv = null;
+      }
       it.best.textContent = bv ? 'أفضل نتيجة في ' + LEVEL_NAME[it.lv] + ': ' + ar(bv) : 'لسه مفيش نتيجة في ' + LEVEL_NAME[it.lv];
       WIDGETS[it.b.name](it.inner, LEVEL_PATCH[it.b.name](it.b.opts || {}, it.lv));
     } else {
