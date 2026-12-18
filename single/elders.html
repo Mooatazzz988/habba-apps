@@ -1050,6 +1050,25 @@ section.card{scroll-margin-top:58px}
     var cap = el('div', 'simcap', '');
     wrapC.appendChild(cbox); wrapC.appendChild(cap);
     var svg = null, base = 'owl', state = 'waiting', ready = false, timer = null, pressT = 0, moved = false, sx = 0, sy = 0, locked = false;
+    /* الأرنب (sprite التصميم): لمسة → «بيتنفس» وبعدها يرجع، ضغطة مطوّلة → «مبسوط» ويفضل
+       لحد ما الطفل يعمل حاجة تانية. الافتراضي «بيسمع» (st-waiting → listen في CSS الملف). */
+    var happyOn = false, tapOn = false, longT = null, tapT = null;
+    /* الحالة بتتكتب من apply() — لأن apply بيعيد كتابة كلاس الـsvg، فأي كلاس
+       بيتحط بـclassList بيتمسح مع أول تغيير حالة (وده اللي كان بيخفي «مبسوط»). */
+    function clearHappy() { if (happyOn) { happyOn = false; apply(state); } }
+    wrapC.addEventListener('pointerdown', function () {
+      clearHappy();
+      clearTimeout(longT);
+      longT = setTimeout(function () { happyOn = true; apply(state); }, 500);
+    });
+    wrapC.addEventListener('pointerup', function () {
+      clearTimeout(longT);
+      if (happyOn) return;
+      tapOn = true; apply(state);
+      clearTimeout(tapT);
+      tapT = setTimeout(function () { tapOn = false; apply(state); }, 600);
+    });
+    wrapC.addEventListener('pointercancel', function () { clearTimeout(longT); });
     function attach() {
       svg = cbox.querySelector('svg');
       if (!svg) return;
@@ -1058,7 +1077,7 @@ section.card{scroll-margin-top:58px}
     }
     function apply(s) {
       if (!svg) return;
-      svg.setAttribute('class', base + ' st-' + s);
+      svg.setAttribute('class', base + ' st-' + s + (happyOn ? ' rb-happy-on' : '') + (tapOn ? ' rb-tap' : ''));
       cap.textContent = SIMCAP[s] || '';
     }
     function set(s) {
