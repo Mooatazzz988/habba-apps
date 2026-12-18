@@ -349,7 +349,7 @@ function nowMins(){ const d = new Date(); return d.getHours()*60 + d.getMinutes(
 function sorted(){ return [...state.slots].sort((a,b)=>minsOf(a.time)-minsOf(b.time)); }
 
 function render(){
-  $('#dateLine').textContent = fmtDate(state.date);
+  $('#dateLine').innerHTML = fmtDate(state.date);
   const total = state.slots.length;
   const done = state.slots.filter(s=>s.status==='done').length;
   const settled = state.slots.filter(s=>['done','noshow','moved'].includes(s.status)).length;
@@ -524,7 +524,7 @@ $('#btnClose').onclick = () => {
   save(); render(); showSummary(s); sfx.close();
 };
 function showSummary(s){
-  $('#sumWhen').textContent = fmtDate(s.date);
+  $('#sumWhen').innerHTML = fmtDate(s.date);
   const body = $('#sumBody'); body.innerHTML = '';
   const came = s.arrived + s.done;
   const sum = came + s.noshow + s.moved + s.waiting;
