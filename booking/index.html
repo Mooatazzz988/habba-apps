@@ -1518,11 +1518,14 @@ section.card{scroll-margin-top:58px}
       }
       if (CH) CH.set('waiting');
       i++;
-      var g = groups[Math.floor(Math.random() * groups.length)];
+      /* مجموعة بحرفين (زي «ف، ق») مش بتدي مشتتين، وكانت بتوقّف الجولة:
+         لا حرف كبير ولا أزرار ولا نتيجة ولا زرار إعادة. بنختار من المجموعات اللي فيها ٣ حروف على الأقل. */
+      var okG = groups.filter(function (g) { return g.length >= 3; });
+      if (!okG.length) okG = [['ب', 'ت', 'ن', 'ث', 'ي']];
+      var g = okG[Math.floor(Math.random() * okG.length)];
       want = g[Math.floor(Math.random() * g.length)];
       var pool = g.filter(function (c) { return c !== want; });
       /* المشتتات من نفس مجموعة الحروف المتشابهة — مفيش سحب من مجموعة تانية */
-      if (pool.length < 2) return;
       var choices = [want];
       while (choices.length < 3 && pool.length) choices.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
       choices.sort(function () { return Math.random() - 0.5; });
@@ -1788,7 +1791,9 @@ section.card{scroll-margin-top:58px}
     function end() {
       if (ended) return;
       ended = true; clearInterval(tId); grid.innerHTML = '';
-      finish(box, stage, out, CH, o, found, found + wrong, 'الوقت ' + ar(seconds) + ' ثانية');
+      /* المقام = عدد المطلوب في الشريط (targets)، مش مجموع اللي لقاه والغلط.
+         قبل كده لو لقى ١ من ٤ ومن غير غلط، اللوحة كانت تقول «١ من ١» و«أفضل نتيجة ١/١». */
+      finish(box, stage, out, CH, o, found, targets, 'الوقت ' + ar(seconds) + ' ثانية');
     }
     function tick() { if (ended) return; left--; if (left <= 0) { left = 0; line(); end(); return; } line(); }
     function deal() {
@@ -1828,8 +1833,8 @@ section.card{scroll-margin-top:58px}
       line();
     }
     deal();
+    startClock();      /* الساعة بتبدأ مع التمرين — الشريط بيقول «فاضل» وهو ماشي فعلًا */
     if (CH) CH.ready();
-    box.addEventListener('pointerdown', startClock);
   }
 
   /* صور العدّ: SVG مرسوم جوه الصفحة، مش إيموجي.
