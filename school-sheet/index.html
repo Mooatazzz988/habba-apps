@@ -415,7 +415,7 @@ function paintPaper(){
     ? '<p class="empty-note">مفيش حاجة اتكتبت — الورقة مش هتتطبع</p>'
     : buildPaper();
   if (!empty) fitOnePage();
-  $('#btnPrint').disabled = empty;
+  const pb = $('#btnPrint'); if (pb) pb.disabled = empty;
   $('#btnMake').disabled = empty && $('#sheetView').classList.contains('on');
   return empty;
 }
@@ -462,7 +462,7 @@ $('#btnReset').onclick = () => {
   F.forEach(id => { if (id !== 'fDate') $('#'+id).value = ''; });
   persist(); $('#paper').innerHTML = ''; showSheet(false); sfx.tap();
 };
-$('#btnPrint').onclick = () => { sfx.tap(); window.print(); };
+const _bp = $('#btnPrint'); if (_bp) _bp.onclick = () => { sfx.tap(); window.print(); };
 $('#btnCopy').onclick = async () => {
   const txt = plainText();
   try{ await navigator.clipboard.writeText(txt); sfx.make(); }
