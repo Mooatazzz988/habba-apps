@@ -6,13 +6,6 @@
 <title>المكتبة — النص الكامل</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="../icon-48.png">
-<style>
-  /* سطرين تنسيق للمتن الكامل بس — مفيش لون ولا خط جديد، كله من الورقة اللي فوق */
-  .fullbody{white-space:pre-wrap;line-height:1.9;margin:12px 0 0}
-  .v2bar{display:flex;gap:8px;align-items:center;margin:10px 0}
-  .v2bar input{flex:1;min-height:44px;font-family:inherit;font-size:15px;padding:8px 12px;border-radius:12px;border:1px solid currentColor;background:transparent;color:inherit}
-  .v2note{opacity:.8;font-size:13px;margin:6px 0 12px}
-</style>
 </head>
 <body>
 <main class="wrap" id="app">
@@ -26,21 +19,31 @@
     </div>
     <p class="v2note" id="cnt"></p>
   </section>
+  <section class="card" id="catcard" hidden>
+    <div class="navrow"><button class="ghost navbtn" id="backcat" type="button">↑ الأقسام</button></div>
+    <h2 id="cattitle"></h2>
+    <div id="catlist"></div>
+  </section>
   <section class="card" id="listcard">
     <div id="list"></div>
+    <div id="morewrap" style="text-align:center;margin:8px 0 0" hidden>
+      <button class="ghost navbtn" id="more" type="button">المزيد</button>
+    </div>
   </section>
   <section class="card" id="artcard" hidden>
-    <div class="navrow"><button class="ghost navbtn" id="back" type="button">↑ الفهرس</button></div>
+    <div class="navrow"><button class="ghost navbtn" id="back" type="button">↑ رجوع</button></div>
     <h2 id="arttitle"></h2>
     <div id="artbody" class="fullbody"></div>
   </section>
 </main>
 <script>
-/* v2: الفهرس المضغوط + chunk لكل مقال. مفيش أي طلب شبكة في البحث. */
-var IDX = [], BYID = {}, SHOWN = 40, CUR = null;
+/* v2: الفهرس المضغوط + chunk لكل مقال. البحث على المحمّل — صفر طلبات شبكة. */
+var IDX = [], BYID = {}, PAGE = 40, SHOWN = 40, VIEW = 'home', CAT = null, CUR = null;
 var note = document.getElementById('note'), cnt = document.getElementById('cnt');
-var list = document.getElementById('list'), artcard = document.getElementById('artcard');
-var artbody = document.getElementById('artbody'), arttitle = document.getElementById('arttitle');
+var list = document.getElementById('list'), listcard = document.getElementById('listcard');
+var catcard = document.getElementById('catcard'), catlist = document.getElementById('catlist');
+var artcard = document.getElementById('artcard'), artbody = document.getElementById('artbody'), arttitle = document.getElementById('arttitle');
+var morewrap = document.getElementById('morewrap');
 
 function unzip(buf) {
   if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('no_stream'));
@@ -51,35 +54,84 @@ function loadGz(url) {
   return fetch(url).then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.arrayBuffer(); })
     .then(function (b) { return unzip(b); }).then(JSON.parse);
 }
-/* fallback: المتصفح مش داعم DecompressionStream → نقرا الفهرس غير المضغوط */
-function loadIndex() {
-  var t0 = performance.now();
-  return loadGz('../index.json.gz').catch(function () { return fetch('../index.json').then(function (r) { return r.json(); }); })
-    .then(function (rows) {
-      IDX = rows; rows.forEach(function (r) { BYID[r.id] = r; });
-      window.__idxMs = Math.round(performance.now() - t0);
-      window.__bytes = (performance.getEntriesByType('resource') || []).filter(function (e) { return /index\.json/.test(e.name); })
-        .reduce(function (a, e) { return a + (e.transferSize || e.encodedBodySize || 0); }, 0);
-      note.textContent = 'الفهرس جاهز: ' + ar(rows.length) + ' مادة · ' + ar(rows.filter(function (r) { return r.chunk; }).length) + ' بمتن كامل';
-      draw();
-    });
-}
 function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
-function draw() {
-  var q = document.getElementById('q').value.trim();
-  var rows = q ? IDX.filter(function (r) { return ((r.title || '') + ' ' + (r.teaser || '') + ' ' + (r.category || '')).indexOf(q) > -1; }) : IDX;
-  cnt.textContent = q ? (ar(rows.length) + ' نتيجة من ' + ar(IDX.length)) : (ar(IDX.length) + ' مادة');
-  list.innerHTML = rows.slice(0, SHOWN).map(function (r) {
-    return '<article class="row" data-id="' + esc(r.id) + '" role="button" tabindex="0">' +
-      '<b>' + esc(r.title) + '</b>' +
-      (r.category ? '<span class="tag kind">' + esc(r.category) + '</span>' : '') +
-      (r.teaser ? '<p>' + esc(r.teaser) + '</p>' : '') +
-      (r.chunk ? '' : '<span class="tag">بلا متن في المصدر</span>') +
-      '</article>';
+function loadIndex() {
+  var t0 = performance.now();
+  return loadGz('../index.json.gz')
+    .catch(function () { return fetch('../index.json').then(function (r) { return r.json(); }); })
+    .then(function (rows) {
+      IDX = rows; rows.forEach(function (r) { BYID[r.id] = r; });
+      window.__idxMs = Math.round(performance.now() - t0);
+      note.textContent = 'الفهرس جاهز: ' + ar(rows.length) + ' مادة · ' + ar(rows.filter(function (r) { return r.chunk; }).length) + ' بمتن كامل';
+      drawCats();
+    });
+}
+
+/* كل الأقسام بأعدادها — المستخدم يوصل لأي مادة من غير ما يعرف اسمها */
+function drawCats() {
+  VIEW = 'home'; CAT = null;
+  catcard.hidden = true; artcard.hidden = true; listcard.hidden = false;
+  var counts = {}, order = [];
+  IDX.forEach(function (r) {
+    var c = r.category || 'غير مصنّف';
+    if (!counts[c]) { counts[c] = 0; order.push(c); }
+    counts[c]++;
+  });
+  order.sort(function (a, b) { return counts[b] - counts[a]; });
+  cnt.textContent = ar(IDX.length) + ' مادة في ' + ar(order.length) + ' قسم';
+  list.innerHTML = order.map(function (c) {
+    return '<button class="catbtn" type="button" data-cat="' + esc(c) + '"><span>' + esc(c) + '</span><b>' + ar(counts[c]) + '</b></button>';
   }).join('');
-  [].forEach.call(list.querySelectorAll('.row'), function (el) {
+  morewrap.hidden = true;
+  [].forEach.call(list.querySelectorAll('.catbtn'), function (b) {
+    b.onclick = function () { openCat(b.dataset.cat); };
+  });
+}
+
+function openCat(c) {
+  VIEW = 'cat'; CAT = c; SHOWN = PAGE;
+  catcard.hidden = false; listcard.hidden = true; artcard.hidden = true;
+  document.getElementById('cattitle').textContent = c;
+  drawCatList();
+  window.scrollTo(0, 0);
+}
+
+function drawCatList() {
+  var rows = IDX.filter(function (r) { return (r.category || 'غير مصنّف') === CAT; });
+  cnt.textContent = ar(rows.length) + ' مادة في «' + CAT + '»';
+  catlist.innerHTML = rows.slice(0, SHOWN).map(rowHtml).join('');
+  bindRows(catlist);
+  morewrap.hidden = rows.length <= SHOWN;
+  document.getElementById('more').onclick = function () { SHOWN += PAGE; drawCatList(); };
+}
+
+function drawSearch(q) {
+  VIEW = 'search'; CAT = null;
+  catcard.hidden = true; artcard.hidden = true; listcard.hidden = false;
+  var rows = IDX.filter(function (r) { return ((r.title || '') + ' ' + (r.teaser || '') + ' ' + (r.category || '')).indexOf(q) > -1; });
+  cnt.textContent = ar(rows.length) + ' نتيجة من ' + ar(IDX.length);
+  list.innerHTML = rows.slice(0, SHOWN).map(rowHtml).join('');
+  bindRows(list);
+  morewrap.hidden = rows.length <= SHOWN;
+  document.getElementById('more').onclick = function () {
+    SHOWN += PAGE;
+    list.innerHTML = rows.slice(0, SHOWN).map(rowHtml).join(''); bindRows(list);
+    morewrap.hidden = rows.length <= SHOWN;
+  };
+}
+
+function rowHtml(r) {
+  return '<article class="row" data-id="' + esc(r.id) + '" role="button" tabindex="0">' +
+    '<b>' + esc(r.title) + '</b>' +
+    (r.category ? '<span class="tag">' + esc(r.category) + '</span>' : '') +
+    (r.chunk ? '' : '<span class="tag">بلا متن في المصدر</span>') +
+    (r.teaser ? '<p>' + esc(r.teaser) + '</p>' : '') +
+    '</article>';
+}
+function bindRows(root) {
+  [].forEach.call(root.querySelectorAll('.row'), function (el) {
     var go = function () { open(el.dataset.id); };
     el.onclick = go;
     el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
@@ -89,8 +141,7 @@ function draw() {
 function open(id) {
   var r = BYID[id]; if (!r) return;
   CUR = r;
-  document.getElementById('listcard').hidden = true;
-  artcard.hidden = false;
+  listcard.hidden = true; catcard.hidden = true; artcard.hidden = false;
   arttitle.textContent = r.title;
   artbody.textContent = r.chunk ? 'بيتم تحميل النص…' : (r.teaser || 'المصدر مالوش متن لهذه المادة.');
   window.scrollTo(0, 0);
@@ -104,16 +155,24 @@ function open(id) {
     window.__artChars = (a.text || '').length;
     window.__artHead = (a.text || '').slice(0, 300);
     artbody.textContent = a.text || '';
-  }).catch(function (e) {
+  }).catch(function () {
     artbody.textContent = 'النص مش بيتحمّل دلوقتي — ' + (r.url || '');
   });
 }
+
 document.getElementById('back').onclick = function () {
-  artcard.hidden = true; document.getElementById('listcard').hidden = false; CUR = null;
-  window.scrollTo(0, 0);
+  artcard.hidden = true;
+  if (VIEW === 'cat') { catcard.hidden = false; } else { listcard.hidden = false; }
+  CUR = null; window.scrollTo(0, 0);
 };
-document.getElementById('q').oninput = function () { SHOWN = 40; draw(); };
-document.getElementById('clear').onclick = function () { document.getElementById('q').value = ''; draw(); };
+document.getElementById('backcat').onclick = function () { drawCats(); window.scrollTo(0, 0); };
+document.getElementById('q').oninput = function () {
+  var q = this.value.trim();
+  SHOWN = PAGE;
+  if (!q) { drawCats(); return; }
+  drawSearch(q);
+};
+document.getElementById('clear').onclick = function () { document.getElementById('q').value = ''; drawCats(); };
 loadIndex().catch(function (e) { note.textContent = 'الفهرس مش بيتحمّل — ' + e.message; });
 </script>
 </body>
