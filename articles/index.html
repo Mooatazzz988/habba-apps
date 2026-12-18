@@ -53,6 +53,10 @@ function loadGz(url) {
   return fetch(url).then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.arrayBuffer(); })
     .then(function (b) { return unzip(b); }).then(JSON.parse);
 }
+/* أسماء الأنواع بالعربي — الكود بيرجّع slug إنجليزي، والعرض للمستخدم عربي */
+var KIND_AR = {article:'مقال', entry:'مدخل قاموس', scale:'مقياس', comparison:'مقارنة', news:'خبر',
+  experiment:'تجربة', theory:'نظرية', theorist:'منظّر', statistic:'إحصاء', unknown:'غير مصنّف'};
+function kindAr(k) { return KIND_AR[k] || 'غير مصنّف'; }
 function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 /* المتن: كل سطر في المستخرج = بلوك (الملخص، الفقرة، الكلمات المفتاحية…).
@@ -115,7 +119,7 @@ function chipsHtml(selKind, selValue) {
   h += order.map(function (c) {
     var on = (selKind === 'cat' && selValue === c);
     return '<button class="chip kchip' + (on ? ' on' : '') + '" type="button" data-cat="' + esc(c) +
-      '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(c) + ' <b>' + ar(counts[c]) + '</b></button>';
+      '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(kindAr(c)) + ' <b>' + ar(counts[c]) + '</b></button>';
   }).join('') + '</div>';
   return h;
 }
@@ -200,7 +204,8 @@ function filterRows() {
 /* قايمة واحدة لكل الحالات: «المزيد» جواها، بعد آخر صف — مش برّه في حاوية مخفية */
 function drawList() {
   var rows = filterRows();
-  var label = (VIEW.kind === 'cat' || VIEW.kind === 'topic' || VIEW.kind === 'src') ? ('«' + VIEW.value + '»') : 'البحث';
+  var label = VIEW.kind === 'cat' ? ('«' + kindAr(VIEW.value) + '»')
+    : ((VIEW.kind === 'topic' || VIEW.kind === 'src') ? ('«' + VIEW.value + '»') : 'البحث');
   cnt.textContent = ar(rows.length) + ' مادة في ' + label;
   var html = chipsHtml(VIEW.kind === 'home' ? null : VIEW.kind, VIEW.value);
   html += '<hr class="sep">';
@@ -222,7 +227,7 @@ function drawList() {
 function rowHtml(r) {
   return '<article class="row" data-id="' + esc(r.id) + '" role="button" tabindex="0">' +
     '<b>' + esc(r.title) + '</b>' +
-    (r.category ? '<span class="tag">' + esc(r.category) + '</span>' : '') +
+    (r.category ? '<span class="tag">' + esc(kindAr(r.category)) + '</span>' : '') +
     (r.chunk ? '' : '<span class="tag">بلا متن في المصدر</span>') +
     (r.teaser ? '<p>' + esc(r.teaser) + '</p>' : '') +
     '</article>';
