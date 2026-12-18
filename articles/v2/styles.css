@@ -1,3 +1,4 @@
+@font-face{font-family:'Cairo';font-style:normal;font-weight:200 900;font-display:swap;src:url('fonts/cairo.woff2') format('woff2')}
 /* v2 — نفس توكنز الموقع (من engine-skin.css)؛ مفيش لون خارجها */
 :root{
   --canvas:#FBF3E9; --surface:#FFFFFF; --sand:#DFC09F; --cream:#F2DCC4;
@@ -38,11 +39,12 @@ button{font-family:inherit;cursor:pointer}
 .tag{display:inline-block;margin:0 0 0 var(--s1);padding:2px 8px;border-radius:999px;font-size:11px;
   background:var(--cream);color:var(--brand-text);border:1px solid var(--sand)}
 /* قارئ المقال — أرقام spec-reader-type */
-#artbody{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;hyphens:none;
+#artbody{white-space:normal;overflow-wrap:anywhere;word-break:normal;hyphens:none;
   text-align:start;text-wrap:pretty;
   font-size:17px;line-height:1.8;color:var(--ink);margin:var(--s3) 0 0;
   max-width:510px}
 #artbody p{margin:0 0 16px}
+#artbody h3{margin:24px 0 8px}
 #artbody h1{font-size:28px;line-height:1.35;font-weight:700;margin:0 0 16px}
 #artbody h2{font-size:20px;line-height:1.35;font-weight:700;margin:40px 0 12px}
 #artbody h3{font-size:17px;line-height:1.45;font-weight:700;margin:24px 0 8px}

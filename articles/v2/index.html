@@ -50,12 +50,17 @@ function loadGz(url) {
 }
 function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+/* المتن: كل سطر في المستخرج = بلوك (الملخص، الفقرة، الكلمات المفتاحية…).
+   سطر قصير من غير علامة نهاية جملة = عنوان داخلي (h3). ده استنتاج من شكل النص،
+   مش وسوم من المصدر — والمصدر مالوش وسوم أصلًا. */
 function renderBody(text) {
   return text.split(/\n/).map(function (ln) {
     var t = ln.trim();
+    if (!t) return '';
     if (/^https?:\/\/\S+$/.test(t)) return '<span class="srcline">' + esc(t) + '</span>';
-    return esc(ln);
-  }).join('\n');
+    var isHeading = t.length <= 70 && !/[.،؛؟!:]$/.test(t);
+    return '<' + (isHeading ? 'h3' : 'p') + '>' + esc(t) + '</' + (isHeading ? 'h3' : 'p') + '>';
+  }).join('');
 }
 
 function loadIndex() {
