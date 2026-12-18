@@ -1836,7 +1836,9 @@ section.card{scroll-margin-top:58px}
         if (lv < 0) lv = 0;
         var key = 'bedaya_best_' + k + '_L' + lv;
         var prev = parseFloat(bestOf(k, lv) || '0');
-        if (total && (right / total) * 100 > prev) {
+        /* أول نتيجة بتتسجّل حتى لو صفر: اللعبة اتلعبت للآخر، و«لسه ما اتلعبتش» بعدها كذب.
+           بعد كده الأفضل بس هو اللي بيتسجّل. */
+        if (total && (bestOf(k, lv) === '' || (right / total) * 100 > prev)) {
           store(key, right + '/' + total);
           var bEl = card ? card.querySelector('.best') : null;
           if (bEl) bEl.textContent = 'أفضل نتيجة في ' + (LEVEL_NAME[lv] || '') + ': ' + ar(right) + '/' + ar(total);
