@@ -56,10 +56,10 @@ function draw() {
     var l = last(a.s);
     html += '<a class="app" href="' + a.h + '"><img src="' + a.i + '" alt=""><div><b>' + a.t + '</b>' +
       '<span>' + a.g + '</span>' + (l ? '<i>' + l + '</i>' : '') + '</div>' +
-      (a.nw ? '<span class="cnt new">جديد</span>' : (a.n ? '<span class="cnt">' + a.n + ' ' + a.u + '</span>' : '')) + '</a>';
+      (a.nw ? '<span class="cnt new">جديد</span>' : (a.n ? '<span class="cnt"><span class="num" dir="ltr">' + a.n + '</span> ' + a.u + '</span>' : '')) + '</a>';
   }
   grid.innerHTML = html || '<div class="empty">مفيش تطبيق بالاسم ده</div>';
-  foot.textContent = rows.length + ' من ' + APPS.length + ' تطبيق ظاهر';
+  foot.innerHTML = '<span class="num" dir="ltr">' + rows.length + '</span> من <span class="num" dir="ltr">' + APPS.length + '</span> تطبيق ظاهر';
 }
 q.addEventListener('input', draw); draw();
 </script></div><script>/* أيقونات التصميم */

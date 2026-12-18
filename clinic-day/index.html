@@ -341,7 +341,8 @@ const NUM = n => NUM_STYLE === 'latn' ? String(n) : String(n).replace(/\d/g, d =
 const ar = NUM;
 function fmtDate(d){
   const dt = new Date(d + 'T00:00:00');
-  return dt.toLocaleDateString('ar-EG-u-nu-latn', { weekday:'long', day:'numeric', month:'long' });
+  var d = dt.toLocaleDateString('ar-EG-u-nu-latn', { weekday:'long', day:'numeric', month:'long' });
+  return d.replace(/(\d+)/, '<span class="num" dir="ltr">$1</span>');
 }
 function minsOf(t){ const [h,m] = (t||'00:00').split(':').map(Number); return h*60 + (m||0); }
 function nowMins(){ const d = new Date(); return d.getHours()*60 + d.getMinutes(); }

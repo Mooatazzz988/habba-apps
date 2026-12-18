@@ -176,7 +176,7 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
   <div id="formView" style="display:none">
     <div class="card steps">
       <div class="row1">
-        <span class="n" id="stepNum">1 من 5</span>
+        <span class="n" id="stepNum"><span class="num" dir="ltr">1</span> من <span class="num" dir="ltr">5</span></span>
         <span class="ttl" id="stepTitle">مين الطفل</span>
       </div>
       <div class="bar"><i id="stepBar"></i></div>
@@ -410,7 +410,7 @@ function showForm(on){
 }
 function renderStep(){
   $$('.stepcard').forEach(c => c.classList.toggle('on', +c.dataset.step === step));
-  $('#stepNum').textContent = `${ar(step+1)} من ${ar(5)}`;
+  $('#stepNum').innerHTML = `<span class="num" dir="ltr">${ar(step+1)}</span> من <span class="num" dir="ltr">${ar(5)}</span>`;
   $('#stepTitle').textContent = TITLES[step];
   const pct = Math.round((step+1)/5*100);
   const bar = $('#stepBar'); bar.style.width = pct + '%'; bar.style.setProperty('--w', pct + '%');

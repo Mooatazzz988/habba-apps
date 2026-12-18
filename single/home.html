@@ -630,7 +630,8 @@ section.card{scroll-margin-top:58px}
   // لينك المصدر مايدخلش href غير لو http/https — javascript:data: ممنوعين
   function safeUrl(u) { u = String(u == null ? '' : u).trim(); return /^https?:\/\//i.test(u) ? esc(u) : ''; }
   var AR_D = '٠١٢٣٤٥٦٧٨٩';
-  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR_D[+d]; }); }
+  // النظام كله لاتيني: مفيش أرقام عربي-هندي على أي شاشة
+  function ar(n) { return String(n); }
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function store(key, val) {
     try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); return true; }
@@ -2592,7 +2593,8 @@ section.card{scroll-margin-top:58px}
         return it.kind === g[1];
       });
       if (!list.length) return;
-      IDX.appendChild(el('div', 'idxhead', g[0] + ' · ' + arWord(list.length)));
+      var _ih = el('div', 'idxhead'); _ih.innerHTML = esc(g[0]) + ' · <span class="num" dir="ltr">' + esc(arWord(list.length)) + '</span>';
+      IDX.appendChild(_ih);
       var grid = el('div', 'idxgrid');
       list.forEach(function (it, i) {
         var card = el('button', 'idxitem'); card.type = 'button';

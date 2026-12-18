@@ -241,7 +241,7 @@ const sfx = { tap(){tone(880,.06,0,.045)}, chip(){tone(1150,.05,0,.04)},
 let editing = null, who = '';
 
 const ageText = k => {
-  const y = k.years !== '' && k.years != null ? ar(k.years) + ' سنة' : '';
+  const y = k.years !== '' && k.years != null ? '<span class="num" dir="ltr">' + ar(k.years) + '</span> سنة' : '';
   const m = k.months !== '' && k.months != null ? ar(k.months) + ' شهر' : '';
   return [y, m].filter(Boolean).join(' و ') || 'من غير سن';
 };
@@ -259,14 +259,14 @@ async function renderShare(kids){
     const el = document.createElement('div');
     el.className = 'app' + (kids.length ? ' on' : '');
     el.innerHTML = `<span class="dot"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg></span>
-      <span>${a.n}</span><small>${kids.length ? ar(kids.length) + ' اسم متاح' : 'مستني أسماء'}</small>`;
+      <span>${a.n}</span><small>${kids.length ? '<span class="num" dir="ltr">' + ar(kids.length) + '</span> اسم متاح' : 'مستني أسماء'}</small>`;
     box.appendChild(el);
   });
 }
 
 async function render(){
   const kids = await allKids();
-  $('#subline').textContent = kids.length ? `${ar(kids.length)} طفل في الملف` : 'مفيش أطفال لسه';
+  $('#subline').innerHTML = kids.length ? `<span class="num" dir="ltr">${ar(kids.length)}</span> طفل في الملف` : 'مفيش أطفال لسه';
   renderShare(kids);
   const box = $('#list'); box.innerHTML = '';
   if (!kids.length){

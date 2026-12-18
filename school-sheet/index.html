@@ -34,7 +34,7 @@ header{padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;alig
 .pill:active{transform:scale(.93)}
 .pill.on{background:#9fe8dc;color:#0d2b2a;border-color:#9fe8dc}
 
-main{flex:1;padding:14px 14px 120px;display:flex;flex-direction:column;gap:12px;max-width:640px;width:100%;margin:0 auto}
+main{flex:0 0 auto;padding:14px 14px 14px;display:flex;flex-direction:column;gap:12px;max-width:640px;width:100%;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
 .form{padding:16px;display:none}
 .form.on{display:block;animation:slidein .4s var(--ease)}
@@ -90,7 +90,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.5}
 .btn.pri{background:linear-gradient(180deg,#12a08f,#0f766e);color:#fff;box-shadow:var(--sh)}
 .btn.sec{background:#fff;border:1px solid var(--line);color:var(--ink);box-shadow:var(--sh)}
 
-.bar-btns{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+.bar-btns{position:sticky;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:1fr 1fr;gap:10px;
   padding:10px 14px calc(10px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;
   background:linear-gradient(180deg,rgba(247,244,236,0),rgba(247,244,236,.92) 34%,var(--paper) 64%)}
 .err{color:var(--bad);font-size:11px;font-weight:800;margin-top:8px;display:none}
@@ -185,14 +185,14 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
     <label>التاريخ</label>
     <input id="fDate" type="text">
 
-    <label>3 حاجات بتساعده في الفصل</label>
+    <label><span class="num" dir="ltr">3</span> حاجات بتساعده في الفصل</label>
     <div class="three">
       <div class="num"><b>1</b><input id="fHelp1" type="text" placeholder="مثال: الجلوس في الصف الأول"></div>
       <div class="num"><b>2</b><input id="fHelp2" type="text" placeholder=""></div>
       <div class="num"><b>3</b><input id="fHelp3" type="text" placeholder=""></div>
     </div>
 
-    <label>3 حاجات بتصعّب عليه</label>
+    <label><span class="num" dir="ltr">3</span> حاجات بتصعّب عليه</label>
     <div class="three">
       <div class="num"><b>1</b><input id="fHard1" type="text" placeholder="مثال: الانتقال من نشاط لنشاط"></div>
       <div class="num"><b>2</b><input id="fHard2" type="text" placeholder=""></div>
@@ -316,10 +316,19 @@ const persist = () => {
 };
 F.forEach(id => $('#'+id).addEventListener('input', persist));
 
+// «KG2 / 2-ب» مش مقروءة لحد بره المركز — بتطلع «KG2 · فصل ب»
+function prettyClass(raw){
+  const v = String(raw || '').trim();
+  if (!v) return '';
+  const m = /^([A-Za-z]+\s*\d*)\s*\/\s*\d*\s*-?\s*(.+)$/.exec(v);
+  if (m) return m[1].trim() + ' · فصل ' + m[2].trim();
+  return v;
+}
 function esc(s){ return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 
 function buildPaper(){
-  const name = get('fName'), cls = get('fClass'), date = get('fDate');
+  const name = get('fName'), date = get('fDate');
+  const cls = prettyClass(get('fClass'));
   const helps = [get('fHelp1'),get('fHelp2'),get('fHelp3')].filter(Boolean);
   const hards = [get('fHard1'),get('fHard2'),get('fHard3')].filter(Boolean);
   const calm = get('fCalm'), no = get('fNo'), ask = get('fAsk');
