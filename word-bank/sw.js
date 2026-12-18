@@ -1,5 +1,5 @@
-/* بداية ونهاية — word-bank — offline shell v2997e5e908 */
-const CACHE = 'word-bank-2997e5e908';
+/* بداية ونهاية — word-bank — offline shell c369269eed */
+const CACHE = 'word-bank-c369269eed';
 const ASSETS = [
  "app.js",
  "fonts/Cairo-39475a8bf2.woff2",
@@ -147,8 +147,13 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  /* أي تنقّل: الشبكة الأول، والكاش لو مفيش نت — والكاش بيتحدّث مع كل تحميل ناجح */
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).catch(() => caches.match('index.html')));
+    e.respondWith(fetch(req).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put('index.html', copy)).catch(() => {});
+      return res;
+    }).catch(() => caches.match('index.html')));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
