@@ -533,6 +533,23 @@ openDB().then(async db => {
   else setTimeout(()=>{ ov.classList.add('gone'); localStorage.setItem('sawtBooted','1'); }, 1100);
 }).catch(() => showWarn('التخزين على الجهاز مش شغال في المتصفح ده — جرّب متصفح تاني.'));
 </script>
+<script>
+/* القايمة الفاضية تتقال مرة واحدة: نخفي العدّاد الصغير وسطر العنوان، ونسيب بلوك «مفيش تسجيلات» بس */
+(function(){
+  function tidy(){
+    var cnt=document.getElementById('cnt');
+    var list=document.getElementById('list');
+    var n=cnt?parseInt(cnt.textContent.trim()||'0',10):0;
+    var sub=document.getElementById('subline');
+    if(n===0){
+      if(cnt) cnt.style.display='none';
+      if(sub) sub.textContent='';
+    } else { if(cnt) cnt.style.display=''; }
+  }
+  setTimeout(tidy,300); setTimeout(tidy,1200);
+  document.addEventListener('click',function(){setTimeout(tidy,400);},true);
+})();
+</script>
 <link rel="stylesheet" href="demo.css"><script src="demo.js" defer></script>
 <script src="icons.js" defer></script>
 </body>

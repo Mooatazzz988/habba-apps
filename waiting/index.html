@@ -31,7 +31,7 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
 .now .tile{width:64px;height:64px;border-radius:16px;background:rgba(255,255,255,.18);
   display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700}
 .now.empty .tile{background:#F2DCC4;color:#BF7646}
-.now .turn{font-size:20px;font-weight:700;line-height:1.35;font-weight:700;text-align:start}
+.now .turn{font-size:20px;font-weight:700;line-height:1.35;font-weight:700;text-align:start;white-space:nowrap}
 .now .turn span{display:block;font-size:12px;font-weight:400;line-height:1.55;opacity:.9}
 .now .foot{font-size:12px;font-weight:400;line-height:1.55;opacity:.9;margin-top:8px}
 .head{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 12px}
@@ -39,15 +39,16 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
 .head span{font-size:12px;font-weight:400;line-height:1.55;color:#8A6A4E}
 .q{display:flex;align-items:center;gap:12px;background:#FFFFFF;border:1px solid #DFC09F;
   border-radius:16px;padding:12px;min-height:68px;box-shadow:0 1px 2px rgba(51,38,28,.06);margin-bottom:8px}
-.q .turnno{flex:none;width:32px;height:32px;border-radius:999px;background:#F6EDE0;color:#5E4029;
+.q .turnno{flex:none;width:28px;height:28px;border-radius:999px;background:#F6EDE0;color:#5E4029;
   display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:400;line-height:1.55;font-weight:700}
-.q .tile{flex:none;width:44px;height:44px;border-radius:12px;background:#F2DCC4;color:#BF7646;
+.q .tile{flex:none;width:40px;height:40px;border-radius:12px;background:#F2DCC4;color:#BF7646;
   display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;line-height:1.35;font-weight:700}
 .q .txt{flex:1;min-width:0}
 .q .txt b{display:block;font-size:14px;font-weight:600;line-height:1.6;font-weight:600;color:#33261C}
-.q .txt span{display:block;font-size:12px;font-weight:400;line-height:1.55;color:#8A6A4E}
-.q .txt span.late{color:#B84B55}
-.chip{flex:none;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:400;line-height:1.55;font-weight:700}
+.q .txt>span{display:block;font-size:12px;font-weight:400;line-height:1.55;color:#8A6A4E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q .txt>span span{display:inline;white-space:nowrap;overflow:visible}
+.q .txt .late{color:#B84B55}
+.chip{flex:none;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700}
 .chip.arrived,.chip.done{background:#EDF3EE;color:#4F7A5B}
 .chip.waiting{background:#F6EDE0;color:#5E4029}
 .chip.noshow{background:#FBEDEE;color:#B84B55}
@@ -105,7 +106,8 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
     var inside=slots.filter(function(s){return s.status==='arrived';})[0];
     var queue=slots.filter(function(s){return s.status==='waiting'||s.status==='noshow';});
     var now=document.getElementById('now'), q=document.getElementById('queue');
-    document.getElementById('sub').textContent=(queue.length+ (inside?1:0))+' في الطابور';
+    var total=queue.length+(inside?1:0);
+    document.getElementById('sub').textContent=total? (total+' في الطابور · غرفة '+((read().room)||'—')) : '';
     now.className='now'+(inside?'':' empty');
     now.innerHTML='';
     if(inside){
@@ -122,7 +124,10 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
     } else {
       var e=document.createElement('div'); e.className='lab'; e.textContent='مفيش حد جوه دلوقتي'; now.appendChild(e);
     }
-    document.getElementById('waitingCount').textContent=queue.length+' مستنيين';
+    var isEmpty=!queue.length && !inside;
+    // القايمة الفاضية تتقال مرة واحدة: مفيش عدّاد صفر ولا عنوان فاضي جنب كارت «مفيش»
+    document.querySelector('.head').style.display=isEmpty?'none':'';
+    document.getElementById('waitingCount').textContent=isEmpty?'':(queue.length+' مستنيين');
     q.innerHTML='';
     if(!queue.length){
       var em=document.createElement('div'); em.className='emptyq';
