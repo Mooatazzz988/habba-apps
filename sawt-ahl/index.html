@@ -67,6 +67,11 @@ label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin:12p
   font-weight:800;color:#5c5749;transition:transform .14s var(--spring),background .2s,color .2s}
 .chip:active{transform:scale(.96)}
 .chip.on{background:var(--teal);border-color:var(--teal);color:#f7f4ec}
+.kidpick{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 4px}
+.kidpick button{padding:8px 12px;border-radius:11px;border:1px solid var(--line);background:#fbf9f3;
+  font-size:13px;font-weight:800;color:#5c5749}
+.kidpick button.on{background:var(--teal);border-color:var(--teal);color:#f7f4ec}
+.kidpick .nokids{font-size:11px;color:#a39c8b;line-height:1.6}
 input[type=text]{width:100%;font-size:15px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff}
 .rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .btn{padding:14px;border-radius:16px;font-size:14px;font-weight:900;text-align:center;transition:transform .14s var(--spring)}
@@ -185,6 +190,8 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
       <button class="chip" data-v="أكل">أكل</button>
       <button class="chip" data-v="حاجة حلوة">حاجة حلوة</button>
     </div>
+    <label>الطفل <span style="font-weight:700;color:#a39c8b">(اختياري)</span></label>
+    <div class="kidpick" id="kidPick"></div>
     <label>سطر واحد يوصّفه (اختياري)</label>
     <input id="note" type="text" placeholder="مثال: بيقول «مية» لما يشرب">
     <div class="rowbtns">
@@ -236,6 +243,43 @@ const sfx = { tap(){tone(880,.06,0,.045)}, chip(){tone(1150,.05,0,.04)},
   stop(){tone(700,.09,0,.05); tone(520,.12,.08,.05)},
   save(){tone(660,.1,0,.06); tone(880,.1,.09,.06); tone(1180,.2,.19,.06)},
   err(){tone(280,.16,0,.06)} };
+
+/* ===== المخزن المشترك: ملف الطفل ===== */
+function openShared(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('bnclinic', 1);
+    r.onupgradeneeded = () => { const db = r.result;
+      if (!db.objectStoreNames.contains('children')) db.createObjectStore('children', {keyPath:'id'}); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function fillKidPick(){
+  const box = $('#kidPick'); if (!box) return; box.innerHTML = '';
+  let kids = [];
+  try{
+    const db = await openShared();
+    kids = await new Promise((res, rej) => {
+      const q = db.transaction('children','readonly').objectStore('children').getAll();
+      q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error);
+    });
+    kids.sort((a,b) => a.name.localeCompare(b.name, 'ar'));
+  }catch(e){ kids = []; }
+  if (!kids.length){
+    box.innerHTML = '<span class="nokids">مفيش أسماء في «ملف الطفل» — تقدر تسيبها من غير اسم.</span>';
+    return;
+  }
+  kids.forEach(k => {
+    const b = document.createElement('button');
+    b.textContent = k.name;
+    b.onclick = () => {
+      const was = b.classList.contains('on');
+      [...box.children].forEach(c => c.classList.remove('on'));
+      if (was){ pending.kid = null; sfx.tap(); return; }
+      b.classList.add('on'); pending.kid = { id:k.id, name:k.name }; sfx.chip();
+    };
+    box.appendChild(b);
+  });
+}
 
 /* ===== IndexedDB ===== */
 let DB = null;
@@ -342,7 +386,8 @@ function onRecStop(){
   sfx.stop();
   if (!chunks.length){ showWarn('التسجيل طلع فاضي، جرب تاني.'); return; }
   const blob = new Blob(chunks, {type: mr.mimeType || 'audio/webm'});
-  pending = {blob, dur, tag:'', note:''};
+  pending = {blob, dur, tag:'', note:'', kid:null};
+  fillKidPick();
   setHint('دوس واتكلم براحتك — دقيقة أو دقيقتين كفاية.<br>احكي حاجة حصلت، مش وصف عام.');
   $('#review').classList.add('on');
   $$('#tagChips .chip').forEach(c => c.classList.remove('on'));
@@ -368,6 +413,7 @@ $('#btnSave').onclick = async () => {
   if (!pending){ return; }
   const clip = { id:'c' + Date.now().toString(36), createdAt: Date.now(),
     dur: pending.dur, tag: pending.tag || 'من غير عنوان', note: $('#note').value.trim(),
+    childId: pending.kid ? pending.kid.id : null, childName: pending.kid ? pending.kid.name : '',
     type: pending.blob.type, blob: pending.blob };
   try { await dbPut(clip); } catch(e){ showWarn('مش عارف أحفظ على الجهاز ده.'); return; }
   pending = null; $('#review').classList.remove('on');
@@ -394,7 +440,7 @@ async function render(){
     el.innerHTML = `<button class="play" data-id="${c.id}" aria-label="شغّل">
         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
       <span><span class="nm">${c.note || c.tag}</span>
-        <span class="meta">${mmss(c.dur)} · ${new Date(c.createdAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</span>
+        <span class="meta">${c.childName ? c.childName + ' · ' : ''}${mmss(c.dur)} · ${new Date(c.createdAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</span>
         </span>
       <span class="tag">${c.tag}</span>`;
     box.appendChild(el);
@@ -423,7 +469,7 @@ $$('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s)
 
 $('#btnExport').onclick = async () => {
   const clips = (await dbAll()).sort((a,b) => a.createdAt - b.createdAt);
-  const data = clips.map(c => ({ tag:c.tag, note:c.note, seconds:Math.round(c.dur),
+  const data = clips.map(c => ({ child:c.childName || null, tag:c.tag, note:c.note, seconds:Math.round(c.dur),
     at:new Date(c.createdAt).toISOString(), file:c.id + (c.type.includes('mp4') ? '.m4a' : '.webm') }));
   const blob = new Blob([JSON.stringify({app:'صوت الأهل', count:data.length, clips:data}, null, 1)], {type:'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sawt-ahl.json'; a.click();

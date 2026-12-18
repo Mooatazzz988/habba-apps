@@ -63,6 +63,11 @@ input[type=text],input[type=number],textarea{width:100%;font-size:15px;padding:1
 textarea{min-height:88px;resize:vertical;line-height:1.5}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.kidpick{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 4px}
+.kidpick button{padding:8px 12px;border-radius:11px;border:1px solid var(--line);background:#fbf9f3;
+  font-size:13px;font-weight:800;color:#5c5749}
+.kidpick button.on{background:var(--teal);border-color:var(--teal);color:#f7f4ec}
+.kidpick .nokids{font-size:11px;color:#a39c8b;line-height:1.6}
 .chip{padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:#fbf9f3;
   font-size:13px;font-weight:800;color:#5c5749;transition:transform .14s var(--spring),background .2s,color .2s}
 .chip:active{transform:scale(.96)}
@@ -183,6 +188,8 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
       <div class="stepic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20v-2.4a5 5 0 0 1 10 0V20"/><path d="M17 20v-1.6a4 4 0 0 0-2-3.4"/></svg></div>
       <h2>مين الطفل</h2>
       <p class="sub">الاسم والسن، ومين اللي بيملا الاستمارة النهاردة.</p>
+      <label>من ملف الطفل</label>
+      <div class="kidpick" id="kidPick"></div>
       <label>اسم الطفل</label>
       <input id="fName" type="text" placeholder="مثال: يوسف" autocomplete="off">
       <div class="two">
@@ -293,7 +300,7 @@ const ar = n => String(n).replace(/\d/g, d => AR[+d]);
 
 const TITLES = ['مين الطفل','إيه اللي مقلقكم','الكلام والتواصل','إيه اللي بيضايقه','آخر حاجة'];
 let step = 0;
-let form = { name:'', years:'', months:'', who:'', worry:'', since:'', understand:'', words:'', how:'', upsets:'', likes:'', anything:'' };
+let form = { childId:null, name:'', years:'', months:'', who:'', worry:'', since:'', understand:'', words:'', how:'', upsets:'', likes:'', anything:'' };
 let intakes = [];
 try { intakes = JSON.parse(localStorage.getItem('intakes') || '[]'); } catch(e){ intakes = []; }
 function save(){ localStorage.setItem('intakes', JSON.stringify(intakes.slice(-60))); }
@@ -320,6 +327,47 @@ const sfx = {
   done(){ tone(660,.1,0,.06); tone(880,.1,.09,.06); tone(1180,.2,.19,.06); },
   err(){ tone(280,.16,0,.06); }
 };
+
+/* ===== المخزن المشترك: ملف الطفل ===== */
+function openShared(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('bnclinic', 1);
+    r.onupgradeneeded = () => { const db = r.result;
+      if (!db.objectStoreNames.contains('children')) db.createObjectStore('children', {keyPath:'id'}); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function fillKidPick(){
+  const box = $('#kidPick'); if (!box) return; box.innerHTML = '';
+  let kids = [];
+  try{
+    const db = await openShared();
+    kids = await new Promise((res, rej) => {
+      const q = db.transaction('children','readonly').objectStore('children').getAll();
+      q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error);
+    });
+    kids.sort((a,b) => a.name.localeCompare(b.name, 'ar'));
+  }catch(e){ kids = []; }
+  if (!kids.length){
+    box.innerHTML = '<span class="nokids">مفيش أسماء في «ملف الطفل» — اكتب الاسم تحت، أو ضيفه من تطبيق ملف الطفل.</span>';
+    return;
+  }
+  kids.forEach(k => {
+    const b = document.createElement('button');
+    b.textContent = k.name;
+    b.onclick = () => {
+      [...box.children].forEach(c => c.classList.remove('on'));
+      b.classList.add('on');
+      $('#fName').value = k.name;
+      if (k.years !== '' && k.years != null) $('#fYears').value = k.years;
+      if (k.months !== '' && k.months != null) $('#fMonths').value = k.months;
+      if (k.who) $$('#fWho .chip').forEach(c => c.classList.toggle('on', c.dataset.v === k.who));
+      form.childId = k.id; form.who = k.who || form.who;
+      sfx.chip();
+    };
+    box.appendChild(b);
+  });
+}
 
 /* ===== رسم القائمة ===== */
 function fmt(ts){ return new Date(ts).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}); }
@@ -355,7 +403,7 @@ function showForm(on){
   $('#navBar').style.display = '';
   $('#btnBack').style.display = on ? '' : 'none';
   $('#btnNext').style.gridColumn = on ? '' : '1 / -1';
-  if (on) renderStep();
+  if (on){ renderStep(); fillKidPick(); }
   else $('#btnNext').textContent = intakes.length ? 'شكوى جديدة' : 'ابدأ';
 }
 function renderStep(){
@@ -372,7 +420,9 @@ function renderStep(){
   window.scrollTo({top:0, behavior:'smooth'});
 }
 function collect(){
-  form.name = $('#fName').value.trim();
+  const typed = $('#fName').value.trim();
+  if (form.childId && form.name && form.name !== typed) form.childId = null;
+  form.name = typed;
   form.years = $('#fYears').value.trim();
   form.months = $('#fMonths').value.trim();
   form.worry = $('#fWorry').value.trim();
@@ -402,7 +452,7 @@ $('#btnBack').onclick = () => {
 };
 function resetForm(){
   step = 0;
-  form = { name:'', years:'', months:'', who:'', worry:'', since:'', understand:'', words:'', how:'', upsets:'', likes:'', anything:'' };
+  form = { childId:null, name:'', years:'', months:'', who:'', worry:'', since:'', understand:'', words:'', how:'', upsets:'', likes:'', anything:'' };
   ['fName','fYears','fMonths','fWorry','fSince','fWords','fHow','fUpsets','fLikes','fAnything'].forEach(id => $('#'+id).value = '');
   $$('.chip').forEach(c => c.classList.remove('on'));
 }

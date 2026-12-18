@@ -112,6 +112,12 @@ label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin:10p
 input{width:100%;font-size:15px;padding:12px;border-radius:12px;border:1px solid var(--line);
   background:#fff;color:var(--ink);user-select:text}
 .rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kidpick{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 9px}
+.kidpick button{padding:8px 12px;border-radius:11px;border:1px solid var(--line);background:#fbf9f3;
+  font-size:13px;font-weight:800;color:#5c5749;transition:transform .14s var(--spring),background .2s,color .2s}
+.kidpick button:active{transform:scale(.95)}
+.kidpick button.on{background:var(--teal);border-color:var(--teal);color:#f7f4ec}
+.kidpick .nokids{font-size:11px;color:#a39c8b;line-height:1.6}
 .stgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .stgrid .stbtn:nth-child(5){grid-column:1 / -1}
 .stbtn{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:14px;border:1px solid var(--line);
@@ -229,6 +235,7 @@ html.still .bootbar i{width:100%!important}
     <h3>موعد جديد</h3>
     <p>الاسم والوقت بس. مفيش بيانات طبية هنا.</p>
     <label>اسم الطفل</label>
+    <div class="kidpick" id="kidPick"></div>
     <input id="inName" placeholder="مثال: يوسف" autocomplete="off">
     <label>الساعة</label>
     <input id="inTime" type="time" step="300">
@@ -427,12 +434,51 @@ $('#btnDelSlot').onclick = () => {
   save(); closeSheets(); sfx.tap(); render();
 };
 
-/* ===== إضافة ===== */
+/* ===== المخزن المشترك: ملف الطفل ===== */
+let KIDS = [], pickedKid = null;
+function openShared(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('bnclinic', 1);
+    r.onupgradeneeded = () => { const db = r.result;
+      if (!db.objectStoreNames.contains('children')) db.createObjectStore('children', {keyPath:'id'}); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function loadKids(){
+  try{
+    const db = await openShared();
+    KIDS = await new Promise((res, rej) => {
+      const q = db.transaction('children','readonly').objectStore('children').getAll();
+      q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error);
+    });
+    KIDS.sort((a,b) => a.name.localeCompare(b.name, 'ar'));
+  }catch(e){ KIDS = []; }
+  return KIDS;
+}
+async function fillKidPick(){
+  const box = $('#kidPick'); box.innerHTML = ''; pickedKid = null;
+  const kids = await loadKids();
+  if (!kids.length){
+    box.innerHTML = '<span class="nokids">مفيش أسماء في «ملف الطفل». اكتب الاسم هنا، أو ضيفه من تطبيق ملف الطفل عشان يبقى متاح في كل التطبيقات.</span>';
+    return;
+  }
+  kids.forEach(k => {
+    const b = document.createElement('button');
+    b.textContent = k.name;
+    b.onclick = () => {
+      [...box.children].forEach(c => c.classList.remove('on'));
+      b.classList.add('on'); $('#inName').value = k.name;
+      pickedKid = { id:k.id, name:k.name }; sfx.tap();
+    };
+    box.appendChild(b);
+  });
+}
 $('#btnAdd').onclick = () => {
   sfx.tap();
   const nextHalf = Math.ceil((nowMins()+10)/30)*30;
   $('#inTime').value = String(Math.floor(nextHalf/60)%24).padStart(2,'0') + ':' + String(nextHalf%60).padStart(2,'0');
   $('#inName').value = '';
+  fillKidPick();
   openSheet('#sheetAdd');
   setTimeout(()=>$('#inName').focus(), 320);
 };
@@ -440,7 +486,8 @@ $('#btnSaveSlot').onclick = () => {
   const name = $('#inName').value.trim();
   const time = $('#inTime').value || '09:00';
   if (!name) { $('#inName').focus(); sfx.noshow(); return; }
-  state.slots.push({ id: 's' + Date.now().toString(36), name, time, status:'waiting', note:'' });
+  state.slots.push({ id: 's' + Date.now().toString(36), name, time, status:'waiting', note:'',
+    childId: (pickedKid && pickedKid.name === name) ? pickedKid.id : null });
   save(); closeSheets(); sfx.arrived(); render();
 };
 $('#inName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnSaveSlot').click(); });
@@ -464,7 +511,7 @@ function summary(){
            waiting: c('waiting'),
            sum_check: came + c('noshow') + c('moved') + c('waiting') === state.slots.length,
            closedAt: Date.now(),
-           slots: sorted().map(s => ({ name:s.name, time:s.time, status:s.status })) };
+           slots: sorted().map(s => ({ name:s.name, time:s.time, status:s.status, childId:s.childId || null })) };
 }
 $('#btnClose').onclick = () => {
   if (!state.slots.length){ sfx.noshow(); return; }

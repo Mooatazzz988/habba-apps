@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d2b2a">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>ملف الطفل — تعريف واحد لكل التطبيقات</title>
+<style>
+:root{--ink:#0d2b2a;--paper:#f7f4ec;--card:#fff;--line:#e2dccd;--teal:#0f766e;--teal2:#14b8a6;
+  --bad:#b42318;--muted:#6b6557;
+  --sh:0 2px 6px rgba(13,43,42,.07),0 14px 30px rgba(13,43,42,.10);
+  --ease:cubic-bezier(.22,.9,.24,1);--spring:cubic-bezier(.2,1.35,.4,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);
+  font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea{font-family:inherit}
+
+header{padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;
+  background:linear-gradient(180deg,#0d2b2a,#12403d);color:#f7f4ec;z-index:5;box-shadow:0 8px 22px rgba(13,43,42,.2)}
+.hic{width:38px;height:38px;border-radius:12px;background:rgba(247,244,236,.10);border:1px solid rgba(247,244,236,.18);
+  display:grid;place-items:center;flex:0 0 auto}
+.hic svg{width:24px;height:24px;fill:none;stroke:#9fe8dc;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hic.tick svg{animation:pop .45s var(--spring)}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1)}}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}.brand span{font-size:11px;opacity:.68}
+.spacer{flex:1}
+.pill{border:1px solid rgba(247,244,236,.22);background:rgba(247,244,236,.10);color:#f7f4ec;font-size:11px;
+  font-weight:800;padding:8px 11px;border-radius:11px;transition:transform .14s var(--spring)}
+.pill:active{transform:scale(.93)}
+
+main{flex:1;padding:14px 14px 130px;display:flex;flex-direction:column;gap:12px;max-width:640px;width:100%;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
+
+.list{display:flex;flex-direction:column;gap:8px}
+.kid{display:grid;grid-template-columns:48px 1fr auto;gap:11px;align-items:center;padding:12px;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);text-align:right;
+  animation:slidein .4s var(--ease) backwards;width:100%}
+.kid:active{transform:scale(.985)}
+@keyframes slidein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kid .av{width:44px;height:44px;border-radius:13px;background:#eef7f4;display:grid;place-items:center;
+  font-weight:900;color:var(--teal);font-size:17px}
+.kid .nm{display:block;font-size:15px;font-weight:800;text-align:right}
+.kid .mt{display:block;font-size:11px;color:var(--muted);margin-top:3px;text-align:right}
+.kid .go{color:var(--teal);display:grid;place-items:center}
+.kid .go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.empty{text-align:center;padding:28px 16px;color:#9a9483;font-size:13px;line-height:1.75}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:5px}
+
+/* لوحة المخزن المشترك */
+.share{padding:14px 16px}
+.share h3{margin:0 0 3px;font-size:13px;font-weight:900}
+.share p{margin:0 0 10px;font-size:11.5px;color:var(--muted);line-height:1.6}
+.apps{display:flex;flex-direction:column;gap:7px}
+.app{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:800}
+.app .dot{width:20px;height:20px;border-radius:7px;display:grid;place-items:center;flex:0 0 auto;background:#f2efe6;color:#a39c8b}
+.app.on .dot{background:#d8f3ee;color:var(--teal)}
+.app .dot svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.app small{margin-inline-start:auto;font-size:10.5px;font-weight:800;color:#a39c8b}
+.app.on small{color:var(--teal)}
+
+/* نموذج */
+.form{padding:16px;display:none}
+.form.on{display:block;animation:slidein .35s var(--ease)}
+.form h2{margin:0 0 4px;font-size:16px;font-weight:900}
+.form p.sub{margin:0 0 6px;font-size:12px;color:var(--muted);line-height:1.6}
+label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin:13px 0 5px}
+input[type=text],input[type=number],textarea{width:100%;font-size:15px;padding:12px;border-radius:12px;
+  border:1px solid var(--line);background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:#fbf9f3;font-size:13px;
+  font-weight:800;color:#5c5749;transition:transform .14s var(--spring),background .2s,color .2s}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#f7f4ec}
+.err{color:var(--bad);font-size:11px;font-weight:800;margin-top:8px;display:none}
+.err.on{display:block}
+
+.bar-btns{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:1fr;gap:10px;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;
+  background:linear-gradient(180deg,rgba(247,244,236,0),rgba(247,244,236,.92) 34%,var(--paper) 64%)}
+.btn{padding:14px;border-radius:16px;font-size:14px;font-weight:900;text-align:center;transition:transform .14s var(--spring)}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:linear-gradient(180deg,#12a08f,#0f766e);color:#fff;box-shadow:var(--sh)}
+.btn.sec{background:#fff;border:1px solid var(--line);color:var(--ink);box-shadow:var(--sh)}
+.btn.dan{background:#fef6f5;border:1px solid #f6cdc8;color:var(--bad)}
+.rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+
+.sheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(13,43,42,.42);backdrop-filter:blur(2px)}
+.sheet.on{display:flex}
+.panel{width:100%;max-width:640px;background:var(--paper);border-radius:24px 24px 0 0;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(100%);
+  transition:transform .36s var(--ease);max-height:92vh;overflow:auto}
+.sheet.in .panel{transform:none}
+.sumhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sumhead .mark{width:44px;height:44px;border-radius:14px;background:#d8f3ee;display:grid;place-items:center;flex:0 0 auto}
+.sumhead .mark svg{width:26px;height:26px;fill:none;stroke:var(--teal);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sumhead .mark path{stroke-dasharray:26;stroke-dashoffset:0}
+.sheet.in .mark path{animation:draw .6s .1s var(--ease) both}
+@keyframes draw{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
+.panel h3{margin:0;font-size:16px;font-weight:900}
+.panel .when{font-size:11px;color:var(--muted)}
+.panel .body{font-size:13px;line-height:1.7;color:#3d3a31;margin-top:6px}
+
+#boot{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#0d2b2a,#12403d);display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s ease,visibility .45s}
+#boot.gone{opacity:0;visibility:hidden}
+.bootic{width:74px;height:74px;border-radius:22px;background:rgba(247,244,236,.08);border:1px solid rgba(247,244,236,.16);
+  display:grid;place-items:center}
+.bootic svg{width:44px;height:44px;fill:none;stroke:#9fe8dc;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bootic .ln{stroke-dasharray:40;stroke-dashoffset:40;animation:wln .9s .15s var(--ease) forwards}
+.bootic .ln.b{animation-delay:.35s}
+@keyframes wln{to{stroke-dashoffset:0}}
+.bootname{color:#f7f4ec;font-size:20px;font-weight:900}
+.bootsub{color:#9fd8d0;font-size:11px}
+.bootbar{width:150px;height:4px;border-radius:3px;background:rgba(247,244,236,.18);overflow:hidden}
+.bootbar i{display:block;height:100%;width:0;background:#9fe8dc;animation:fill 1s .1s var(--ease) forwards}
+@keyframes fill{to{width:100%}}
+html.still *{animation:none!important;transition:none!important}
+html.still .sumhead .mark path{stroke-dashoffset:0!important}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="boot">
+  <div class="bootic">
+    <svg viewBox="0 0 48 48">
+      <rect x="9" y="6" width="30" height="36" rx="5"/>
+      <circle cx="24" cy="19" r="5"/>
+      <path class="ln" d="M15 34c1.6-4 5-6 9-6s7.4 2 9 6"/>
+    </svg>
+  </div>
+  <div class="bootname">ملف الطفل</div>
+  <div class="bootsub">بداية ونهاية · اسم واحد لكل التطبيقات</div>
+  <div class="bootbar"><i></i></div>
+</div>
+
+<header>
+  <div class="hic" id="hic">
+    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="2.6"/><path d="M7.6 17.4c.9-2.2 2.5-3.3 4.4-3.3s3.5 1.1 4.4 3.3"/></svg>
+  </div>
+  <div class="brand"><b>ملف الطفل</b><span id="subline">مفيش أطفال لسه</span></div>
+  <div class="spacer"></div>
+  <button class="pill" id="btnNewTop">طفل جديد</button>
+</header>
+
+<main>
+  <div class="card share">
+    <h3>المخزن المشترك</h3>
+    <p>التعريف بيتكتب هنا مرة واحدة، والتطبيقات التانية بتقراه من نفس الجهاز — من غير ما حد يكتب الاسم تاني.</p>
+    <div class="apps" id="apps"></div>
+  </div>
+
+  <div class="form card" id="formView">
+    <h2 id="formTitle">طفل جديد</h2>
+    <p class="sub">الاسم والسن بس. أي حاجة تانية بتتكتب في التطبيق اللي بيخصها.</p>
+    <label>الاسم</label>
+    <input id="fName" type="text" placeholder="مثال: يوسف" autocomplete="off">
+    <div class="two">
+      <div><label>سنين</label><input id="fYears" type="number" min="0" max="99" placeholder="٤"></div>
+      <div><label>شهور</label><input id="fMonths" type="number" min="0" max="11" placeholder="٦"></div>
+    </div>
+    <label>مين بيملا عادةً</label>
+    <div class="chips" id="fWho">
+      <button class="chip" data-v="الأم">الأم</button>
+      <button class="chip" data-v="الأب">الأب</button>
+      <button class="chip" data-v="غير ذلك">غير ذلك</button>
+    </div>
+    <div class="err" id="err">اكتب الاسم الأول.</div>
+    <div class="rowbtns" id="editBtns" style="display:none">
+      <button class="btn dan" id="btnDel">امسح الملف</button>
+      <button class="btn sec" id="btnCancel">إلغاء</button>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+</main>
+
+<div class="bar-btns"><button class="btn pri" id="btnNew">طفل جديد</button></div>
+
+<div class="sheet" id="sheetDone">
+  <div class="panel">
+    <div class="sumhead">
+      <div class="mark"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg></div>
+      <div><h3 id="doneTitle">اتحفظ</h3><span class="when">التعريف بقى متاح للتطبيقات التانية</span></div>
+    </div>
+    <div class="body" id="doneBody"></div>
+    <div class="rowbtns"><button class="btn pri" data-close>تمام</button></div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const ar = n => String(n).replace(/\d/g, d => AR[+d]);
+
+/* ===== المخزن المشترك (نفس الاسم في كل التطبيقات) ===== */
+const SHARED_DB = 'bnclinic';
+const SHARED_VER = 1;
+function openShared(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(SHARED_DB, SHARED_VER);
+    r.onupgradeneeded = () => {
+      const db = r.result;
+      if (!db.objectStoreNames.contains('children')) db.createObjectStore('children', {keyPath:'id'});
+    };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+let DB = null;
+const store = mode => DB.transaction('children', mode).objectStore('children');
+const allKids = () => new Promise((res, rej) => { const q = store('readonly').getAll();
+  q.onsuccess = () => res((q.result || []).sort((a,b) => a.name.localeCompare(b.name, 'ar')));
+  q.onerror = () => rej(q.error); });
+const putKid = k => new Promise((res, rej) => { const q = store('readwrite').put(k);
+  q.onsuccess = () => res(true); q.onerror = () => rej(q.error); });
+const delKid = id => new Promise((res, rej) => { const q = store('readwrite').delete(id);
+  q.onsuccess = () => res(true); q.onerror = () => rej(q.error); });
+
+/* ===== صوت ===== */
+let AC = null;
+const ac = () => (AC = AC || new (window.AudioContext || window.webkitAudioContext)());
+function tone(f,dur,at,g){ try{ const c=ac(),o=c.createOscillator(),gn=c.createGain();
+  o.type='sine';o.frequency.value=f;gn.gain.setValueAtTime(0,c.currentTime+at);
+  gn.gain.linearRampToValueAtTime(g,c.currentTime+at+.01);
+  gn.gain.exponentialRampToValueAtTime(.0001,c.currentTime+at+dur);
+  o.connect(gn);gn.connect(c.destination);o.start(c.currentTime+at);o.stop(c.currentTime+at+dur+.02);}catch(e){} }
+const sfx = { tap(){tone(880,.06,0,.045)}, chip(){tone(1150,.05,0,.04)},
+  save(){tone(660,.1,0,.06);tone(880,.1,.09,.06);tone(1180,.2,.19,.06)}, err(){tone(280,.16,0,.06)} };
+
+/* ===== الحالة ===== */
+let editing = null, who = '';
+
+const ageText = k => {
+  const y = k.years !== '' && k.years != null ? ar(k.years) + ' سنة' : '';
+  const m = k.months !== '' && k.months != null ? ar(k.months) + ' شهر' : '';
+  return [y, m].filter(Boolean).join(' و ') || 'من غير سن';
+};
+
+const APPS = [
+  {n:'يوم العيادة', s:'بيختار الاسم من هنا بدل ما يكتبه'},
+  {n:'الشكوى الأولى', s:'بتاخد الاسم والسن بدل الكتابة'},
+  {n:'صوت الأهل', s:'التسجيل بيتحط تحت اسم الطفل'},
+  {n:'ورقة المدرسة', s:'الاسم والفصل من الملف'}
+];
+
+async function renderShare(kids){
+  const box = $('#apps'); box.innerHTML = '';
+  APPS.forEach(a => {
+    const el = document.createElement('div');
+    el.className = 'app' + (kids.length ? ' on' : '');
+    el.innerHTML = `<span class="dot"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg></span>
+      <span>${a.n}</span><small>${kids.length ? ar(kids.length) + ' اسم متاح' : 'مستني أسماء'}</small>`;
+    box.appendChild(el);
+  });
+}
+
+async function render(){
+  const kids = await allKids();
+  $('#subline').textContent = kids.length ? `${ar(kids.length)} طفل في الملف` : 'مفيش أطفال لسه';
+  renderShare(kids);
+  const box = $('#list'); box.innerHTML = '';
+  if (!kids.length){
+    box.innerHTML = `<div class="card empty"><b>مفيش أطفال لسه</b>
+      ضيف أول طفل — وبعد كده «يوم العيادة» و«الشكوى الأولى» و«صوت الأهل» هيقروا الاسم من هنا.</div>`;
+    return;
+  }
+  kids.forEach((k, i) => {
+    const el = document.createElement('button');
+    el.className = 'kid'; el.style.animationDelay = Math.min(i*40,200) + 'ms';
+    el.innerHTML = `<span class="av">${(k.name||'؟').trim().charAt(0)}</span>
+      <span><span class="nm">${k.name}</span>
+        <span class="mt">${ageText(k)}${k.who ? ' · ' + k.who : ''}</span></span>
+      <span class="go"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>`;
+    el.onclick = () => { sfx.tap(); openEdit(k); };
+    box.appendChild(el);
+  });
+}
+
+/* ===== النموذج ===== */
+function openNew(){
+  editing = null; who = '';
+  $('#formTitle').textContent = 'طفل جديد';
+  $('#fName').value = ''; $('#fYears').value = ''; $('#fMonths').value = '';
+  $$('#fWho .chip').forEach(c => c.classList.remove('on'));
+  $('#editBtns').style.display = 'none';
+  $('#err').classList.remove('on');
+  $('#formView').classList.add('on');
+  $('#btnNew').textContent = 'احفظ';
+  $('#fName').focus();
+  $('#formView').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function openEdit(k){
+  editing = k; who = k.who || '';
+  $('#formTitle').textContent = 'تعديل ' + k.name;
+  $('#fName').value = k.name || ''; $('#fYears').value = k.years ?? ''; $('#fMonths').value = k.months ?? '';
+  $$('#fWho .chip').forEach(c => c.classList.toggle('on', c.dataset.v === who));
+  $('#editBtns').style.display = '';
+  $('#err').classList.remove('on');
+  $('#formView').classList.add('on');
+  $('#btnNew').textContent = 'احفظ';
+  $('#formView').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function closeForm(){
+  editing = null; who = '';
+  $('#formView').classList.remove('on');
+  $('#btnNew').textContent = 'طفل جديد';
+}
+$$('#fWho .chip').forEach(c => c.onclick = () => {
+  $$('#fWho .chip').forEach(x => x.classList.remove('on'));
+  c.classList.add('on'); who = c.dataset.v; sfx.chip();
+});
+
+async function saveKid(){
+  const name = $('#fName').value.trim();
+  if (!name){ $('#err').classList.add('on'); sfx.err(); return; }
+  const k = {
+    id: editing ? editing.id : 'k' + Date.now().toString(36),
+    name,
+    years: $('#fYears').value.trim(),
+    months: $('#fMonths').value.trim(),
+    who,
+    createdAt: editing ? editing.createdAt : Date.now(),
+    updatedAt: Date.now()
+  };
+  await putKid(k);
+  sfx.save(); closeForm(); await render();
+  $('#doneTitle').textContent = editing ? 'اتعدّل' : 'اتحفظ';
+  $('#doneBody').textContent = `${k.name}${k.years || k.months ? ' · ' + ageText(k) : ''} — بقى متاح في «يوم العيادة» و«الشكوى الأولى» و«صوت الأهل» على الجهاز ده.`;
+  openSheet('#sheetDone');
+}
+
+$('#btnNew').onclick = () => {
+  if ($('#formView').classList.contains('on')){ saveKid(); return; }
+  sfx.tap(); openNew();
+};
+$('#btnNewTop').onclick = () => { sfx.tap(); if ($('#formView').classList.contains('on')) closeForm(); else openNew(); };
+$('#btnCancel').onclick = () => { sfx.tap(); closeForm(); };
+$('#btnDel').onclick = async () => {
+  if (!editing) return;
+  const nm = editing.name;
+  await delKid(editing.id);
+  sfx.tap(); closeForm(); await render();
+  $('#doneTitle').textContent = 'اتمسح';
+  $('#doneBody').textContent = `ملف ${nm} اتمسح من المخزن. التسجيلات والشكاوى اللي اتكتبت قبل كده فضلت زي ما هي.`;
+  openSheet('#sheetDone');
+};
+
+/* ===== شيتات ===== */
+function openSheet(sel){ const s = $(sel); s.classList.add('on'); requestAnimationFrame(()=> s.classList.add('in')); }
+$$('[data-close]').forEach(b => b.onclick = () => { sfx.tap(); const s = b.closest('.sheet');
+  s.classList.remove('in'); setTimeout(()=> s.classList.remove('on'), 320); });
+$$('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s){
+  s.classList.remove('in'); setTimeout(()=> s.classList.remove('on'), 320); } }));
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const regSW = () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => { document.documentElement.dataset.sw = 'ok'; })
+      .catch(() => { document.documentElement.dataset.sw = 'fail'; });
+  };
+  if (document.readyState === 'complete') regSW();
+  else window.addEventListener('load', regSW);
+}
+/* ===== إقلاع + أدوات اختبار ===== */
+const toks = location.hash.replace('#','').split('&').filter(Boolean);
+if (toks.includes('still')) document.documentElement.classList.add('still');
+if (toks.includes('noboot')) localStorage.setItem('childBooted','1');
+openShared().then(async db => {
+  DB = db;
+  if (toks.includes('seed') || toks.includes('demo')){
+    const seeds = [
+      {id:'k-yousef', name:'يوسف', years:'4', months:'6', who:'الأم', createdAt:Date.now()-86400000*20, updatedAt:Date.now()},
+      {id:'k-mariam', name:'مريم', years:'5', months:'2', who:'الأب', createdAt:Date.now()-86400000*9, updatedAt:Date.now()},
+      {id:'k-hassan', name:'حسن', years:'6', months:'', who:'الأم', createdAt:Date.now()-86400000*3, updatedAt:Date.now()}
+    ];
+    for (const s of seeds) await putKid(s);
+  }
+  await render();
+  const ov = $('#boot');
+  if (localStorage.getItem('childBooted')) ov.classList.add('gone');
+  else setTimeout(()=>{ ov.classList.add('gone'); localStorage.setItem('childBooted','1'); }, 1100);
+  if (toks.includes('new')) openNew();
+}).catch(() => { $('#subline').textContent = 'التخزين مش شغال في المتصفح ده'; });
+</script>
+</body>
+</html>

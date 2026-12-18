@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d2b2a">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>ورقة المدرسة — صفحة واحدة للمدرس</title>
+<style>
+:root{--ink:#0d2b2a;--paper:#f7f4ec;--card:#fff;--line:#e2dccd;--teal:#0f766e;--teal2:#14b8a6;
+  --bad:#b42318;--amber:#b45309;--muted:#6b6557;
+  --sh:0 2px 6px rgba(13,43,42,.07),0 14px 30px rgba(13,43,42,.10);
+  --ease:cubic-bezier(.22,.9,.24,1);--spring:cubic-bezier(.2,1.35,.4,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);
+  font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea{font-family:inherit}
+
+header{padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;
+  background:linear-gradient(180deg,#0d2b2a,#12403d);color:#f7f4ec;z-index:5;box-shadow:0 8px 22px rgba(13,43,42,.2)}
+.hic{width:38px;height:38px;border-radius:12px;background:rgba(247,244,236,.10);border:1px solid rgba(247,244,236,.18);
+  display:grid;place-items:center;flex:0 0 auto;perspective:120px}
+.hic svg{width:24px;height:24px;fill:none;stroke:#9fe8dc;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+  transition:transform .5s var(--spring)}
+.hic.flip svg{transform:rotateY(180deg)}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand b{font-size:15px;font-weight:800}.brand span{font-size:11px;opacity:.68}
+.spacer{flex:1}
+.pill{border:1px solid rgba(247,244,236,.22);background:rgba(247,244,236,.10);color:#f7f4ec;font-size:11px;
+  font-weight:800;padding:8px 11px;border-radius:11px;transition:transform .14s var(--spring)}
+.pill:active{transform:scale(.93)}
+.pill.on{background:#9fe8dc;color:#0d2b2a;border-color:#9fe8dc}
+
+main{flex:1;padding:14px 14px 120px;display:flex;flex-direction:column;gap:12px;max-width:640px;width:100%;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
+.form{padding:16px;display:none}
+.form.on{display:block;animation:slidein .4s var(--ease)}
+@keyframes slidein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.form h2{margin:0 0 4px;font-size:16px;font-weight:900}
+.form p.sub{margin:0 0 6px;font-size:12px;color:var(--muted);line-height:1.6}
+label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin:14px 0 5px}
+label .opt{font-weight:700;color:#a39c8b}
+input[type=text],textarea{width:100%;font-size:15px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical;line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kidpick{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 6px}
+.kidpick button{padding:8px 12px;border-radius:11px;border:1px solid var(--line);background:#fbf9f3;
+  font-size:13px;font-weight:800;color:#5c5749}
+.kidpick button.on{background:var(--teal);border-color:var(--teal);color:#f7f4ec}
+.kidpick .nokids{font-size:11px;color:#a39c8b;line-height:1.6}
+.three{display:grid;grid-template-columns:1fr;gap:8px}
+.num{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center}
+.num b{width:26px;height:26px;border-radius:9px;background:#eef7f4;color:var(--teal);display:grid;place-items:center;font-size:12px}
+.tip{display:flex;gap:8px;padding:10px 12px;border-radius:12px;background:#fbf3e6;border:1px solid #efdfc6;
+  font-size:11.5px;line-height:1.6;color:#7a5218;margin-top:12px}
+.tip svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+
+/* الورقة */
+.sheetwrap{padding:0 0 8px;display:none}
+.sheetwrap.on{display:block;animation:slidein .4s var(--ease)}
+.paper{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:22px 20px;position:relative;overflow:hidden}
+.paper::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#14b8a6,#0f766e)}
+.ph{display:flex;align-items:flex-start;gap:10px;border-bottom:2px solid #eef1ee;padding-bottom:12px}
+.ph .doc{width:34px;height:34px;border-radius:10px;background:#eef7f4;display:grid;place-items:center;flex:0 0 auto}
+.ph .doc svg{width:20px;height:20px;fill:none;stroke:var(--teal);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ph h1{margin:0;font-size:17px;font-weight:900}
+.ph .meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+.sec{margin-top:14px}
+.sec h3{margin:0 0 6px;font-size:12px;font-weight:900;color:var(--teal);display:flex;align-items:center;gap:6px}
+.sec h3 i{width:16px;height:16px;border-radius:5px;background:#eef7f4;display:grid;place-items:center;font-style:normal;font-size:10px}
+.sec ul{margin:0;padding-inline-start:18px}
+.sec li{font-size:13.5px;line-height:1.75;margin-bottom:2px}
+.sec p{margin:0;font-size:13.5px;line-height:1.75;white-space:pre-wrap}
+.pf{margin-top:16px;border-top:1px dashed var(--line);padding-top:10px;font-size:10.5px;color:#8d8676;line-height:1.6}
+.empty-note{font-size:12px;color:#a39c8b;font-style:normal}
+
+.rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btn{padding:14px;border-radius:16px;font-size:14px;font-weight:900;text-align:center;transition:transform .14s var(--spring)}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:linear-gradient(180deg,#12a08f,#0f766e);color:#fff;box-shadow:var(--sh)}
+.btn.sec{background:#fff;border:1px solid var(--line);color:var(--ink);box-shadow:var(--sh)}
+
+.bar-btns{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;
+  background:linear-gradient(180deg,rgba(247,244,236,0),rgba(247,244,236,.92) 34%,var(--paper) 64%)}
+.err{color:var(--bad);font-size:11px;font-weight:800;margin-top:8px;display:none}
+.err.on{display:block}
+
+.sheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(13,43,42,.42);backdrop-filter:blur(2px)}
+.sheet.on{display:flex}
+.panel{width:100%;max-width:640px;background:var(--paper);border-radius:24px 24px 0 0;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(100%);
+  transition:transform .36s var(--ease);max-height:92vh;overflow:auto}
+.sheet.in .panel{transform:none}
+.sumhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sumhead .mark{width:44px;height:44px;border-radius:14px;background:#d8f3ee;display:grid;place-items:center;flex:0 0 auto}
+.sumhead .mark svg{width:26px;height:26px;fill:none;stroke:var(--teal);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sumhead .mark path{stroke-dasharray:26;stroke-dashoffset:0}
+.sheet.in .mark path{animation:draw .6s .1s var(--ease) both}
+@keyframes draw{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
+.panel h3{margin:0;font-size:16px;font-weight:900}
+.panel .when{font-size:11px;color:var(--muted)}
+.copytxt{width:100%;min-height:120px;margin-top:10px;font-size:12px;line-height:1.6;border-radius:12px;
+  border:1px solid var(--line);padding:10px;background:#fff}
+
+#boot{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#0d2b2a,#12403d);display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s ease,visibility .45s}
+#boot.gone{opacity:0;visibility:hidden}
+.bootic{width:74px;height:74px;border-radius:22px;background:rgba(247,244,236,.08);border:1px solid rgba(247,244,236,.16);
+  display:grid;place-items:center}
+.bootic svg{width:44px;height:44px;fill:none;stroke:#9fe8dc;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bootic .ln{stroke-dasharray:40;stroke-dashoffset:40;animation:wln .9s .15s var(--ease) forwards}
+.bootic .ln.b{animation-delay:.35s}
+@keyframes wln{to{stroke-dashoffset:0}}
+.bootname{color:#f7f4ec;font-size:20px;font-weight:900}
+.bootsub{color:#9fd8d0;font-size:11px}
+.bootbar{width:150px;height:4px;border-radius:3px;background:rgba(247,244,236,.18);overflow:hidden}
+.bootbar i{display:block;height:100%;width:0;background:#9fe8dc;animation:fill 1s .1s var(--ease) forwards}
+@keyframes fill{to{width:100%}}
+html.still *{animation:none!important;transition:none!important}
+html.still .sumhead .mark path{stroke-dashoffset:0!important}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* الطباعة: الورقة بس */
+@media print{
+  @page{size:A4;margin:16mm}
+  body{background:#fff}
+  header,.bar-btns,.form,.sheet,#boot,.rowbtns,.printnote{display:none!important}
+  main{padding:0;max-width:none}
+  .sheetwrap{display:block!important}
+  .paper{box-shadow:none;border:0;border-radius:0;padding:0}
+  .paper::before{display:none}
+  .sec li,.sec p{font-size:12.5pt;line-height:1.8}
+  .ph h1{font-size:16pt}
+}
+</style>
+</head>
+<body>
+
+<div id="boot">
+  <div class="bootic">
+    <svg viewBox="0 0 48 48">
+      <rect x="11" y="7" width="26" height="34" rx="4"/>
+      <path class="ln" d="M17 15h14"/>
+      <path class="ln b" d="M17 22h14"/>
+      <path class="ln" d="M17 29h9"/>
+    </svg>
+  </div>
+  <div class="bootname">ورقة المدرسة</div>
+  <div class="bootsub">بداية ونهاية · صفحة واحدة للمدرس</div>
+  <div class="bootbar"><i></i></div>
+</div>
+
+<header>
+  <div class="hic" id="hic">
+    <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M8 12h7"/><path d="M8 16h5"/></svg>
+  </div>
+  <div class="brand"><b>ورقة المدرسة</b><span id="subline">مسودة</span></div>
+  <div class="spacer"></div>
+  <button class="pill" id="tabForm">المسودة</button>
+  <button class="pill" id="tabSheet">الورقة</button>
+</header>
+
+<main>
+  <div class="card form on" id="formView">
+    <h2>اللي المدرسة محتاجاه</h2>
+    <p class="sub">املا اللي تعرفه. الحاجات اللي مش متأكد منها سيبها فاضية — الورقة بتطبع اللي اتكتب بس.</p>
+    <label>من ملف الطفل</label>
+    <div class="kidpick" id="kidPick"></div>
+    <div class="two">
+      <div><label>اسم الطفل</label><input id="fName" type="text" placeholder="الاسم"></div>
+      <div><label>الفصل</label><input id="fClass" type="text" placeholder="مثال: KG2 / ٢-ب"></div>
+    </div>
+    <label>التاريخ</label>
+    <input id="fDate" type="text">
+
+    <label>٣ حاجات بتساعده في الفصل</label>
+    <div class="three">
+      <div class="num"><b>١</b><input id="fHelp1" type="text" placeholder="مثال: الجلوس في الصف الأول"></div>
+      <div class="num"><b>٢</b><input id="fHelp2" type="text" placeholder=""></div>
+      <div class="num"><b>٣</b><input id="fHelp3" type="text" placeholder=""></div>
+    </div>
+
+    <label>٣ حاجات بتصعّب عليه</label>
+    <div class="three">
+      <div class="num"><b>١</b><input id="fHard1" type="text" placeholder="مثال: الانتقال من نشاط لنشاط"></div>
+      <div class="num"><b>٢</b><input id="fHard2" type="text" placeholder=""></div>
+      <div class="num"><b>٣</b><input id="fHard3" type="text" placeholder=""></div>
+    </div>
+
+    <label>لما يتضايق، إيه اللي بيهدّيه؟</label>
+    <textarea id="fCalm" placeholder="مثال: أقعد جنبه وأكلمه بصوت واطي، أو أديله دقيقتين لوحده"></textarea>
+
+    <label>إيه اللي مينفعش <span class="opt">(اختياري)</span></label>
+    <textarea id="fNo" placeholder="مثال: مانجبرهوش يرد قدام الفصل"></textarea>
+
+    <label>حاجة واحدة عايزين المدرسة تعملها الأسبوعين الجايين</label>
+    <textarea id="fAsk" placeholder="مثال: نبهوني لو حصل حاجة كبيرة، وابعتولي صورة من شغله"></textarea>
+
+    <label>مين يتواصل معاه <span class="opt">(اختياري)</span></label>
+    <div class="two">
+      <div><input id="fWho" type="text" placeholder="مثال: والدة يوسف"></div>
+      <div><input id="fPhone" type="text" placeholder="رقم التواصل"></div>
+    </div>
+
+    <div class="tip">
+      <svg viewBox="0 0 24 24"><path d="M12 8v5"/><path d="M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>
+      <span>الورقة دي للمدرسة، مش تقرير طبي: مفيش تشخيص ولا أسماء أدوية ولا درجات. اكتب اللي المدرس يعمله بكرة الصبح.</span>
+    </div>
+    <div class="err" id="err">اكتب اسم الطفل الأول.</div>
+  </div>
+
+  <div class="sheetwrap" id="sheetView">
+    <div class="paper" id="paper"></div>
+    <div class="rowbtns printnote">
+      <button class="btn sec" id="btnCopy">انسخ النص</button>
+      <button class="btn pri" id="btnPrint">اطبع / PDF</button>
+    </div>
+  </div>
+</main>
+
+<div class="bar-btns">
+  <button class="btn sec" id="btnReset">مسودة جديدة</button>
+  <button class="btn pri" id="btnMake">اعمل الورقة</button>
+</div>
+
+<div class="sheet" id="sheetCopy">
+  <div class="panel">
+    <div class="sumhead">
+      <div class="mark"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg></div>
+      <div><h3>النص جاهز</h3><span class="when">حدده وانسخه لو النسخ التلقائي مقفول</span></div>
+    </div>
+    <textarea class="copytxt" id="copyBox" readonly></textarea>
+    <div class="rowbtns"><button class="btn pri" data-close>تمام</button></div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const ar = n => String(n).replace(/\d/g, d => AR[+d]);
+
+let AC = null;
+const ac = () => (AC = AC || new (window.AudioContext || window.webkitAudioContext)());
+function tone(f,dur,at,g){ try{ const c=ac(),o=c.createOscillator(),gn=c.createGain();
+  o.type='sine';o.frequency.value=f;gn.gain.setValueAtTime(0,c.currentTime+at);
+  gn.gain.linearRampToValueAtTime(g,c.currentTime+at+.01);
+  gn.gain.exponentialRampToValueAtTime(.0001,c.currentTime+at+dur);
+  o.connect(gn);gn.connect(c.destination);o.start(c.currentTime+at);o.stop(c.currentTime+at+dur+.02);}catch(e){} }
+const sfx = { tap(){tone(880,.06,0,.045)}, flip(){tone(620,.08,0,.05);tone(880,.1,.07,.05)},
+  make(){tone(660,.1,0,.06);tone(880,.1,.09,.06);tone(1180,.2,.19,.06)}, err(){tone(280,.16,0,.06)} };
+
+function openShared(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('bnclinic', 1);
+    r.onupgradeneeded = () => { const db = r.result;
+      if (!db.objectStoreNames.contains('children')) db.createObjectStore('children', {keyPath:'id'}); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function fillKidPick(){
+  const box = $('#kidPick'); if (!box) return; box.innerHTML = '';
+  let kids = [];
+  try{
+    const db = await openShared();
+    kids = await new Promise((res, rej) => {
+      const q = db.transaction('children','readonly').objectStore('children').getAll();
+      q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error);
+    });
+    kids.sort((a,b) => a.name.localeCompare(b.name, 'ar'));
+  }catch(e){ kids = []; }
+  if (!kids.length){
+    box.innerHTML = '<span class="nokids">مفيش أسماء في «ملف الطفل» — اكتب الاسم تحت.</span>';
+    return;
+  }
+  kids.forEach(k => {
+    const b = document.createElement('button');
+    b.textContent = k.name;
+    b.onclick = () => {
+      [...box.children].forEach(c => c.classList.remove('on'));
+      b.classList.add('on'); $('#fName').value = k.name; persist(); sfx.chip();
+    };
+    box.appendChild(b);
+  });
+}
+
+const F = ['fName','fClass','fDate','fHelp1','fHelp2','fHelp3','fHard1','fHard2','fHard3','fCalm','fNo','fAsk','fWho','fPhone'];
+const get = id => ($('#'+id).value || '').trim();
+
+/* التاريخ الافتراضي */
+(function(){
+  const d = new Date();
+  $('#fDate').value = d.toLocaleDateString('ar-EG', {day:'numeric', month:'long', year:'numeric'});
+})();
+
+/* استرجاع المسودة */
+try{
+  const saved = JSON.parse(localStorage.getItem('schoolDraft') || 'null');
+  if (saved) F.forEach(id => { if (saved[id]) $('#'+id).value = saved[id]; });
+}catch(e){}
+const persist = () => {
+  const o = {}; F.forEach(id => o[id] = $('#'+id).value);
+  try{ localStorage.setItem('schoolDraft', JSON.stringify(o)); }catch(e){}
+};
+F.forEach(id => $('#'+id).addEventListener('input', persist));
+
+function esc(s){ return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+function buildPaper(){
+  const name = get('fName'), cls = get('fClass'), date = get('fDate');
+  const helps = [get('fHelp1'),get('fHelp2'),get('fHelp3')].filter(Boolean);
+  const hards = [get('fHard1'),get('fHard2'),get('fHard3')].filter(Boolean);
+  const calm = get('fCalm'), no = get('fNo'), ask = get('fAsk');
+  const who = get('fWho'), phone = get('fPhone');
+
+  const li = arr => arr.length ? '<ul>' + arr.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'
+                               : '<p class="empty-note">—</p>';
+  const sec = (n, t, body) => `<div class="sec"><h3><i>${n}</i>${t}</h3>${body}</div>`;
+
+  let html = `<div class="ph">
+    <div class="doc"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M8 12h7"/><path d="M8 16h5"/></svg></div>
+    <div><h1>${esc(name || 'اسم الطفل')}</h1>
+      <div class="meta">${[cls, date].filter(Boolean).map(esc).join(' · ')}</div></div>
+  </div>`;
+  if (helps.length) html += sec('١','حاجات بتساعده في الفصل', li(helps));
+  if (hards.length) html += sec('٢','حاجات بتصعّب عليه', li(hards));
+  if (calm) html += sec('٣','لما يتضايق', `<p>${esc(calm)}</p>`);
+  if (no)   html += sec('٤','إيه اللي مينفعش', `<p>${esc(no)}</p>`);
+  if (ask)  html += sec('٥','مطلوب من المدرسة الأسبوعين الجايين', `<p>${esc(ask)}</p>`);
+  if (who || phone) html += sec('٦','التواصل', `<p>${esc([who, phone].filter(Boolean).join(' · '))}</p>`);
+  html += `<div class="pf">الورقة دي عملها فريق بداية ونهاية مع أهل الطفل. هي مش تقرير طبي ولا تشخيص،
+    ومفيهاش أي أسماء أدوية. لو محتاجين تفاصيل أكتر، كلموا اللي اسمه فوق.</div>`;
+  return html;
+}
+
+function plainText(){
+  const name = get('fName'), cls = get('fClass'), date = get('fDate');
+  const helps = [get('fHelp1'),get('fHelp2'),get('fHelp3')].filter(Boolean);
+  const hards = [get('fHard1'),get('fHard2'),get('fHard3')].filter(Boolean);
+  const L = [];
+  L.push(name + (cls ? ' — ' + cls : '') + (date ? ' — ' + date : ''));
+  if (helps.length) L.push('\nحاجات بتساعده:\n' + helps.map(x => '• ' + x).join('\n'));
+  if (hards.length) L.push('\nحاجات بتصعّب عليه:\n' + hards.map(x => '• ' + x).join('\n'));
+  if (get('fCalm')) L.push('\nلما يتضايق: ' + get('fCalm'));
+  if (get('fNo')) L.push('\nإيه اللي مينفعش: ' + get('fNo'));
+  if (get('fAsk')) L.push('\nمطلوب الأسبوعين الجايين: ' + get('fAsk'));
+  const c = [get('fWho'), get('fPhone')].filter(Boolean).join(' · ');
+  if (c) L.push('\nالتواصل: ' + c);
+  L.push('\n(ورقة عملها فريق بداية ونهاية — مش تقرير طبي)');
+  return L.join('\n');
+}
+
+function showSheet(on){
+  $('#formView').classList.toggle('on', !on);
+  $('#sheetView').classList.toggle('on', on);
+  $('#tabForm').classList.toggle('on', !on);
+  $('#tabSheet').classList.toggle('on', on);
+  $('#btnMake').textContent = on ? 'اطبع' : 'اعمل الورقة';
+  const hic = $('#hic'); hic.classList.toggle('flip', on);
+  $('#subline').textContent = on ? (get('fName') || 'الورقة') : 'مسودة';
+}
+$('#tabForm').onclick = () => { sfx.tap(); showSheet(false); };
+$('#tabSheet').onclick = () => { sfx.tap(); $('#paper').innerHTML = buildPaper(); showSheet(true); sfx.flip(); };
+$('#btnMake').onclick = () => {
+  if ($('#sheetView').classList.contains('on')){ sfx.tap(); window.print(); return; }
+  if (!get('fName')){ $('#err').classList.add('on'); sfx.err(); return; }
+  $('#err').classList.remove('on');
+  $('#paper').innerHTML = buildPaper();
+  showSheet(true); sfx.make();
+  window.scrollTo({top:0, behavior:'smooth'});
+};
+$('#btnReset').onclick = () => {
+  F.forEach(id => { if (id !== 'fDate') $('#'+id).value = ''; });
+  persist(); $('#paper').innerHTML = ''; showSheet(false); sfx.tap();
+};
+$('#btnPrint').onclick = () => { sfx.tap(); window.print(); };
+$('#btnCopy').onclick = async () => {
+  const txt = plainText();
+  try{ await navigator.clipboard.writeText(txt); sfx.make(); }
+  catch(e){ $('#copyBox').value = txt; openSheet('#sheetCopy'); }
+};
+function openSheet(sel){ const s = $(sel); s.classList.add('on'); requestAnimationFrame(()=> s.classList.add('in')); }
+$$('[data-close]').forEach(b => b.onclick = () => { sfx.tap(); const s = b.closest('.sheet');
+  s.classList.remove('in'); setTimeout(()=> s.classList.remove('on'), 320); });
+$$('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s){
+  s.classList.remove('in'); setTimeout(()=> s.classList.remove('on'), 320); } }));
+
+/* أدوات اختبار */
+const toks = location.hash.replace('#','').split('&').filter(Boolean);
+if (toks.includes('still')) document.documentElement.classList.add('still');
+if (toks.includes('noboot')) localStorage.setItem('schoolBooted','1');
+if (toks.includes('demo')){
+  const d = {
+    fName:'يوسف', fClass:'KG2 / ب', fDate:$('#fDate').value,
+    fHelp1:'الجلوس في الصف الأول بعيد عن الباب', fHelp2:'صورة صغيرة للجدول قدامه',
+    fHelp3:'تعليمات قصيرة، حاجة واحدة في المرة',
+    fHard1:'الانتقال من نشاط لنشاط من غير تنبيه', fHard2:'الأصوات العالية في الطابور',
+    fHard3:'لما حد ياخد منه حاجته',
+    fCalm:'أقعد جنبه وأكلمه بصوت واطي. لو لسه متضايق، دقيقتين لوحده وبعدين أرجعله.',
+    fNo:'مانجبرهوش يرد قدام الفصل كله.', fAsk:'ابعتولي صورة من شغله كل خميس، ونبهوني لو حصل حاجة كبيرة.',
+    fWho:'والدة يوسف', fPhone:'0100 000 0000'
+  };
+  Object.entries(d).forEach(([k,v]) => { if ($('#'+k)) $('#'+k).value = v; });
+  persist();
+}
+if (toks.includes('paper')){ $('#paper').innerHTML = buildPaper(); showSheet(true); }
+fillKidPick();
+(function boot(){ const ov = $('#boot');
+  if (localStorage.getItem('schoolBooted')){ ov.classList.add('gone'); return; }
+  setTimeout(()=>{ ov.classList.add('gone'); localStorage.setItem('schoolBooted','1'); }, 1100); })();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const regSW = () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => { document.documentElement.dataset.sw = 'ok'; })
+      .catch(() => { document.documentElement.dataset.sw = 'fail'; });
+  };
+  if (document.readyState === 'complete') regSW();
+  else window.addEventListener('load', regSW);
+}
+</script>
+</body>
+</html>
