@@ -309,7 +309,7 @@ async function fillKidPick(){
 }
 
 /* ===== IndexedDB ===== */
-let DB = null;
+let DB = null, STORE_BROKEN = false;
 function openDB(){
   return new Promise((res, rej) => {
     const r = indexedDB.open('sawt-ahl', 1);
@@ -450,6 +450,13 @@ $('#btnSave').onclick = async () => {
 
 /* ===== القائمة ===== */
 async function render(){
+  // «مش قادر أقرا» غير «فاضي» — ممنوع نقول مفيش تسجيلات ودي موجودة وضاعت
+  if (STORE_BROKEN){
+    $('#cnt').style.display = 'none';
+    $('#subline').textContent = 'مش قادر أقرا التسجيلات';
+    $('#list').innerHTML = '<div class="card empty"><b>مش قادر أقرا التسجيلات المحفوظة</b>التخزين على الجهاز بايظ. امسح البيانات من الشريط اللي فوق وأعد التسجيل.</div>';
+    return;
+  }
   const clips = (await dbAll()).sort((a,b) => b.createdAt - a.createdAt);
   $('#cnt').textContent = clips.length ? ar(clips.length) + ' تسجيل' : 'لسه فاضي';
   $('#cnt').style.opacity = clips.length ? '1' : '.55';
@@ -531,7 +538,11 @@ openDB().then(async db => {
   const ov = $('#boot');
   if (localStorage.getItem('sawtBooted')){ ov.classList.add('gone'); }
   else setTimeout(()=>{ ov.classList.add('gone'); localStorage.setItem('sawtBooted','1'); }, 1100);
-}).catch(() => showWarn('التخزين على الجهاز مش شغال في المتصفح ده — جرّب متصفح تاني.'));
+}).catch(() => {
+  STORE_BROKEN = true;
+  showWarn('التخزين على الجهاز مش شغال في المتصفح ده — جرّب متصفح تاني.');
+  try { render(); } catch(e){}
+});
 </script>
 <script>
 /* القايمة الفاضية تتقال مرة واحدة: نخفي العدّاد الصغير وسطر العنوان، ونسيب بلوك «مفيش تسجيلات» بس */

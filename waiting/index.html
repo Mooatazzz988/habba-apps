@@ -34,7 +34,7 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
 .now .turn{font-size:20px;font-weight:700;line-height:1.35;font-weight:700;text-align:start;white-space:nowrap}
 .now .turn span{display:block;font-size:12px;font-weight:400;line-height:1.55;opacity:.9}
 .now .foot{font-size:12px;font-weight:400;line-height:1.55;opacity:.9;margin-top:8px}
-.head{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 12px}
+.head{display:flex;align-items:baseline;justify-content:flex-end;margin:20px 0 12px}
 .head b{font-size:14px;font-weight:600;line-height:1.6;font-weight:700}
 .head span{font-size:12px;font-weight:400;line-height:1.55;color:#8A6A4E}
 .q{display:flex;align-items:center;gap:12px;background:#FFFFFF;border:1px solid #DFC09F;
@@ -86,7 +86,7 @@ body{background:#FBF3E9;color:#33261C;font-family:"Cairo","Segoe UI",system-ui,s
   </div>
   <div class="errbar" id="readerr" style="display:none">مش عارف أقرا مواعيد النهاردة — البيانات محفوظة على الجهاز بس بايظة.<b>امسح البيانات وأعد.</b></div>
   <section class="now" id="now"></section>
-  <div class="head"><b>الطابور</b><span id="waitingCount">—</span></div>
+  <div class="head"><span id="waitingCount">—</span></div>
   <div id="queue"></div>
   <div class="priv"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#tool-lock"></use></svg><div><span>الشاشة دي بتعرض أول حرف من الاسم بس. الأسماء الكاملة والملفات مش بتظهر في الطابور — اللي قاعد جنبه مش محتاج يعرف مين.</span><b>رقمك هو اللي على التذكرة اللي خدتها من الاستقبال.</b></div></div>
 </div>

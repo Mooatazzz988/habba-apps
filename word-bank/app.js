@@ -74,13 +74,34 @@ window.__BD_CONTENT__ = {"items":[{"key":"water","label":"ماء","file":"water.
   BD.store = {
     get: function (k, d) {
       try { var v = localStorage.getItem(ns(k)); return v === null ? d : JSON.parse(v); }
-      catch (e) { return d; }
+      catch (e) { BD.store.broken = true; return d; }
     },
     set: function (k, v) {
       try { localStorage.setItem(ns(k), JSON.stringify(v)); } catch (e) {}
       return v;
     },
     del: function (k) { try { localStorage.removeItem(ns(k)); } catch (e) {} }
+  };
+
+  /* مخزن بايظ ≠ مخزن فاضي: بنقولها مرة واحدة وبندّي مخرج */
+  BD.store.showBroken = function () {
+    if (!BD.store.broken || document.getElementById('storeBroken')) return;
+    var el = document.createElement('div');
+    el.id = 'storeBroken';
+    el.setAttribute('role', 'alert');
+    el.style.cssText = 'position:fixed;inset-inline:0;bottom:0;z-index:99;background:#B42318;color:#fff;' +
+      'padding:12px 16px;font:600 13px/1.6 Cairo,system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between';
+    el.innerHTML = '<span>مش قادر أقرا المحفوظ على الجهاز — البيانات بايظة. امسحها وأعد.</span>';
+    var b = document.createElement('button');
+    b.textContent = 'امسح البيانات';
+    b.style.cssText = 'flex:none;border:0;border-radius:10px;padding:8px 12px;background:#fff;color:#B42318;font:700 12px Cairo,system-ui,sans-serif';
+    b.onclick = function () {
+      Object.keys(localStorage).filter(function (k) { return k.indexOf('bd.') === 0; })
+        .forEach(function (k) { localStorage.removeItem(k); });
+      location.reload();
+    };
+    el.appendChild(b);
+    document.body.appendChild(el);
   };
 
   /* ---------- feedback ---------- */
@@ -474,6 +495,16 @@ window.__BD_CONTENT__ = {"items":[{"key":"water","label":"ماء","file":"water.
     BD.installHint(host);
   }
 
+  document.addEventListener('DOMContentLoaded', function () {
+    try {
+      // نفحص كل مفاتيح التطبيق — مش مفتاح واحد — عشان مخزن بايظ مايتقالش عليه فاضي
+      Object.keys(localStorage).forEach(function (k) {
+        if (k.indexOf('bd.') !== 0) return;
+        try { JSON.parse(localStorage.getItem(k)); } catch (e) { BD.store.broken = true; }
+      });
+      BD.store.showBroken();
+    } catch (e) {}
+  });
   BD.boot(function () {
     var row = { name_ar: 'بنك الكلمات', group_ar: 'النطق',
       job_ar: 'يطلّع كلمات مصرية بالصورة والصوت حسب الصوت والموضع وشكل المقطع.',
