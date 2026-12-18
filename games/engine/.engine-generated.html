@@ -612,7 +612,84 @@ section.card{scroll-margin-top:58px}
   .simcharwrap .owl.st-follow .follow-mark{opacity:1}
 }
 </style>
-<style id="focus-ring">:focus-visible{outline:2px solid #8A5A2B !important;outline-offset:2px !important}@media (prefers-color-scheme:dark){:focus-visible{outline-color:#E8C79A !important}}</style></head>
+<style id="focus-ring">:focus-visible{outline:2px solid #8A5A2B !important;outline-offset:2px !important}@media (prefers-color-scheme:dark){:focus-visible{outline-color:#E8C79A !important}}</style>
+
+
+
+<style id="motion-base">
+/* حركة اللمس الأساسية — قاعدة واحدة لكل صفحة.
+   الضغط ٨٠ms، والرجوع ٢٤٠ms بمنحنى فيه overshoot 35% عشان الكارت يحس جسم. */
+a,button,[role="button"],.card,.chip,.row,.opt,.tile,.cell,.pill,.catbtn,.idxitem,
+.is-pressable,summary,label[for],input[type="checkbox"],input[type="radio"]{
+  transition:transform 240ms cubic-bezier(.2,1.35,.4,1),
+             box-shadow 240ms cubic-bezier(.2,1.35,.4,1),
+             filter 240ms cubic-bezier(.2,1.35,.4,1);
+  will-change:transform;
+}
+a:active,button:active,[role="button"]:active,.card:active,.chip:active,.row:active,
+.opt:active,.tile:active,.cell:active,.pill:active,.catbtn:active,.idxitem:active,
+.is-pressable:active,summary:active{
+  transform:scale(.985) translateY(1px);
+  transition-duration:80ms;
+  transition-timing-function:ease-out;
+}
+@media (prefers-reduced-motion:reduce){
+  a,button,[role="button"],.card,.chip,.row,.opt,.tile,.cell,.pill,.catbtn,.idxitem,.is-pressable,summary{
+    transition:none!important;
+  }
+  a:active,button:active,[role="button"]:active,.card:active,.chip:active,.row:active,
+  .opt:active,.tile:active,.cell:active,.pill:active,.catbtn:active,.idxitem:active,
+  .is-pressable:active,summary:active{transform:none!important}
+}
+/* عنصر حيّ واحد في الصفحات اللي مفيهاش ماسكوت ظاهر */
+@keyframes app-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.985)}}
+.appmascot{display:inline-block;width:72px;height:72px;flex:none;transform-origin:50% 90%;
+  animation:app-breathe 4.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.appmascot{animation:none!important}}
+
+/* الماسكوت المرسوم كـbackground في الهيرو (::after) كان صورة ساكنة —
+   الـCSS بتاع البومة بيحرّك عناصر SVG مش موجودة، فكان بيحرّك حاجة ٠×٠.
+   دي نفس الرسمة، بتتنفس. */
+#app > .card:first-child:has(> .eyebrow)::after{
+  animation:app-breathe 4.2s ease-in-out infinite;
+  transform-origin:50% 90%;
+}
+@media (prefers-reduced-motion:reduce){
+  #app > .card:first-child:has(> .eyebrow)::after{animation:none!important}
+}
+
+/* الصفحات اللي مفيهاش ماسكوت: أيقونة التطبيق في الهيدر هي العنصر الحيّ.
+   نفس الرسمة الموجودة، بتتنفس — مش عنصر جديد ومش حركة في المحتوى. */
+.appbar > img:first-child,.appbar > svg:first-child,.head > img:first-child,
+header > img:first-child,header > svg:first-child,.topbar > img:first-child{
+  animation:app-breathe 4.2s ease-in-out infinite;
+  transform-origin:50% 60%;
+}
+@media (prefers-reduced-motion:reduce){
+  .appbar > img:first-child,.appbar > svg:first-child,.head > img:first-child,
+  header > img:first-child,header > svg:first-child,.topbar > img:first-child{animation:none!important}
+}
+
+/* هيدر التطبيقات: الأيقونة (.hic) أو الحرف (.avatar) — العنصر الحيّ الوحيد في الصفحة */
+header .hic,header .avatar,.appbar .avatar{
+  animation:app-breathe 4.2s ease-in-out infinite;
+  transform-origin:50% 60%;
+}
+@media (prefers-reduced-motion:reduce){
+  header .hic,header .avatar,.appbar .avatar{animation:none!important}
+}
+
+/* أيقونة الهيدر صغيرة، فالتنفّس الخفيف مش بيتشاف في فاصل ١٫١ث — سعة أكبر ومدة أقصر */
+@keyframes app-breathe-strong{0%,100%{transform:scale(1,1)}50%{transform:scale(1.08,.9)}}
+header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
+  animation:app-breathe-strong 3.4s ease-in-out infinite!important;
+}
+@media (prefers-reduced-motion:reduce){
+  header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{animation:none!important}
+}
+
+</style>
+</head>
 <body>
 <div class="app">
   <header class="head">
