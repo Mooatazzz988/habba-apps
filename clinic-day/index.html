@@ -196,7 +196,7 @@ html.still .bootbar i{width:100%!important}
   <div class="card day">
     <div class="row1">
       <span class="date" id="dateLine">—</span>
-      <span class="big" id="countLine">٠ موعد</span>
+      <span class="big" id="countLine">0 موعد</span>
     </div>
     <div class="prog"><i id="progBar"></i></div>
     <div class="legend">
@@ -336,10 +336,12 @@ function tickIcon(){
 
 /* ===== رسم ===== */
 const AR_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-const ar = n => String(n).replace(/\d/g, d => AR_DIGITS[+d]);
+const NUM_STYLE = 'latn';            /* عُرف واحد لكل تطبيقات العيادة: latn | arab */
+const NUM = n => NUM_STYLE === 'latn' ? String(n) : String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const ar = NUM;
 function fmtDate(d){
   const dt = new Date(d + 'T00:00:00');
-  return dt.toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long' });
+  return dt.toLocaleDateString('ar-EG-u-nu-latn', { weekday:'long', day:'numeric', month:'long' });
 }
 function minsOf(t){ const [h,m] = (t||'00:00').split(':').map(Number); return h*60 + (m||0); }
 function nowMins(){ const d = new Date(); return d.getHours()*60 + d.getMinutes(); }

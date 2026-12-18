@@ -1,0 +1,37 @@
+{
+ "name": "الانتظار — مين جاي دلوقتي",
+ "short_name": "الانتظار",
+ "description": "شاشة صالة الانتظار: دور دلوقتي، فاضل كام دقيقة، والطابور. بتقرا من يوم العيادة.",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f7f4ec",
+ "theme_color": "#0d2b2a",
+ "categories": [
+  "medical",
+  "productivity"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

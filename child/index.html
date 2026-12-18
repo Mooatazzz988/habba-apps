@@ -163,8 +163,8 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
     <label>الاسم</label>
     <input id="fName" type="text" placeholder="مثال: يوسف" autocomplete="off">
     <div class="two">
-      <div><label>سنين</label><input id="fYears" type="number" min="0" max="99" placeholder="٤"></div>
-      <div><label>شهور</label><input id="fMonths" type="number" min="0" max="11" placeholder="٦"></div>
+      <div><label>سنين</label><input id="fYears" type="number" min="0" max="99" placeholder="4"></div>
+      <div><label>شهور</label><input id="fMonths" type="number" min="0" max="11" placeholder="6"></div>
     </div>
     <label>مين بيملا عادةً</label>
     <div class="chips" id="fWho">
@@ -199,7 +199,9 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-const ar = n => String(n).replace(/\d/g, d => AR[+d]);
+const NUM_STYLE = 'latn';            /* عُرف واحد لكل تطبيقات العيادة: latn | arab */
+const NUM = n => NUM_STYLE === 'latn' ? String(n) : String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const ar = NUM;
 
 /* ===== المخزن المشترك (نفس الاسم في كل التطبيقات) ===== */
 const SHARED_DB = 'bnclinic';

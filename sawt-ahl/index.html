@@ -200,7 +200,7 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
     </div>
   </div>
 
-  <div class="sechead"><span>التسجيلات</span><span class="cnt" id="cnt">٠</span></div>
+  <div class="sechead"><span>التسجيلات</span><span class="cnt" id="cnt">0</span></div>
   <div class="list" id="list"></div>
 </main>
 
@@ -223,7 +223,9 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-const ar = n => String(n).replace(/\d/g, d => AR[+d]);
+const NUM_STYLE = 'latn';            /* عُرف واحد لكل تطبيقات العيادة: latn | arab */
+const NUM = n => NUM_STYLE === 'latn' ? String(n) : String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const ar = NUM;
 const mmss = t => Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0');
 
 /* ===== صوت ===== */
@@ -440,7 +442,7 @@ async function render(){
     el.innerHTML = `<button class="play" data-id="${c.id}" aria-label="شغّل">
         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
       <span><span class="nm">${c.note || c.tag}</span>
-        <span class="meta">${c.childName ? c.childName + ' · ' : ''}${mmss(c.dur)} · ${new Date(c.createdAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</span>
+        <span class="meta">${c.childName ? c.childName + ' · ' : ''}${mmss(c.dur)} · ${new Date(c.createdAt).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</span>
         </span>
       <span class="tag">${c.tag}</span>`;
     box.appendChild(el);

@@ -173,23 +173,23 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
     <div class="kidpick" id="kidPick"></div>
     <div class="two">
       <div><label>اسم الطفل</label><input id="fName" type="text" placeholder="الاسم"></div>
-      <div><label>الفصل</label><input id="fClass" type="text" placeholder="مثال: KG2 / ٢-ب"></div>
+      <div><label>الفصل</label><input id="fClass" type="text" placeholder="مثال: KG2 / 2-ب"></div>
     </div>
     <label>التاريخ</label>
     <input id="fDate" type="text">
 
-    <label>٣ حاجات بتساعده في الفصل</label>
+    <label>3 حاجات بتساعده في الفصل</label>
     <div class="three">
-      <div class="num"><b>١</b><input id="fHelp1" type="text" placeholder="مثال: الجلوس في الصف الأول"></div>
-      <div class="num"><b>٢</b><input id="fHelp2" type="text" placeholder=""></div>
-      <div class="num"><b>٣</b><input id="fHelp3" type="text" placeholder=""></div>
+      <div class="num"><b>1</b><input id="fHelp1" type="text" placeholder="مثال: الجلوس في الصف الأول"></div>
+      <div class="num"><b>2</b><input id="fHelp2" type="text" placeholder=""></div>
+      <div class="num"><b>3</b><input id="fHelp3" type="text" placeholder=""></div>
     </div>
 
-    <label>٣ حاجات بتصعّب عليه</label>
+    <label>3 حاجات بتصعّب عليه</label>
     <div class="three">
-      <div class="num"><b>١</b><input id="fHard1" type="text" placeholder="مثال: الانتقال من نشاط لنشاط"></div>
-      <div class="num"><b>٢</b><input id="fHard2" type="text" placeholder=""></div>
-      <div class="num"><b>٣</b><input id="fHard3" type="text" placeholder=""></div>
+      <div class="num"><b>1</b><input id="fHard1" type="text" placeholder="مثال: الانتقال من نشاط لنشاط"></div>
+      <div class="num"><b>2</b><input id="fHard2" type="text" placeholder=""></div>
+      <div class="num"><b>3</b><input id="fHard3" type="text" placeholder=""></div>
     </div>
 
     <label>لما يتضايق، إيه اللي بيهدّيه؟</label>
@@ -243,7 +243,9 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-const ar = n => String(n).replace(/\d/g, d => AR[+d]);
+const NUM_STYLE = 'latn';            /* عُرف واحد لكل تطبيقات العيادة: latn | arab */
+const NUM = n => NUM_STYLE === 'latn' ? String(n) : String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const ar = NUM;
 
 let AC = null;
 const ac = () => (AC = AC || new (window.AudioContext || window.webkitAudioContext)());
@@ -295,7 +297,7 @@ const get = id => ($('#'+id).value || '').trim();
 /* التاريخ الافتراضي */
 (function(){
   const d = new Date();
-  $('#fDate').value = d.toLocaleDateString('ar-EG', {day:'numeric', month:'long', year:'numeric'});
+  $('#fDate').value = d.toLocaleDateString('ar-EG-u-nu-latn', {day:'numeric', month:'long', year:'numeric'});
 })();
 
 /* استرجاع المسودة */
@@ -327,12 +329,12 @@ function buildPaper(){
     <div><h1>${esc(name || 'اسم الطفل')}</h1>
       <div class="meta">${[cls, date].filter(Boolean).map(esc).join(' · ')}</div></div>
   </div>`;
-  if (helps.length) html += sec('١','حاجات بتساعده في الفصل', li(helps));
-  if (hards.length) html += sec('٢','حاجات بتصعّب عليه', li(hards));
-  if (calm) html += sec('٣','لما يتضايق', `<p>${esc(calm)}</p>`);
-  if (no)   html += sec('٤','إيه اللي مينفعش', `<p>${esc(no)}</p>`);
-  if (ask)  html += sec('٥','مطلوب من المدرسة الأسبوعين الجايين', `<p>${esc(ask)}</p>`);
-  if (who || phone) html += sec('٦','التواصل', `<p>${esc([who, phone].filter(Boolean).join(' · '))}</p>`);
+  if (helps.length) html += sec('1','حاجات بتساعده في الفصل', li(helps));
+  if (hards.length) html += sec('2','حاجات بتصعّب عليه', li(hards));
+  if (calm) html += sec('3','لما يتضايق', `<p>${esc(calm)}</p>`);
+  if (no)   html += sec('4','إيه اللي مينفعش', `<p>${esc(no)}</p>`);
+  if (ask)  html += sec('5','مطلوب من المدرسة الأسبوعين الجايين', `<p>${esc(ask)}</p>`);
+  if (who || phone) html += sec('6','التواصل', `<p>${esc([who, phone].filter(Boolean).join(' · '))}</p>`);
   html += `<div class="pf">الورقة دي عملها فريق بداية ونهاية مع أهل الطفل. هي مش تقرير طبي ولا تشخيص،
     ومفيهاش أي أسماء أدوية. لو محتاجين تفاصيل أكتر، كلموا اللي اسمه فوق.</div>`;
   return html;

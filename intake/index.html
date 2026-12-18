@@ -176,7 +176,7 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
   <div id="formView" style="display:none">
     <div class="card steps">
       <div class="row1">
-        <span class="n" id="stepNum">١ من ٥</span>
+        <span class="n" id="stepNum">1 من 5</span>
         <span class="ttl" id="stepTitle">مين الطفل</span>
       </div>
       <div class="bar"><i id="stepBar"></i></div>
@@ -193,8 +193,8 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
       <label>اسم الطفل</label>
       <input id="fName" type="text" placeholder="مثال: يوسف" autocomplete="off">
       <div class="two">
-        <div><label>سنين</label><input id="fYears" type="number" min="0" max="99" placeholder="٤"></div>
-        <div><label>شهور</label><input id="fMonths" type="number" min="0" max="11" placeholder="٦"></div>
+        <div><label>سنين</label><input id="fYears" type="number" min="0" max="99" placeholder="4"></div>
+        <div><label>شهور</label><input id="fMonths" type="number" min="0" max="11" placeholder="6"></div>
       </div>
       <label>مين بيملا؟</label>
       <div class="chips" id="fWho">
@@ -229,7 +229,7 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
         <button class="chip" data-v="قليلًا">قليلًا</button>
       </div>
       <label>بيقول كام كلمة تقريبًا دلوقتي؟</label>
-      <input id="fWords" type="text" placeholder="مثال: ١٠ كلمات، أو بيقول جمل قصيرة">
+      <input id="fWords" type="text" placeholder="مثال: 10 كلمات، أو بيقول جمل قصيرة">
       <label>بيتكلم إزاي؟ (اختياري)</label>
       <textarea id="fHow" placeholder="مثال: بإشارة، أو بيمسك إيدنا ويورينا"></textarea>
     </div>
@@ -296,7 +296,9 @@ html.still .sumhead .mark path{stroke-dashoffset:0!important}
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-const ar = n => String(n).replace(/\d/g, d => AR[+d]);
+const NUM_STYLE = 'latn';            /* عُرف واحد لكل تطبيقات العيادة: latn | arab */
+const NUM = n => NUM_STYLE === 'latn' ? String(n) : String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const ar = NUM;
 
 const TITLES = ['مين الطفل','إيه اللي مقلقكم','الكلام والتواصل','إيه اللي بيضايقه','آخر حاجة'];
 let step = 0;
@@ -370,7 +372,7 @@ async function fillKidPick(){
 }
 
 /* ===== رسم القائمة ===== */
-function fmt(ts){ return new Date(ts).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}); }
+function fmt(ts){ return new Date(ts).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}); }
 function renderList(){
   const box = $('#list');
   box.innerHTML = '';
@@ -408,7 +410,7 @@ function showForm(on){
 }
 function renderStep(){
   $$('.stepcard').forEach(c => c.classList.toggle('on', +c.dataset.step === step));
-  $('#stepNum').textContent = `${ar(step+1)} من ٥`;
+  $('#stepNum').textContent = `${ar(step+1)} من ${ar(5)}`;
   $('#stepTitle').textContent = TITLES[step];
   const pct = Math.round((step+1)/5*100);
   const bar = $('#stepBar'); bar.style.width = pct + '%'; bar.style.setProperty('--w', pct + '%');
@@ -530,9 +532,9 @@ if (toks.includes('still')) document.documentElement.classList.add('still');
 if (toks.includes('noboot')) localStorage.setItem('intakeBooted','1');
 if (toks.includes('demo')){
   intakes = [{
-    id:'d1', createdAt: Date.now()-3600e3, name:'يوسف', ageText:'٤ سنة و ٦ شهر', who:'الأم',
+    id:'d1', createdAt: Date.now()-3600e3, name:'يوسف', ageText:'4 سنة و 6 شهر', who:'الأم',
     worry:'مش بيقول غير كلمتين، وبيتكسف يكلم حد بره البيت. لما يطلب حاجة بيمسك إيدنا ويورينا.',
-    since:'من سنة تقريبًا', understand:'أحيانًا', words:'١٠ كلمات', how:'بإشارة',
+    since:'من سنة تقريبًا', understand:'أحيانًا', words:'10 كلمات', how:'بإشارة',
     upsets:'الأصوات العالية والزحمة', likes:'المية والعربيات', anything:'جربنا جلسات قبل كده سنة ووقفنا'
   }];
   save();
