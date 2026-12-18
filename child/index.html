@@ -127,7 +127,7 @@ html.still *{animation:none!important;transition:none!important}
 html.still .sumhead .mark path{stroke-dashoffset:0!important}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
-</head>
+<style id="focus-ring">:root{--c-ink:#33261C;--c-ink-2:#5E4029;--c-muted:#7A5A3E;--c-canvas:#FBF3E9;--c-surface:#FFFFFF;--c-cream:#F2DCC4;--c-sand:#DFC09F;--c-brand:#BF7646;--c-brand-2:#C29B74;--c-accent:#B84B55;--c-navy:#12233D;--c-pink:#E4928C;--c-gold:#C9A45C;--c-success:#4F7A5B;--c-success-bg:#EDF3EE;--c-danger-bg:#FBEDEE;--c-neutral-bg:#F6EDE0;--c-brand-fill:#BF7646;--c-brand-text:#8F5227;--c-accent-text:#A2424B;--c-success-text:#456A4F;--c-white:#FFFFFF;--c-soft:#F7EFDF;--c-brand-solid:#8F5227}:focus-visible{outline:2px solid var(--c-brand-text) !important;outline-offset:2px !important}@media (prefers-color-scheme:dark){:focus-visible{outline-color:var(--c-sand) !important}}</style></head>
 <body>
 
 <div id="boot">
@@ -337,7 +337,8 @@ async function saveKid(){
   await putKid(k);
   sfx.save(); closeForm(); await render();
   $('#doneTitle').textContent = editing ? 'اتعدّل' : 'اتحفظ';
-  $('#doneBody').textContent = `${k.name}${k.years || k.months ? ' · ' + ageText(k) : ''} — بقى متاح في «يوم العيادة» و«الشكوى الأولى» و«صوت الأهل» على الجهاز ده.`;
+  // ageText بترجّع ماركب (جوّه .num) — فالسطر بيتكتب HTML مش نص
+  $('#doneBody').innerHTML = `${k.name}${k.years || k.months ? ' · ' + ageText(k) : ''} — بقى متاح في «يوم العيادة» و«الشكوى الأولى» و«صوت الأهل» على الجهاز ده.`;
   openSheet('#sheetDone');
 }
 
