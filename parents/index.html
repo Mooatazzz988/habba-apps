@@ -659,6 +659,20 @@ section.card{scroll-margin-top:58px}
     return v;
   }
 
+  /* أفضل نتيجة عبر كل المستويات: الفهرس بيعرض أحسن حاجة اتلعبت فعلًا،
+     مش مستوى ٠ بالظبط. غير كده اللي يلعب «صعب» ويسجّل ٦/٦ يفضل «لسه ما اتلعبتش». */
+  function bestAny(name) {
+    var best = '', bestPct = -1;
+    for (var lv = 0; lv < 3; lv++) {
+      var v = bestOf(name, lv);
+      if (!v) continue;
+      var p = String(v).split('/');
+      var pct = (+p[1]) ? (+p[0] / +p[1]) * 100 : -1;
+      if (pct > bestPct) { bestPct = pct; best = v; }
+    }
+    return best;
+  }
+
   /* ---------- widgets ---------- */
   function wCatalogue(box, o) {
     var S = o._state || (o._state = { q: '', ct: '', cat: '', src: '', pageSize: 40 });
@@ -2573,6 +2587,16 @@ section.card{scroll-margin-top:58px}
     var heroC = app.querySelector('section.card.herocard');
     if (heroC) heroC.style.display = '';
     if (IDX) IDX.style.display = '';
+    /* النتيجة اللي اللعبة كتبتها لازم تبان في الفهرس من غير إعادة تحميل الصفحة */
+    [].forEach.call(document.querySelectorAll('.idxitem'), function (c) {
+      var k = c.dataset.k;
+      if (!k) return;
+      var meta = c.querySelector('.idxmeta');
+      if (!meta) return;
+      if (meta.dataset.skill) return;   /* المواقف بتعرض مهارتها، مش نتيجة */
+      var bv = bestAny(k);
+      meta.textContent = bv ? 'أفضل نتيجة: ' + ar(bv) : 'لسه ما اتلعبتش';
+    });
     window.scrollTo(0, 0);
   }
 
@@ -2599,7 +2623,7 @@ section.card{scroll-margin-top:58px}
         return it.kind === g[1];
       });
       if (!list.length) return;
-      var _ih = el('div', 'idxhead'); _ih.innerHTML = esc(g[0]) + ' · <span class="num" dir="ltr">' + esc(arWord(list.length)) + '</span>';
+      var _ih = el('div', 'idxhead'); _ih.innerHTML = esc(g[0]) + ' · <span class="num" dir="ltr">' + esc(ar(list.length)) + '</span>';
       IDX.appendChild(_ih);
       var grid = el('div', 'idxgrid');
       list.forEach(function (it, i) {
@@ -2629,7 +2653,8 @@ section.card{scroll-margin-top:58px}
             }
             card.appendChild(art);
             card.appendChild(el('b', null, it.title));
-            var bv0 = bestOf(it.b.name, 0);
+            card.dataset.k = it.b.name;
+            var bv0 = bestAny(it.b.name);
             card.appendChild(el('span', 'idxmeta', bv0 ? 'أفضل نتيجة: ' + ar(bv0) : 'لسه ما اتلعبتش'));
             card.onclick = function () { openItem(it, list, i); };
             grid.appendChild(card);
@@ -2643,7 +2668,8 @@ section.card{scroll-margin-top:58px}
         }
         card.appendChild(art);
         card.appendChild(el('b', null, it.title));
-        var bv = bestOf(it.b.name, 0);
+        card.dataset.k = it.b.name;
+        var bv = bestAny(it.b.name);
         /* الموقف بيعرض مهارته الحقيقية — مش «لسه ما اتلعبتش» لكل الثمانية بنفس الاسم */
         var metaTxt = (it.kind === 'sim' && it.b.skill) ? it.b.skill
                     : (bv ? 'أفضل نتيجة: ' + ar(bv) : 'لسه ما اتلعبتش');
@@ -2708,7 +2734,7 @@ section.card{scroll-margin-top:58px}
   }
 
   var foot = document.getElementById('foot');
-  if (foot) foot.textContent = DATA.foot || 'ملف واحد · بيفتح أوفلاين';
+  if (foot) foot.innerHTML = String(DATA.foot || 'ملف واحد · بيفتح أوفلاين').replace(/(\d+)/g, '<span class="num" dir="ltr">$1</span>');
 
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   mountBackToPicker();
