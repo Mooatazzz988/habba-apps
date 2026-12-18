@@ -236,6 +236,9 @@ button.ghost{background:var(--m-page);color:var(--m-text-link);margin-top:8px}
 .fsep{flex:none;font-size:11.5px;color:var(--m-text-muted);align-self:center;padding:0 2px 0 8px}
 .ftoggle{align-self:flex-start;margin:0 0 6px}
 .filters{margin:0}
+/* رد فعل اللمس: :active كان موجود بس الكلاسات بتغلبه — القاعدة دي بنفس القوة وبتيجي بعده */
+.idxitem:active,.chip:active,.ghost:active,.cell:active,.opt:active,.navbtn:active,.storycell:active{transform:scale(.97);filter:brightness(.94)}
+@media (prefers-reduced-motion: reduce){.idxitem:active,.chip:active,.ghost:active,.cell:active,.opt:active,.navbtn:active,.storycell:active{transform:none;filter:brightness(.9)}}
 /* أهداف لمس ≥ ٤٤px على كل عنصر بيتضغط */
 .chip{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 .chip.ok{border:2px solid var(--m-success-line);background:var(--m-success-bg);color:var(--m-text)}
