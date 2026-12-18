@@ -869,24 +869,6 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
 }
 
 </style>
-<style id="work-motion">
-
-@keyframes work-breathe{
-  0%,100%{transform:scale(1,1) translateY(0)}
-  50%{transform:scale(1.34,.90) translateY(-7px)}
-}
-header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child,
-header > img:first-child,header > svg:first-child{
-  animation:work-breathe 2.2s ease-in-out infinite!important;
-  transform-origin:50% 70%;
-  will-change:transform;
-}
-@media (prefers-reduced-motion:reduce){
-  header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child,
-  header > img:first-child,header > svg:first-child{animation:none!important}
-}
-
-</style>
 </head>
 <body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" id="sort-sprite"><symbol id="b-animals" viewBox="0 0 100 100">
   <ellipse cx="26" cy="46" rx="7" ry="9" fill="#8A6746"/>
