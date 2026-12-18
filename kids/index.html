@@ -2051,8 +2051,10 @@ section.card{scroll-margin-top:58px}
       var c = Object.assign({}, o); c.sets = sets; return c;
     },
     seq:     function (o, L) { var c = Object.assign({}, o); c.hint = (L === 0); c.distract = (L === 2);
-                                 c.rounds = [3, 4, 4][L]; return c; },
-    social:  function (o, L) { return o; }
+                                 c.rounds = [3, 4, 4][L]; return c; }
+    /* مدينة المواقف مالهاش صف هنا بالعمد: شرائح «سهل · متوسط · صعب» كانت بتتعرض
+       وبتنادي دالة بترجّع نفس الإعداد، يعني تلات أزرار مابتعملش حاجة.
+       لغاية ما يبقى لها مواقف كفاية لصعوبات حقيقية، بتظهر بإعداد واحد. */
   };
   var LEVEL_NAME = ['سهل', 'متوسط', 'صعب'];
 
