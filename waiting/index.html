@@ -130,7 +130,8 @@ body{background:var(--c-canvas);color:var(--c-ink);font-family:"Cairo","Segoe UI
     var room=String(st.room==null?'':st.room).trim();
     var subEl=document.getElementById('sub'); subEl.textContent='';
     if(total){
-      subEl.appendChild(document.createTextNode(total+' في الطابور'));
+      var _n=document.createElement('span'); _n.className='num'; _n.setAttribute('dir','ltr'); _n.textContent=ar(total);
+      subEl.appendChild(_n); subEl.appendChild(document.createTextNode(' في الطابور'));
       if(room){ subEl.appendChild(document.createTextNode(' · غرفة ')); subEl.appendChild(num(room)); }
     }
     now.className='now'+(inside?'':' empty');
@@ -147,7 +148,7 @@ body{background:var(--c-canvas);color:var(--c-ink);font-family:"Cairo","Segoe UI
       ft.appendChild(document.createTextNode('غرفة ')); ft.appendChild(num(st.room||'1'));
       ft.appendChild(document.createTextNode(' · مع ' + (st.therapist||'الأخصائي'))); now.appendChild(ft);
     } else {
-      var e=document.createElement('div'); e.className='lab'; e.textContent='مفيش حد جوه دلوقتي'; now.appendChild(e);
+      var e=document.createElement('div'); e.className='lab'; e.textContent='لسه محدش دخل'; now.appendChild(e);
       // لو الشاشة كلها فاضية، الحالة الفاضية بتتقال مرة واحدة تحت — مش مرتين
     }
     var isEmpty=!queue.length && !inside;

@@ -1345,7 +1345,12 @@ section.card{scroll-margin-top:58px}
                 level++;
                 setTimeout(function () { deal(); say('المستوى ' + ar(level + 1)); }, 2400);
               } else {
-                say('خلصت التمرين في ' + ar(moves) + ' محاولة');
+                /* نهاية التمرين: نتيجة بتتسجّل + زرار «العب تاني» + الاحتفال.
+                   قبل كده كان بيقول «خلصت التمرين» وخلاص — مفيش نتيجة ومفيش إعادة. */
+                msg.dataset.k = 'memory';
+                finish(box, bar, msg, CH, o, sets.length, sets.length,
+                       'خلصت التمرين في ' + ar(moves) + ' محاولة', 'خلصت! برافو عليك');
+                if (again.parentNode) again.parentNode.removeChild(again);
               }
             }
           } else {
@@ -1504,7 +1509,13 @@ section.card{scroll-margin-top:58px}
           } else {
             lock = true; b.classList.add('bad');
             if (CH) { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
-            out.textContent = 'لأ — المطلوب ' + need.map(function (x) { return LISTEN_AR[x]; }).join(' وبعدها ');
+            /* التصحيح بيقول الصح. لو الطفل داس على حاجة تانية، بيقولها بالاسم كمان
+               عشان يفرّق بين «دي مش المطلوبة» و«دي المطلوبة بس مش دلوقتي». */
+            var _needTxt = need.map(function (x) { return LISTEN_AR[x]; }).join(' وبعدها ');
+            var _pressTxt = LISTEN_AR[k] || '';
+            out.textContent = need.indexOf(k) > -1
+              ? 'لأ — المطلوب ' + _needTxt + ' بالترتيب'
+              : 'لأ — المطلوب ' + _needTxt + (_pressTxt ? '، دي ' + _pressTxt : '');
             setTimeout(deal, 1300);
           }
         };

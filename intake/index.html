@@ -374,7 +374,11 @@ async function fillKidPick(){
 }
 
 /* ===== رسم القائمة ===== */
-function fmt(ts){ return new Date(ts).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}); }
+function fmt(ts){
+  const str = new Date(ts).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  // الأرقام جوّه .num بس — التاريخ كله بيتحط كـHTML
+  return str.replace(/(\d[\d:]*)/g, '<span class="num" dir="ltr">$1</span>');
+}
 function renderList(){
   const box = $('#list');
   box.innerHTML = '';
@@ -392,7 +396,7 @@ function renderList(){
       box.appendChild(el);
     });
   }
-  $('#subline').textContent = intakes.length ? `${ar(intakes.length)} شكوى محفوظة` : '';
+  $('#subline').innerHTML = intakes.length ? `<span class="num" dir="ltr">${ar(intakes.length)}</span> شكوى محفوظة` : '';
   if ($('#formView').style.display === 'none'){
     $('#btnNext').textContent = intakes.length ? 'شكوى جديدة' : 'ابدأ';
     $('#btnNext').style.gridColumn = '1 / -1';
@@ -481,7 +485,7 @@ let reading = null;
 function openRead(it){
   reading = it;
   $('#readName').textContent = it.name + (it.ageText ? ' · ' + it.ageText : '');
-  $('#readWhen').textContent = fmt(it.createdAt);
+  $('#readWhen').innerHTML = fmt(it.createdAt);
   const rows = [
     ['مين بيملا', it.who], ['الحكاية', it.worry], ['من امتى', it.since],
     ['بيفهم الكلام', it.understand], ['كام كلمة', it.words], ['بيتكلم إزاي', it.how],

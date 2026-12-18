@@ -300,6 +300,7 @@ const STATUS = {
 };
 const ORDER = ['waiting','arrived','done'];
 
+const numHtml = (n) => `<span class="num" dir="ltr">${ar(n)}</span>`;
 const today = () => new Date().toISOString().slice(0,10);
 const state = { date: today(), slots: [], closed: null, history: [] };
 try { Object.assign(state, JSON.parse(localStorage.getItem('clinicDay') || '{}')); } catch(e){}
@@ -365,10 +366,10 @@ function render(){
   const total = state.slots.length;
   const done = state.slots.filter(s=>s.status==='done').length;
   const settled = state.slots.filter(s=>['done','noshow','moved'].includes(s.status)).length;
-  $('#countLine').textContent = total ? `${ar(total)} موعد · ${ar(done)} خلص` : '';
+  $('#countLine').innerHTML = total ? `${numHtml(total)} موعد · ${numHtml(done)} خلص` : '';
   const pct = total ? Math.round(settled/total*100) : 0;
   const bar = $('#progBar'); bar.style.width = pct + '%'; bar.style.setProperty('--w', pct + '%');
-  $('#subline').textContent = total ? `${ar(total)} موعد · ${ar(state.slots.filter(s=>s.status==='waiting').length)} مستني` : '';
+  $('#subline').innerHTML = total ? `${numHtml(total)} موعد · ${numHtml(state.slots.filter(s=>s.status==='waiting').length)} مستني` : '';
 
   const q = $('#queue');
   q.innerHTML = '';
@@ -383,7 +384,7 @@ function render(){
       el.style.animationDelay = Math.min(i*40, 240) + 'ms';
       el.dataset.id = s.id;
       el.innerHTML = `<span class="flash"></span>
-        <span class="time">${ar(s.time)}</span>
+        <span class="time"><span class="num" dir="ltr">${ar(s.time)}</span></span>
         <span class="info"><span class="who">${s.name}</span><span class="sub">${st.ar}${s.note ? ' · ' + s.note : ''}</span></span>
         <span class="st"><svg viewBox="0 0 24 24">${st.icon}</svg></span>`;
       bindSlot(el, s);
@@ -522,7 +523,7 @@ function renderInbox(){
   const list = readIntakes().reverse();
   rows.innerHTML = '';
   box.style.display = list.length ? '' : 'none';
-  $('#inboxCount').textContent = list.length ? `${ar(list.length)} شكوى` : '';
+  $('#inboxCount').innerHTML = list.length ? `${numHtml(list.length)} شكوى` : '';
   list.forEach(it => {
     const row = document.createElement('div');
     row.className = 'iq';
