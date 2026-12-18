@@ -2601,7 +2601,7 @@ section.card{scroll-margin-top:58px}
         return it.kind === g[1];
       });
       if (!list.length) return;
-      var _ih = el('div', 'idxhead'); _ih.innerHTML = esc(g[0]) + ' · <span class="num" dir="ltr">' + esc(arWord(list.length)) + '</span>';
+      var _ih = el('div', 'idxhead'); _ih.innerHTML = esc(g[0]) + ' · <span class="num" dir="ltr">' + esc(ar(list.length)) + '</span>';
       IDX.appendChild(_ih);
       var grid = el('div', 'idxgrid');
       list.forEach(function (it, i) {
@@ -2710,7 +2710,7 @@ section.card{scroll-margin-top:58px}
   }
 
   var foot = document.getElementById('foot');
-  if (foot) foot.textContent = DATA.foot || 'ملف واحد · بيفتح أوفلاين';
+  if (foot) foot.innerHTML = String(DATA.foot || 'ملف واحد · بيفتح أوفلاين').replace(/(\d+)/g, '<span class="num" dir="ltr">$1</span>');
 
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   mountBackToPicker();
