@@ -1064,19 +1064,27 @@ section.card{scroll-margin-top:58px}
     /* الحالة بتتكتب من apply() — لأن apply بيعيد كتابة كلاس الـsvg، فأي كلاس
        بيتحط بـclassList بيتمسح مع أول تغيير حالة (وده اللي كان بيخفي «مبسوط»). */
     function clearHappy() { if (happyOn) { happyOn = false; apply(state); } }
-    wrapC.addEventListener('pointerdown', function () {
+    /* الضغطة بتتحسب من أي حتة في الكارت مش من الأرنب بس: الطفل بيدوس على الصورة،
+       و«مبسوط» هي الحالة اللي بتقول له «عملت صح» — فمش منطقي يستنى يلمس الأرنب. */
+    function inCard(t) {
+      var p = wrapC.parentNode;
+      return !!(p && t && p.contains && p.contains(t));
+    }
+    document.addEventListener('pointerdown', function (e) {
+      if (!inCard(e.target)) return;
       clearHappy();
       clearTimeout(longT);
       longT = setTimeout(function () { happyOn = true; apply(state); }, 500);
-    });
-    wrapC.addEventListener('pointerup', function () {
+    }, true);
+    document.addEventListener('pointerup', function (e) {
+      if (!inCard(e.target)) return;
       clearTimeout(longT);
       if (happyOn) return;
       tapOn = true; apply(state);
       clearTimeout(tapT);
       tapT = setTimeout(function () { tapOn = false; apply(state); }, 600);
-    });
-    wrapC.addEventListener('pointercancel', function () { clearTimeout(longT); });
+    }, true);
+    document.addEventListener('pointercancel', function () { clearTimeout(longT); }, true);
     function attach() {
       svg = cbox.querySelector('svg');
       if (!svg) return;
