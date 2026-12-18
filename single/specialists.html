@@ -5,41 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>الأخصائيون · بداية ونهاية</title>
 <meta name="theme-color" content="#D64545">
-<style>:root{--c:#D64545;--tint:#fae8e8}/* muse-tokens-contrast.css — نظام ألوان المنصة، مبني من الـ30 لون اللي في البيلد نفسه.
+<style>:root{--c-ink:#33261C;--c-ink-2:#5E4029;--c-muted:#7A5A3E;--c-canvas:#FBF3E9;--c-surface:#FFFFFF;--c-cream:#F2DCC4;--c-sand:#DFC09F;--c-brand:#BF7646;--c-brand-2:#C29B74;--c-accent:#B84B55;--c-navy:#12233D;--c-pink:#E4928C;--c-gold:#C9A45C;--c-success:#4F7A5B;--c-success-bg:#EDF3EE;--c-danger-bg:#FBEDEE;--c-neutral-bg:#F6EDE0;--c-brand-fill:#BF7646;--c-brand-text:#8F5227;--c-accent-text:#A2424B;--c-success-text:#456A4F;--c-white:#FFFFFF;--c-soft:#F7EFDF}:root{--c:var(--c-accent);--tint:var(--c-danger-bg)}/* muse-tokens-contrast.css — نظام ألوان المنصة، مبني من الـ30 لون اللي في البيلد نفسه.
    طبقتين: بدائي (اللون) ودلالي (الدور). الكود بيستخدم الدلالي بس. */
 
 :root{
   /* الطبقة البدائية */
-  --m-ink-900:#12233d;  /* نص أساسي */
-  --m-ink-800:#2b4a72;  /* لينك */
-  --m-ink-700:#41556f;  /* نص ثانوي غامق */
-  --m-ink-600:#5b6b82;  /* نص ثانوي */
-  --m-ink-550:#6a7c94;  /* تعليق */
-  --m-ink-500:#7b8ba1;  /* نص خفيف */
-  --m-ink-450:#8b9ab0;  /* نص خفيف ٢ */
-  --m-ink-400:#8fa0b8;  /* نص معطّل */
-  --m-ink-300:#a8b8cc;  /* نص باهت */
-  --m-surface-0:#ffffff;  /* كارت / خلفية زر */
-  --m-surface-50:#f6f9fd;  /* سطح بديل */
-  --m-surface-100:#e3eaf4;  /* سطح غائر */
-  --m-surface-150:#eef3fb;  /* خلفية الصفحة */
-  --m-surface-200:#e8eef7;  /* حدود */
-  --m-surface-300:#d7e1ee;  /* حدود الخانات */
-  --m-dark-900:#0e1621;  /* خلفية الوضع الغامق */
-  --m-dark-800:#16202e;  /* كارت غامق */
-  --m-dark-700:#1d2937;  /* سطح مرتفع غامق */
-  --m-dark-600:#22303f;  /* حدود غامقة */
-  --m-brand-500:#7a9e12;  /* لون المنصة */
-  --m-brand-50:#eff3e2;  /* تنت البراند */
-  --m-teal-600:#0f7a6c;  /* لون مساعد */
-  --m-teal-50:#e2f1ef;  /* تنت المساعد */
-  --m-success-600:#2e9e4f;  /* حد النجاح */
-  --m-success-50:#e6f6ec;  /* خلفية النجاح */
-  --m-danger-600:#d64545;  /* حد الخطأ */
-  --m-danger-50:#fdeaea;  /* خلفية الخطأ */
-  --m-warn-600:#c9820b;  /* حد التحذير */
-  --m-warn-50:#fdf3e0;  /* خلفية التحذير */
-  --m-warn-800:#8a6a12;  /* نص التحذير */
+  --m-ink-900:var(--c-navy);  /* نص أساسي */
+  --m-ink-800:var(--c-navy);  /* لينك */
+  --m-ink-700:var(--c-navy);  /* نص ثانوي غامق */
+  --m-ink-600:var(--c-navy);  /* نص ثانوي */
+  --m-ink-550:var(--c-success-text);  /* تعليق */
+  --m-ink-500:var(--c-success-text);  /* نص خفيف */
+  --m-ink-450:var(--c-danger-bg);  /* نص خفيف ٢ */
+  --m-ink-400:var(--c-danger-bg);  /* نص معطّل */
+  --m-ink-300:var(--c-success-bg);  /* نص باهت */
+  --m-surface-0:var(--c-surface);  /* كارت / خلفية زر */
+  --m-surface-50:var(--c-surface);  /* سطح بديل */
+  --m-surface-100:var(--c-success-bg);  /* سطح غائر */
+  --m-surface-150:var(--c-surface);  /* خلفية الصفحة */
+  --m-surface-200:var(--c-success-bg);  /* حدود */
+  --m-surface-300:var(--c-success-bg);  /* حدود الخانات */
+  --m-dark-900:var(--c-navy);  /* خلفية الوضع الغامق */
+  --m-dark-800:var(--c-navy);  /* كارت غامق */
+  --m-dark-700:var(--c-navy);  /* سطح مرتفع غامق */
+  --m-dark-600:var(--c-navy);  /* حدود غامقة */
+  --m-brand-500:var(--c-gold);  /* لون المنصة */
+  --m-brand-50:var(--c-soft);  /* تنت البراند */
+  --m-teal-600:var(--c-success);  /* لون مساعد */
+  --m-teal-50:var(--c-success-bg);  /* تنت المساعد */
+  --m-success-600:var(--c-success);  /* حد النجاح */
+  --m-success-50:var(--c-success-bg);  /* خلفية النجاح */
+  --m-danger-600:var(--c-accent);  /* حد الخطأ */
+  --m-danger-50:var(--c-danger-bg);  /* خلفية الخطأ */
+  --m-warn-600:var(--c-brand);  /* حد التحذير */
+  --m-warn-50:var(--c-soft);  /* خلفية التحذير */
+  --m-warn-800:var(--c-brand-text);  /* نص التحذير */
 
   /* الطبقة الدلالية */
   --m-text:var(--m-ink-900);
@@ -62,9 +62,9 @@
   --m-raised-dark:var(--m-dark-700);
   --m-line-dark:var(--m-dark-600);
   --m-brand:var(--m-brand-500);
-  --m-brand-text:#5a750d;
+  --m-brand-text:var(--c-success);
   --m-brand-tint:var(--m-brand-50);
-  --m-brand-text:#5a750d;
+  --m-brand-text:var(--c-success);
   --m-accent:var(--m-teal-600);
   --m-accent-tint:var(--m-teal-50);
   --m-success-line:var(--m-success-600);
@@ -81,34 +81,34 @@
    ده اللي الوضع الغامق الحالي ناقصه: بيغيّر الخلفيات وبس، والحبر ثابت. */
 @media (prefers-color-scheme:dark){
   :root{
-    --m-page:#0e1621;
-    --m-surface:#16202e;
-    --m-surface-alt:#1d2937;
-    --m-surface-sunken:#1d2937;
-    --m-line:#22303f;
-    --m-line-strong:#22303f;
-    --m-text:#e8eef7;
-    --m-text-strong:#e8eef7;
-    --m-text-subtle:#c3cfdd;
-    --m-text-caption:#a8b8cc;
-    --m-text-muted:#a8b8cc;
-    --m-text-muted-2:#9dadc2;
-    --m-text-disabled:#8494a9;
-    --m-text-faint:#7b8ba1;
-    --m-text-link:#8fb8f0;
-    --m-brand:#a8cc3a;
-    --m-brand-text:#b6d95a;
-    --m-on-brand:#101a08;
-    --m-brand-tint:#1f2a17;
-    --m-accent:#3fb3a2;
-    --m-accent-tint:#12302c;
-    --m-success-line:#3fbf68;
-    --m-success-bg:#122a1a;
-    --m-danger-line:#e26a6a;
-    --m-danger-bg:#2e1618;
-    --m-warn-line:#e0a33a;
-    --m-warn-bg:#2e2412;
-    --m-warn-text:#e8c88a;
+    --m-page:var(--c-navy);
+    --m-surface:var(--c-navy);
+    --m-surface-alt:var(--c-navy);
+    --m-surface-sunken:var(--c-navy);
+    --m-line:var(--c-navy);
+    --m-line-strong:var(--c-navy);
+    --m-text:var(--c-success-bg);
+    --m-text-strong:var(--c-success-bg);
+    --m-text-subtle:var(--c-success-bg);
+    --m-text-caption:var(--c-success-bg);
+    --m-text-muted:var(--c-success-bg);
+    --m-text-muted-2:var(--c-danger-bg);
+    --m-text-disabled:var(--c-success);
+    --m-text-faint:var(--c-success-text);
+    --m-text-link:var(--c-danger-bg);
+    --m-brand:var(--c-gold);
+    --m-brand-text:var(--c-gold);
+    --m-on-brand:var(--c-ink);
+    --m-brand-tint:var(--c-ink);
+    --m-accent:var(--c-success);
+    --m-accent-tint:var(--c-ink);
+    --m-success-line:var(--c-success);
+    --m-success-bg:var(--c-ink);
+    --m-danger-line:var(--c-accent);
+    --m-danger-bg:var(--c-ink);
+    --m-warn-line:var(--c-gold);
+    --m-warn-bg:var(--c-ink);
+    --m-warn-text:var(--c-gold);
   }
 }
 :root{--c:var(--m-brand);--tint:var(--m-brand-tint)}
@@ -462,7 +462,7 @@ section.card{scroll-margin-top:58px}
 /* 16-glyph-statistic.css — علامة النوع التاسع «statistic» (إحصائية).
    السبب: 09-glyphs.css اتعمل على ٨ أنواع، والنوع التاسع دخل البيلد بعده، فكروته
    كانت من غير علامة خالص (٥ من ٤٠ كارت في صفحة المكتبة).
-   نفس نظام التسعة: شبكة ٢٤، خط #41556f، عرض ١٫٨، مفيش تعبئة.
+   نفس نظام التسعة: شبكة ٢٤، خط var(--c-navy)، عرض ١٫٨، مفيش تعبئة.
    الشكل: منحنى توزيع على محور — مش أعمدة، لأن «مقارنة» واخدة الأعمدة أصلاً. */
 
 .row[data-ct="statistic"] b::before{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTMuMiAyMC4yaDE3LjYiIHN0cm9rZT0iIzQxNTU2ZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00LjQgMjAuMmMzLjEgMCAzLjMtMTMuNCA3LjYtMTMuNHM0LjUgMTMuNCA3LjYgMTMuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNDE1NTZmIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+")}
