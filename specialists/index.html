@@ -244,6 +244,56 @@ q.addEventListener('input', function(){
 document.getElementById('clear').onclick = function(){ q.value=''; q.dispatchEvent(new Event('input')); q.focus(); };
 </script>
 <style id="alive-motion">
+
+:root{--c-r1:8px;--c-r2:12px;--c-r3:16px;--c-rfull:999px;
+--c-e1:0 1px 2px rgba(51,38,28,.06);--c-e2:0 6px 16px rgba(51,38,28,.08);
+--c-motion-base:180ms;--c-ease:cubic-bezier(.22,.9,.24,1);
+--c-ink:var(--ink,#33261C);--c-ink-2:var(--ink-2,#5E4029);--c-muted:var(--muted,#7A5A3E);
+--c-canvas:var(--canvas,#FBF3E9);--c-surface:var(--surface,#FFFFFF);--c-soft:var(--soft,#F7EFDF);
+--c-sand:var(--border,var(--sand,#DFC09F));--c-border-strong:var(--border-strong,#A97440);
+--c-brand:var(--brand,#BF7646);--c-brand-text:var(--brand-text,#8F5227)}
+html[data-theme="dark"]{--c-canvas:#12233D;--c-surface:#1B2F4A;--c-soft:#1E3450;
+--c-sand:#3A5573;--c-border-strong:#628BB4;--c-ink:#F4EADC;--c-ink-2:#DDCBB6;--c-muted:#B79E86;
+--c-brand:#A85E2E;--c-brand-text:#C29B74}
+*{box-sizing:border-box}
+[hidden]{display:none}
+body{margin:0;background:var(--c-canvas);color:var(--c-ink);font-family:Cairo,"Segoe UI",system-ui,sans-serif}
+.num{display:inline-block;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 30px}
+.appbar{display:flex;align-items:center;gap:10px;padding:12px 0 2px}
+.logo{font-size:19px;font-weight:900;margin:0}
+.tbtn{margin-inline-start:auto;font:inherit;font-size:11px;font-weight:800;color:var(--c-brand-text);
+background:var(--c-surface);border:1px solid var(--c-border-strong);border-radius:var(--c-rfull);padding:6px 10px;cursor:pointer}
+h1{font-size:19px;font-weight:900;margin:6px 0 3px}
+.sub{font-size:11.5px;color:var(--c-muted);margin:0 0 4px;line-height:1.8}
+.sec{margin-top:18px;background:var(--c-surface);border:1px solid var(--c-sand);border-radius:var(--c-r3);padding:12px}
+.sec h2{font-size:13px;font-weight:900;margin:0 0 2px}
+.secsub{font-size:10.5px;color:var(--c-muted);margin:0 0 10px;line-height:1.7}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border:1px solid var(--c-sand);
+border-radius:var(--c-r2);background:var(--c-soft);border-color:var(--c-border-strong)}
+.cell svg{display:block;color:var(--c-brand)}
+.cap{font-size:9.5px;color:var(--c-ink-2);text-align:center;line-height:1.4;display:flex;flex-direction:column;gap:1px}
+.cap b{font-weight:800;font-size:10px}
+.cap .num{color:var(--c-muted);font-size:9px}
+.mv{font-size:9px;color:var(--c-muted);text-align:center;line-height:1.4;min-height:24px}
+.d{font-size:9.5px;color:var(--c-muted)}
+.d b{color:var(--c-ink)}
+.row.big{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+.row.small{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));margin-top:8px}
+.cell.sm{padding:8px 4px}
+.cell.sm .cap b{font-size:8.5px}
+.icbox{display:flex;align-items:center;justify-content:center;color:var(--c-brand-text)}
+.note{font-size:10px;color:var(--c-muted);margin:10px 0 0;line-height:1.7;font-weight:700}
+
+
+/* ===== قاعدة أيقونات النظام زي ما هي على الموقع ===== */
+.ic{--sw:1.8}
+.ic[data-b64]{--sw:3.4}
+.ic.sm{--sw:2.1}
+.ic.sm[data-b64]{--sw:4}
+.ic path,.ic rect,.ic circle{fill:none;stroke:currentColor;stroke-width:var(--sw);stroke-linecap:round;stroke-linejoin:round}
+.ic{display:block;overflow:visible;color:var(--c-brand-text)}
 /* ===== الحركات: أسماء كلاسات الموقع نفسها ===== */
 .tile.games .art,.tile.kids .art,.tile.specialists .badge2,.tile.parents :is(.p1,.p2),
 .ic .chev,.ic .play .tri{transform-box:fill-box;transform-origin:50% 50%}
@@ -253,8 +303,8 @@ document.getElementById('clear').onclick = function(){ q.value=''; q.dispatchEve
 @keyframes hop6{0%,100%{transform:translateY(0)}45%{transform:translateY(-6px)}}
 @keyframes badge6{0%,100%{transform:translate(0,0)}45%{transform:translate(-6px,-6px)}}
 @keyframes bob5{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes chev6{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
-@keyframes play5{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@keyframes chev3{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}
+@keyframes play3{0%,100%{transform:translateX(0)}50%{transform:translateX(2.7px)}}
 @keyframes rfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes brth{0%,100%{scale:1 1}50%{scale:1.016 .984}}
 
@@ -265,8 +315,8 @@ document.getElementById('clear').onclick = function(){ q.value=''; q.dispatchEve
   .tile.specialists.is-in .badge2{animation:badge6 .7s ease-in-out 0s 1}
   .tile.parents.is-in .p1{animation:bob5 .7s ease-in-out 0s 1}
   .tile.parents.is-in .p2{animation:bob5 .7s ease-in-out .14s 1}
-  .ic.is-in .chev{animation:chev6 .7s ease-in-out 0s 1}
-  .ic.is-in .play .tri{animation:play5 .7s ease-in-out 0s 1}
+  .ic.is-in .chev{animation:chev3 .7s ease-in-out 0s 1}
+  .ic.is-in .play .tri{animation:play3 .7s ease-in-out 0s 1}
   .rabbit.is-in .br{animation:brth 6.6s ease-in-out infinite,rfloat 4.2s ease-in-out infinite}
 }
 /* وloop على الهوفر للديسكتوب */
@@ -276,10 +326,121 @@ document.getElementById('clear').onclick = function(){ q.value=''; q.dispatchEve
   .tile.specialists:hover .badge2{animation:badge6 1s ease-in-out 0s infinite}
   .tile.parents:hover .p1{animation:bob5 1.3s ease-in-out 0s infinite}
   .tile.parents:hover .p2{animation:bob5 1.3s ease-in-out .14s infinite}
-  .ic:hover .chev{animation:chev6 1s ease-in-out 0s infinite}
-  .ic:hover .play .tri{animation:play5 1s ease-in-out 0s infinite}
+  .ic:hover .chev{animation:chev3 1s ease-in-out 0s infinite}
+  .ic:hover .play .tri{animation:play3 1s ease-in-out 0s infinite}
 }
+
+/* ===== أيقونات النظام (DS): كل رمز له حركة واحدة، والمقاسين بياخدوا نفس الحركة ===== */
+.ic[class*=" "] :is(.roof,.l1,.l2,.l3,.w1,.w2,.pad,.head,.tab1,.tab2,.all,.cane,.chev,.hbar,.vbar,.tick,.shackle,.shape,.swing,.close,.lens,.arrow,.pencil,.lid,.hand,.tri,.d1,.d2,.d3){
+  transform-box:fill-box;transform-origin:50% 50%}
+.ic.bell .swing{transform-origin:50% 0%}
+.ic.clock .hand{transform-box:view-box;transform-origin:12px 12px}
+@keyframes lift2{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes lift2b{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
+@keyframes slide2{0%,100%{transform:translateX(0)}50%{transform:translateX(2px)}}
+@keyframes slide2n{0%,100%{transform:translateX(0)}50%{transform:translateX(-2px)}}
+@keyframes diag2{0%,100%{transform:translate(0,0)}50%{transform:translate(1.4px,1.4px)}}
+@keyframes popx{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.25)}}
+@keyframes popy{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.25)}}
+@keyframes pop120{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes swing6{0%,100%{transform:rotate(0)}50%{transform:rotate(6deg)}}
+@keyframes tick23{0%,100%{transform:rotate(0)}50%{transform:rotate(23deg)}}
+@keyframes bounce18{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.8px)}}
+@keyframes lift5{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes spin8{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}
+
+@media (prefers-reduced-motion:no-preference){
+  .ic.home.is-in .roof{animation:lift2 .7s ease-in-out 0s 1}
+  .ic.art.is-in .l1{animation:slide2n .7s ease-in-out 0s 1}
+  .ic.art.is-in .l2{animation:slide2n .7s ease-in-out 0.1s 1}
+  .ic.art.is-in .l3{animation:slide2n .7s ease-in-out 0.2s 1}
+  .ic.snd.is-in .w1{animation:slide2 .7s ease-in-out 0s 1}
+  .ic.snd.is-in .w2{animation:slide2 .7s ease-in-out 0.1s 1}
+  .ic.gm.is-in .pad{animation:lift2b .7s ease-in-out 0s 1}
+  .ic.sp.is-in .head{animation:lift2 .7s ease-in-out 0s 1}
+  .ic.bk.is-in .tab1{animation:lift2 .7s ease-in-out 0s 1}
+  .ic.bk.is-in .tab2{animation:lift2 .7s ease-in-out 0.1s 1}
+  .ic.kd.is-in .all{animation:lift2 .7s ease-in-out 0s 1}
+  .ic.sn.is-in .cane{animation:lift2 .7s ease-in-out 0s 1}
+  .ic.an.is-in .chev{animation:slide2n .7s ease-in-out 0s 1}
+  .ic.ap.is-in .chev{animation:slide2 .7s ease-in-out 0s 1}
+  .ic.plus.is-in .hbar{animation:popx .7s ease-in-out 0s 1}
+  .ic.plus.is-in .vbar{animation:popy .7s ease-in-out 0s 1}
+  .ic.check.is-in .tick{animation:lift2 .7s ease-in-out 0s 1}
+  .ic.lock.is-in .shackle{animation:lift5 .7s ease-in-out 0s 1}
+  .ic.star.is-in .shape{animation:pop120 .7s ease-in-out 0s 1}
+  .ic.bell.is-in .swing{animation:swing6 .7s ease-in-out 0s 1}
+  .ic.close.is-in .close{animation:lift2 .7s ease-in-out 0s 1}
+  .ic.search.is-in .lens{animation:diag2 .7s ease-in-out 0s 1}
+  .ic.share.is-in .arrow{animation:lift2 .7s ease-in-out 0s 1}
+  .ic.edit.is-in .pencil{animation:diag2 .7s ease-in-out 0s 1}
+  .ic.trash.is-in .lid{animation:lift2 .7s ease-in-out 0s 1}
+  .ic.clock.is-in .hand{animation:tick23 .7s ease-in-out 0s 1}
+  .ic.play.is-in .tri{animation:slide2 .7s ease-in-out 0s 1}
+  .ic.more.is-in .d1{animation:bounce18 .7s ease-in-out 0s 1}
+  .ic.more.is-in .d2{animation:bounce18 .7s ease-in-out 0.1s 1}
+  .ic.more.is-in .d3{animation:bounce18 .7s ease-in-out 0.2s 1}
+  .ic.gear.is-in .shape{animation:spin8 .7s ease-in-out 0s 1}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .ic.home:hover .roof{animation:lift2 1s ease-in-out 0s infinite}
+  .ic.art:hover .l1{animation:slide2n 1s ease-in-out 0s infinite}
+  .ic.art:hover .l2{animation:slide2n 1s ease-in-out 0.1s infinite}
+  .ic.art:hover .l3{animation:slide2n 1s ease-in-out 0.2s infinite}
+  .ic.snd:hover .w1{animation:slide2 1s ease-in-out 0s infinite}
+  .ic.snd:hover .w2{animation:slide2 1s ease-in-out 0.1s infinite}
+  .ic.gm:hover .pad{animation:lift2b 1s ease-in-out 0s infinite}
+  .ic.sp:hover .head{animation:lift2 1s ease-in-out 0s infinite}
+  .ic.bk:hover .tab1{animation:lift2 1s ease-in-out 0s infinite}
+  .ic.bk:hover .tab2{animation:lift2 1s ease-in-out 0.1s infinite}
+  .ic.kd:hover .all{animation:lift2 1s ease-in-out 0s infinite}
+  .ic.sn:hover .cane{animation:lift2 1s ease-in-out 0s infinite}
+  .ic.an:hover .chev{animation:slide2n 1s ease-in-out 0s infinite}
+  .ic.ap:hover .chev{animation:slide2 1s ease-in-out 0s infinite}
+  .ic.plus:hover .hbar{animation:popx 1s ease-in-out 0s infinite}
+  .ic.plus:hover .vbar{animation:popy 1s ease-in-out 0s infinite}
+  .ic.check:hover .tick{animation:lift2 1s ease-in-out 0s infinite}
+  .ic.lock:hover .shackle{animation:lift5 1s ease-in-out 0s infinite}
+  .ic.star:hover .shape{animation:pop120 1s ease-in-out 0s infinite}
+  .ic.bell:hover .swing{animation:swing6 1s ease-in-out 0s infinite}
+  .ic.close:hover .close{animation:lift2 1s ease-in-out 0s infinite}
+  .ic.search:hover .lens{animation:diag2 1s ease-in-out 0s infinite}
+  .ic.share:hover .arrow{animation:lift2 1s ease-in-out 0s infinite}
+  .ic.edit:hover .pencil{animation:diag2 1s ease-in-out 0s infinite}
+  .ic.trash:hover .lid{animation:lift2 1s ease-in-out 0s infinite}
+  .ic.clock:hover .hand{animation:tick23 1s ease-in-out 0s infinite}
+  .ic.play:hover .tri{animation:slide2 1s ease-in-out 0s infinite}
+  .ic.more:hover .d1{animation:bounce18 1s ease-in-out 0s infinite}
+  .ic.more:hover .d2{animation:bounce18 1s ease-in-out 0.1s infinite}
+  .ic.more:hover .d3{animation:bounce18 1s ease-in-out 0.2s infinite}
+  .ic.gear:hover .shape{animation:spin8 1s ease-in-out 0s infinite}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.br{transform-box:fill-box;transform-origin:50% 100%;animation:brth 6.6s ease-in-out infinite}@keyframes brth{0%,100%{scale:1 1}50%{scale:1.016 .984}}.eye{transform-box:fill-box;transform-origin:50% 50%;animation:blink 7.4s linear infinite}@keyframes blink{0%,93%{transform:scaleY(1)}95.2%{transform:scaleY(.06)}97.4%,100%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){.br,.eye,.paw,.ears,.ecl,.cf>*{animation:none!important}}
+/* على 3 أعمدة الكارت بيضيق: اسم + عدّاد + أيقونة مش بيدخلوا في سطر واحد */
+
+/* الكارت مالوش أكتر من 362px — الشبكة بتزود أعمدة، والكارت مش بيتمطّ */
+.sec{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:560px){
+  .sec{grid-template-columns:repeat(auto-fill,minmax(300px,362px));gap:10px}
+  .sec-h{grid-column:1/-1}
+  .card{max-width:362px}
+}
+
+.br{transform-box:fill-box;transform-origin:50% 100%;animation:brth 6.6s ease-in-out infinite}@keyframes brth{0%,100%{scale:1 1}50%{scale:1.016 .984}}.eye{transform-box:fill-box;transform-origin:50% 50%;animation:blink 7.4s linear infinite}@keyframes blink{0%,93%{transform:scaleY(1)}95.2%{transform:scaleY(.06)}97.4%,100%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){.br,.eye,.paw,.ears{animation:none!important}}
+.br{transform-box:fill-box;transform-origin:50% 100%;animation:brth 6.6s ease-in-out infinite}@keyframes brth{0%,100%{scale:1 1}50%{scale:1.016 .984}}.eye{transform-box:fill-box;transform-origin:50% 50%;animation:blink 7.4s linear infinite}@keyframes blink{0%,93%{transform:scaleY(1)}95.2%{transform:scaleY(.06)}97.4%,100%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){.br,.eye,.paw,.ears{animation:none!important}}
+.br{transform-box:fill-box;transform-origin:50% 100%;animation:brth 6.6s ease-in-out infinite}@keyframes brth{0%,100%{scale:1 1}50%{scale:1.016 .984}}.eye{transform-box:fill-box;transform-origin:50% 50%;animation:blink 7.4s linear infinite}@keyframes blink{0%,93%{transform:scaleY(1)}95.2%{transform:scaleY(.06)}97.4%,100%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){.br,.eye,.paw,.ears{animation:none!important}}
+.br{transform-box:fill-box;transform-origin:50% 100%;animation:brth 6.6s ease-in-out infinite}@keyframes brth{0%,100%{scale:1 1}50%{scale:1.016 .984}}.eye{transform-box:fill-box;transform-origin:50% 50%;animation:blink 7.4s linear infinite}@keyframes blink{0%,93%{transform:scaleY(1)}95.2%{transform:scaleY(.06)}97.4%,100%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){.br,.eye,.paw,.ears{animation:none!important}}
+.br{transform-box:fill-box;transform-origin:50% 100%;animation:brth 6.6s ease-in-out infinite}@keyframes brth{0%,100%{scale:1 1}50%{scale:1.016 .984}}.eye{transform-box:fill-box;transform-origin:50% 50%;animation:blink 7.4s linear infinite}@keyframes blink{0%,93%{transform:scaleY(1)}95.2%{transform:scaleY(.06)}97.4%,100%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){.br,.eye,.paw,.ears{animation:none!important}}
+/* ===== قاعدة عامة (أمر ٢٠ ديسمبر): كل كارت بيتحرك — مفيش كارت ساكن على الموقع =====
+   السبب: القاعدة بالاسم بتسيب أي تطبيق جديد ميّت. العامة تغطي الجاي كله،
+   والقواعد المخصوصة فوق بتفضل للأيقونات اللي حركتها ليها معنى. */
+.tile .art{transform-box:fill-box;transform-origin:50% 50%}
+@media (prefers-reduced-motion:no-preference){
+  .tile.is-in .art{animation:hop6 .7s ease-in-out 0s 1}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .tile:hover .art{animation:hop6 1.1s ease-in-out 0s infinite}
+}
 
 </style>
 <script id="alive-observer">
