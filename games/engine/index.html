@@ -2159,7 +2159,8 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
       if (n && !(n.innerText || '').trim()) n.style.display = 'none';
     });
     var tt = resultTitle(right, total);
-    score(out, right, total, extra, head, tt);
+    /* العنوان يظهر مرة واحدة بس: في كابشن الشخصية. لو مفيش شخصية، يظهر في البلوك. */
+    score(out, right, total, extra, head, CH ? null : tt);
     if (CH) CH.celebrate(o.donefile, tt);
     box.appendChild(againBtn(box));
   }
@@ -2827,7 +2828,7 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
       lock = false; got = 0; clean = true;
       if (i >= rounds) {
         grid.innerHTML = '';
-        finish(box, stage, out, CH, o, right, rounds, 'حكاية مرتّبة');
+        finish(box, stage, out, CH, o, right, rounds, right >= rounds ? 'حكاية مرتّبة' : 'اتظبطت');
         return;
       }
       if (CH) CH.set('waiting');
