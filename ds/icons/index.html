@@ -20,6 +20,9 @@ h1{font-size:22px;line-height:1.4;margin:0 0 6px}
 .hud{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;font-size:12px}
 .hud span{background:var(--surface);border:1px solid var(--sand);border-radius:999px;padding:6px 11px;color:var(--ink2)}
 .hud b{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block;color:var(--ink)}
+.strip{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 12px;background:var(--surface);border:1px solid var(--sand);border-radius:14px;margin:0 0 6px}
+.strip svg.ic{width:24px;height:24px;flex:0 0 24px}
+h2{font-size:13.5px;margin:24px 0 6px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}}
 .cell{background:var(--surface);border:1px solid var(--sand);border-radius:18px;
@@ -46,12 +49,20 @@ svg.ic{width:72px;height:72px;overflow:visible;display:block;color:var(--brand-s
 .cell[data-state="pending"] .badge{display:grid;background:var(--gold);color:#fff}
 .hint{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.6;margin-top:2px}
 .hint i{display:block;font-style:normal}
+.tg{font-size:10px;color:var(--brand-solid);font-weight:700;margin-top:-3px}
 .foot{margin-top:22px;font-size:12px;color:var(--muted);line-height:2}
 .foot code{background:var(--surface);border:1px solid var(--sand);border-radius:6px;padding:1px 5px;font-size:11px;direction:ltr;display:inline-block}
 
 svg.ic g{transform-box:fill-box;transition:transform 340ms var(--ease),opacity 220ms ease}
-svg.ic path,svg.ic rect,svg.ic circle{fill:none;stroke:currentColor;stroke-width:1.8;
+svg.ic{--sw:1.8}
+svg.ic[data-b64]{--sw:3.4}
+/* على ٢٤–٣٢px: السُمك الفعلي ≥ ١٫٥px — ٢٫١ وحدة في viewBox ٢٤ · ٤ وحدات في viewBox ٦٤ */
+svg.ic.sm{--sw:2.1}
+svg.ic.sm[data-b64]{--sw:4}
+svg.ic path,svg.ic rect,svg.ic circle{fill:none;stroke:currentColor;stroke-width:var(--sw);
   stroke-linecap:round;stroke-linejoin:round}
+/* التفاصيل اللي بتضيع على ٢٤px بتتشال، والرسمة نفسها متتصغّرش */
+svg.ic.sm .stem,svg.ic.sm .btn,svg.ic.sm .bar{display:none}
 
 /* الرئيسية: الباب يفتح من المفصلة والسقف يرتفع */
 .home .door{transform-origin:0% 50%}
@@ -195,7 +206,7 @@ svg.ic.lock *,svg.ic.star *{stroke-width:3.4}
 
   <symbol id="i-bk2" viewBox="0 0 24 24"><g class="bk2">
     <rect x="3.6" y="5.6" width="16.8" height="15" rx="2.8"/>
-    <path d="M3.6 10.2h16.8"/>
+    <path class="bar" d="M3.6 10.2h16.8"/>
     <g class="tab1"><path d="M8.4 3v3.4"/></g>
     <g class="tab2"><path d="M15.6 3v3.4"/></g>
     <g class="mark"><circle cx="12" cy="15.2" r="1.7" fill="currentColor" stroke="none"/></g>
@@ -210,7 +221,7 @@ svg.ic.lock *,svg.ic.star *{stroke-width:3.4}
     <g class="shackle"><path d="M22 28v-6a10 10 0 0 1 20 0v6"/></g>
     <rect class="body" x="12" y="28" width="40" height="30" rx="7"/>
     <circle cx="32" cy="41" r="3.6" fill="currentColor" stroke="none"/>
-    <rect x="30.4" y="43" width="3.2" height="7" rx="1.6" fill="currentColor" stroke="none"/>
+    <rect class="stem" x="30.4" y="43" width="3.2" height="7" rx="1.6" fill="currentColor" stroke="none"/>
   </g></symbol>
   <symbol id="i-star" viewBox="0 0 64 64"><g class="star"><path class="shape" d="M32 12l6.2 12.6 13.8 2-10 9.8 2.4 13.8L32 43.7 19.6 50.2 22 36.4l-10-9.8 13.8-2z"/></g></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24">
@@ -238,6 +249,10 @@ svg.ic.lock *,svg.ic.star *{stroke-width:3.4}
 
   <div class="grid" id="grid"></div>
 
+  <h2>على ٢٤px — الحجم اللي التطبيق بيرسم بيه فعلًا</h2>
+  <p class="sub" style="margin:0 0 8px">نفس الـ١٦، سُمك مضمون ١٫٥px فعلي، والتفاصيل اللي بتضيع (جذع مفتاح القفل · أزرار الدراع · خط رأس التقويم) متشالة في النسخة الصغيرة بس.</p>
+  <div class="strip" id="row24"></div>
+
   <div class="foot">
     <b>ضغطة</b> = رد الأيقونة الخاص<br><b>سحب</b> = الأيقونة تتبع إيدك على محورها<br><b>ضغط مستمر ٠٫٥ث</b> = الحالة: <code>عادي → مختار → مستني → خلص → مقفول</code>
   </div>
@@ -256,13 +271,22 @@ svg.ic.lock *,svg.ic.star *{stroke-width:3.4}
     {id:'sn',sym:'i-sn',vb:'0 0 24 24',name:'كبار السن',ax:'h',hint:'ضغط: العصاية تنقر · سحب: تميل'},
     {id:'an',sym:'i-an',vb:'0 0 24 24',name:'التالي',ax:'h',hint:'ضغط: السهم يندفع ويرجع · سحب أفقي'},
     {id:'ap',sym:'i-ap',vb:'0 0 24 24',name:'السابق',ax:'h',hint:'ضغط: السهم يندفع ويرجع · سحب أفقي'},
-    {id:'plus',sym:'i-plus',vb:'0 0 24 24',name:'إضافة',ax:'v',toggle:1,onLabel:'ناقص',hint:'ضغط: زائد ↔ ناقص (حالة) · سحب رأسي'},
+    {id:'plus',sym:'i-plus',vb:'0 0 24 24',name:'إضافة',ax:'v',toggle:1,shape:['زائد','ناقص'],hint:'ضغط: زائد ↔ ناقص (حالة) · سحب رأسي'},
     {id:'check',sym:'i-check',vb:'0 0 24 24',name:'تم',ax:'h',hint:'ضغط: العلامة ترتسم · سحب أفقي: ترتسم معاك'},
-    {id:'lock',sym:'i-lock',vb:'0 0 64 64',name:'مقفول',ax:'v',toggle:1,onLabel:'مفتوح',hint:'ضغط: القفل يتفتح (حالة) · سحب رأسي'},
-    {id:'star',sym:'i-star',vb:'0 0 64 64',name:'مفضّل',ax:'v',toggle:1,onLabel:'مفعّل',hint:'ضغط: نجمة تنط وتتعبّى (حالة)'},
+    {id:'lock',sym:'i-lock',vb:'0 0 64 64',name:'قفل',ax:'v',toggle:1,shape:['مقفول','مفتوح'],hint:'ضغط: القفل يتفتح (حالة) · سحب رأسي'},
+    {id:'star',sym:'i-star',vb:'0 0 64 64',name:'نجمة',ax:'v',toggle:1,shape:['فاضية','متعبّية'],hint:'ضغط: نجمة تنط وتتعبّى (حالة)'},
     {id:'bell',sym:'i-bell',vb:'0 0 24 24',name:'تنبيه',ax:'v',hint:'ضغط: الجرس يرن · سحب رأسي: يتمايل'},
     {id:'gear',sym:'i-gear',vb:'0 0 24 24',name:'الإعدادات',ax:'h',hint:'ضغط: تلف ٤٥° مرة واحدة · سحب أفقي'}
   ];
+  var row24=document.getElementById('row24');
+  ICONS.forEach(function(it){
+    var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    sv.setAttribute('class','ic sm '+it.id);
+    sv.setAttribute('viewBox',it.vb);
+    if(it.vb.indexOf('64')>-1) sv.setAttribute('data-b64','1');
+    sv.innerHTML=document.getElementById(it.sym).innerHTML;
+    row24.appendChild(sv);
+  });
   var STATES=['idle','selected','pending','done','locked'];
   var AR={idle:'عادي',selected:'مختار',pending:'مستني',done:'خلص',locked:'مقفول'};
   var BADGE={pending:'!',done:'✓',locked:'●'};
@@ -274,17 +298,22 @@ svg.ic.lock *,svg.ic.star *{stroke-width:3.4}
   ICONS.forEach(function(it){
     var cell=document.createElement('div');
     cell.className='cell'; cell.dataset.state='idle'; cell.dataset.id=it.id;
-    if(it.onLabel) cell.dataset.onlabel=it.onLabel;
     cell.innerHTML='<div class="ring"></div><div class="badge"></div>'+
-      '<svg class="ic '+it.id+'" viewBox="'+it.vb+'">'+document.getElementById(it.sym).innerHTML+'</svg>'+
-      '<div class="name">'+it.name+'</div><div class="st">'+AR.idle+'</div>'+
+      '<svg class="ic '+it.id+'" viewBox="'+it.vb+'"'+(it.vb.indexOf('64')>-1?' data-b64="1"':'')+'>'+document.getElementById(it.sym).innerHTML+'</svg>'+
+      '<div class="name">'+it.name+'</div><div class="st">'+AR.idle+'</div>'+(it.shape?'<div class="tg"></div>':'')+
       '<div class="hint">'+it.hint.split(' · ').map(function(t){return '<i>'+t+'</i>'}).join('')+'</div>';
-    grid.appendChild(cell); wire(cell,it);
+    grid.appendChild(cell); wire(cell,it); setState(cell,'idle');
   });
 
+  function it_shape(cell){
+    var it=ICONS.filter(function(x){return x.id===cell.dataset.id})[0];
+    return it.shape[cell.dataset.open==='1'?1:0];
+  }
   function setState(cell,s){
     cell.dataset.state=s;
-    cell.querySelector('.st').textContent=(cell.dataset.open==='1'&&cell.dataset.onlabel)?cell.dataset.onlabel:AR[s];
+    cell.querySelector('.st').textContent=AR[s];
+    var tg=cell.querySelector('.tg');
+    if(tg) tg.textContent='الشكل: '+it_shape(cell);
     cell.querySelector('.badge').textContent=BADGE[s]||'';
   }
   function fire(cell,cls,ms){
