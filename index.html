@@ -391,15 +391,6 @@ border-radius:var(--c-r2);background:var(--c-soft);border-color:var(--c-border-s
   .tile:not(.games):not(.kids):not(.specialists):not(.parents):hover .art{animation:hop6 1.1s ease-in-out 0s infinite}
 }
 
-/* الجذر / — الكارت اسمه .card، والرسمة أول svg جوّاه (٣٤px)، والسهم .ic.
-   نفس hop6 بالظبط، مفيش تصميم جديد. */
-.card > svg:first-of-type{transform-box:fill-box;transform-origin:50% 50%}
-@media (prefers-reduced-motion:no-preference){
-  .card.is-in > svg:first-of-type{animation:hop6 .7s ease-in-out 0s 1}
-}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){
-  .card:hover > svg:first-of-type{animation:hop6 1.1s ease-in-out 0s infinite}
-}
 
 </style>
 <script id="alive-observer">
