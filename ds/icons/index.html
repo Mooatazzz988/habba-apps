@@ -441,4 +441,4 @@ svg.ic.lock *,svg.ic.star *{stroke-width:3.4}
   },200);
 })();
 </script>
-</html>
+<script>(function(){function fix(){document.querySelectorAll("svg.ic").forEach(function(s){var w=s.getBoundingClientRect().width;if(w&&w<32)s.classList.add("sm");else if(w>=32)s.classList.remove("sm");});}fix();window.addEventListener("resize",fix);if(window.MutationObserver)new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});})();</script></html>
