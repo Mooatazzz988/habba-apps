@@ -440,9 +440,9 @@ $('#btnDel').onclick = async () => {
 /* ===== شيتات ===== */
 function openSheet(sel){ const s = $(sel); s.classList.add('on'); requestAnimationFrame(()=> s.classList.add('in')); }
 $$('[data-close]').forEach(b => b.onclick = () => { sfx.tap(); const s = b.closest('.sheet');
-  s.classList.remove('in'); setTimeout(()=> s.classList.remove('on'), 320); });
+  s.classList.remove('in'); setTimeout(()=> s.classList.remove('on'), (matchMedia('(prefers-reduced-motion:reduce)').matches?140:220)); });
 $$('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s){
-  s.classList.remove('in'); setTimeout(()=> s.classList.remove('on'), 320); } }));
+  s.classList.remove('in'); setTimeout(()=> s.classList.remove('on'), (matchMedia('(prefers-reduced-motion:reduce)').matches?140:220)); } }));
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const regSW = () => {

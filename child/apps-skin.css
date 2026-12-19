@@ -9,7 +9,19 @@ header{box-shadow:0 8px 22px rgba(51,38,28,.2)!important}
 .hic{background:rgba(251,243,233,.10)!important;border:1px solid rgba(251,243,233,.18)!important}
 .pill{border:1px solid rgba(251,243,233,.22)!important;background:rgba(251,243,233,.10)!important}
 .bar-btns{background:linear-gradient(180deg,rgba(251,243,233,0),rgba(251,243,233,.92) 34%,var(--paper) 64%)!important}
-.sheet{background:rgba(51,38,28,.42)!important}
+/* السكرم انتقل لـ.sheet::before — لو الخلفية فضلت هنا، السكرمين بيتكدّسوا (0.42 فوق 0.42 = 0.66) */
+.sheet{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* حركة الشيت — مواصفة ميوز ١٩ ديسمبر: السكرم ١٨٠ فتح / ٢٠٠ قفل · البانل ٣٠٠ فتح / ٢٠٠ قفل */
+.sheet::before{content:'';position:absolute;inset:0;background:rgba(51,38,28,.42);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;
+  transition:opacity 200ms linear;pointer-events:none}
+.sheet.in::before{opacity:1;transition:opacity 180ms linear}
+.panel{transition:transform 200ms cubic-bezier(.4,0,1,1)}
+.sheet.in .panel{transition:transform 300ms var(--ease)}
+@media (prefers-reduced-motion:reduce){
+  .sheet::before,.sheet.in::before{transition:opacity 120ms linear}
+  .panel,.sheet.in .panel{transition:none!important}
+}
 .bootic{background:rgba(251,243,233,.08)!important;border:1px solid rgba(251,243,233,.16)!important}
 .bootbar{background:rgba(251,243,233,.18)!important}
 .pill:active{background:rgba(251,243,233,.22)!important}

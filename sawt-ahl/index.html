@@ -572,7 +572,7 @@ async function playClip(id, btn){
 
 /* ===== شيتات ===== */
 function openSheet(sel){ const s = $(sel); s.classList.add('on'); requestAnimationFrame(()=> s.classList.add('in')); }
-function closeSheets(){ $$('.sheet').forEach(s => { s.classList.remove('in'); setTimeout(()=>s.classList.remove('on'),320); }); }
+function closeSheets(){ $$('.sheet').forEach(s => { s.classList.remove('in'); setTimeout(()=>s.classList.remove('on'),(matchMedia('(prefers-reduced-motion:reduce)').matches?140:220)); }); }
 $$('[data-close]').forEach(b => b.onclick = () => { sfx.tap(); closeSheets(); });
 $$('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s) closeSheets(); }));
 
