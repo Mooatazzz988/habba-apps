@@ -2148,11 +2148,24 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     if (stage) stage.style.display = 'none';
     var bar = box.querySelector('.bar');
     if (bar) bar.style.display = 'none';
-    score(out, right, total, extra, head);
-    if (CH) CH.celebrate(o.donefile);
+    /* شبكة اللعب بتفضل في الـDOM بعد النتيجة — كانت بتطلع صندوق أبيض طويل
+       وفيه حرف سايب من آخر بلاطة. النتيجة مش محتاجة الشبكة، فتختفي. */
+    var gr = box.querySelector('.grid');
+    if (gr) gr.style.display = 'none';
+    var tt = resultTitle(right, total);
+    score(out, right, total, extra, head, tt);
+    if (CH) CH.celebrate(o.donefile, tt);
     box.appendChild(againBtn(box));
   }
-  function score(out, right, total, extra, head) {
+  /* التشجيع يتبع النتيجة — «برافو عليك» على ٠ من ٣ بيلخبط الطفل.
+     النصوص من مكوّن ميوز (result-live · e91ba750) بالنص. */
+  function resultTitle(right, total) {
+    if (!total) return 'خلصت! جرّب تاني';
+    if (right >= total) return 'خلصت! برافو عليك';
+    if (right > 0) return 'خلصت! قربت';
+    return 'خلصت! جرّب تاني';
+  }
+  function score(out, right, total, extra, head, title) {
     var pct = total ? Math.round((right / total) * 100) : 0;
     try {
       var k = out.dataset.k;
@@ -2175,7 +2188,9 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
         }
       }
     } catch (e) {}
-    out.innerHTML = (head ? '<p class="outhead">' + esc(head) + '</p>' : '<div class="stat-line"><b>' + ar(right) + ' من ' + ar(total) + '</b></div>') +
+    out.innerHTML = (title ? '<p class="outhead">' + esc(title) + '</p>' : '') +
+      (head ? '<p class="outp">' + esc(head) + '</p>' : '') +
+      '<div class="stat-line"><b>' + ar(right) + ' من ' + ar(total) + '</b></div>' +
       (extra ? '<p class="outp">' + esc(extra) + '</p>' : '');
     store('bedaya_last_' + (out.dataset.k || 'g'), right + '/' + total);
   }
