@@ -34,7 +34,7 @@ header{box-shadow:0 8px 22px rgba(51,38,28,.2)!important}
 #demoBar button:active{background:var(--c-cream)!important}
 
 /* ---- التباين: توكنين بس، على مستوى المتغيّر مش على مستوى الكلاس ----
-   --c-brand-2 (#C29B74) معرّف في tokens.json كـ"تعبئة براند هادية" و"text": false،
+   --c-brand-2 (#8F5227) معرّف في tokens.json كـ"تعبئة براند هادية" و"text": false،
    وبيتستخدم في الخمس صفحات كنص بس (٠ استخدام كتعبئة، مقيس في الـCSS المصدري).
    النص الخافت هو --c-muted: 6.25 على الأبيض بدل 2.55.
    --bad و--rec نفس الحاجة باسمين: alias لـ--c-accent، نص/stroke بس، صفر تعبئة.
