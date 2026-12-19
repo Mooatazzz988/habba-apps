@@ -485,12 +485,14 @@ border-radius:var(--c-r2);background:var(--c-soft);border-color:var(--c-border-s
 /* ===== قاعدة عامة (أمر ٢٠ ديسمبر): كل كارت بيتحرك — مفيش كارت ساكن على الموقع =====
    السبب: القاعدة بالاسم بتسيب أي تطبيق جديد ميّت. العامة تغطي الجاي كله،
    والقواعد المخصوصة فوق بتفضل للأيقونات اللي حركتها ليها معنى. */
-.tile .art{transform-box:fill-box;transform-origin:50% 50%}
+/* استثناء الكروت اللي ليها حركة مخصوصة فوق — عشان ما يتزاحموش:
+   specialists كان بياخد badge6 (-6,-6) + hop6 (-6) = ٩٫٣٢px، فوق سقف ٨. */
+.tile:not(.games):not(.kids):not(.specialists):not(.parents) .art{transform-box:fill-box;transform-origin:50% 50%}
 @media (prefers-reduced-motion:no-preference){
-  .tile.is-in .art{animation:hop6 .7s ease-in-out 0s 1}
+  .tile:not(.games):not(.kids):not(.specialists):not(.parents).is-in .art{animation:hop6 .7s ease-in-out 0s 1}
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
-  .tile:hover .art{animation:hop6 1.1s ease-in-out 0s infinite}
+  .tile:not(.games):not(.kids):not(.specialists):not(.parents):hover .art{animation:hop6 1.1s ease-in-out 0s infinite}
 }
 
 </style>
