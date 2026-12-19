@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>١٦ أيقونة حيّة — حبّة</title>
+<title>٢٤ أيقونة حيّة — حبّة</title>
 <style>
 :root{
   --ink:#33261C; --ink2:#5E4029; --muted:#7A5A3E; --canvas:#FBF3E9; --surface:#FFFFFF;
@@ -133,6 +133,34 @@ svg.ic.lock *,svg.ic.star *{stroke-width:3.4}
 .cell.tap .bell .swing{animation:ring 430ms var(--ease) both}
 .cell.tap .bell .clap{animation:clapstrike 430ms var(--ease) both}
 .cell.dragV .bell .swing{transform:rotate(-5deg)}
+
+/* ===== دفعة ٣: أفعال ===== */
+.play .bars{opacity:0;transform:scaleX(.6);transform-origin:50% 50%}
+.cell[data-open="1"] .play .tri{opacity:0;transform:scale(.72)}
+.cell[data-open="1"] .play .bars{opacity:1;transform:scaleX(1)}
+.cell.tap .close{transform:rotate(90deg) scale(.9);transition-duration:300ms}
+.cell.tap .search .lens{transform:translate(-1.5px,-1.5px);transition-duration:220ms}
+.cell.tap .search .handle{transform:translate(1.5px,1.5px);transition-duration:220ms}
+.cell.tap .share .arrow{transform:translateY(-2.6px);transition-duration:240ms}
+.cell.tap .share .tray{transform:scaleY(.9);transform-origin:50% 100%;transition-duration:240ms}
+.edit .pencil{transform-origin:85% 15%}
+.cell.tap .edit .pencil{transform:rotate(-7deg);transition-duration:260ms}
+.cell.tap .edit .nib{transform:translate(1.2px,1.2px);transition-duration:200ms}
+.trash .lid{transform-origin:85% 50%}
+.cell.tap .trash .lid{transform:translateY(-2.2px) rotate(-7deg);transition-duration:260ms}
+.cell.tap .trash .body,.cell.tap .trash .slats{transform:translateY(1px);transition-duration:260ms}
+.clock .hand{transform-origin:50% 50%}
+@keyframes sweep{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.cell.tap .clock .hand{animation:sweep 460ms var(--ease) both}
+.cell.tap .clock .ring{transform:scale(1.05);transition-duration:300ms}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.cell.tap .more .d1{animation:pop 260ms var(--ease) both}
+.cell.tap .more .d2{animation:pop 260ms var(--ease) 80ms both}
+.cell.tap .more .d3{animation:pop 260ms var(--ease) 160ms both}
+.cell.dragH .search .handle{transform:translate(2.2px,2.2px)}
+.cell.dragH .share .arrow{transform:translateY(-2px)}
+.cell.dragV .clock .hand{transform:rotate(24deg)}
+.cell.dragV .trash .lid{transform:translateY(-1.6px)}
 .plus .vbar{transform-origin:50% 50%}
 .cell[data-open="1"] .plus .vbar{transform:scaleY(.05)}
 .cell.tap .plus .hbar{transform:scaleX(1.14);transition-duration:210ms}
@@ -191,7 +219,7 @@ svg.ic.lock *,svg.ic.star *{stroke-width:3.4}
     <g class="kd"><g class="all">
       <circle cx="12" cy="6.4" r="3.9"/>
       <rect x="9.1" y="10.6" width="5.8" height="4.8" rx="1.6"/>
-      <g class="legs"><path d="M10.3 15.4v3.4M13.7 15.4v3.4"/></g>
+      <g class="legs"><path d="M9.6 15.4v2.9M14.4 15.4v2.9"/></g>
       <g class="armL"><path d="M9.1 12.2 6.9 13.9"/></g>
       <g class="armR"><path d="M14.9 12.2l2.2 1.7"/></g>
     </g></g>
@@ -200,7 +228,7 @@ svg.ic.lock *,svg.ic.star *{stroke-width:3.4}
     <g class="sn">
       <circle cx="9.8" cy="6.2" r="2.9"/>
       <path d="M9.8 9.2v5.4l-1.7 5.5M9.8 11.4l2.5 1.5"/>
-      <g class="cane"><path d="M17.8 19.8V9.4a2.7 2.7 0 0 0-2.7-2.7"/></g>
+      <g class="cane"><path d="M19 20.4V9.8a3.2 3.2 0 0 0-3.2-3.2h-.6"/></g>
     </g>
   </symbol>
 
@@ -230,15 +258,48 @@ svg.ic.lock *,svg.ic.star *{stroke-width:3.4}
       <path class="clap" d="M10.2 16.1a2.2 2.2 0 0 0 3.6 0"/>
     </g></g>
   </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><g class="close">
+    <path d="M6.4 6.4 17.6 17.6"/><path d="M17.6 6.4 6.4 17.6"/>
+  </g></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g class="search">
+    <g class="lens"><circle cx="10.6" cy="10.6" r="6.1"/></g>
+    <path class="handle" d="M15.2 15.2 19.4 19.4"/>
+  </g></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><g class="share">
+    <g class="arrow"><path d="M12 15.4V4.4"/><path d="M8.4 8 12 4.4 15.6 8"/></g>
+    <path class="tray" d="M5.6 12.6v6.4h12.8v-6.4"/>
+  </g></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><g class="edit">
+    <path class="pencil" d="M5.2 18.8l1.2-4.2L16 5a2.3 2.3 0 0 1 3.2 3.2L9.4 17.6l-4.2 1.2z"/>
+    <path class="nib" d="M14.4 6.6 17.4 9.6"/>
+  </g></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><g class="trash">
+    <g class="lid"><path d="M4.8 7.2h14.4"/><path d="M9.6 7.2V5.1h4.8v2.1"/></g>
+    <path class="body" d="M6.7 7.2l.9 12.1h8.8l.9-12.1"/>
+    <g class="slats"><path d="M10.4 10.8v5.4"/><path d="M13.6 10.8v5.4"/></g>
+  </g></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><g class="clock">
+    <circle class="ring" cx="12" cy="12" r="8"/>
+    <g class="hand"><path d="M12 7.4V12l3.4 2.1"/></g>
+  </g></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><g class="play">
+    <path class="tri" d="M8.6 5.4 18.4 12 8.6 18.6z"/>
+    <g class="bars"><path d="M9.2 5.8v12.4"/><path d="M15 5.8v12.4"/></g>
+  </g></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><g class="more">
+    <circle class="d1" cx="5.8" cy="12" r="1.7" fill="currentColor" stroke="none"/>
+    <circle class="d2" cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/>
+    <circle class="d3" cx="18.2" cy="12" r="1.7" fill="currentColor" stroke="none"/>
+  </g></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><g class="gear"><g class="shape">
-    <circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="3.1"/>
+    <circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="3.8"/>
     <path d="M12 1.7v2.9M12 19.4v2.9M1.7 12h2.9M19.4 12h2.9M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/>
   </g></g></symbol>
 </svg>
 
 <div class="wrap">
-  <h1>١٦ أيقونة حيّة</h1>
-  <p class="sub">كل أيقونة مسارات SVG مستقلة — مفيش صورة بتتحرك. <b>صفر حركة في وضع السكون:</b> الحركة بتبدأ من إيدك وبتخلص.<br>دفعة ١: التنقل (٨) · دفعة ٢: الأدوات والحالات (٨) — و«الحجز» مرسومة من جديد كتقويم بدل التذكرة.</p>
+  <h1>٢٤ أيقونة حيّة</h1>
+  <p class="sub">كل أيقونة مسارات SVG مستقلة — مفيش صورة بتتحرك. <b>صفر حركة في وضع السكون:</b> الحركة بتبدأ من إيدك وبتخلص.<br>دفعة ١: التنقل (٨) · دفعة ٢: الأدوات والحالات (٨) · دفعة ٣: الأفعال (٨) — و«الحجز» مرسومة من جديد كتقويم.</p>
 
   <div class="hud">
     <span>حركات شغالة دلوقتي: <b id="running">0</b></span>
@@ -250,7 +311,7 @@ svg.ic.lock *,svg.ic.star *{stroke-width:3.4}
   <div class="grid" id="grid"></div>
 
   <h2>على ٢٤px — الحجم اللي التطبيق بيرسم بيه فعلًا</h2>
-  <p class="sub" style="margin:0 0 8px">نفس الـ١٦، سُمك مضمون ١٫٥px فعلي، والتفاصيل اللي بتضيع (جذع مفتاح القفل · أزرار الدراع · خط رأس التقويم) متشالة في النسخة الصغيرة بس.</p>
+  <p class="sub" style="margin:0 0 8px">نفس الـ٢٤، سُمك مضمون ١٫٥px فعلي، والتفاصيل اللي بتضيع (جذع مفتاح القفل · أزرار الدراع · خط رأس التقويم) متشالة في النسخة الصغيرة بس.</p>
   <div class="strip" id="row24"></div>
 
   <div class="foot">
@@ -276,6 +337,14 @@ svg.ic.lock *,svg.ic.star *{stroke-width:3.4}
     {id:'lock',sym:'i-lock',vb:'0 0 64 64',name:'قفل',ax:'v',toggle:1,shape:['مقفول','مفتوح'],hint:'ضغط: القفل يتفتح (حالة) · سحب رأسي'},
     {id:'star',sym:'i-star',vb:'0 0 64 64',name:'نجمة',ax:'v',toggle:1,shape:['فاضية','متعبّية'],hint:'ضغط: نجمة تنط وتتعبّى (حالة)'},
     {id:'bell',sym:'i-bell',vb:'0 0 24 24',name:'تنبيه',ax:'v',hint:'ضغط: الجرس يرن · سحب رأسي: يتمايل'},
+    {id:'close',sym:'i-close',vb:'0 0 24 24',name:'إغلاق',ax:'v',hint:'ضغط: الضلعين يتقفلوا · سحب رأسي'},
+    {id:'search',sym:'i-search',vb:'0 0 24 24',name:'بحث',ax:'h',hint:'ضغط: العدسة تتحرك والمقبض يمتد · سحب أفقي'},
+    {id:'share',sym:'i-share',vb:'0 0 24 24',name:'مشاركة',ax:'v',hint:'ضغط: السهم يطلع · سحب رأسي'},
+    {id:'edit',sym:'i-edit',vb:'0 0 24 24',name:'تعديل',ax:'h',hint:'ضغط: القلم يميل ويكتب · سحب أفقي'},
+    {id:'trash',sym:'i-trash',vb:'0 0 24 24',name:'حذف',ax:'v',hint:'ضغط: الغطا يتفتح · سحب رأسي'},
+    {id:'clock',sym:'i-clock',vb:'0 0 24 24',name:'الوقت',ax:'h',hint:'ضغط: العقرب يلف دورة · سحب أفقي'},
+    {id:'play',sym:'i-play',vb:'0 0 24 24',name:'تشغيل',ax:'h',toggle:1,shape:['تشغيل','إيقاف'],hint:'ضغط: تشغيل ↔ إيقاف (حالة) · سحب أفقي'},
+    {id:'more',sym:'i-more',vb:'0 0 24 24',name:'المزيد',ax:'h',hint:'ضغط: النقط تنط واحدة واحدة · سحب أفقي'},
     {id:'gear',sym:'i-gear',vb:'0 0 24 24',name:'الإعدادات',ax:'h',hint:'ضغط: تلف ٤٥° مرة واحدة · سحب أفقي'}
   ];
   var row24=document.getElementById('row24');
