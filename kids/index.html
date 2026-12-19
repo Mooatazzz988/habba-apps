@@ -85,6 +85,54 @@ border-radius:10px;font-size:15px;font-weight:800;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){
   .lt,.row,.back{transition:none!important;animation:none!important}
 }
+
+/* شرائح أهداف */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.chip{font:inherit;font-size:11.5px;font-weight:700;color:var(--ink2);background:var(--surface);
+border:1px solid var(--sand);border-radius:999px;padding:6px 11px;cursor:pointer;
+transition:background 160ms ease,color 160ms ease,border-color 160ms ease,transform 180ms var(--spring)}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--brand-solid);border-color:var(--brand-solid);color:#fff}
+/* كارت تمرين */
+.ex{background:var(--surface);border:1px solid var(--sand);border-radius:16px;padding:12px;margin:0 0 9px}
+.ex .n2{font-size:13.5px;font-weight:800;line-height:1.5}
+.ex .sk{display:inline-block;font-size:10px;font-weight:800;color:var(--brand-solid);background:var(--soft);
+border-radius:999px;padding:1.5px 7px;margin:4px 0 6px}
+.ex .bl{font-size:11.5px;color:var(--muted);line-height:1.75;margin:0 0 6px}
+.ex .mt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:10.5px;color:var(--ink2)}
+.ex .mt .lv{background:var(--soft);border-radius:999px;padding:1px 7px;font-weight:800}
+.ex .nt{display:block;margin-top:7px;font-size:10.5px;color:var(--muted);line-height:1.7;
+border-top:1px dashed var(--sand);padding-top:6px}
+/* كلمات */
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:9px}
+.word{background:var(--surface);border:1px solid var(--sand);border-radius:14px;padding:14px 8px;
+text-align:center;font-size:15px;font-weight:800;color:var(--ink)}
+/* لعبة الأزواج */
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
+.mc{position:relative;aspect-ratio:1/1;display:grid;place-items:center;font:inherit;font-size:20px;
+font-weight:800;color:var(--ink);background:var(--soft);border:1px solid var(--sand);border-radius:14px;
+cursor:pointer;transition:transform 180ms var(--spring),background 180ms ease,border-color 180ms ease}
+.mc:active{transform:scale(.95)}
+.mc .bk{width:9px;height:9px;border-radius:50%;background:var(--sand);display:block}
+.mc.open{background:var(--surface);border-color:var(--brand)}
+.mc.open .bk{display:none}
+.mc.done{background:#EDF3EE;border-color:var(--success);color:#2F5A3C}
+.mc.done .bk{display:none}
+.mc.open,.mc.done{font-size:22px}
+.gbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:11.5px;color:var(--muted)}
+.gbar b{color:var(--ink);font-variant-numeric:tabular-nums}
+.gbar .again{margin-inline-start:auto;font:inherit;font-size:11.5px;font-weight:800;color:var(--brand-solid);
+background:var(--surface);border:1px solid var(--sand);border-radius:999px;padding:6px 11px;cursor:pointer}
+.gset{background:var(--surface);border:1px solid var(--sand);border-radius:16px;padding:12px;margin:0 0 10px}
+.gset .gh{font-size:12px;font-weight:800;color:var(--brand-solid);margin:0 0 10px}
+.win{font-size:11.5px;font-weight:800;color:var(--success);margin:8px 0 0}
+/* مواعيد */
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}
+.slot{font:inherit;font-size:14px;font-weight:800;color:var(--ink);background:var(--surface);
+border:1px solid var(--sand);border-radius:14px;padding:13px 8px;cursor:pointer;
+transition:transform 200ms var(--spring),border-color 160ms ease,background 160ms ease}
+.slot:active{transform:scale(.96)}
+.slot.on{border-color:var(--brand);background:var(--soft);color:var(--brand-solid)}
 @media (min-width:560px){ .wrap{max-width:1160px} }
 </style>
 <div class="wrap">
@@ -112,9 +160,9 @@ border-radius:10px;font-size:15px;font-weight:800;color:var(--ink)}
     <div class="eb">للأطفال</div>
     <h1>حروف وأزواج</h1>
     <p>حرف تنقر عليه يسمعه الطفل، ولعبة أزواج تكبر مع المستوى. كله من غير نت.</p>
-    <div class="stats"><span>حروف: <b class="num">28</b></span><span>مجموعات: <b class="num">2</b></span></div>
+    <div class="stats"><span>حروف: <b class="num">28</b></span><span>مجموعات: <b class="num">2</b></span><div class="sec" style="margin-top:10px"><p class="cnt" id="snd-note" hidden></p></div></div>
   </div>
-<div class="sec"><h3 class="sec-h">الحروف<span class="n">28</span></h3><div class="letters" id="kd"><button class="lt" type="button" data-ch="ا"><span class="ring"></span><span class="ch">ا</span><span class="wd">أرنب</span></button><button class="lt" type="button" data-ch="ب"><span class="ring"></span><span class="ch">ب</span><span class="wd">بطة</span></button><button class="lt" type="button" data-ch="ت"><span class="ring"></span><span class="ch">ت</span><span class="wd">تفاح</span></button><button class="lt" type="button" data-ch="ث"><span class="ring"></span><span class="ch">ث</span><span class="wd">تمر</span></button><button class="lt" type="button" data-ch="ج"><span class="ring"></span><span class="ch">ج</span><span class="wd">جمل</span></button><button class="lt" type="button" data-ch="ح"><span class="ring"></span><span class="ch">ح</span><span class="wd">حصان</span></button><button class="lt" type="button" data-ch="خ"><span class="ring"></span><span class="ch">خ</span><span class="wd">خروف</span></button><button class="lt" type="button" data-ch="د"><span class="ring"></span><span class="ch">د</span><span class="wd">ديك</span></button><button class="lt" type="button" data-ch="ذ"><span class="ring"></span><span class="ch">ذ</span><span class="wd">ذئب</span></button><button class="lt" type="button" data-ch="ر"><span class="ring"></span><span class="ch">ر</span><span class="wd">رمان</span></button><button class="lt" type="button" data-ch="ز"><span class="ring"></span><span class="ch">ز</span><span class="wd">زرافة</span></button><button class="lt" type="button" data-ch="س"><span class="ring"></span><span class="ch">س</span><span class="wd">سمكة</span></button><button class="lt" type="button" data-ch="ش"><span class="ring"></span><span class="ch">ش</span><span class="wd">شمس</span></button><button class="lt" type="button" data-ch="ص"><span class="ring"></span><span class="ch">ص</span><span class="wd">صقر</span></button><button class="lt" type="button" data-ch="ض"><span class="ring"></span><span class="ch">ض</span><span class="wd">ضفدع</span></button><button class="lt" type="button" data-ch="ط"><span class="ring"></span><span class="ch">ط</span><span class="wd">طائرة</span></button><button class="lt" type="button" data-ch="ظ"><span class="ring"></span><span class="ch">ظ</span><span class="wd">ظرف</span></button><button class="lt" type="button" data-ch="ع"><span class="ring"></span><span class="ch">ع</span><span class="wd">عصفور</span></button><button class="lt" type="button" data-ch="غ"><span class="ring"></span><span class="ch">غ</span><span class="wd">غزال</span></button><button class="lt" type="button" data-ch="ف"><span class="ring"></span><span class="ch">ف</span><span class="wd">فيل</span></button><button class="lt" type="button" data-ch="ق"><span class="ring"></span><span class="ch">ق</span><span class="wd">قطة</span></button><button class="lt" type="button" data-ch="ك"><span class="ring"></span><span class="ch">ك</span><span class="wd">كتاب</span></button><button class="lt" type="button" data-ch="ل"><span class="ring"></span><span class="ch">ل</span><span class="wd">لمون</span></button><button class="lt" type="button" data-ch="م"><span class="ring"></span><span class="ch">م</span><span class="wd">موز</span></button><button class="lt" type="button" data-ch="ن"><span class="ring"></span><span class="ch">ن</span><span class="wd">نحلة</span></button><button class="lt" type="button" data-ch="ه"><span class="ring"></span><span class="ch">ه</span><span class="wd">هدهد</span></button><button class="lt" type="button" data-ch="و"><span class="ring"></span><span class="ch">و</span><span class="wd">يد</span></button><button class="lt" type="button" data-ch="ي"><span class="ring"></span><span class="ch">ي</span><span class="wd">ياسمين</span></button></div></div><div class="sec"><h3 class="sec-h">لعبة الأزواج<span class="n">2</span></h3><div class="sets"><div class="set"><p class="sh">مجموعة <span class="num">1</span> · <span class="num">4</span> حروف</p><div class="sl"><span>ا</span><span>ب</span><span>ج</span><span>د</span></div></div><div class="set"><p class="sh">مجموعة <span class="num">2</span> · <span class="num">6</span> حروف</p><div class="sl"><span>س</span><span>م</span><span>ك</span><span>ر</span><span>ع</span><span>ف</span></div></div></div></div>
+<div class="sec"><h3 class="sec-h">لعبة الأزواج<span class="n">2</span></h3><div class="gset"><p class="gh">مجموعة <span class="num">1</span> · <span class="num">4</span> حروف</p><div class="gbar"><span>محاولات: <b class="num" data-tries>0</b></span><span>اتطابق: <b class="num" data-pairs>0</b> / <span class="num">4</span></span><button class="again" type="button" data-again>العب تاني</button></div><div class="board" data-letters="[&quot;ا&quot;, &quot;ب&quot;, &quot;ج&quot;, &quot;د&quot;]"></div><p class="win" data-win hidden>خلصت المجموعة.</p></div><div class="gset"><p class="gh">مجموعة <span class="num">2</span> · <span class="num">6</span> حروف</p><div class="gbar"><span>محاولات: <b class="num" data-tries>0</b></span><span>اتطابق: <b class="num" data-pairs>0</b> / <span class="num">6</span></span><button class="again" type="button" data-again>العب تاني</button></div><div class="board" data-letters="[&quot;س&quot;, &quot;م&quot;, &quot;ك&quot;, &quot;ر&quot;, &quot;ع&quot;, &quot;ف&quot;]"></div><p class="win" data-win hidden>خلصت المجموعة.</p></div></div><div class="sec"><h3 class="sec-h">الحروف<span class="n">28</span></h3><div class="letters" id="kd"><button class="lt" type="button" data-ch="ا"><span class="ring"></span><span class="ch">ا</span><span class="wd">أرنب</span></button><button class="lt" type="button" data-ch="ب"><span class="ring"></span><span class="ch">ب</span><span class="wd">بطة</span></button><button class="lt" type="button" data-ch="ت"><span class="ring"></span><span class="ch">ت</span><span class="wd">تفاح</span></button><button class="lt" type="button" data-ch="ث"><span class="ring"></span><span class="ch">ث</span><span class="wd">تمر</span></button><button class="lt" type="button" data-ch="ج"><span class="ring"></span><span class="ch">ج</span><span class="wd">جمل</span></button><button class="lt" type="button" data-ch="ح"><span class="ring"></span><span class="ch">ح</span><span class="wd">حصان</span></button><button class="lt" type="button" data-ch="خ"><span class="ring"></span><span class="ch">خ</span><span class="wd">خروف</span></button><button class="lt" type="button" data-ch="د"><span class="ring"></span><span class="ch">د</span><span class="wd">ديك</span></button><button class="lt" type="button" data-ch="ذ"><span class="ring"></span><span class="ch">ذ</span><span class="wd">ذئب</span></button><button class="lt" type="button" data-ch="ر"><span class="ring"></span><span class="ch">ر</span><span class="wd">رمان</span></button><button class="lt" type="button" data-ch="ز"><span class="ring"></span><span class="ch">ز</span><span class="wd">زرافة</span></button><button class="lt" type="button" data-ch="س"><span class="ring"></span><span class="ch">س</span><span class="wd">سمكة</span></button><button class="lt" type="button" data-ch="ش"><span class="ring"></span><span class="ch">ش</span><span class="wd">شمس</span></button><button class="lt" type="button" data-ch="ص"><span class="ring"></span><span class="ch">ص</span><span class="wd">صقر</span></button><button class="lt" type="button" data-ch="ض"><span class="ring"></span><span class="ch">ض</span><span class="wd">ضفدع</span></button><button class="lt" type="button" data-ch="ط"><span class="ring"></span><span class="ch">ط</span><span class="wd">طائرة</span></button><button class="lt" type="button" data-ch="ظ"><span class="ring"></span><span class="ch">ظ</span><span class="wd">ظرف</span></button><button class="lt" type="button" data-ch="ع"><span class="ring"></span><span class="ch">ع</span><span class="wd">عصفور</span></button><button class="lt" type="button" data-ch="غ"><span class="ring"></span><span class="ch">غ</span><span class="wd">غزال</span></button><button class="lt" type="button" data-ch="ف"><span class="ring"></span><span class="ch">ف</span><span class="wd">فيل</span></button><button class="lt" type="button" data-ch="ق"><span class="ring"></span><span class="ch">ق</span><span class="wd">قطة</span></button><button class="lt" type="button" data-ch="ك"><span class="ring"></span><span class="ch">ك</span><span class="wd">كتاب</span></button><button class="lt" type="button" data-ch="ل"><span class="ring"></span><span class="ch">ل</span><span class="wd">لمون</span></button><button class="lt" type="button" data-ch="م"><span class="ring"></span><span class="ch">م</span><span class="wd">موز</span></button><button class="lt" type="button" data-ch="ن"><span class="ring"></span><span class="ch">ن</span><span class="wd">نحلة</span></button><button class="lt" type="button" data-ch="ه"><span class="ring"></span><span class="ch">ه</span><span class="wd">هدهد</span></button><button class="lt" type="button" data-ch="و"><span class="ring"></span><span class="ch">و</span><span class="wd">يد</span></button><button class="lt" type="button" data-ch="ي"><span class="ring"></span><span class="ch">ي</span><span class="wd">ياسمين</span></button></div></div>
   <p class="foot">28 حرف · لعبة أزواج · ملف واحد · بيفتح أوفلاين</p>
 </div>
 <script>
@@ -128,6 +176,99 @@ border-radius:10px;font-size:15px;font-weight:800;color:var(--ink)}
     });
   }
   Array.prototype.forEach.call(document.querySelectorAll('.lt'), tap);
+})();
+
+Array.prototype.forEach.call(document.querySelectorAll('.gset'), function(set){
+  var box = set.querySelector('.board');
+  var letters = JSON.parse(box.dataset.letters);
+  var tries = set.querySelector('[data-tries]');
+  var pairs = set.querySelector('[data-pairs]');
+  var win = set.querySelector('[data-win]');
+  var open = [], lock = false, found = 0;
+
+  function shuffle(a){
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function build(){
+    var deck = shuffle(letters.concat(letters));
+    box.innerHTML = '';
+    open = []; lock = false; found = 0;
+    tries.textContent = '0'; pairs.textContent = '0'; win.hidden = true;
+    deck.forEach(function(ch){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'mc';
+      b.setAttribute('aria-label', 'بطاقة');
+      b.dataset.ch = ch;
+      b.innerHTML = '<span class="bk"></span><span class="lt2" hidden>' + ch + '</span>';
+      b.addEventListener('click', function(){ flip(b); });
+      box.appendChild(b);
+    });
+  }
+  function flip(b){
+    if (lock || b.classList.contains('open') || b.classList.contains('done')) return;
+    b.classList.add('open');
+    b.querySelector('.lt2').hidden = false;
+    open.push(b);
+    if (open.length < 2) return;
+    tries.textContent = String(parseInt(tries.textContent, 10) + 1);
+    var a = open[0], c = open[1];
+    if (a.dataset.ch === c.dataset.ch) {
+      a.classList.add('done'); c.classList.add('done');
+      open = []; found++;
+      pairs.textContent = String(found);
+      if (found === letters.length) win.hidden = false;
+    } else {
+      lock = true;
+      setTimeout(function(){
+        [a, c].forEach(function(x){
+          x.classList.remove('open');
+          x.querySelector('.lt2').hidden = true;
+        });
+        open = []; lock = false;
+      }, 700);
+    }
+  }
+  set.querySelector('[data-again]').addEventListener('click', build);
+  build();
+});
+
+(function(){
+  var has = ('speechSynthesis' in window);
+  var arVoice = null;
+  function pick(){
+    if (!has) return null;
+    var v = speechSynthesis.getVoices() || [];
+    for (var i = 0; i < v.length; i++) if ((v[i].lang || '').indexOf('ar') === 0) return v[i];
+    return null;
+  }
+  function note(){
+    var el = document.getElementById('snd-note');
+    if (!el) return;
+    if (!has) { el.textContent = 'المتصفح ده مش بيدعم النطق، فالحرف مش هيتسمع.'; el.hidden = false; }
+    else if (!arVoice) { el.textContent = 'مفيش صوت عربي مثبّت على الجهاز، فالحرف مش هيتسمع.'; el.hidden = false; }
+    else { el.hidden = true; }
+  }
+  arVoice = pick(); note();
+  if (has && speechSynthesis.addEventListener) {
+    speechSynthesis.addEventListener('voiceschanged', function(){ arVoice = pick(); note(); });
+  }
+  window.__say = function(text){
+    if (!has || !arVoice) return false;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = arVoice.lang; u.voice = arVoice; u.rate = 0.85;
+      speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.lt'), function(el){
+    el.addEventListener('click', function(){ window.__say(el.dataset.ch); });
+  });
 })();
 </script>
 </html>
