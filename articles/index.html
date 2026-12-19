@@ -51,6 +51,10 @@ border:1px solid var(--c-sand);border-radius:var(--c-rfull);padding:11px 22px;cu
 .more[hidden]{display:none}
 .scope{font-size:10.5px;color:var(--c-muted);padding:0 16px 8px;line-height:1.8}
 .scope[hidden]{display:none}
+.pages{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 4px 4px}
+.pages button{font:inherit;font-size:11.5px;font-weight:800;color:var(--ink2);background:var(--c-surface);border:1px solid var(--c-sand);border-radius:var(--c-r2);min-width:34px;padding:6px 8px;cursor:pointer}
+.pages button.on{background:var(--c-brand-solid);border-color:var(--c-brand-solid);color:#fff}
+.pages .gap{color:var(--c-muted);padding:6px 2px}
 .prog{height:3px;background:var(--c-soft);border-radius:var(--c-rfull);overflow:hidden;margin:0 4px 8px}
 .prog i{display:block;height:100%;width:0;background:var(--c-brand);transition:width 180ms linear}
 .prog.indet i{width:35%;animation:slide 1100ms var(--c-ease) infinite}
@@ -648,6 +652,7 @@ svg.ic .l1,svg.ic .l2,svg.ic .l3{transform-origin:0% 50%}
     </g>
   </svg></span><span class="tx"><span class="nm">نحو الحالات: تأصيل نظري وتطبيقات معرفية ولغوية نفسية</span><span class="ds">يمثل نحو الحالات <span class="ltr">(Case Grammar)</span> أحد أهم المنعطفات الفكرية في تاريخ اللسانيات التوليدية والعلوم المعرفية؛ إذ أعاد صياغة…</span><span class="mt"><span class="kd">مدخل قاموس</span><span class="src">arabpsychology.com</span></span></span><span class="go"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" style="--sz:16" aria-hidden="true"><g class="ap"><g class="chev"><path d="M9 5l7 7-7 7"/></g></g></svg></span></button></div>
     <div class="morewrap"><button class="more" id="more" type="button">شوف <span class="num">20</span> كمان</button></div>
+    <div class="pages" id="pages" hidden></div>
     <p class="cnt" id="empty" hidden>مفيش نتيجة بالكلمة دي. امسح البحث أو اختار نوع تاني.</p>
   </div>
 
@@ -732,16 +737,24 @@ function apply(){
   }
   var frag = document.createDocumentFragment();
   var total = hits ? hits.length : ORDER.length;
+  var from = PAGED ? page * PAGE : 0;
+  var to = PAGED ? from + PAGE : Infinity;
   for (var i = 0; i < total; i++) {
     var id = hits ? hits[i].id : ORDER[i], d = DATA[id];
     if (!d) continue;
     if (!hits) { if (cat && d.c !== cat) continue; }
     matches++;
-    if (shown >= revealed) { moreLeft = true; continue; }
+    if (matches <= from) continue;
+    if (matches > to) { moreLeft = true; continue; }
+    if (!PAGED && shown >= revealed) { moreLeft = true; continue; }
     frag.appendChild(mkRow(id, d)); shown++;
   }
+  renderPages(matches);
   list.innerHTML = ''; list.appendChild(frag);
-  n.textContent = ar(shown);
+  var nEl = document.getElementById('n');
+  if (nEl) nEl.textContent = PAGED && matches
+    ? ar(page * PAGE + 1) + '–' + ar(Math.min(matches, (page + 1) * PAGE))
+    : ar(shown);
   var nt = document.getElementById('nt');
   if (nt) nt.textContent = ar((term || cat) ? matches : TOTAL_ROWS);
   empty.hidden = shown !== 0;
@@ -750,9 +763,12 @@ function apply(){
     : 'مفيش نتيجة في المحمّل — البحث في المكتبة كلها محتاج نت.';
   if (more) {
     var canIndex = !INDEX && TOTAL > POOL;
-    more.hidden = !moreLeft && !canIndex;
+    var lastPage = PAGED && (page + 1) >= Math.ceil(matches / PAGE);
+    more.hidden = (!moreLeft && !canIndex) || lastPage;
     if (canIndex && shown >= POOL) {
       more.innerHTML = 'شوف الباقي من المكتبة (<span class="num">' + ar(TOTAL - POOL) + '</span>)';
+    } else if (PAGED) {
+      more.innerHTML = 'شوف <span class="num">' + PAGE + '</span> كمان';
     } else {
       more.innerHTML = 'شوف <span class="num">20</span> كمان';
     }
@@ -815,6 +831,28 @@ document.getElementById('tosearch').onclick = function(){
   };
 });
 var CHUNKS = {}, INDEX = null, TOTAL_ROWS = POOL;
+var PAGE = 200, page = 0, PAGED = false, pagesEl = document.getElementById('pages');
+function renderPages(matches){
+  if (!pagesEl) return;
+  if (!PAGED) { pagesEl.hidden = true; pagesEl.innerHTML = ''; return; }
+  var total = Math.max(1, Math.ceil(matches / PAGE));
+  pagesEl.hidden = false;
+  var want = [0, total - 1, page - 2, page - 1, page, page + 1, page + 2];
+  var nums = [];
+  want.forEach(function(n){ if (n >= 0 && n < total && nums.indexOf(n) < 0) nums.push(n); });
+  nums.sort(function(a, b){ return a - b; });
+  var html = '', prev = -1;
+  nums.forEach(function(n){
+    if (prev >= 0 && n - prev > 1) html += '<span class="gap">…</span>';
+    html += '<button type="button" data-p="' + n + '"' + (n === page ? ' class="on"' : '') + '>' +
+            '<span class="num">' + (n + 1) + '</span></button>';
+    prev = n;
+  });
+  pagesEl.innerHTML = html;
+  [].forEach.call(pagesEl.querySelectorAll('button'), function(b){
+    b.onclick = function(){ page = parseInt(b.dataset.p, 10); apply(); window.scrollTo({top:0,behavior:'smooth'}); };
+  });
+}
 function bodyHTML(t){
   var clean = String(t || '').replace(/\r/g, '');
   var parts = clean.split(/\n{2,}/).map(function(p){ return p.trim(); }).filter(Boolean);
@@ -908,6 +946,7 @@ function ensureIndex(){
         ORDER.push(id);
       });
       INDEX = rows; TOTAL_ROWS = ORDER.length;
+      PAGED = true; page = 0;
       var byCat = {};
       rows.forEach(function(r){ var c = r.category || 'unknown'; byCat[c] = (byCat[c] || 0) + 1; });
       [].forEach.call(chips.querySelectorAll('.chip'), function(ch){
@@ -927,7 +966,6 @@ function loadIndex(){
   more.disabled = true;
   more.innerHTML = 'بيجيب الفهرس…';
   ensureIndex().then(function(){
-    revealed += 50;
     more.disabled = false;
     apply();
   }).catch(function(){
@@ -950,9 +988,10 @@ document.getElementById('back').onclick = function(){
 document.addEventListener('keydown', function(e){
   if (e.key === 'Escape' && !reader.hidden) document.getElementById('back').click(); });
 if (more) more.onclick = function(){
+  if (PAGED) { page += 1; apply(); return; }
   if (revealed < POOL) { revealed += 20; apply(); return; }
   if (!INDEX) { loadIndex(); return; }
-  revealed += 50; apply();
+  revealed += 20; apply();
 };
 apply();
 </script>
