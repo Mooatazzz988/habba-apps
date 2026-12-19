@@ -2160,7 +2160,12 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     });
     var tt = resultTitle(right, total);
     /* العنوان يظهر مرة واحدة بس: في كابشن الشخصية. لو مفيش شخصية، يظهر في البلوك. */
-    score(out, right, total, extra, head, CH ? null : tt);
+    /* العنوان لازم يظهر في مكان واحد. لو الشخصية هتكتبه في كابشنها (فيها donefile)
+       البلوك ميعرضهوش؛ ولو مفيش donefile الشخصية بترجع من غير ما تكتب حاجة،
+       فالبلوك هو اللي يعرضه. قبل كده الألعاب اللي ملهاش donefile كانت بتطلع
+       من غير عنوان خالص. */
+    var willCap = !!(CH && o.donefile);
+    score(out, right, total, extra, head, willCap ? null : tt);
     if (CH) CH.celebrate(o.donefile, tt);
     box.appendChild(againBtn(box));
   }
