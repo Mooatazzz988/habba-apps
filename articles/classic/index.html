@@ -1919,6 +1919,12 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
        وفيه حرف سايب من آخر بلاطة. النتيجة مش محتاجة الشبكة، فتختفي. */
     var gr = box.querySelector('.grid');
     if (gr) gr.style.display = 'none';
+    /* حاويات تانية بتفضل في الـDOM بعد النتيجة. تختفي بس لو فاضية —
+       عشان ما نشيلش ملخّص فيه معلومة للطفل. */
+    ['.gridn', '.storygrid', '.srow', '.chips', '.baskets'].forEach(function (sel) {
+      var n = box.querySelector(sel);
+      if (n && !(n.innerText || '').trim()) n.style.display = 'none';
+    });
     var tt = resultTitle(right, total);
     score(out, right, total, extra, head, tt);
     if (CH) CH.celebrate(o.donefile, tt);
