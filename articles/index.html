@@ -51,6 +51,10 @@ border:1px solid var(--c-sand);border-radius:var(--c-rfull);padding:11px 22px;cu
 .more[hidden]{display:none}
 .scope{font-size:10.5px;color:var(--c-muted);padding:0 16px 8px;line-height:1.8}
 .scope[hidden]{display:none}
+.prog{height:3px;background:var(--c-soft);border-radius:var(--c-rfull);overflow:hidden;margin:0 4px 8px}
+.prog i{display:block;height:100%;width:0;background:var(--c-brand);transition:width 180ms linear}
+.prog.indet i{width:35%;animation:slide 1100ms var(--c-ease) infinite}
+@keyframes slide{0%{transform:translateX(120%)}100%{transform:translateX(-260%)}}
 .load{color:var(--c-muted);font-size:12.5px;line-height:1.9;padding:10px 0}
 .load::after{content:"";display:inline-block;width:9px;height:9px;margin-inline-start:7px;border-radius:50%;
 background:var(--c-brand);animation:pulse 900ms var(--c-ease) infinite}
@@ -116,7 +120,7 @@ svg.ic .l1,svg.ic .l2,svg.ic .l3{transform-origin:0% 50%}
 <div class="wrap">
   <div class="appbar">
     <div class="logo">حَبّ<span>ة</span></div>
-    <div class="tag">المكتبة · بتشتغل أوفلاين</div>
+    <div class="tag">المكتبة · أوفلاين جزئي</div>
     <button class="iconbtn" id="tosearch" type="button" aria-label="ابحث"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" style="--sz:20" aria-hidden="true"><g class="search">
     <g class="lens"><circle cx="10.6" cy="10.6" r="6.1"/></g>
     <path class="handle" d="M15.2 15.2 19.4 19.4"/>
@@ -159,6 +163,7 @@ svg.ic .l1,svg.ic .l2,svg.ic .l3{transform-origin:0% 50%}
     <path d="M6.4 6.4 17.6 17.6"/><path d="M17.6 6.4 6.4 17.6"/>
   </g></svg></button>
     </div>
+    <div class="prog" id="prog" hidden><i></i></div>
     <div class="chips" id="chips"><button class="chip" type="button" data-cat="scale" aria-pressed="false">مقياس <b class="num">60</b></button><button class="chip" type="button" data-cat="statistic" aria-pressed="false">إحصاء <b class="num">60</b></button><button class="chip" type="button" data-cat="comparison" aria-pressed="false">مقارنة <b class="num">60</b></button><button class="chip" type="button" data-cat="experiment" aria-pressed="false">تجربة <b class="num">60</b></button><button class="chip" type="button" data-cat="theory" aria-pressed="false">نظرية <b class="num">60</b></button><button class="chip" type="button" data-cat="entry" aria-pressed="false">مدخل قاموس <b class="num">60</b></button><button class="chip" type="button" data-cat="article" aria-pressed="false">مقال <b class="num">60</b></button><button class="chip" type="button" data-cat="news" aria-pressed="false">خبر <b class="num">60</b></button><button class="chip" type="button" data-cat="theorist" aria-pressed="false">منظّر <b class="num">60</b></button></div>
     <p class="cnt" id="cnt">معروض <span class="num" id="n">60</span> من <span class="num" id="nt">14,934</span></p>
     <p class="scope" id="scope" hidden></p>
@@ -692,14 +697,45 @@ function mkRow(id, d){
   });
   return b;
 }
+function norm(s){
+  return String(s == null ? '' : s)
+    .replace(/[ً-ْٰـ]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .toLowerCase();
+}
+function score(d, nt){
+  var t = norm(d.t), x = norm(d.x);
+  if (!nt) return 0;
+  var st = 0;
+  if (t.indexOf(nt) === 0) st += 6;
+  else if (t.indexOf(nt) > -1) st += 4;
+  if (x.indexOf(nt) > -1) st += 1;
+  return st;
+}
 function apply(){
+  if (INDEX) progHide();
   var term = q.value.trim().toLowerCase(), shown = 0, moreLeft = false, matches = 0;
+  var nt = norm(q.value.trim());
+  var hits = null;
+  if (nt) {
+    hits = [];
+    for (var j = 0; j < ORDER.length; j++) {
+      var jd = DATA[ORDER[j]];
+      if (!jd) continue;
+      if (cat && jd.c !== cat) continue;
+      var sc = score(jd, nt);
+      if (sc > 0) hits.push({id: ORDER[j], s: sc, i: j});
+    }
+    hits.sort(function(a, b){ return b.s - a.s || a.i - b.i; });
+  }
   var frag = document.createDocumentFragment();
-  for (var i = 0; i < ORDER.length; i++) {
-    var id = ORDER[i], d = DATA[id];
+  var total = hits ? hits.length : ORDER.length;
+  for (var i = 0; i < total; i++) {
+    var id = hits ? hits[i].id : ORDER[i], d = DATA[id];
     if (!d) continue;
-    if (cat && d.c !== cat) continue;
-    if (term && ((d.t || '') + ' ' + (d.x || '')).toLowerCase().indexOf(term) < 0) continue;
+    if (!hits) { if (cat && d.c !== cat) continue; }
     matches++;
     if (shown >= revealed) { moreLeft = true; continue; }
     frag.appendChild(mkRow(id, d)); shown++;
@@ -739,14 +775,16 @@ q.addEventListener('input', function(){
   if (term.length >= 2 && !INDEX) {
     searching = true;
     empty.hidden = true;
-    n.textContent = '0';
-    var nt0 = document.getElementById('nt');
-    if (nt0) nt0.textContent = '…';
+    list.innerHTML = '';
+    if (more) more.hidden = true;
+    var cntEl = document.getElementById('cnt');
+    if (cntEl) cntEl.hidden = true;
     if (scopeEl) { scopeEl.hidden = false; scopeEl.textContent = 'بيدوّر في المكتبة كلها…'; }
     searchTimer = setTimeout(function(){
-      ensureIndex().then(function(){ searching = false; apply(); })
+      ensureIndex().then(function(){ searching = false; var c=document.getElementById('cnt'); if(c) c.hidden=false; apply(); })
         .catch(function(){
           searching = false;
+          var c2=document.getElementById('cnt'); if(c2) c2.hidden=false;
           if (scopeEl) scopeEl.textContent = 'معرفتش أجيب الفهرس — البحث في المحمّل بس. جرّب تاني.';
           apply();
         });
@@ -828,11 +866,39 @@ function openRow(id){
     renderBody(box, bodyHTML(txt), txt.length);
   }).catch(function(){ failBox(box, id, d); });
 }
-var INDEX_WAIT = null;
+var INDEX_WAIT = null, prog = document.getElementById('prog');
+function progShow(){
+  if (!prog) return;
+  prog.hidden = false; prog.classList.add('indet');
+  prog.querySelector('i').style.width = '';
+}
+function progSet(pct){
+  if (!prog) return;
+  prog.classList.remove('indet');
+  prog.querySelector('i').style.width = pct + '%';
+}
+function progHide(){ if (prog) { prog.hidden = true; prog.classList.remove('indet'); prog.querySelector('i').style.width = '0'; } }
+function fetchIndexXHR(){
+  return new Promise(function(res, rej){
+    var x = new XMLHttpRequest();
+    x.open('GET', 'index.json');
+    x.responseType = 'json';
+    progShow();
+    x.onprogress = function(e){
+      if (e.lengthComputable && e.total) progSet(Math.min(99, Math.round(e.loaded / e.total * 100)));
+    };
+    x.onload = function(){
+      if (x.status >= 200 && x.status < 300) { progSet(100); setTimeout(progHide, 220); res(x.response); }
+      else { progHide(); rej(new Error('HTTP ' + x.status)); }
+    };
+    x.onerror = function(){ progHide(); rej(new Error('net')); };
+    x.send();
+  });
+}
 function ensureIndex(){
   if (INDEX) return Promise.resolve(INDEX);
   if (INDEX_WAIT) return INDEX_WAIT;
-  INDEX_WAIT = fetch('index.json').then(function(r){ if (!r.ok) throw new Error('x'); return r.json(); })
+  INDEX_WAIT = fetchIndexXHR()
     .then(function(rows){
       rows.forEach(function(r){
         var id = r.id;
