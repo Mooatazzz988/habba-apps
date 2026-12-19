@@ -243,4 +243,55 @@ q.addEventListener('input', function(){
 });
 document.getElementById('clear').onclick = function(){ q.value=''; q.dispatchEvent(new Event('input')); q.focus(); };
 </script>
+<style id="alive-motion">
+/* ===== الحركات: أسماء كلاسات الموقع نفسها ===== */
+.tile.games .art,.tile.kids .art,.tile.specialists .badge2,.tile.parents :is(.p1,.p2),
+.ic .chev,.ic .play .tri{transform-box:fill-box;transform-origin:50% 50%}
+.rabbit .br{transform-box:fill-box;transform-origin:50% 100%}
+
+@keyframes hop8{0%,100%{transform:translateY(0)}45%{transform:translateY(-8px)}}
+@keyframes hop6{0%,100%{transform:translateY(0)}45%{transform:translateY(-6px)}}
+@keyframes badge6{0%,100%{transform:translate(0,0)}45%{transform:translate(-6px,-6px)}}
+@keyframes bob5{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes chev6{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+@keyframes play5{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@keyframes rfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes brth{0%,100%{scale:1 1}50%{scale:1.016 .984}}
+
+/* مرة واحدة أول ما يدخل الشاشة */
+@media (prefers-reduced-motion:no-preference){
+  .tile.games.is-in .art{animation:hop8 .7s ease-in-out 0s 1}
+  .tile.kids.is-in .art{animation:hop6 .7s ease-in-out 0s 1}
+  .tile.specialists.is-in .badge2{animation:badge6 .7s ease-in-out 0s 1}
+  .tile.parents.is-in .p1{animation:bob5 .7s ease-in-out 0s 1}
+  .tile.parents.is-in .p2{animation:bob5 .7s ease-in-out .14s 1}
+  .ic.is-in .chev{animation:chev6 .7s ease-in-out 0s 1}
+  .ic.is-in .play .tri{animation:play5 .7s ease-in-out 0s 1}
+  .rabbit.is-in .br{animation:brth 6.6s ease-in-out infinite,rfloat 4.2s ease-in-out infinite}
+}
+/* وloop على الهوفر للديسكتوب */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .tile.games:hover .art{animation:hop8 1s ease-in-out 0s infinite}
+  .tile.kids:hover .art{animation:hop6 1s ease-in-out 0s infinite}
+  .tile.specialists:hover .badge2{animation:badge6 1s ease-in-out 0s infinite}
+  .tile.parents:hover .p1{animation:bob5 1.3s ease-in-out 0s infinite}
+  .tile.parents:hover .p2{animation:bob5 1.3s ease-in-out .14s infinite}
+  .ic:hover .chev{animation:chev6 1s ease-in-out 0s infinite}
+  .ic:hover .play .tri{animation:play5 1s ease-in-out 0s infinite}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+<script id="alive-observer">
+
+(function(){
+  var els=[].slice.call(document.querySelectorAll('.tile,.ic,.rabbit'));
+  if(!('IntersectionObserver' in window)){return;}
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('is-in'); io.unobserve(e.target);} });
+  },{threshold:.55});
+  els.forEach(function(c){io.observe(c);});
+})();
+
+</script>
 </body></html>
