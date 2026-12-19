@@ -1,6 +1,6 @@
 /* Offline shell. Everything the app needs is cached on install; when the
    network is gone the cached copy answers. */
-const CACHE = 'life-36538804';
+const CACHE = 'life-fb4b36ec';
 const FILES = ['./', './index.html', './manifest.json', './icon-48.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

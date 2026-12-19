@@ -1,0 +1,276 @@
+<!doctype html><meta name="robots" content="noindex,nofollow">
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>٨ أيقونات حيّة — حبّة</title>
+<style>
+:root{
+  --ink:#33261C; --ink2:#5E4029; --muted:#7A5A3E; --canvas:#FBF3E9; --surface:#FFFFFF;
+  --sand:#DFC09F; --brand:#BF7646; --brand-solid:#8F5227;
+  --success:#4F7A5B; --gold:#C9A45C;
+  --ease:cubic-bezier(.22,.9,.24,1);
+  --spring:cubic-bezier(.2,1.35,.4,1);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);
+  font-family:Cairo,"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:22px;line-height:1.4;margin:0 0 6px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.8}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;font-size:12px}
+.hud span{background:var(--surface);border:1px solid var(--sand);border-radius:999px;padding:6px 11px;color:var(--ink2)}
+.hud b{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}}
+.cell{background:var(--surface);border:1px solid var(--sand);border-radius:18px;
+  padding:16px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  position:relative;touch-action:none;user-select:none;cursor:pointer;
+  transition:transform 240ms var(--spring),box-shadow 240ms var(--spring),border-color 160ms ease}
+.cell:active{transform:scale(.97)}
+.cell .ring{position:absolute;inset:0;border-radius:18px;pointer-events:none;
+  border:2px solid transparent;transition:border-color 160ms ease,background 160ms ease}
+.cell[data-state="selected"]{border-color:var(--brand)}
+.cell[data-state="selected"] .ring{background:rgba(191,118,70,.07)}
+.cell[data-state="pending"] .ring{border:2px dashed var(--gold)}
+.cell[data-state="done"]{border-color:var(--success)}
+.cell[data-state="done"] .ring{background:rgba(79,122,91,.07)}
+.cell[data-state="locked"]{opacity:.55}
+.cell[data-state="locked"] .ring{border:2px solid var(--muted)}
+svg.ic{width:72px;height:72px;overflow:visible;display:block;color:var(--brand-solid)}
+.name{font-size:12.5px;font-weight:800;color:var(--ink)}
+.st{font-size:10.5px;color:var(--muted);min-height:14px}
+.badge{position:absolute;top:8px;left:8px;width:18px;height:18px;border-radius:50%;
+  display:none;place-items:center;font-size:10px;font-weight:800;line-height:1}
+.cell[data-state="done"] .badge{display:grid;background:var(--success);color:#fff}
+.cell[data-state="locked"] .badge{display:grid;background:var(--muted);color:#fff}
+.cell[data-state="pending"] .badge{display:grid;background:var(--gold);color:#fff}
+.hint{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.6;margin-top:2px}
+.foot{margin-top:22px;font-size:12px;color:var(--muted);line-height:2}
+.foot code{background:var(--surface);border:1px solid var(--sand);border-radius:6px;padding:1px 5px;font-size:11px;direction:ltr;display:inline-block}
+
+svg.ic g{transform-box:fill-box;transition:transform 340ms var(--ease),opacity 220ms ease}
+svg.ic path,svg.ic rect,svg.ic circle{fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* الرئيسية: الباب يفتح من المفصلة والسقف يرتفع */
+.home .door{transform-origin:0% 50%}
+.cell.tap .home .door{transform:scaleX(.14);transition-duration:230ms}
+.cell.tap .home .roof{transform:translateY(-2.2px)}
+
+/* المكتبة: السطور تتكتب من الأول (الراحة = السطور كاملة) */
+.art .l1,.art .l2,.art .l3{transform-origin:100% 50%}
+@keyframes write{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.cell.tap .art .l1{animation:write 340ms var(--ease) both}
+.cell.tap .art .l2{animation:write 340ms var(--ease) 70ms both}
+.cell.tap .art .l3{animation:write 340ms var(--ease) 140ms both}
+
+/* الأصوات: الموجات تطلع واحدة واحدة */
+.snd .w1,.snd .w2{opacity:.45;transform:scale(.85);transform-origin:0% 50%}
+@keyframes emit{from{opacity:.15;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+.cell.tap .snd .w1{animation:emit 300ms var(--ease) both}
+.cell.tap .snd .w2{animation:emit 300ms var(--ease) 90ms both}
+
+/* الألعاب: الذراعين تتحرك */
+.cell.tap .gm .pad{transform:translateX(-1.6px);transition-duration:180ms}
+.cell.tap .gm .btn{transform:scale(1.25);transition-duration:200ms}
+
+/* الأخصائيون: الرأس يرتفع والكتفين يتوسّعوا */
+.cell.tap .sp .head{transform:translateY(-1.8px);transition-duration:240ms}
+.cell.tap .sp .body{transform:scaleX(1.06);transition-duration:300ms}
+
+/* الحجز: علامات الأيام تنزل */
+.bk .d1,.bk .d2,.bk .d3{opacity:.5}
+@keyframes stamp{from{opacity:.15;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+.cell.tap .bk .d1{animation:stamp 300ms var(--spring) both}
+.cell.tap .bk .d2{animation:stamp 300ms var(--spring) 70ms both}
+.cell.tap .bk .d3{animation:stamp 300ms var(--spring) 140ms both}
+
+/* الأطفال: نطة */
+.cell.tap .kd .all{transform:translateY(-4px)}
+.cell.tap .kd .legs{transform:scaleY(.82);transform-origin:50% 0%;transition-duration:180ms}
+
+/* كبار السن: العصاية تنقر */
+.sn .cane{transform-origin:50% 0%}
+.cell.tap .sn .cane{transform:rotate(6deg);transition-duration:220ms}
+
+/* السحب: الأيقونة تتبع الصبع */
+.cell.dragH .kd .armL{transform:rotate(16deg);transform-origin:100% 50%}
+.cell.dragH .kd .armR{transform:rotate(-16deg);transform-origin:0% 50%}
+.cell.dragH .gm .pad{transform:translateX(-2px)}
+.cell.dragH .sn .cane{transform:rotate(4deg)}
+.cell.dragV .bk .d1,.cell.dragV .bk .d2,.cell.dragV .bk .d3{opacity:1;transform:translateY(0)}
+.cell.dragV .snd .w1,.cell.dragV .snd .w2{opacity:1;transform:scale(1)}
+.cell.dragV .home .roof{transform:translateY(-1.6px)}
+.cell.dragV .sp .head{transform:translateY(-1.2px)}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24">
+    <g class="home">
+      <g class="roof"><path d="M3.5 11.2 12 4l8.5 7.2"/></g>
+      <g class="body"><path d="M6 10.4V20h12v-9.6"/></g>
+      <g class="door"><path d="M9.6 20v-5.4h4.8V20"/></g>
+    </g>
+  </symbol>
+  <symbol id="i-art" viewBox="0 0 24 24">
+    <g class="art">
+      <rect x="4" y="3.6" width="16" height="16.8" rx="2.6"/>
+      <g class="l1"><path d="M7.6 8.2h8.8"/></g>
+      <g class="l2"><path d="M7.6 12h8.8"/></g>
+      <g class="l3"><path d="M7.6 15.8h5.6"/></g>
+    </g>
+  </symbol>
+  <symbol id="i-snd" viewBox="0 0 24 24">
+    <g class="snd">
+      <path d="M4 9.4v5.2h3.4L12 18.4V5.6L7.4 9.4z"/>
+      <g class="w1"><path d="M15.2 9.2a4 4 0 0 1 0 5.6"/></g>
+      <g class="w2"><path d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/></g>
+    </g>
+  </symbol>
+  <symbol id="i-gm" viewBox="0 0 24 24">
+    <g class="gm">
+      <rect x="2.6" y="7.2" width="18.8" height="9.6" rx="4.4"/>
+      <g class="pad"><path d="M7.6 10.4v3.2M6 12h3.2"/></g>
+      <g class="btn"><circle cx="16.2" cy="11" r="1.05" fill="currentColor" stroke="none"/>
+        <circle cx="18" cy="13.2" r="1.05" fill="currentColor" stroke="none"/></g>
+    </g>
+  </symbol>
+  <symbol id="i-sp" viewBox="0 0 24 24">
+    <g class="sp">
+      <g class="head"><circle cx="12" cy="8.4" r="3.6"/></g>
+      <g class="body"><path d="M5.2 20c0-3.6 3-6.2 6.8-6.2s6.8 2.6 6.8 6.2"/></g>
+    </g>
+  </symbol>
+  <symbol id="i-bk" viewBox="0 0 24 24">
+    <g class="bk">
+      <path d="M3.4 9.4a2.2 2.2 0 0 1 2.2-2.2h12.8a2.2 2.2 0 0 1 2.2 2.2v1a2.5 2.5 0 0 0 0 5v1a2.2 2.2 0 0 1-2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2v-1a2.5 2.5 0 0 0 0-5z"/>
+      <g class="d1"><path d="M9.6 7.6v1.8"/></g>
+      <g class="d2"><path d="M9.6 11.1v1.8"/></g>
+      <g class="d3"><path d="M9.6 14.6v1.8"/></g>
+    </g>
+  </symbol>
+  <symbol id="i-kd" viewBox="0 0 24 24">
+    <g class="kd"><g class="all">
+      <circle cx="12" cy="6.4" r="3.9"/>
+      <rect x="9.1" y="10.6" width="5.8" height="4.8" rx="1.6"/>
+      <g class="legs"><path d="M10.3 15.4v3.4M13.7 15.4v3.4"/></g>
+      <g class="armL"><path d="M9.1 12.2 6.9 13.9"/></g>
+      <g class="armR"><path d="M14.9 12.2l2.2 1.7"/></g>
+    </g></g>
+  </symbol>
+  <symbol id="i-sn" viewBox="0 0 24 24">
+    <g class="sn">
+      <circle cx="9.8" cy="6.2" r="2.9"/>
+      <path d="M9.8 9.2v5.4l-1.7 5.5M9.8 11.4l2.5 1.5"/>
+      <g class="cane"><path d="M17.8 19.8V9.4a2.7 2.7 0 0 0-2.7-2.7"/></g>
+    </g>
+  </symbol>
+</svg>
+
+<div class="wrap">
+  <h1>٨ أيقونات حيّة</h1>
+  <p class="sub">كل أيقونة مسارات SVG مستقلة — مفيش صورة بتتحرك. <b>صفر حركة في وضع السكون:</b> الحركة بتبدأ من إيدك وبتخلص.</p>
+
+  <div class="hud">
+    <span>حركات شغالة دلوقتي: <b id="running">0</b></span>
+    <span>لمسات: <b id="taps">0</b></span>
+    <span>سحبات: <b id="drags">0</b></span>
+    <span>تغييرات حالة: <b id="states">0</b></span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="foot">
+    <b>ضغطة</b> = رد الأيقونة الخاص · <b>سحب</b> = الأيقونة تتبع إيدك على محورها · <b>ضغط مستمر ٠٫٥ث</b> = الحالة: <code>عادي → مختار → مستني → خلص → مقفول</code>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ICONS=[
+    {id:'home',sym:'i-home',name:'الرئيسية',ax:'v',hint:'ضغط: الباب يفتح · سحب رأسي: السقف يرتفع'},
+    {id:'art',sym:'i-art',name:'المكتبة',ax:'h',hint:'ضغط: السطور تتكتب · سحب أفقي: تتبع إيدك'},
+    {id:'snd',sym:'i-snd',name:'الأصوات',ax:'v',hint:'ضغط: الموجات تطلع · سحب رأسي: تفتح'},
+    {id:'gm',sym:'i-gm',name:'الألعاب',ax:'h',hint:'ضغط: الذراعين تتحرك · سحب أفقي: تنزاح'},
+    {id:'sp',sym:'i-sp',name:'الأخصائيون',ax:'v',hint:'ضغط: الرأس يرتفع والكتفين يتوسّعوا'},
+    {id:'bk',sym:'i-bk',name:'الحجز',ax:'v',hint:'ضغط: علامات الأيام تنزل · سحب رأسي: تتبع'},
+    {id:'kd',sym:'i-kd',name:'الأطفال',ax:'h',hint:'ضغط: نطة · سحب أفقي: الإيد تلوّح'},
+    {id:'sn',sym:'i-sn',name:'كبار السن',ax:'h',hint:'ضغط: العصاية تنقر · سحب: تميل'}
+  ];
+  var STATES=['idle','selected','pending','done','locked'];
+  var AR={idle:'عادي',selected:'مختار',pending:'مستني',done:'خلص',locked:'مقفول'};
+  var BADGE={pending:'!',done:'✓',locked:'●'};
+  var grid=document.getElementById('grid');
+  var els={running:document.getElementById('running'),taps:document.getElementById('taps'),
+           drags:document.getElementById('drags'),states:document.getElementById('states')};
+  var n={taps:0,drags:0,states:0};
+
+  ICONS.forEach(function(it){
+    var cell=document.createElement('div');
+    cell.className='cell'; cell.dataset.state='idle'; cell.dataset.id=it.id;
+    cell.innerHTML='<div class="ring"></div><div class="badge"></div>'+
+      '<svg class="ic '+it.id+'" viewBox="0 0 24 24">'+document.getElementById(it.sym).innerHTML+'</svg>'+
+      '<div class="name">'+it.name+'</div><div class="st">'+AR.idle+'</div>'+
+      '<div class="hint">'+it.hint+'</div>';
+    grid.appendChild(cell); wire(cell,it);
+  });
+
+  function setState(cell,s){
+    cell.dataset.state=s;
+    cell.querySelector('.st').textContent=AR[s];
+    cell.querySelector('.badge').textContent=BADGE[s]||'';
+  }
+  function fire(cell,cls,ms){
+    cell.classList.add(cls); clearTimeout(cell._t);
+    cell._t=setTimeout(function(){cell.classList.remove(cls);},ms||460);
+  }
+  function wire(cell,it){
+    var down=null,dragging=false,lp=null,moved=false;
+    cell.addEventListener('pointerdown',function(e){
+      down={x:e.clientX,y:e.clientY,t:performance.now()}; dragging=false; moved=false;
+      try{cell.setPointerCapture(e.pointerId);}catch(_){}
+      lp=setTimeout(function(){
+        if(dragging||moved)return;
+        var cur=cell.dataset.state;
+        setState(cell,STATES[(STATES.indexOf(cur)+1)%STATES.length]);
+        n.states++; els.states.textContent=n.states;
+        down=null;
+      },500);
+    });
+    cell.addEventListener('pointermove',function(e){
+      if(!down)return;
+      var dx=e.clientX-down.x, dy=e.clientY-down.y;
+      if(Math.hypot(dx,dy)>8){
+        if(!dragging){dragging=true;clearTimeout(lp);}
+        moved=true;
+        var along=it.ax==='h'?dx:dy;
+        var p=Math.max(-10,Math.min(10,along*0.18));
+        var g=cell.querySelector('svg .'+it.id);
+        if(g) g.style.transform=it.ax==='h'?'translateX('+p+'px)':'translateY('+p+'px)';
+        cell.classList.toggle('dragH',it.ax==='h');
+        cell.classList.toggle('dragV',it.ax==='v');
+      }
+    });
+    cell.addEventListener('pointerup',function(e){
+      clearTimeout(lp);
+      if(!down)return;
+      var g=cell.querySelector('svg .'+it.id); if(g) g.style.transform='';
+      cell.classList.remove('dragH','dragV');
+      if(dragging){ n.drags++; els.drags.textContent=n.drags; fire(cell,'dragEnd',240); }
+      else if(!moved){ n.taps++; els.taps.textContent=n.taps; fire(cell,'tap',460); }
+      down=null; dragging=false;
+    });
+    cell.addEventListener('pointercancel',function(){
+      clearTimeout(lp); down=null; dragging=false;
+      var g=cell.querySelector('svg .'+it.id); if(g) g.style.transform='';
+      cell.classList.remove('dragH','dragV');
+    });
+  }
+  setInterval(function(){
+    var k=0;
+    if(document.getAnimations) k=document.getAnimations().filter(function(a){return a.playState==='running';}).length;
+    els.running.textContent=k;
+  },200);
+})();
+</script>
+</html>
