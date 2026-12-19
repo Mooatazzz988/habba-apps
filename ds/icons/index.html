@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>٨ أيقونات حيّة — حبّة</title>
+<title>١٦ أيقونة حيّة — حبّة</title>
 <style>
 :root{
   --ink:#33261C; --ink2:#5E4029; --muted:#7A5A3E; --canvas:#FBF3E9; --surface:#FFFFFF;
@@ -45,6 +45,7 @@ svg.ic{width:72px;height:72px;overflow:visible;display:block;color:var(--brand-s
 .cell[data-state="locked"] .badge{display:grid;background:var(--muted);color:#fff}
 .cell[data-state="pending"] .badge{display:grid;background:var(--gold);color:#fff}
 .hint{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.6;margin-top:2px}
+.hint i{display:block;font-style:normal}
 .foot{margin-top:22px;font-size:12px;color:var(--muted);line-height:2}
 .foot code{background:var(--surface);border:1px solid var(--sand);border-radius:6px;padding:1px 5px;font-size:11px;direction:ltr;display:inline-block}
 
@@ -102,6 +103,40 @@ svg.ic path,svg.ic rect,svg.ic circle{fill:none;stroke:currentColor;stroke-width
 .cell.dragV .snd .w1,.cell.dragV .snd .w2{opacity:1;transform:scale(1)}
 .cell.dragV .home .roof{transform:translateY(-1.6px)}
 .cell.dragV .sp .head{transform:translateY(-1.2px)}
+
+/* ===== دفعة ٢ ===== */
+svg.ic.lock *,svg.ic.star *{stroke-width:3.4}
+.bk2 .mark{transform-origin:50% 50%}
+@keyframes stamp2{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.cell.tap .bk2 .mark{animation:stamp2 320ms var(--spring) both}
+.cell.tap .bk2 .tab1,.cell.tap .bk2 .tab2{transform:translateY(-1.6px)}
+.cell.tap .bk2 .tab2{transition-delay:60ms}
+.cell.dragV .bk2 .mark{transform:translateY(2.5px)}
+@keyframes nudgeL{0%{transform:translateX(0)}45%{transform:translateX(-3.5px)}100%{transform:translateX(0)}}
+@keyframes nudgeR{0%{transform:translateX(0)}45%{transform:translateX(3.5px)}100%{transform:translateX(0)}}
+.cell.tap .an .chev{animation:nudgeL 330ms var(--ease) both}
+.cell.tap .ap .chev{animation:nudgeR 330ms var(--ease) both}
+.bell .swing{transform-origin:50% 6%}
+@keyframes ring{0%{transform:rotate(0)}30%{transform:rotate(-9deg)}62%{transform:rotate(7deg)}100%{transform:rotate(0)}}
+@keyframes clapstrike{0%{transform:translateY(0)}30%{transform:translateY(1.7px)}62%{transform:translateY(0)}100%{transform:translateY(0)}}
+.cell.tap .bell .swing{animation:ring 430ms var(--ease) both}
+.cell.tap .bell .clap{animation:clapstrike 430ms var(--ease) both}
+.cell.dragV .bell .swing{transform:rotate(-5deg)}
+.plus .vbar{transform-origin:50% 50%}
+.cell[data-open="1"] .plus .vbar{transform:scaleY(.05)}
+.cell.tap .plus .hbar{transform:scaleX(1.14);transition-duration:210ms}
+.check .tick{stroke-dasharray:22;stroke-dashoffset:0}
+@keyframes draw{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
+.cell.tap .check .tick{animation:draw 430ms var(--ease) both}
+.lock .shackle{transform-origin:50% 100%}
+.cell[data-open="1"] .lock .shackle{transform:translateY(-6.5px);transition-duration:260ms}
+.cell.tap .lock .body{transform:scale(1.06);transition-duration:210ms}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+.cell.tap .star .shape{animation:pop 370ms var(--spring) both}
+.cell[data-open="1"] .star .shape{fill:currentColor}
+@keyframes turn{from{transform:rotate(0)}to{transform:rotate(45deg)}}
+.cell.tap .gear .shape{animation:turn 430ms var(--ease) both}
+.cell.dragH .gear .shape{transform:rotate(10deg)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -141,14 +176,6 @@ svg.ic path,svg.ic rect,svg.ic circle{fill:none;stroke:currentColor;stroke-width
       <g class="body"><path d="M5.2 20c0-3.6 3-6.2 6.8-6.2s6.8 2.6 6.8 6.2"/></g>
     </g>
   </symbol>
-  <symbol id="i-bk" viewBox="0 0 24 24">
-    <g class="bk">
-      <path d="M3.4 9.4a2.2 2.2 0 0 1 2.2-2.2h12.8a2.2 2.2 0 0 1 2.2 2.2v1a2.5 2.5 0 0 0 0 5v1a2.2 2.2 0 0 1-2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2v-1a2.5 2.5 0 0 0 0-5z"/>
-      <g class="d1"><path d="M9.6 7.6v1.8"/></g>
-      <g class="d2"><path d="M9.6 11.1v1.8"/></g>
-      <g class="d3"><path d="M9.6 14.6v1.8"/></g>
-    </g>
-  </symbol>
   <symbol id="i-kd" viewBox="0 0 24 24">
     <g class="kd"><g class="all">
       <circle cx="12" cy="6.4" r="3.9"/>
@@ -165,37 +192,76 @@ svg.ic path,svg.ic rect,svg.ic circle{fill:none;stroke:currentColor;stroke-width
       <g class="cane"><path d="M17.8 19.8V9.4a2.7 2.7 0 0 0-2.7-2.7"/></g>
     </g>
   </symbol>
+
+  <symbol id="i-bk2" viewBox="0 0 24 24"><g class="bk2">
+    <rect x="3.6" y="5.6" width="16.8" height="15" rx="2.8"/>
+    <path d="M3.6 10.2h16.8"/>
+    <g class="tab1"><path d="M8.4 3v3.4"/></g>
+    <g class="tab2"><path d="M15.6 3v3.4"/></g>
+    <g class="mark"><circle cx="12" cy="15.2" r="1.7" fill="currentColor" stroke="none"/></g>
+  </g></symbol>
+  <symbol id="i-an" viewBox="0 0 24 24"><g class="an"><g class="chev"><path d="M15 5l-7 7 7 7"/></g></g></symbol>
+  <symbol id="i-ap" viewBox="0 0 24 24"><g class="ap"><g class="chev"><path d="M9 5l7 7-7 7"/></g></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><g class="plus">
+    <g class="hbar"><path d="M5.2 12h13.6"/></g><g class="vbar"><path d="M12 5.2v13.6"/></g>
+  </g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><g class="check"><path class="tick" d="M4.8 12.6l4.6 4.6L19.2 7.6"/></g></symbol>
+  <symbol id="i-lock" viewBox="0 0 64 64"><g class="lock">
+    <g class="shackle"><path d="M22 28v-6a10 10 0 0 1 20 0v6"/></g>
+    <rect class="body" x="12" y="28" width="40" height="30" rx="7"/>
+    <circle cx="32" cy="41" r="3.6" fill="currentColor" stroke="none"/>
+    <rect x="30.4" y="43" width="3.2" height="7" rx="1.6" fill="currentColor" stroke="none"/>
+  </g></symbol>
+  <symbol id="i-star" viewBox="0 0 64 64"><g class="star"><path class="shape" d="M32 12l6.2 12.6 13.8 2-10 9.8 2.4 13.8L32 43.7 19.6 50.2 22 36.4l-10-9.8 13.8-2z"/></g></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24">
+    <g class="bell"><g class="swing">
+      <path d="M12 3.4a5.3 5.3 0 0 1 5.3 5.3c0 3.1 1.1 4.5 1.8 5.2.35.35.1.95-.4.95H5.3c-.5 0-.75-.6-.4-.95.7-.7 1.8-2.1 1.8-5.2A5.3 5.3 0 0 1 12 3.4z"/>
+      <path class="clap" d="M10.2 16.1a2.2 2.2 0 0 0 3.6 0"/>
+    </g></g>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><g class="gear"><g class="shape">
+    <circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="3.1"/>
+    <path d="M12 1.7v2.9M12 19.4v2.9M1.7 12h2.9M19.4 12h2.9M4.7 4.7l2 2M17.3 17.3l2 2M19.3 4.7l-2 2M6.7 17.3l-2 2"/>
+  </g></g></symbol>
 </svg>
 
 <div class="wrap">
-  <h1>٨ أيقونات حيّة</h1>
-  <p class="sub">كل أيقونة مسارات SVG مستقلة — مفيش صورة بتتحرك. <b>صفر حركة في وضع السكون:</b> الحركة بتبدأ من إيدك وبتخلص.</p>
+  <h1>١٦ أيقونة حيّة</h1>
+  <p class="sub">كل أيقونة مسارات SVG مستقلة — مفيش صورة بتتحرك. <b>صفر حركة في وضع السكون:</b> الحركة بتبدأ من إيدك وبتخلص.<br>دفعة ١: التنقل (٨) · دفعة ٢: الأدوات والحالات (٨) — و«الحجز» مرسومة من جديد كتقويم بدل التذكرة.</p>
 
   <div class="hud">
     <span>حركات شغالة دلوقتي: <b id="running">0</b></span>
     <span>لمسات: <b id="taps">0</b></span>
     <span>سحبات: <b id="drags">0</b></span>
-    <span>تغييرات حالة: <b id="states">0</b></span>
+    <span>دورات الحالة (ضغط مستمر): <b id="states">0</b></span>
   </div>
 
   <div class="grid" id="grid"></div>
 
   <div class="foot">
-    <b>ضغطة</b> = رد الأيقونة الخاص · <b>سحب</b> = الأيقونة تتبع إيدك على محورها · <b>ضغط مستمر ٠٫٥ث</b> = الحالة: <code>عادي → مختار → مستني → خلص → مقفول</code>
+    <b>ضغطة</b> = رد الأيقونة الخاص<br><b>سحب</b> = الأيقونة تتبع إيدك على محورها<br><b>ضغط مستمر ٠٫٥ث</b> = الحالة: <code>عادي → مختار → مستني → خلص → مقفول</code>
   </div>
 </div>
 
 <script>
 (function(){
   var ICONS=[
-    {id:'home',sym:'i-home',name:'الرئيسية',ax:'v',hint:'ضغط: الباب يفتح · سحب رأسي: السقف يرتفع'},
-    {id:'art',sym:'i-art',name:'المكتبة',ax:'h',hint:'ضغط: السطور تتكتب · سحب أفقي: تتبع إيدك'},
-    {id:'snd',sym:'i-snd',name:'الأصوات',ax:'v',hint:'ضغط: الموجات تطلع · سحب رأسي: تفتح'},
-    {id:'gm',sym:'i-gm',name:'الألعاب',ax:'h',hint:'ضغط: الذراعين تتحرك · سحب أفقي: تنزاح'},
-    {id:'sp',sym:'i-sp',name:'الأخصائيون',ax:'v',hint:'ضغط: الرأس يرتفع والكتفين يتوسّعوا'},
-    {id:'bk',sym:'i-bk',name:'الحجز',ax:'v',hint:'ضغط: علامات الأيام تنزل · سحب رأسي: تتبع'},
-    {id:'kd',sym:'i-kd',name:'الأطفال',ax:'h',hint:'ضغط: نطة · سحب أفقي: الإيد تلوّح'},
-    {id:'sn',sym:'i-sn',name:'كبار السن',ax:'h',hint:'ضغط: العصاية تنقر · سحب: تميل'}
+    {id:'home',sym:'i-home',vb:'0 0 24 24',name:'الرئيسية',ax:'v',hint:'ضغط: الباب يفتح · سحب رأسي: السقف يرتفع'},
+    {id:'art',sym:'i-art',vb:'0 0 24 24',name:'المكتبة',ax:'h',hint:'ضغط: السطور تتكتب · سحب أفقي: تتبع إيدك'},
+    {id:'snd',sym:'i-snd',vb:'0 0 24 24',name:'الأصوات',ax:'v',hint:'ضغط: الموجات تطلع · سحب رأسي: تفتح'},
+    {id:'gm',sym:'i-gm',vb:'0 0 24 24',name:'الألعاب',ax:'h',hint:'ضغط: الذراعين تتحرك · سحب أفقي: تنزاح'},
+    {id:'sp',sym:'i-sp',vb:'0 0 24 24',name:'الأخصائيون',ax:'v',hint:'ضغط: الرأس يرتفع والكتفين يتوسّعوا'},
+    {id:'bk',sym:'i-bk2',vb:'0 0 24 24',name:'الحجز',ax:'v',hint:'ضغط: اليوم يتختم · سحب رأسي: الشهر يتقلّب'},
+    {id:'kd',sym:'i-kd',vb:'0 0 24 24',name:'الأطفال',ax:'h',hint:'ضغط: نطة · سحب أفقي: الإيد تلوّح'},
+    {id:'sn',sym:'i-sn',vb:'0 0 24 24',name:'كبار السن',ax:'h',hint:'ضغط: العصاية تنقر · سحب: تميل'},
+    {id:'an',sym:'i-an',vb:'0 0 24 24',name:'التالي',ax:'h',hint:'ضغط: السهم يندفع ويرجع · سحب أفقي'},
+    {id:'ap',sym:'i-ap',vb:'0 0 24 24',name:'السابق',ax:'h',hint:'ضغط: السهم يندفع ويرجع · سحب أفقي'},
+    {id:'plus',sym:'i-plus',vb:'0 0 24 24',name:'إضافة',ax:'v',toggle:1,onLabel:'ناقص',hint:'ضغط: زائد ↔ ناقص (حالة) · سحب رأسي'},
+    {id:'check',sym:'i-check',vb:'0 0 24 24',name:'تم',ax:'h',hint:'ضغط: العلامة ترتسم · سحب أفقي: ترتسم معاك'},
+    {id:'lock',sym:'i-lock',vb:'0 0 64 64',name:'مقفول',ax:'v',toggle:1,onLabel:'مفتوح',hint:'ضغط: القفل يتفتح (حالة) · سحب رأسي'},
+    {id:'star',sym:'i-star',vb:'0 0 64 64',name:'مفضّل',ax:'v',toggle:1,onLabel:'مفعّل',hint:'ضغط: نجمة تنط وتتعبّى (حالة)'},
+    {id:'bell',sym:'i-bell',vb:'0 0 24 24',name:'تنبيه',ax:'v',hint:'ضغط: الجرس يرن · سحب رأسي: يتمايل'},
+    {id:'gear',sym:'i-gear',vb:'0 0 24 24',name:'الإعدادات',ax:'h',hint:'ضغط: تلف ٤٥° مرة واحدة · سحب أفقي'}
   ];
   var STATES=['idle','selected','pending','done','locked'];
   var AR={idle:'عادي',selected:'مختار',pending:'مستني',done:'خلص',locked:'مقفول'};
@@ -208,16 +274,17 @@ svg.ic path,svg.ic rect,svg.ic circle{fill:none;stroke:currentColor;stroke-width
   ICONS.forEach(function(it){
     var cell=document.createElement('div');
     cell.className='cell'; cell.dataset.state='idle'; cell.dataset.id=it.id;
+    if(it.onLabel) cell.dataset.onlabel=it.onLabel;
     cell.innerHTML='<div class="ring"></div><div class="badge"></div>'+
-      '<svg class="ic '+it.id+'" viewBox="0 0 24 24">'+document.getElementById(it.sym).innerHTML+'</svg>'+
+      '<svg class="ic '+it.id+'" viewBox="'+it.vb+'">'+document.getElementById(it.sym).innerHTML+'</svg>'+
       '<div class="name">'+it.name+'</div><div class="st">'+AR.idle+'</div>'+
-      '<div class="hint">'+it.hint+'</div>';
+      '<div class="hint">'+it.hint.split(' · ').map(function(t){return '<i>'+t+'</i>'}).join('')+'</div>';
     grid.appendChild(cell); wire(cell,it);
   });
 
   function setState(cell,s){
     cell.dataset.state=s;
-    cell.querySelector('.st').textContent=AR[s];
+    cell.querySelector('.st').textContent=(cell.dataset.open==='1'&&cell.dataset.onlabel)?cell.dataset.onlabel:AR[s];
     cell.querySelector('.badge').textContent=BADGE[s]||'';
   }
   function fire(cell,cls,ms){
@@ -257,7 +324,10 @@ svg.ic path,svg.ic rect,svg.ic circle{fill:none;stroke:currentColor;stroke-width
       var g=cell.querySelector('svg .'+it.id); if(g) g.style.transform='';
       cell.classList.remove('dragH','dragV');
       if(dragging){ n.drags++; els.drags.textContent=n.drags; fire(cell,'dragEnd',240); }
-      else if(!moved){ n.taps++; els.taps.textContent=n.taps; fire(cell,'tap',460); }
+      else if(!moved){
+        n.taps++; els.taps.textContent=n.taps; fire(cell,'tap',460);
+        if(it.toggle){ cell.dataset.open = cell.dataset.open==='1' ? '0' : '1'; setState(cell,cell.dataset.state); }
+      }
       down=null; dragging=false;
     });
     cell.addEventListener('pointercancel',function(){
