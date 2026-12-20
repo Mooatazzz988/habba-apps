@@ -552,7 +552,7 @@ body:not(:has(.card[data-app])) .tile.booking .art{animation:hm-lift 4.2s ease-i
 }
 
 
-/* ===== app-tiles2 (ميوز 75261647) — child + school-sheet بس ===== */
+/* ===== app-tiles2 (ميوز 1274987c · e4974a12) — child + school-sheet + sawt-ahl ===== */
 /* ============================================================
    app-tiles.css — حركة تايل التطبيق (34px) جوه صفحات التطبيقات
    السكوب: body:not(:has(.card[data-app])) — الرئيسية مستثناة، عشان قواعدها عند البيلد.
@@ -607,6 +607,14 @@ body:not(:has(.card[data-app])) .tile.school-sheet .l2{animation:hm-write 5.2s e
 @media (prefers-reduced-motion:reduce){
   body:not(:has(.card[data-app])) .ai .tile *{animation:none!important}
 }
+
+/* ---- sawt-ahl: زرار المايك 40px — المايك بيترفع والموجات بتخرج ---- */
+.mic .ic .snd{transform-box:fill-box;transform-origin:50% 100%;animation:sa-snd 4.2s ease-in-out infinite}
+@keyframes sa-snd{0%,100%{transform:translateY(0)}45%{transform:translateY(-3px)}}
+.mic .ic .w1,.mic .ic .w2{transform-box:fill-box;transform-origin:50% 50%;animation:sa-wave 4.2s ease-out infinite}
+.mic .ic .w2{animation-delay:.2s}
+@keyframes sa-wave{0%,60%,100%{transform:scale(1)}74%{transform:scale(1.22)}}
+@media (prefers-reduced-motion:reduce){.mic .ic .snd,.mic .ic .w1,.mic .ic .w2{animation:none!important}}
 
 </style>
 <script id="alive-observer">
