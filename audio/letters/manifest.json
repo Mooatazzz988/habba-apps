@@ -1,0 +1,170 @@
+[
+ {
+  "letter": "ا",
+  "file": "ا.mp3",
+  "duration_ms": 834,
+  "spoken_text": "أَ"
+ },
+ {
+  "letter": "ب",
+  "file": "ب.mp3",
+  "duration_ms": 461,
+  "spoken_text": "بَ"
+ },
+ {
+  "letter": "ت",
+  "file": "ت.mp3",
+  "duration_ms": 456,
+  "spoken_text": "تَ"
+ },
+ {
+  "letter": "ث",
+  "file": "ث.mp3",
+  "duration_ms": 645,
+  "spoken_text": "ثَ"
+ },
+ {
+  "letter": "ج",
+  "file": "ج.mp3",
+  "duration_ms": 760,
+  "spoken_text": "جَ"
+ },
+ {
+  "letter": "ح",
+  "file": "ح.mp3",
+  "duration_ms": 708,
+  "spoken_text": "حَ"
+ },
+ {
+  "letter": "خ",
+  "file": "خ.mp3",
+  "duration_ms": 804,
+  "spoken_text": "خَ"
+ },
+ {
+  "letter": "د",
+  "file": "د.mp3",
+  "duration_ms": 649,
+  "spoken_text": "دَ"
+ },
+ {
+  "letter": "ذ",
+  "file": "ذ.mp3",
+  "duration_ms": 629,
+  "spoken_text": "ذَ"
+ },
+ {
+  "letter": "ر",
+  "file": "ر.mp3",
+  "duration_ms": 796,
+  "spoken_text": "رَ"
+ },
+ {
+  "letter": "ز",
+  "file": "ز.mp3",
+  "duration_ms": 769,
+  "spoken_text": "زَ"
+ },
+ {
+  "letter": "س",
+  "file": "س.mp3",
+  "duration_ms": 727,
+  "spoken_text": "سَ"
+ },
+ {
+  "letter": "ش",
+  "file": "ش.mp3",
+  "duration_ms": 683,
+  "spoken_text": "شَ"
+ },
+ {
+  "letter": "ص",
+  "file": "ص.mp3",
+  "duration_ms": 865,
+  "spoken_text": "صَ"
+ },
+ {
+  "letter": "ض",
+  "file": "ض.mp3",
+  "duration_ms": 670,
+  "spoken_text": "ضَ"
+ },
+ {
+  "letter": "ط",
+  "file": "ط.mp3",
+  "duration_ms": 619,
+  "spoken_text": "طَ"
+ },
+ {
+  "letter": "ظ",
+  "file": "ظ.mp3",
+  "duration_ms": 701,
+  "spoken_text": "ظَ"
+ },
+ {
+  "letter": "ع",
+  "file": "ع.mp3",
+  "duration_ms": 821,
+  "spoken_text": "عَ"
+ },
+ {
+  "letter": "غ",
+  "file": "غ.mp3",
+  "duration_ms": 838,
+  "spoken_text": "غَ"
+ },
+ {
+  "letter": "ف",
+  "file": "ف.mp3",
+  "duration_ms": 588,
+  "spoken_text": "فَ"
+ },
+ {
+  "letter": "ق",
+  "file": "ق.mp3",
+  "duration_ms": 537,
+  "spoken_text": "قَ"
+ },
+ {
+  "letter": "ك",
+  "file": "ك.mp3",
+  "duration_ms": 512,
+  "spoken_text": "كَ"
+ },
+ {
+  "letter": "ل",
+  "file": "ل.mp3",
+  "duration_ms": 708,
+  "spoken_text": "لَ"
+ },
+ {
+  "letter": "م",
+  "file": "م.mp3",
+  "duration_ms": 657,
+  "spoken_text": "مَ"
+ },
+ {
+  "letter": "ن",
+  "file": "ن.mp3",
+  "duration_ms": 743,
+  "spoken_text": "نَ"
+ },
+ {
+  "letter": "ه",
+  "file": "ه.mp3",
+  "duration_ms": 674,
+  "spoken_text": "هَ"
+ },
+ {
+  "letter": "و",
+  "file": "و.mp3",
+  "duration_ms": 695,
+  "spoken_text": "وَ"
+ },
+ {
+  "letter": "ي",
+  "file": "ي.mp3",
+  "duration_ms": 707,
+  "spoken_text": "يَ"
+ }
+]

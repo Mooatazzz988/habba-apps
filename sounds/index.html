@@ -122,9 +122,19 @@ function flash(tile, a){
   setTimeout(off, 1800);
 }
 
+/* قايمة الحروف من manifest.json — أي اسم ملف متبني بالإيد بيكسر على حرف واحد */
+var letterFiles = null;
+try {
+  fetch('audio/letters/manifest.json').then(function(r){ return r.json(); }).then(function(list){
+    var m = {}; list.forEach(function(e){ if (e && e.letter && e.file) m[e.letter] = e.file; });
+    letterFiles = m;
+  }).catch(function(){ letterFiles = null; });
+} catch(e){ letterFiles = null; }
+function letterFile(ch){ return (letterFiles && letterFiles[ch]) ? letterFiles[ch] : (ch + '.mp3'); }
+
 function play(ch, word, tile){
   if (mine[ch]) { var a = new Audio(mine[ch]); a.play(); flash(tile, a); return; }
-  var probe = new Audio('audio/letters/' + encodeURIComponent(ch) + '.mp3');
+  var probe = new Audio('audio/letters/' + encodeURIComponent(letterFile(ch)));
   probe.oncanplaythrough = function(){ probe.play(); flash(tile, probe); };
   probe.onerror = function(){ speak(ch, word); flash(tile, null); };
   try { probe.load(); } catch(e){ speak(ch, word); flash(tile, null); }
