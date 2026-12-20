@@ -14,6 +14,7 @@
 (function(){
   var D = JSON.parse(document.getElementById('pg-data').textContent);
   var C = D.config;
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function el(t, c, h){ var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; }
   function render(){
     var picked = [].slice.call(document.querySelectorAll('.pg-pick:checked')).map(function(x){return x.value;});
@@ -31,13 +32,13 @@
         goals++;
         var names = g.exercises.map(function(e){return e.name;}).join(' · ');
         sec.appendChild(el('p','sub','<b>هدف:</b> ' + g.goal));
-        sec.appendChild(el('p','sub','الجانب: ' + a + ' · المستوى: ' + g.level + ' · التمارين: ' + names));
-        sec.appendChild(el('p','sub','أول جلسة: تسخين ' + C.session_minutes.warmup + ' دقائق ← ' +
-          g.exercises[0].name + ' ' + C.session_minutes.exercise + ' دقائق ← مراجعة ' + C.session_minutes.review + ' دقائق'));
+        sec.appendChild(el('p','sub','الجانب: ' + a + ' · المستوى: ' + ar(g.level) + ' · التمارين: ' + names));
+        sec.appendChild(el('p','sub','أول جلسة: تسخين ' + ar(C.session_minutes.warmup) + ' دقائق ← ' +
+          g.exercises[0].name + ' ' + ar(C.session_minutes.exercise) + ' دقائق ← مراجعة ' + ar(C.session_minutes.review) + ' دقائق'));
       });
-      sec.appendChild(el('p','sub','<b>عدد الأهداف:</b> ' + goals + ' · <b>مدة البرنامج:</b> ' + C.weeks +
-        ' أسابيع · ' + C.sessions_per_week + ' جلسات في الأسبوع · الجلسة ' +
-        (C.session_minutes.warmup + C.session_minutes.exercise + C.session_minutes.review) + ' دقائق'));
+      sec.appendChild(el('p','sub','<b>عدد الأهداف:</b> ' + ar(goals) + ' · <b>مدة البرنامج:</b> ' + ar(C.weeks) +
+        ' أسابيع · ' + ar(C.sessions_per_week) + ' جلسات في الأسبوع · الجلسة ' +
+        ar(C.session_minutes.warmup + C.session_minutes.exercise + C.session_minutes.review) + ' دقائق'));
       if(refs.length){
         var r = el('div','');
         r.appendChild(el('p','sub','<b>بنود محتاجة أخصائي (تحويل):</b>'));
