@@ -11,6 +11,36 @@
   @font-face{font-family:'Cairo';src:url('fonts/cairo-1.ttf');font-weight:400}
   @font-face{font-family:'Cairo';src:url('fonts/cairo-3.ttf');font-weight:700}
   @font-face{font-family:'Cairo';src:url('fonts/cairo-4.ttf');font-weight:800}
+  @keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes cardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  #view>.scroll{animation:screenIn .32s cubic-bezier(.2,.7,.3,1) both}
+  .sec .card{animation:cardIn .42s cubic-bezier(.2,.7,.3,1) both}
+  .sec .card:nth-child(2){animation-delay:.02s}
+  .sec .card:nth-child(3){animation-delay:.05s}
+  .sec .card:nth-child(4){animation-delay:.08s}
+  .sec .card:nth-child(5){animation-delay:.11s}
+  .sec .card:nth-child(6){animation-delay:.14s}
+  .sec .card:nth-child(7){animation-delay:.17s}
+  .sec .card:nth-child(8){animation-delay:.2s}
+  .hero{animation:fadeUp .5s cubic-bezier(.2,.7,.3,1) both}
+  .pills{animation:fadeUp .5s .08s cubic-bezier(.2,.7,.3,1) both}
+  nav{animation:fadeUp .4s .05s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes breath{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+  @keyframes peekSway{0%,100%{transform:rotate(-1.2deg) translateY(0)}50%{transform:rotate(1.2deg) translateY(-2px)}}
+  .hero .avatar{animation:breath 5.5s ease-in-out infinite}
+  img[src="catpeek.webp"]{animation:peekSway 6s ease-in-out infinite;transform-origin:50% 90%}
+  @keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .sheet.on .panel{animation:sheetUp .3s cubic-bezier(.2,.8,.3,1) both}
+  .card,.pill,.ni,.cta,.hbtn,.gear,.opt{transition:transform .16s ease,background .2s ease,box-shadow .2s ease}
+  .card:active,.opt:active{transform:scale(.985)}
+  .cta:active{transform:scale(.97)}
+  .ni:active{transform:scale(.94)}
+  .pill:active{transform:scale(.95)}
+  .hbtn:active,.gear:active{transform:scale(.9)}
+  .inp{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 12px;font-family:inherit;font-size:13.5px;color:var(--ink);outline:none}
+  .inp:focus{border-color:#D8BE93;box-shadow:0 0 0 3px rgba(216,190,147,.18)}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
   :root{
     --bg1:#FAF0DF;--bg2:#FBF3E5;--bg3:#F9EEDC;--card:#FDF7EC;--line:#EBDCC5;--ink:#3B2C21;--ink2:#7E6650;
     --accent:#C9A46A;--rose:#D8A9A0;
@@ -28,6 +58,12 @@
     background:radial-gradient(160px 140px at 92% 4%, rgba(233,186,196,.38), transparent 70%),
       radial-gradient(180px 180px at 2% 20%, rgba(226,178,150,.18), transparent 72%),
       radial-gradient(220px 210px at 88% 62%, rgba(233,199,168,.24), transparent 72%)}
+  .wash::before{content:'';position:absolute;inset:0;
+    background:url(watercolor-splash-pink.webp) no-repeat 97% -3%/205px auto,
+      url(watercolor-splash-blush.webp) no-repeat -7% 13%/195px auto,
+      url(watercolor-splash-beige.webp) no-repeat 95% 57%/235px auto,
+      url(watercolor-splash-beige.webp) no-repeat -9% 87%/215px auto;
+    opacity:.5;mix-blend-mode:multiply}
   .statusbar{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:center;
     padding:10px 22px 0;font-size:12px;font-weight:700;color:#3B2C21}
   .statusbar .si{display:flex;align-items:center;gap:5px}
@@ -97,6 +133,21 @@
   .avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #FFFDF8;
     box-shadow:0 0 0 2px rgba(201,164,106,.8)}
   .hero{display:flex;flex-direction:column;align-items:center;margin-top:6px;position:relative;z-index:2}
+    .catstage{position:relative;width:250px;height:250px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .catstage .catsh{position:absolute;left:56px;right:56px;bottom:20px;height:16px;border-radius:50%;background:rgba(120,90,55,.16);filter:blur(7px)}
+  .cbreathe{animation:cbreath 4.6s ease-in-out infinite;transform-origin:50% 78%}
+  .cface{animation:cpeek .95s cubic-bezier(.2,.8,.3,1) both, cblink 5.2s 1.1s ease-in-out infinite;transform-origin:50% 60%}
+  .cface img{width:196px;height:196px;border-radius:50%;display:block;
+    box-shadow:0 10px 26px rgba(150,110,70,.16), inset 0 0 0 3px rgba(255,255,255,.7)}
+  .splashIn{animation:fadeUp .7s .45s cubic-bezier(.2,.8,.3,1) both}
+  .peeksway{animation:sway 3.6s ease-in-out infinite;transform-origin:50% 100%}
+  @keyframes cbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+  @keyframes cblink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.86)}97%{transform:scaleY(1)}}
+  @keyframes cpeek{0%{transform:translateY(78px) scale(.9);opacity:0}55%{opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+  @keyframes sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+  @media (prefers-reduced-motion: reduce){
+    .cbreathe,.cface,.splashIn,.peeksway{animation:none!important}
+  }
   .hero .name{font-size:25px;font-weight:800;margin-top:6px}
   .hero .tag{font-size:12px;color:var(--ink2)}
   .nums{display:flex;justify-content:center;gap:22px;margin:14px 0 6px;direction:ltr}
@@ -156,6 +207,16 @@
 </div>
 <script>
 const BRAND='قطتي وأوضتي';
+const LS='qattati.v1';
+let STORE=(function(){try{const v=JSON.parse(localStorage.getItem(LS));return v&&v.sections?v:{sections:[],items:{}};}catch(e){return {sections:[],items:{}};}})();
+function saveStore(){try{localStorage.setItem(LS,JSON.stringify(STORE));}catch(e){}}
+function userItems(k){return (STORE.items&&STORE.items[k])||[];}
+function userRows(k){
+  const it=userItems(k); if(!it.length) return '';
+  return `<div class="sec" style="margin-top:10px">`+it.map((x,i)=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="delItem('${k}',${i})">${trashSvg}</div></div>`).join('')+`</div>`;
+}
+function delItem(k,i){if(STORE.items[k]){STORE.items[k].splice(i,1);saveStore();render();}}
+
 const S = {
   waiting:{t:'شوية كلام مني',sub:'قبل ما نبدأ'},
   settings:{t:'إعدادات المظهر',sub:'الثيمات والألوان'},
@@ -189,7 +250,7 @@ const NAV = [
   ['fav','المفضلة','<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>'],
   ['account','أنا','<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>']
 ];
-const CAT_IMG='cat-avatar-512.png';
+const CAT_IMG='cat-avatar-512.webp';
 const esc=s=>s;
 function statusbar(){return `<div class="statusbar"><div class="si">
 <svg width="17" height="11" viewBox="0 0 17 11" fill="#3B2C21"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
@@ -198,7 +259,7 @@ function statusbar(){return `<div class="statusbar"><div class="si">
 function head(key,{back=true,gear=false,flower=false}={}){
   const s=S[key]||{t:'',sub:''};
   return `<header>
-    ${flower?`<img src="tulip-large.png" style="position:absolute;top:-6px;right:58px;height:62px;opacity:.95;z-index:0;pointer-events:none">`:''}
+    ${flower?`<img src="tulip-large.webp" style="position:absolute;top:-6px;right:58px;height:62px;opacity:.95;z-index:0;pointer-events:none">`:''}
     ${gear?`<div class="gear" onclick="go('#/account')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5A4636" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></div>`:''}
     ${back?`<div class="hbtn right" onclick="back()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A4636" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>`:''}
     <div class="title" style="z-index:1;right:96px"><h1>${s.t}</h1>${s.sub?`<div class="sub">${s.sub}</div>`:''}<div class="deco"><i></i><i></i><i></i></div></div>
@@ -209,8 +270,8 @@ const pencilSvg='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" str
 const trashSvg='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9A8570" stroke-width="1.7"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
 
 const DATA={
-  wardy:[['c1.png','التوليب'],['c2.png','الليلي'],['c3.png','القطط']],
-  akl:[['a1.png','بشاميل'],['a2.png','حلوبات سكرها خفيف'],['a3.png','عصير فراولة فريش'],['a4.png','عصير مانجا'],['a5.png','مانجا'],['a6.png','مش بحب السمك']],
+  wardy:[['c1.webp','التوليب'],['c2.webp','الليلي'],['c3.webp','القطط']],
+  akl:[['a1.webp','بشاميل'],['a2.webp','حلوبات سكرها خفيف'],['a3.webp','عصير فراولة فريش'],['a4.webp','عصير مانجا'],['a5.webp','مانجا'],['a6.webp','مش بحب السمك']],
   travel:[],time:[],feelings:[],songs:[],films:[],books:[],quran:[],duaa:[],places:[]
 };
 function grid(key){
@@ -224,7 +285,7 @@ function viewWaiting(){
   return `<div class="scroll">${statusbar()}${head('waiting')}
   <div class="sec"><div class="card" style="padding:18px;line-height:2;font-size:13.5px">
     كل حاجة هنا مكتوبة بكلامك إنتِ.<br>مفيش حاجة من عندي.<br>ولو حبيتي تغيّري أي حرف، اضغطي القلم واكتبي.</div></div>
-  <div style="display:flex;justify-content:center;margin-top:18px"><img src="catpeek.png" style="width:110px"></div>
+  <div style="display:flex;justify-content:center;margin-top:18px"><img src="catpeek.webp" style="width:110px"></div>
   <div class="cta" onclick="go('#/home')">يلا ندخل</div></div>`;
 }
 function viewSettings(){
@@ -254,13 +315,13 @@ function viewSong(){
 function viewSplash(){
   return `<div class="scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:844px;padding-bottom:0">${statusbar()}
   <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
-    <div style="width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#FFF9EF 0 62%,#F4E4CD 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(150,110,60,.16)">
-      <img src="${CAT_IMG}" style="width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #FFFDF8"></div>
-    <div style="font-size:22px;font-weight:800">${BRAND}</div>
-    <div style="font-size:12px;color:#7E6650">غرفتي … حكايتي</div>
-    <div class="cta" style="margin:18px 0 0;width:200px" onclick="go('#/home')">يلا ندخل</div>
+    <div class="catstage" onclick="go('#/home')"><div class="catsh"></div>
+      <div class="cbreathe"><div class="cface"><img src="cat-avatar-512.webp" alt=""></div></div></div>
+    <div class="splashIn" style="font-size:22px;font-weight:800">${BRAND}</div>
+    <div class="splashIn" style="font-size:12px;color:#7E6650">غرفتي … حكايتي</div>
+    <div class="cta splashIn" style="margin:18px 0 0;width:200px" onclick="go('#/home')">يلا ندخل</div>
   </div>
-  <img src="catpeek.png" style="width:150px;margin-bottom:40px;opacity:.95"></div>`;
+  <img class="peeksway" src="catpeek.webp" style="width:150px;margin-bottom:40px;opacity:.95"></div>`;
 }
 function viewThemeMaker(){
   const sw=['#FAF0DF','#2F2A22','#E8D6BE','#F3E4D2','#DDE6E4'];
@@ -287,14 +348,14 @@ function viewOnny(){
   <div class="pills"><div class="pill on"><span class="dot"></span>أسود</div><div class="pill"><span class="dot"></span>جري</div><div class="pill"><span class="dot"></span>بيج</div></div>
   <div class="sec-title" style="text-align:center;margin:18px 0 6px">أرقامي المفضلة</div>
   <div class="nums"><div class="num">١</div><div class="num">٥</div><div class="num" style="font-size:27px;letter-spacing:0">١٠</div></div>
-  <div class="sec"><div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">الخريف والربيع</div><div class="badge" style="background:none;border:0"><img src="maple-leaf.png" style="width:30px;height:30px;object-fit:contain"></div></div>
-  <div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">بحب أساعد أي حد</div><div class="badge" style="background:none;border:0"><img src="icon-heart.png" style="width:30px;height:30px;object-fit:contain"></div></div></div>
+  <div class="sec"><div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">الخريف والربيع</div><div class="badge" style="background:none;border:0"><img src="maple-leaf.webp" style="width:30px;height:30px;object-fit:contain"></div></div>
+  <div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">بحب أساعد أي حد</div><div class="badge" style="background:none;border:0"><img src="icon-heart.webp" style="width:30px;height:30px;object-fit:contain"></div></div></div>
   <div class="pair"><div class="mini"><span class="ico">😊</span><div class="body"><div class="head">بيفرحني:</div><p>الورد<br>والكافيين</p></div></div>
   <div class="mini"><span class="ico">🙁</span><div class="body"><div class="head">بيضايقني:</div><p>العصبية والكذب<br>وعدم التقدير</p></div></div></div>
   </div>`;
 }
 function viewWardy(){
-  const items=[['c1.png','التوليب'],['c2.png','الليلي'],['c3.png','القطط']];
+  const items=[['c1.webp','التوليب'],['c2.webp','الليلي'],['c3.webp','القطط']];
   return `<div class="scroll">${statusbar()}${head('wardy',{flower:true})}
   <div class="sec"><div style="display:flex;gap:7px;direction:ltr;justify-content:space-between">
   ${items.map(([img,l])=>`<div style="width:114px;border-radius:16px;background:#FFFCF6;border:1px solid #F0E3D0;overflow:hidden">
@@ -303,7 +364,7 @@ function viewWardy(){
     <div style="padding:7px 9px 9px"><div style="font-size:13px;font-weight:700;text-align:right">${l}</div>
       <div style="display:flex;justify-content:space-between;margin-top:5px">${pencilSvg}${trashSvg}</div></div></div>`).join('')}
   </div></div>
-  <div style="display:flex;justify-content:center;margin-top:16px"><img src="catpeek.png" style="width:120px;opacity:.95"></div>
+  <div style="display:flex;justify-content:center;margin-top:16px"><img src="catpeek.webp" style="width:120px;opacity:.95"></div>
   ${addbar('إضافة')}</div>`;
 }
 function viewSection(key){
@@ -314,7 +375,7 @@ function viewSection(key){
 function viewSections(){
   const keys=['onny','wardy','akl','travel','time','feelings','songs','films','books','quran','duaa','places'];
   return `<div class="scroll">${statusbar()}${head('sections',{gear:true})}
-  <div class="sec">${keys.map(k=>`<div class="card row" style="padding:7px 14px;margin-bottom:5px" onclick="go('#/${k}')"><div class="pencil">${pencilSvg}</div><div class="txt">${S[k].t}</div><div class="badge">${heartSvg}</div></div>`).join('')}</div>
+  <div class="sec">${keys.map(k=>`<div class="card row" style="padding:7px 14px;margin-bottom:5px" onclick="go('#/${k}')"><div class="pencil">${pencilSvg}</div><div class="txt">${S[k].t}</div><div class="badge">${heartSvg}</div></div>`).join('')}${(STORE.sections||[]).map(u=>`<div class="card row" style="padding:7px 14px;margin-bottom:5px" onclick="go('#/${u.key}')"><div class="pencil">${pencilSvg}</div><div class="txt">${u.label}</div><div class="badge">${heartSvg}</div></div>`).join('')}</div>
   ${addbar('إضافة قسم')}</div>`;
 }
 function viewThemes(){
@@ -338,21 +399,23 @@ function viewFav(){
 function viewAddItem(){
   return `<div class="scroll">${statusbar()}${head('addItem')}
   <div class="sec"><div class="card" style="padding:16px">
-    <div style="font-size:12px;color:#7E6650;margin-bottom:6px">العنوان</div>
-    <div style="height:44px;border-radius:12px;border:1px solid var(--line);background:#fff"></div>
+    <div style="font-size:12px;color:#7E6650;margin-bottom:6px">القسم</div>
+    <select id="itSec" class="inp">${['wardy','akl','travel','time','feelings','songs','films','books','quran','duaa','places'].map(k=>`<option value="${k}">${S[k].t}</option>`).join('')}</select>
+    <div style="font-size:12px;color:#7E6650;margin:14px 0 6px">العنوان</div>
+    <input id="itTitle" class="inp" placeholder="اكتبي الحاجة" autocomplete="off">
     <div style="font-size:12px;color:#7E6650;margin:14px 0 6px">ملاحظة</div>
-    <div style="height:80px;border-radius:12px;border:1px solid var(--line);background:#fff"></div>
+    <textarea id="itNote" class="inp" style="height:80px;padding-top:10px;resize:none" placeholder="لو حبيتي تضيفي حاجة"></textarea>
   </div></div>
-  <div class="cta" onclick="back()">حفظ</div></div>`;
+  <div class="cta" onclick="saveItem()">حفظ</div></div>`;
 }
 function viewAddSection(){
   return `<div class="scroll">${statusbar()}${head('addSection')}
   <div class="sec"><div class="card" style="padding:16px">
     <div style="font-size:12px;color:#7E6650;margin-bottom:6px">اسم القسم</div>
-    <div style="height:44px;border-radius:12px;border:1px solid var(--line);background:#fff"></div>
+    <input id="secName" class="inp" placeholder="مثلاً: حاجات بحبها" autocomplete="off">
     <div style="font-size:12px;color:#7E6650;margin:14px 0 6px">نوع المحتوى</div>
-    <div style="height:44px;border-radius:12px;border:1px solid var(--line);background:#fff"></div>
-  </div></div><div class="cta" onclick="back()">إضافة القسم</div></div>`;
+    <input id="secType" class="inp" placeholder="صور · كلام · أغاني">
+  </div></div><div class="cta" onclick="saveSection()">إضافة القسم</div></div>`;
 }
 
 const FACE=(mouth)=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7E6650" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="9.4" cy="9.8" r=".9" fill="#7E6650" stroke="none"/><circle cx="14.6" cy="9.8" r=".9" fill="#7E6650" stroke="none"/><path d="${mouth}"/></svg>`;
@@ -385,10 +448,10 @@ function decoFoot(dark){
       <path d="M40 186V96a120 120 0 0 1 240 0v90" stroke="${bd}" stroke-width="1.3" stroke-dasharray="4 6"/>
       <path d="M0 186h320" stroke="${bd}" stroke-width="1.2"/>
     </svg>
-    <img src="tulip-small.png" style="position:absolute;bottom:-2px;left:56px;width:46px;opacity:${op}">
-    <img src="tulip-small.png" style="position:absolute;bottom:-2px;left:112px;width:62px;opacity:${op}">
-    <img src="tulip-small.png" style="position:absolute;bottom:-2px;left:180px;width:40px;opacity:${op}">
-    <img src="catpeek.png" style="position:absolute;bottom:-3px;right:24px;width:104px;opacity:${dark?'.6':'.95'}">
+    <img src="tulip-small.webp" style="position:absolute;bottom:-2px;left:56px;width:46px;opacity:${op}">
+    <img src="tulip-small.webp" style="position:absolute;bottom:-2px;left:112px;width:62px;opacity:${op}">
+    <img src="tulip-small.webp" style="position:absolute;bottom:-2px;left:180px;width:40px;opacity:${op}">
+    <img src="catpeek.webp" style="position:absolute;bottom:-3px;right:24px;width:104px;opacity:${dark?'.6':'.95'}">
   </div>`;
 }
 function viewFeelings(){
@@ -436,7 +499,7 @@ function viewSongs(){
 function viewFilms(){
   return `<div class="scroll">${statusbar()}${head('films')}
   <div class="sec"><div class="card" style="padding:12px;background:linear-gradient(140deg,#3B2C21,#5A4030);display:flex;gap:12px;align-items:stretch">
-    <img src="poster-endgame.jpg" style="width:96px;height:142px;border-radius:12px;object-fit:cover;display:block;box-shadow:0 6px 16px rgba(0,0,0,.35)">
+    <img src="poster-endgame.webp" style="width:96px;height:142px;border-radius:12px;object-fit:cover;display:block;box-shadow:0 6px 16px rgba(0,0,0,.35)">
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;color:#FBF1E4">
       <div style="font-size:10px;letter-spacing:.5px;color:#DCC0A2">الفيلم المفضل</div>
       <div style="font-size:16px;font-weight:800;margin-top:3px;line-height:1.4">Avengers: Endgame</div>
@@ -494,11 +557,11 @@ function travelCard(n,img){
 }
 function viewTravel(){
   return `<div class="scroll">${statusbar()}${head('travel')}
-  <div class="sec">${travelCard('السعودية','travel1.png')}${travelCard('سويسرا','travel2.png')}
+  <div class="sec">${travelCard('السعودية','travel1.webp')}${travelCard('سويسرا','travel2.webp')}
   <div style="height:88px;border-radius:18px;border:1.5px dashed #D9C3A5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:#5E4A38">
     <span style="width:24px;height:24px;border-radius:50%;background:#3B2C21;color:#FBF1E4;display:flex;align-items:center;justify-content:center;font-size:15px">+</span>مكان جديد نفسي أروحه</div>
   <div style="margin:14px auto 0;width:fit-content;padding:6px 16px;border-radius:14px;background:#F6E4DA;font-size:12.5px;font-weight:700;color:#7A5548">بحب أي حاجة جديدة ♡</div>
-  <div style="display:flex;justify-content:center;margin-top:10px"><img src="catpeek.png" style="width:104px;opacity:.95"></div>
+  <div style="display:flex;justify-content:center;margin-top:10px"><img src="catpeek.webp" style="width:104px;opacity:.95"></div>
   </div></div>`;
 }
 function viewTime(){
@@ -522,9 +585,15 @@ const ROUTES={
 let hist=[];
 function render(){
   const key=(location.hash||'#/home').replace(/^#\/?/,'')||'home';
-  const fn=ROUTES[key]||ROUTES.home;
+  let fn=ROUTES[key];
+  if(!fn&&key.charAt(0)==='u'){
+    const u=(STORE.sections||[]).find(x=>x.key===key);
+    if(u){S[u.key]=S[u.key]||{t:u.label,sub:'قسمك إنتِ'};fn=()=>userSectionView(u);}
+  }
+  fn=fn||ROUTES.home;
   document.getElementById('view').innerHTML=fn();
-  const active=key==='onny'?'account':(['home','sections','fav','account'].includes(key)?key:'');
+  const SECK=['wardy','akl','feelings','songs','films','travel','books','quran','duaa','places','theme-maker','themes'];
+  const active=key==='onny'?'account':(SECK.includes(key)?'sections':(['home','sections','fav','account'].includes(key)?key:''));
   document.getElementById('nav').style.display=(key==='splash')?'none':'flex';
   document.getElementById('nav').innerHTML=(key==='splash')?'':NAV.map(([k,l,p])=>
     k==='__plus'
@@ -532,8 +601,31 @@ function render(){
       : `<div class="ni ${k===active?'on':''}" onclick="go('#/${k}')"><svg viewBox="0 0 24 24">${p}</svg>${l}</div>`).join('');
   const sh=document.getElementById('sheet');
   if(sh){sh.className='sheet'+(sheetOpen?' on':'');}
+  if(SECK.includes(key)){
+    const sc=document.querySelector('#view .scroll');
+    if(sc){const ex=userRows(key); if(ex) sc.insertAdjacentHTML('beforeend',ex);}
+  }
   fitTitles();
 }
+
+function userSectionView(u){
+  return `<div class="scroll">${statusbar()}${head(u.key)}
+  ${userItems(u.key).length?`<div class="sec">`+userItems(u.key).map((x,i)=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="delItem('${u.key}',${i})">${trashSvg}</div></div>`).join('')+`</div>`:`<div class="sec"><div class="empty" style="margin-bottom:14px">لسه مفيش حاجة في «${u.label}».</div></div>`}
+  ${addbar('إضافة محتوى')}</div>`;
+}
+function saveSection(){
+  const n=(document.getElementById('secName')||{}).value||'';
+  if(!n.trim()){back();return;}
+  STORE.sections.push({key:'u'+Date.now(),label:n.trim()});saveStore();go('#/sections');
+}
+function saveItem(){
+  const k=(document.getElementById('itSec')||{}).value||'wardy';
+  const t=((document.getElementById('itTitle')||{}).value||'').trim();
+  const note=((document.getElementById('itNote')||{}).value||'').trim();
+  if(!t){back();return;}
+  STORE.items[k]=STORE.items[k]||[];STORE.items[k].push({t:t,note:note});saveStore();go('#/'+k);
+}
+function pokeCat(){}
 function fitTitles(){
   document.querySelectorAll('.title h1').forEach(h=>{
     h.style.whiteSpace='nowrap';
@@ -548,7 +640,12 @@ function sheetGo(h){closeSheet();go(h);}
 function go(h){if(h!==location.hash){hist.push(location.hash);}location.hash=h;}
 function back(){const p=hist.pop();location.hash=p||'#/home';}
 window.addEventListener('hashchange',()=>{render();document.querySelectorAll('.scroll').forEach(e=>e.scrollTop=0)});
+if(!location.hash){history.replaceState(null,'','#/splash');}
 render();
+if(location.hash==='#/splash'){setTimeout(()=>{if(location.hash==='#/splash'){location.hash='#/home';}},2600);}
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
 </body>
 </html>
