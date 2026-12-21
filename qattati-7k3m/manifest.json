@@ -1,0 +1,17 @@
+{
+  "name": "قطتي وأوضتي",
+  "short_name": "قطتي وأوضتي",
+  "description": "أوضتي وغرفتي — حكايتي",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF0DF",
+  "theme_color": "#3B2C21",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

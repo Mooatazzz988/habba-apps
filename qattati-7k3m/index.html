@@ -5,6 +5,12 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=390, initial-scale=1">
 <title>قطتي وأوضتي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#3B2C21">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="قطتي وأوضتي">
 <style>
   a,a:visited{text-decoration:none;color:inherit}
   u{text-decoration:none}
@@ -145,6 +151,14 @@
   @keyframes cblink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.86)}97%{transform:scaleY(1)}}
   @keyframes cpeek{0%{transform:translateY(78px) scale(.9);opacity:0}55%{opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
   @keyframes sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+  .splashwrap{position:absolute;inset:0;overflow:hidden;cursor:pointer;background:#F7EBD9}
+  .splashhero{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;
+    animation:heroIn 1.1s cubic-bezier(.2,.8,.3,1) both}
+  .splashshade{position:absolute;left:0;right:0;bottom:0;height:46%;
+    background:linear-gradient(180deg,rgba(250,240,223,0),rgba(250,240,223,.86) 38%,rgba(250,240,223,.97) 70%)}
+  .splashcopy{position:absolute;left:0;right:0;bottom:42px;text-align:center;animation:fadeUp .7s .55s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes heroIn{0%{transform:scale(1.07);opacity:.25}100%{transform:scale(1);opacity:1}}
+  @media (prefers-reduced-motion: reduce){.splashhero,.splashcopy{animation:none!important}}
   @media (prefers-reduced-motion: reduce){
     .cbreathe,.cface,.splashIn,.peeksway{animation:none!important}
   }
@@ -313,15 +327,16 @@ function viewSong(){
   </div>`;
 }
 function viewSplash(){
-  return `<div class="scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:844px;padding-bottom:0">${statusbar()}
-  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
-    <div class="catstage" onclick="go('#/home')"><div class="catsh"></div>
-      <div class="cbreathe"><div class="cface"><img src="cat-avatar-512.webp" alt=""></div></div></div>
-    <div class="splashIn" style="font-size:22px;font-weight:800">${BRAND}</div>
-    <div class="splashIn" style="font-size:12px;color:#7E6650">غرفتي … حكايتي</div>
-    <div class="cta splashIn" style="margin:18px 0 0;width:200px" onclick="go('#/home')">يلا ندخل</div>
-  </div>
-  <img class="peeksway" src="catpeek.webp" style="width:150px;margin-bottom:40px;opacity:.95"></div>`;
+  return `<div class="splashwrap" onclick="go('#/home')">
+    <img class="splashhero" src="hero-room.webp" alt="">
+    <div class="splashshade"></div>
+    ${statusbar()}
+    <div class="splashcopy">
+      <div style="font-size:26px;font-weight:800;letter-spacing:.2px">${BRAND}</div>
+      <div style="font-size:12px;color:#7E6650;margin-top:5px">غرفتي … حكايتي</div>
+      <div class="cta" style="margin:16px auto 0;width:200px">يلا ندخل</div>
+    </div>
+  </div>`;
 }
 function viewThemeMaker(){
   const sw=['#FAF0DF','#2F2A22','#E8D6BE','#F3E4D2','#DDE6E4'];
@@ -456,13 +471,13 @@ function decoFoot(dark){
 }
 function viewFeelings(){
   const cards=[
-    ['بيفرحني','الورد والكافيين',SMILE,'linear-gradient(180deg,#FBF1E2,#F7E7D2)'],
-    ['بيضايقني','العصبية والكذب وعدم التقدير',SAD,'linear-gradient(180deg,#FBF0EC,#F6E4DE)'],
-    ['بيخوفني','الظلمة والوحدة',WORRY,'linear-gradient(180deg,#F5F1F6,#EAE4EF)']];
+    ['بيفرحني','الورد والكافيين',SMILE,'linear-gradient(180deg,#FBF1E2,#F7E7D2)','cat-wave.webp'],
+    ['بيضايقني','العصبية والكذب وعدم التقدير',SAD,'linear-gradient(180deg,#FBF0EC,#F6E4DE)',null],
+    ['بيخوفني','الظلمة والوحدة',WORRY,'linear-gradient(180deg,#F5F1F6,#EAE4EF)','cat-sleep.webp']];
   return `<div class="scroll">${statusbar()}${head('feelings')}
-  <div class="sec">${cards.map(([h,t,ic,g])=>`<div class="card" style="padding:14px;margin-bottom:12px;background:${g}">
+  <div class="sec">${cards.map(([h,t,ic,g,cat])=>`<div class="card" style="padding:14px;margin-bottom:12px;background:${g}">
      <div style="display:flex;align-items:center;gap:10px">
-       <div class="badge" style="width:38px;height:38px;background:#FFFDF8">${ic}</div>
+       ${cat?`<img src="${cat}" style="width:54px;height:54px;object-fit:contain;flex:0 0 54px">`:`<div class="badge" style="width:38px;height:38px;background:#FFFDF8">${ic}</div>`}
        <div style="flex:1"><div style="font-size:14px;font-weight:800">${h}:</div>
        <div style="font-size:12px;color:#6B5642;line-height:1.7">${t}</div></div>
        <div class="pencil">${pencilSvg}</div>
