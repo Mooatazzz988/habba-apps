@@ -33,8 +33,9 @@ html,body{height:100%;margin:0;padding:0;overflow:hidden;background:var(--bg);co
 .brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto;overflow:hidden}
 .grow{flex:1 1 auto;min-width:0}
 .brand>div{min-width:0}
-.brand h1,.brand .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:380px){.role{display:none}.brand h1{font-size:13.5px}}
+.brand h1{white-space:normal;line-height:1.25}
+.brand .sub{white-space:normal;line-height:1.3}
+@media(max-width:430px){.role{display:none}.brand h1{font-size:14px}.brand .sub{font-size:10px}}
 .brand .mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,var(--sky),var(--sky-d));
   display:grid;place-items:center;color:var(--card);flex:0 0 auto;box-shadow:0 4px 12px var(--ring-strong)}
 .brand h1{margin:0;font-size:15px;line-height:1.2;letter-spacing:.2px;white-space:nowrap}
@@ -571,11 +572,12 @@ function mkSessions(){
  return out;
 }
 const LSKEY='bedaya-casefile-v1';
+const TESTMODE=new URLSearchParams(location.search).has('selftest');
 function seed(){return {goals:JSON.parse(JSON.stringify(GOALS)),sessions:mkSessions(),results:JSON.parse(JSON.stringify(RES)),seq:100};}
 let S=null;
 try{const raw=localStorage.getItem(LSKEY);S=raw?JSON.parse(raw):seed();}catch(e){S=seed();}
 if(!S||!S.goals)S=seed();
-function save(){try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}}
+function save(){if(TESTMODE)return;try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}}
 
 /* ===== عقد المشاركة مع أداة المقاييس ===== */
 const SHARED_KEY='bedaya-scales-v2', CONTRACT=1;
@@ -945,7 +947,12 @@ function selfTest(){
  out.flow.target=TGT;
  location.hash='#/file/c1';render();
  out.flow.ageWarnDemo=(document.getElementById('app').innerText.indexOf('خارج نطاق العمر')>=0);
- out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo);
+ const h1=document.querySelector('.brand h1');
+ out.flow.titleFull=h1?h1.textContent.trim():'';
+ out.flow.titleFits=h1?(h1.scrollWidth<=h1.clientWidth+1&&getComputedStyle(h1).textOverflow!=='ellipsis'):false;
+ out.flow.counts={goals:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessions:S.sessions.length,
+  goalsArr:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessionsArr:S.sessions.length};
+ out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits;
  out.ok=out.flow.pass&&out.screens.every(s=>s.eqVH&&s.outsideCount===0&&!s.mainHOver&&!s.tabsHOver&&s.deadButtons===0&&s.bidiRanges===0);
  location.hash='#/';render();
  document.getElementById('selftest').textContent=JSON.stringify(out,null,1);

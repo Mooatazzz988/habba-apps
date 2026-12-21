@@ -446,6 +446,7 @@ const PROBLEMS=[
 ];
 /* ================= الحالة ================= */
 const LS='bedaya-scales-v2';
+const TESTMODE=new URLSearchParams(location.search).has('selftest');
 const RATERS={specialist:'أخصائي',parent:'ولي أمر',teacher:'مدرس',child:'الطفل نفسه'};
 const RATER_LABEL={specialist:'أخصائي',parent:'ولي أمر',teacher:'مدرّس',child:'الطفل نفسه'};
 
@@ -488,7 +489,7 @@ function seed(){
 let S=null;
 try{const raw=localStorage.getItem(LS);S=raw?JSON.parse(raw):seed();}catch(e){S=seed();}
 if(!S||!S.children)S=seed();
-function save(){S.schemaVersion=1;try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function save(){S.schemaVersion=1;if(TESTMODE)return;try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 function uid(p){const n='x'+Date.now().toString(36)+(S.seq||1);S.seq=(S.seq||1)+1;save();return p+'-'+n;}
 function childOf(id){return S.children.find(c=>c.id===id)||{name:'—',birth:'2000-01-01'};}
 function toolOf(id){return TOOLS[id]||TOOLS.snap;}
