@@ -396,16 +396,16 @@ function viewFeelings(){
   ${addbar('إضافة إحساس')}${decoFoot(false)}</div>`;
 }
 function viewSongs(){
-  const singers=[['غالية',''],['أم كلثوم','singer2.png'],['فيروز','singer3.png'],['عبد الحليم','singer4.png']];
+  const singers=[['غالية','غ','#F3D6C4,#C98A63 58%,#9C5A38'],['أم كلثوم','أ','#F0E0CB,#C09668 58%,#8C6740'],['فيروز','ف','#F5DDD3,#CC8F79 58%,#9E6350'],['عبد الحليم','ع','#EFE2CF,#B99A72 58%,#836A47']];
   const songs=[['راهنت عليك','غالية'],['ألف ليلة وليلة','أم كلثوم'],['نسّم علينا الهوى','فيروز']];
   return `<div class="scroll">${statusbar()}${head('songs')}
   <div style="display:flex;gap:4px;padding:12px 10px 0">
-    ${singers.map(([n,im])=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px">
+    ${singers.map(([n,ch,gr])=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px">
       <div style="width:66px;height:66px;border-radius:50%;padding:3px;background:linear-gradient(140deg,#E7C9A6,#F3E0CB 45%,#D9B48F);box-shadow:0 4px 12px rgba(150,110,60,.18)">
-        ${im?`<img src="${im}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">`
-             :`<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 32% 26%,#F6E2D2,#DCA98D 62%,#BE7F63);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)">
-                 <span style="position:absolute;right:6px;top:6px;font-size:9px;color:rgba(255,255,255,.75)">♪</span>
-                 <span style="color:#FFF8EE;font-size:25px;font-weight:800;font-family:'Cairo',serif;line-height:1;text-shadow:0 1px 2px rgba(120,70,45,.25)">غ</span></div>`}
+        <div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 32% 26%,${gr});display:flex;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)">
+          <span style="position:absolute;right:5px;top:4px;font-size:9px;color:rgba(255,255,255,.8)">♪</span>
+          <span style="color:#FFF8EE;font-size:25px;font-weight:800;line-height:1;text-shadow:0 1px 2px rgba(120,70,45,.25)">${ch}</span>
+        </div>
       </div>
       <div style="font-size:10px;font-weight:600;color:#6B5642">${n}</div></div>`).join('')}
   </div>
@@ -512,7 +512,7 @@ function render(){
   const key=(location.hash||'#/home').replace(/^#\/?/,'')||'home';
   const fn=ROUTES[key]||ROUTES.home;
   document.getElementById('view').innerHTML=fn();
-  const active=['home','sections','fav','feelings','account'].includes(key)?key:(key==='onny'?'home':'home');
+  const active=['home','sections','fav','feelings','account'].includes(key)?key:'';
   document.getElementById('nav').style.display=(key==='splash')?'none':'flex';
   document.getElementById('nav').innerHTML=(key==='splash')?'':NAV.map(([k,l,p])=>
     `<div class="ni ${k===active?'on':''}" onclick="go('#/${k}')"><svg viewBox="0 0 24 24">${p}</svg>${l}</div>`).join('');
