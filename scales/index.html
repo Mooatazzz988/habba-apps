@@ -51,7 +51,7 @@ main{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:0 14px 20px;min-hei
   scroll-behavior:smooth;overscroll-behavior:contain}
 .wrap{max-width:1180px;margin:0 auto;min-width:0}
 .page{animation:fadeUp .22s ease both;min-width:0}
-@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{transform:translateY(6px)}to{transform:none}}
 .crumbs{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3);margin:12px 0 8px;flex-wrap:wrap}
 .crumbs button{background:none;border:0;color:var(--sky);font:inherit;cursor:pointer;padding:0}
 .grid{display:grid;gap:var(--gap);grid-template-columns:1fr;min-width:0}
@@ -269,7 +269,7 @@ const DOMAINS={
 const TOOLS={
  snap:{
   id:'snap', name:'SNAP-IV 26', domain:'الانتباه وفرط الحركة والتحدي', icon:'target',
-  ages:'أطفال المدرسة والمراهقين (من ٨ لـ ١٨ سنة حسب النسخة الشائعة)',
+  ages:'أطفال المدرسة والمراهقين (من ٨ لـ ١٨ سنة حسب النسخة الشائعة)', range:{min:8,max:18},
   purpose:'يقدّر شدة أعراض الانتباه وفرط الحركة والاندفاع، وأعراض التحدي والاعتراض. أداة تسجيل شدة، مش تشخيص.',
   gives:'ثلاث درجات منفصلة، وكل درجة ليها نطاق منشور: انتباه · فرط حركة واندفاع · تحدي واعتراض.',
   scoringNote:'كل بند بيتقيّم من ٠ لـ ٣، ومجموع كل مجال بيتقارن بالنطاقات المنشورة في دليل تصحيح Swanson.',
@@ -285,7 +285,7 @@ const TOOLS={
  },
  scared:{
   id:'scared', name:'SCARED', domain:'القلق والخوف', icon:'heart',
-  ages:'من ٨ لـ ١٨ سنة (نسخة الطفل ونسخة الوالدين)',
+  ages:'من ٨ لـ ١٨ سنة (نسخة الطفل ونسخة الوالدين)', range:{min:8,max:18},
   purpose:'يقدّر أعراض القلق عند الأطفال: هلع وأعراض جسدية، قلق عام، قلق انفصال، قلق اجتماعي، وتجنّب المدرسة. أداة فرز، مش تشخيص.',
   gives:'مجموع كلي وحد منشور لكل مجال، وكل حد ليه رقمه المنشور من مطوّري الأداة.',
   scoringNote:'كل بند من ٠ لـ ٢. الحد الكلي المنشور ٢٥، والحدود الفرعية: هلع ٧ · قلق عام ٩ · انفصال ٥ · اجتماعي ٨ · مدرسة ٣.',
@@ -312,9 +312,9 @@ const TOOLS={
   source:{label:'PSC-35 — Bright Futures / MGH', url:'https://njaap.org/wp-content/uploads/2022/01/Bright-Futures-PSC-35-Only-w-instructions.pdf'},
   kind:'cut',
   forms:{
-   school:{label:'مدرسة (من ٦ لـ ١٦ سنة)',cut:28,max:70},
-   preschool:{label:'حضانة (من ٤ لـ ٥ سنين)',cut:24,max:70},
-   youth:{label:'استمارة الشباب (١١ سنة وأكبر)',cut:30,max:70}
+   school:{label:'مدرسة (من ٦ لـ ١٦ سنة)',cut:28,max:70,range:{min:6,max:16}},
+   preschool:{label:'حضانة (من ٤ لـ ٥ سنين)',cut:24,max:70,range:{min:4,max:5}},
+   youth:{label:'استمارة الشباب (١١ سنة وأكبر)',cut:30,max:70,range:{min:11,max:99}}
   },
   subs:[
    {key:'internal',label:'داخلي (قلق/اكتئاب)',range:'٥ بنود',max:10,cut:5},
@@ -345,7 +345,7 @@ const PROBLEMS=[
   plain:'يبدأ الواجب وبعد دقايق يسيبهم ويروح لحاجة تانية.',
   goal:'يكمّل مهمة واحدة ١٥ دقيقة لوحده قبل أي استراحة.',freq:'٣ مرات أسبوعيًا · ١٥ دقيقة',
   steps:['قسّم الواجب لمربعات ٥ دقايق ومؤقت ظاهر قدامه','استراحة دقيقتين حركة بعد كل مربع','شيل أي حاجة مش خاصة بالمهمة من الترابيزة'],
-  alt:['ابدأ بـ٧ دقايق لو ٥ كتير في الأول','خليه يقول المطلوب بصوت عالي قبل ما يبدأ']},
+  alt:['ابدأ بـ٧ دقايق لو ١٥ كتير في الأول','خليه يقول المطلوب بصوت عالي قبل ما يبدأ']},
  {id:'att-2',domain:'attention',tags:['ia','attention'],title:'بيضيّع أدواته وحاجته كل يوم',
   plain:'القلم والكشكول والشنطة بيضيعوا كل يوم، وبيضيّع وقت كبير في الدوران عليهم.',
   goal:'يحافظ على أدواته في مكان ثابت ٥ أيام متتالية.',freq:'يوميًا · ٥ دقايق',
@@ -450,6 +450,7 @@ const RATERS={specialist:'أخصائي',parent:'ولي أمر',teacher:'مدرس
 const RATER_LABEL={specialist:'أخصائي',parent:'ولي أمر',teacher:'مدرّس',child:'الطفل نفسه'};
 
 function seed(){
+ /* schemaVersion: عقد المشاركة مع ملف الأخصائي */
  return {
   children:[
    {id:'c1',name:'يوسف محمد',birth:'2019-03-14',guardian:'أم يوسف'},
@@ -480,13 +481,14 @@ function seed(){
    {id:'r8',childId:'c8',toolId:'scared',rater:'child',raterName:'ملك (بمساعدة الأخصائي)',date:'2026-12-15',
     scores:{total:18,panic:4,gad:6,sep:3,social:9,school:2},notes:'المجموع تحت الحد، لكن مجال الخوف الاجتماعي فوق حده المنشور.',plan:{problems:['anx-3'],reviewed:true,approvedAt:'2026-12-15'}}
   ],
-  seq:9
+  seq:9,
+  schemaVersion:1
  };
 }
 let S=null;
 try{const raw=localStorage.getItem(LS);S=raw?JSON.parse(raw):seed();}catch(e){S=seed();}
 if(!S||!S.children)S=seed();
-function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function save(){S.schemaVersion=1;try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 function uid(p){const n='x'+Date.now().toString(36)+(S.seq||1);S.seq=(S.seq||1)+1;save();return p+'-'+n;}
 function childOf(id){return S.children.find(c=>c.id===id)||{name:'—',birth:'2000-01-01'};}
 function toolOf(id){return TOOLS[id]||TOOLS.snap;}
@@ -507,6 +509,29 @@ function ageOf(birth){
 }
 const ARD='٠١٢٣٤٥٦٧٨٩';
 function ar(v){return String(v).replace(/[0-9]/g,d=>ARD[+d]);}
+function ageMonths(birth,onISO){const b=new Date(birth+'T00:00:00'),n=new Date((onISO||todayISO())+'T00:00:00');
+ let m=(n.getFullYear()-b.getFullYear())*12+(n.getMonth()-b.getMonth());if(n.getDate()<b.getDate())m--;return m;}
+function ageText(m){return ar(Math.floor(m/12))+' سنة و'+ar(m%12)+' شهر';}
+function ageWarn(r){
+ const t=toolOf(r.toolId),c=childOf(r.childId);
+ if(!c||!c.birth)return null;
+ const rng=(t.forms&&r.form&&t.forms[r.form].range)?t.forms[r.form].range:(t.range||null);
+ if(!rng)return null;
+ const m=ageMonths(c.birth,r.date);if(isNaN(m)||m<0)return null;
+ if(m>=rng.min*12&&m<=rng.max*12+11)return null;
+ return 'السن وقت التطبيق '+ageText(m)+' — الأداة منشورة من '+ar(rng.min)+' لـ '+ar(rng.max)+' سنة. النتيجة خارج نطاق العمر المنشور.';
+}
+function raterValue(r){
+ const name=(r.raterName||'').trim(),role=RATER_LABEL[r.rater]||'—';
+ const syn={specialist:/أخصائي|اخصائي|أخصائ|معالج/,parent:/أم|أب|ولي/,teacher:/مدرس|مدرّس|معلم/,child:/الطفل|نفسه/};
+ const has=name&&(name.indexOf(role)>=0||(syn[r.rater]&&syn[r.rater].test(name)));
+ return esc(name||role)+(has?'':' ('+esc(role)+')');
+}
+function raterLine(r){return 'طبّقها: '+raterValue(r);}
+function ageWarnBox(r){const w=ageWarn(r);if(!w)return '';
+ return '<div class="banner" style="margin-top:10px;border-color:var(--warn-line);background:var(--warnbg);color:var(--warn-ink)"><span class="bi" style="color:var(--warn)">'+ico('info')+'</span><div><b>⚠ '+esc(w)+'</b></div></div>';}
+function ageWarnRep(r){const w=ageWarn(r);if(!w)return '';
+ return '<div class="banner" style="margin:10px 0;border-color:var(--warn-line);background:var(--warnbg);color:var(--warn-ink)"><span class="bi" style="color:var(--warn)">'+ico('info')+'</span><div><b>⚠ '+esc(w)+'</b></div></div>';}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function toast(msg){const t=document.getElementById('toast');t.querySelector('.t').textContent=msg;t.classList.add('on');
  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
@@ -723,7 +748,8 @@ function viewResult(id){
     '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="avatar">'+esc(c.name.trim()[0])+'</div>'+
      '<div class="grow"><h2 style="margin:0">'+esc(c.name)+'</h2><p class="tiny" style="margin:2px 0 0">'+esc(ageOf(c.birth))+' · '+esc(t.name)+(form?' — '+esc(form.label):'')+' · '+esc(fmtDate(r.date))+'</p></div>'+
      '<span class="chip '+(ev.any?'warn2':'ok')+'">'+(ev.any?'مؤشرات فوق الحد':'كله تحت الحدود')+'</span></div>'+
-    '<p class="tiny" style="margin:8px 0 0">طبّقها: '+esc(r.raterName||RATER_LABEL[r.rater])+' ('+esc(RATER_LABEL[r.rater]||'—')+')</p>'+
+    '<p class="tiny" style="margin:8px 0 0">'+raterLine(r)+'</p>'+
+    ageWarnBox(r)+
     '<div style="margin-top:8px">'+ev.rows.map(scoreRow).join('')+'</div>'+
     (r.notes?'<p class="tiny" style="margin-top:10px"><b>ملاحظات:</b> '+esc(r.notes)+'</p>':'')+
     '<div class="banner" style="margin-top:12px"><span class="bi">'+ico('info')+'</span><div>الدرجات اللي فوق دخلها الأخصائي من أداته. الحدود المنشورة من مطوّري الأداة، ومفيش تشخيص هنا — الأداة بتسجّل وتقدّر الشدة بس.</div></div>'+
@@ -782,10 +808,10 @@ function reportSpec(r){
   '<table><tr><th style="width:34%">الطفل</th><td>'+esc(c.name)+' — '+esc(ageOf(c.birth))+'</td></tr>'+
    '<tr><th>ولي الأمر</th><td>'+esc(c.guardian||'—')+'</td></tr>'+
    '<tr><th>الأداة</th><td>'+esc(t.name)+' — '+esc(t.domain)+'</td></tr>'+
-   '<tr><th>طبّقها</th><td>'+esc(r.raterName||'—')+' ('+esc(RATER_LABEL[r.rater]||'—')+')</td></tr>'+
+   '<tr><th>طبّقها</th><td>'+raterValue(r)+'</td></tr>'+
    '<tr><th>تاريخ التطبيق</th><td>'+esc(fmtDate(r.date))+'</td></tr>'+
    (r.notes?'<tr><th>ملاحظات</th><td>'+esc(r.notes)+'</td></tr>':'')+'</table>'+
-  '<h3 style="font-size:13px;margin:12px 0 4px">الدرجات</h3>'+
+  ageWarnRep(r)+'<h3 style="font-size:13px;margin:12px 0 4px">الدرجات</h3>'+
   '<table><tr><th>المجال</th><th>الدرجة</th><th>من</th><th>النطاق</th></tr>'+
    ev.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+ar(x.value)+'</td><td>'+ar(x.max)+'</td><td>'+esc(x.band?x.band.label:'—')+'</td></tr>').join('')+'</table>'+
   '<p class="tiny">الدرجات مدخلة يدويًا من الأداة الأصلية. الحدود والنطاقات منشورة من مطوّري الأداة، والأداة أداة تسجيل شدة/فرز — مش تشخيص. المصدر: '+esc(t.source.label)+'</p>'+
@@ -992,12 +1018,17 @@ function selfTest(){try{
  out.flow.reportHash=location.hash;
  location.hash='#/report/'+newId;render();
  out.flow.specLatin=(((document.querySelector('.rep')||{textContent:''}).textContent.replace(/SNAP-IV 26/g,'').replace(/PSC-17/g,'')).match(/[0-9]/g)||[]).length;
+ out.flow.ageWarnOut=!!ageWarn(resultOf('r1'));
+ out.flow.ageWarnIn=!!ageWarn(resultOf('r3'));
+ location.hash='#/report/r1';render();
+ out.flow.ageWarnInReport=((document.querySelector('.rep')||{textContent:''}).textContent.indexOf('خارج نطاق العمر')>=0);
+ out.flow.raterNoDup=((document.querySelector('.rep')||{textContent:''}).textContent.indexOf('(أخصائي)')<0);
  out.flow.parentReport=(function(){location.hash='#/report/'+newId+'?tab=parent';render();
   const txt=document.querySelector('.rep')?document.querySelector('.rep').textContent:'';
   const leaks=['الدرجة','الحد المنشور','SNAP','SCARED','PSC','تشخيص','فوق الحد'].filter(w=>txt.indexOf(w)>=0);
   const latin=(txt.match(/[0-9]/g)||[]).length;
   return {hasScores:/الدرجة:/.test(txt),leaks:leaks,latin:latin,len:txt.length};})();
- out.flow.pass=out.flow.emptyGuard&&/^#\/result\//.test(out.flow.computedHash)&&/^#\/report\//.test(out.flow.reportHash)&&out.flow.parentReport.hasScores===false&&out.flow.parentReport.leaks.length===0&&out.flow.parentReport.latin===0&&out.flow.specLatin===0;
+ out.flow.pass=out.flow.emptyGuard&&/^#\/result\//.test(out.flow.computedHash)&&/^#\/report\//.test(out.flow.reportHash)&&out.flow.parentReport.hasScores===false&&out.flow.parentReport.leaks.length===0&&out.flow.parentReport.latin===0&&out.flow.specLatin===0&&out.flow.ageWarnOut&&!out.flow.ageWarnIn&&out.flow.ageWarnInReport&&out.flow.raterNoDup;
  out.ok=out.flow.pass&&out.screens.every(s=>s.eqVH&&s.outsideCount===0&&!s.mainHOver&&!s.tabsHOver&&s.deadButtons===0&&s.bidiRanges===0);
  location.hash='#/';
  document.getElementById('selftest').textContent=JSON.stringify(out,null,1);

@@ -1,6 +1,6 @@
 /* Offline shell. Everything the app needs is cached on install; when the
    network is gone the cached copy answers. */
-const CACHE = 'games-8617c6e8';
+const CACHE = 'games-e49060bf';
 const FILES = ['./', './index.html', './manifest.json', './icon-48.png', './audio/state-calm.wav', './audio/state-correct.wav', './audio/state-done.wav', './audio/state-follow.wav', './audio/state-listening.wav', './audio/state-trying.wav', './audio/state-waiting.wav', './audio/state-wrong.wav'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
