@@ -399,8 +399,8 @@ function viewSongs(){
   const singers=[['غالية',''],['أم كلثوم','singer2.png'],['فيروز','singer3.png'],['عبد الحليم','singer4.png']];
   const songs=[['راهنت عليك','غالية'],['ألف ليلة وليلة','أم كلثوم'],['نسّم علينا الهوى','فيروز']];
   return `<div class="scroll">${statusbar()}${head('songs')}
-  <div style="display:flex;gap:10px;padding:12px 14px 0">
-    ${singers.map(([n,im])=>`<div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+  <div style="display:flex;gap:4px;padding:12px 10px 0">
+    ${singers.map(([n,im])=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px">
       <div style="width:66px;height:66px;border-radius:50%;padding:3px;background:linear-gradient(140deg,#E7C9A6,#F3E0CB 45%,#D9B48F);box-shadow:0 4px 12px rgba(150,110,60,.18)">
         ${im?`<img src="${im}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">`
              :`<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 32% 26%,#F6E2D2,#DCA98D 62%,#BE7F63);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)">
@@ -470,7 +470,7 @@ function viewDuaa(){
     ${ring('أذكار الصباح',60,'#C9A46A')}${ring('أذكار المساء',35,'#9CAF88')}${ring('وردي',80,'#C9A46A')}
   </div>
   <div class="sec"><div class="sec-title">الشيوخ</div>
-    <div style="display:flex;gap:12px">${['المنشاوي','الحصري','الشعراوي'].map(n=>`<div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+    <div style="display:flex;gap:12px">${['المنشاوي','الحصري','الشعراوي'].map(n=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px">
       <div style="width:54px;height:54px;border-radius:50%;background:#F1E3CE;border:2px solid #E3CFAF"></div>
       <div style="font-size:10px;font-weight:600;color:#6B5642">${n}</div></div>`).join('')}</div>
   </div>${addbar('إضافة دعاء أو ذكر')}</div>`;
