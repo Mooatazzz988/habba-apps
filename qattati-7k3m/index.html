@@ -532,6 +532,14 @@ function render(){
       : `<div class="ni ${k===active?'on':''}" onclick="go('#/${k}')"><svg viewBox="0 0 24 24">${p}</svg>${l}</div>`).join('');
   const sh=document.getElementById('sheet');
   if(sh){sh.className='sheet'+(sheetOpen?' on':'');}
+  fitTitles();
+}
+function fitTitles(){
+  document.querySelectorAll('.title h1').forEach(h=>{
+    h.style.whiteSpace='nowrap';
+    let fs=25; h.style.fontSize=fs+'px';
+    while(h.scrollWidth>h.clientWidth&&fs>15){fs-=1;h.style.fontSize=fs+'px';}
+  });
 }
 let sheetOpen=false;
 function openSheet(){sheetOpen=true;const sh=document.getElementById('sheet');if(sh)sh.className='sheet on';}
