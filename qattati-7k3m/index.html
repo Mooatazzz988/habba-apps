@@ -37,7 +37,7 @@
     display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(150,110,60,.10);cursor:pointer}
   .hbtn.left{left:14px}.hbtn.right{right:14px}
   .title{position:absolute;top:4px;left:70px;right:70px;text-align:center}
-  .title h1{font-size:23px;font-weight:800;line-height:1.2}
+  .title h1{font-size:25px;font-weight:800;line-height:1.2}
   .title .sub{font-size:12px;font-weight:600;color:var(--ink2);margin-top:-1px}
   .deco{display:flex;justify-content:center;gap:6px;margin-top:1px}
   .deco i{width:6px;height:6px;border-radius:50% 50% 45% 45%;background:#D8A9A0;display:block}
@@ -45,9 +45,10 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 6px 22px rgba(150,110,60,.07)}
   .sec{margin:14px 14px 0}
   .sec-title{font-size:13px;font-weight:700;color:var(--ink2);margin:0 4px 8px}
-  .row{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:10px}
+  .row{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;padding:12px 14px;margin-bottom:10px}
   .row .txt{flex:1;font-size:15px;font-weight:700}
-  .row .badge{width:34px;height:34px;border-radius:50%;background:#F6E7D2;display:flex;align-items:center;justify-content:center;flex:none}
+  .badge{border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+  .row .badge{width:34px;height:34px;background:#F6E7D2}
   .row .pencil{width:30px;height:30px;border-radius:50%;border:1.2px solid #CDB89B;background:#fff;
     display:flex;align-items:center;justify-content:center;flex:none}
   .grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;direction:ltr}
@@ -74,6 +75,17 @@
   .ni svg{width:18px;height:18px;stroke:#6F5A45;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .ni.on{color:#3B2C21;font-weight:800;background:#F2E0C8}
   .ni.on svg{stroke:#3B2C21}
+  .ni.plus{width:auto;padding:0}
+  .plusbtn{width:54px;height:54px;border-radius:50%;background:#3B2C21;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 18px rgba(90,62,40,.35);transform:translateY(-12px)}
+  .sheet{position:absolute;inset:0;z-index:40;display:none;background:rgba(59,44,33,.32)}
+  .sheet.on{display:block}
+  .sheet .panel{position:absolute;left:0;right:0;bottom:0;background:#FFFDF8;border-radius:26px 26px 0 0;
+    padding:18px 16px 30px;box-shadow:0 -8px 30px rgba(120,90,60,.18)}
+  .sheet .opt{display:flex;flex-direction:row-reverse;align-items:center;gap:12px;padding:15px 14px;border-radius:18px;
+    background:#FBF1E2;border:1px solid #EEDFC8;margin-bottom:10px;font-size:14px;font-weight:700;color:#3B2C21}
+  .sheet .opt .ic{width:34px;height:34px;border-radius:50%;background:#F2E0C8;display:flex;align-items:center;justify-content:center;flex:none}
+  .sheet .grab{width:44px;height:4px;border-radius:2px;background:#E3D2B8;margin:0 auto 14px}
   .pill{flex:1;height:34px;border-radius:17px;background:#F7EBD9;border:1px solid var(--line);
     display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:600}
   .pill.on{background:#2F231B;color:#F8EFE2;border-color:#2F231B}
@@ -132,6 +144,13 @@
 </div>
   <div id="view"></div>
   <nav id="nav"></nav>
+  <div id="sheet" class="sheet" onclick="if(event.target===this)closeSheet()">
+    <div class="panel">
+      <div class="grab"></div>
+      <div class="opt" onclick="sheetGo('#/add-section')"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6F5A45" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div style="flex:1">إضافة قسم</div></div>
+      <div class="opt" onclick="sheetGo('#/add-item')"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6F5A45" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><div style="flex:1">إضافة محتوى</div></div>
+    </div>
+  </div>
 </div>
 <script>
 const BRAND='قطتي وأوضتي';
@@ -163,23 +182,24 @@ const S = {
 };
 const NAV = [
   ['home','الرئيسية','<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'],
-  ['sections','أقسامي','<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
+  ['sections','الأقسام','<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
+  ['__plus','',''],
   ['fav','المفضلة','<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>'],
-  ['feelings','مشاعري','<circle cx="12" cy="12" r="8"/><path d="M8.5 14.5c1-1.6 2.2-2.4 3.5-2.4s2.5.8 3.5 2.4"/><circle cx="9.5" cy="10" r=".6" fill="#6F5A45"/><circle cx="14.5" cy="10" r=".6" fill="#6F5A45"/>'],
-  ['account','حسابي','<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>']
+  ['account','أنا','<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>']
 ];
-const CAT_IMG='asset-cat-hi.png';
+const CAT_IMG='cat-avatar-512.png';
 const esc=s=>s;
 function statusbar(){return `<div class="statusbar"><div class="si">
 <svg width="17" height="11" viewBox="0 0 17 11" fill="#3B2C21"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
 <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="#3B2C21" stroke-width="1.6"><path d="M1 4.2a10 10 0 0 1 14 0"/><path d="M3.6 6.9a6.4 6.4 0 0 1 8.8 0"/><circle cx="8" cy="9.6" r="1.1" fill="#3B2C21" stroke="none"/></svg>
 </div><span>9:41</span></div>`;}
-function head(key,{back=true,gear=false}={}){
+function head(key,{back=true,gear=false,flower=false}={}){
   const s=S[key]||{t:'',sub:''};
   return `<header>
+    ${flower?`<img src="tulip-large.png" style="position:absolute;top:-6px;right:58px;height:62px;opacity:.95;z-index:0;pointer-events:none">`:''}
     ${gear?`<div class="gear" onclick="go('#/account')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5A4636" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></div>`:''}
     ${back?`<div class="hbtn right" onclick="back()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A4636" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>`:''}
-    <div class="title"><h1>${s.t}</h1>${s.sub?`<div class="sub">${s.sub}</div>`:''}<div class="deco"><i></i><i></i><i></i></div></div>
+    <div class="title" style="z-index:1;right:96px"><h1>${s.t}</h1>${s.sub?`<div class="sub">${s.sub}</div>`:''}<div class="deco"><i></i><i></i><i></i></div></div>
   </header>`;
 }
 const heartSvg='<svg width="11" height="11" viewBox="0 0 24 24" fill="#C08E85"><path d="M12 21s-8-5-8-10.2A4.6 4.6 0 0 1 12 7.6 4.6 4.6 0 0 1 20 10.8C20 16 12 21 12 21z"/></svg>';
@@ -260,20 +280,20 @@ function viewHome(){
   </div></div>`;
 }
 function viewOnny(){
-  return `<div class="scroll">${statusbar()}${head('onny',{gear:true})}
+  return `<div class="scroll">${statusbar()}${head('onny',{gear:true,flower:true})}
   <div class="hero"><img class="avatar" src="${CAT_IMG}"><div class="name">نونو</div><div class="tag">غرفتي … حكايتي</div></div>
   <div class="pills"><div class="pill on"><span class="dot"></span>أسود</div><div class="pill"><span class="dot"></span>جري</div><div class="pill"><span class="dot"></span>بيج</div></div>
   <div class="sec-title" style="text-align:center;margin:18px 0 6px">أرقامي المفضلة</div>
   <div class="nums"><div class="num">١</div><div class="num">٥</div><div class="num" style="font-size:27px;letter-spacing:0">١٠</div></div>
-  <div class="sec"><div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">الخريف والربيع</div><div class="badge">🍂</div></div>
-  <div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">بحب أساعد أي حد</div><div class="badge">${heartSvg}</div></div></div>
+  <div class="sec"><div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">الخريف والربيع</div><div class="badge" style="background:none;border:0"><img src="maple-leaf.png" style="width:30px;height:30px;object-fit:contain"></div></div>
+  <div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">بحب أساعد أي حد</div><div class="badge" style="background:none;border:0"><img src="icon-heart.png" style="width:30px;height:30px;object-fit:contain"></div></div></div>
   <div class="pair"><div class="mini"><span class="ico">😊</span><div class="body"><div class="head">بيفرحني:</div><p>الورد<br>والكافيين</p></div></div>
   <div class="mini"><span class="ico">🙁</span><div class="body"><div class="head">بيضايقني:</div><p>العصبية والكذب<br>وعدم التقدير</p></div></div></div>
   </div>`;
 }
 function viewWardy(){
   const items=[['c1.png','التوليب'],['c2.png','الليلي'],['c3.png','القطط']];
-  return `<div class="scroll">${statusbar()}${head('wardy')}
+  return `<div class="scroll">${statusbar()}${head('wardy',{flower:true})}
   <div class="sec"><div style="display:flex;gap:7px;direction:ltr;justify-content:space-between">
   ${items.map(([img,l])=>`<div style="width:114px;border-radius:16px;background:#FFFCF6;border:1px solid #F0E3D0;overflow:hidden">
     <div style="position:relative;height:150px"><img src="${img}" style="width:100%;height:100%;object-fit:cover">
@@ -333,7 +353,7 @@ function viewAddSection(){
   </div></div><div class="cta" onclick="back()">إضافة القسم</div></div>`;
 }
 
-const FACE=(mouth)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7E6650" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="9.4" cy="9.8" r=".9" fill="#7E6650" stroke="none"/><circle cx="14.6" cy="9.8" r=".9" fill="#7E6650" stroke="none"/><path d="${mouth}"/></svg>`;
+const FACE=(mouth)=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7E6650" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="9.4" cy="9.8" r=".9" fill="#7E6650" stroke="none"/><circle cx="14.6" cy="9.8" r=".9" fill="#7E6650" stroke="none"/><path d="${mouth}"/></svg>`;
 const SMILE=FACE("M8.4 13.6c1 1.7 2.2 2.5 3.6 2.5s2.6-.8 3.6-2.5");
 const SAD=FACE("M8.4 16.4c1-1.7 2.2-2.5 3.6-2.5s2.6.8 3.6 2.5");
 const WORRY=FACE("M8.6 15.8h6.8");
@@ -355,28 +375,18 @@ function ring(label,pct,color){
 }
 
 function decoFoot(dark){
-  const st = dark?'#C9A98A':'#D8B695';
-  const p1 = dark?'#A9825F':'#DCA79B', p2 = dark?'#96755A':'#C98F87', p3 = dark?'#B08A64':'#E7C0AC';
   const band = dark?'rgba(80,58,42,.35)':'rgba(255,252,246,.55)';
   const bd = dark?'rgba(214,178,140,.3)':'rgba(214,188,155,.55)';
+  const op = dark?'.78':'1';
   return `<div style="margin:14px 16px 0;height:186px;border-radius:26px;position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,252,246,0),${band});border:1px solid ${bd}">
     <svg viewBox="0 0 320 186" style="position:absolute;inset:0;width:100%;height:100%" fill="none">
       <path d="M40 186V96a120 120 0 0 1 240 0v90" stroke="${bd}" stroke-width="1.3" stroke-dasharray="4 6"/>
       <path d="M0 186h320" stroke="${bd}" stroke-width="1.2"/>
-      <g stroke="${st}" stroke-width="1.8" stroke-linecap="round">
-        <path d="M92 186v-46"/><path d="M92 158c-16 1-26-7-27-19 14-1 26 7 27 19z" stroke-width="1.3"/>
-        <path d="M150 186v-62"/><path d="M150 142c17 1 27-8 28-21-15-1-27 8-28 21z" stroke-width="1.3"/>
-        <path d="M212 186v-38"/><path d="M212 164c-14 1-23-6-24-17 13-1 23 6 24 17z" stroke-width="1.3"/>
-        <path d="M262 186v-28"/><path d="M262 168c-11 1-18-5-19-13 10-1 18 5 19 13z" stroke-width="1.2"/>
-      </g>
-      <g transform="translate(92,132) scale(1.5)"><path d="M0 0c-8-3-11-12-6-17 2 3 4 4 6 4s4-1 6-4c5 5 2 14-6 17z" fill="${p1}"/></g>
-      <g transform="translate(154,108) scale(1.9)"><path d="M0 0c-8-3-11-12-6-17 2 3 4 4 6 4s4-1 6-4c5 5 2 14-6 17z" fill="${p2}"/></g>
-      <g transform="translate(209,142) scale(1.25)"><path d="M0 0c-8-3-11-12-6-17 2 3 4 4 6 4s4-1 6-4c5 5 2 14-6 17z" fill="${p3}"/></g>
-      <circle cx="248" cy="150" r="4.5" fill="${p3}" opacity=".5"/>
-      <circle cx="60" cy="140" r="3.5" fill="${p3}" opacity=".45"/>
-      <circle cx="288" cy="120" r="3" fill="${p1}" opacity=".4"/>
     </svg>
-    <img src="catpeek.png" style="position:absolute;bottom:-3px;right:26px;width:104px;opacity:${dark?'.6':'.95'}">
+    <img src="tulip-small.png" style="position:absolute;bottom:-2px;left:56px;width:46px;opacity:${op}">
+    <img src="tulip-small.png" style="position:absolute;bottom:-2px;left:112px;width:62px;opacity:${op}">
+    <img src="tulip-small.png" style="position:absolute;bottom:-2px;left:180px;width:40px;opacity:${op}">
+    <img src="catpeek.png" style="position:absolute;bottom:-3px;right:24px;width:104px;opacity:${dark?'.6':'.95'}">
   </div>`;
 }
 function viewFeelings(){
@@ -512,11 +522,19 @@ function render(){
   const key=(location.hash||'#/home').replace(/^#\/?/,'')||'home';
   const fn=ROUTES[key]||ROUTES.home;
   document.getElementById('view').innerHTML=fn();
-  const active=['home','sections','fav','feelings','account'].includes(key)?key:'';
+  const active=key==='onny'?'account':(['home','sections','fav','account'].includes(key)?key:'');
   document.getElementById('nav').style.display=(key==='splash')?'none':'flex';
   document.getElementById('nav').innerHTML=(key==='splash')?'':NAV.map(([k,l,p])=>
-    `<div class="ni ${k===active?'on':''}" onclick="go('#/${k}')"><svg viewBox="0 0 24 24">${p}</svg>${l}</div>`).join('');
+    k==='__plus'
+      ? `<div class="ni plus" onclick="openSheet()"><div class="plusbtn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFF8EE" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div></div>`
+      : `<div class="ni ${k===active?'on':''}" onclick="go('#/${k}')"><svg viewBox="0 0 24 24">${p}</svg>${l}</div>`).join('');
+  const sh=document.getElementById('sheet');
+  if(sh){sh.className='sheet'+(sheetOpen?' on':'');}
 }
+let sheetOpen=false;
+function openSheet(){sheetOpen=true;const sh=document.getElementById('sheet');if(sh)sh.className='sheet on';}
+function closeSheet(){sheetOpen=false;const sh=document.getElementById('sheet');if(sh)sh.className='sheet';}
+function sheetGo(h){closeSheet();go(h);}
 function go(h){if(h!==location.hash){hist.push(location.hash);}location.hash=h;}
 function back(){const p=hist.pop();location.hash=p||'#/home';}
 window.addEventListener('hashchange',()=>{render();document.querySelectorAll('.scroll').forEach(e=>e.scrollTop=0)});
