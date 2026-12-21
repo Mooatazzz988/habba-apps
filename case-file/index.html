@@ -239,6 +239,15 @@ ol.steps li{margin-bottom:3px}
 .wrow:last-child{border-bottom:0}
 .wrow .wl{font-size:12.5px;font-weight:700;margin-bottom:6px;line-height:1.4}
 .chip.ghost{background:transparent;border-style:dashed;border-color:var(--line2);color:var(--ink3)}
+.chip.int{background:var(--tint);border:1px dashed var(--line2);color:var(--ink2)}
+.chip.fam{background:var(--warnbg);border-color:var(--warn-line);color:var(--warn-ink)}
+.risk{border:1px solid var(--bad-line);background:var(--badbg);border-radius:var(--r2);padding:11px;min-width:0}
+.prob.bank .pf{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+.prob.bank .pf .tiny{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prob.bank .pf .btn{flex:0 0 auto;white-space:nowrap}
+.risk h4{margin:0 0 4px;font-size:13px;color:var(--bad-ink)}
+.risk p{margin:0 0 4px;font-size:12px;line-height:1.55;color:var(--ink)}
+.risk .rl{font-weight:700;color:var(--bad-ink)}
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .legend .chip{cursor:default}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -295,7 +304,17 @@ const DOMAINS={
  anxiety:{label:'قلق وخوف',icon:'heart'},
  school:{label:'مهارات مدرسية',icon:'book'},
  social:{label:'مهارات اجتماعية',icon:'chat'},
- mood:{label:'مزاج',icon:'sun'}
+ mood:{label:'مزاج',icon:'sun'},
+ speech:{label:'وضوح الكلام مع الغرباء',icon:'chat'},
+ access:{label:'الوصول للخدمة والتكلفة',icon:'info'},
+ regulation:{label:'تنظيم الانفعال',icon:'heart'},
+ feeding:{label:'الأكل واستقلاليته',icon:'spark'},
+ sensory:{label:'المعالجة الحسية',icon:'bolt'},
+ tactile:{label:'الحساسية اللمسية',icon:'ruler'},
+ inclusion:{label:'الإدماج المدرسي',icon:'book'},
+ multilingual:{label:'بيئة متعددة اللغات',icon:'chat'},
+ voice:{label:'جودة الصوت',icon:'chart'},
+ swallow:{label:'سلامة البلع',icon:'lock'}
 };
 
 const TOOLS={
@@ -474,7 +493,85 @@ const PROBLEMS=[
   goal:'يرجع لنشاط واحد كان بيحبه أسبوعيًا.',freq:'أسبوعيًا · متابعة',
   steps:['نشاط واحد صغير ومضمون النجاح','تسجيل المزاج يوميًا برسم وجوه','كلام يومي ١٠ دقايق من غير أسئلة تحقيق'],
   alt:['ابدأ بنشاط جسدي بسيط','لو استمر أسبوعين، حوّل لتقييم أعمق مع طبيب'],
-  }
+  },
+/* ===== بنك داخلي — ١٩ بند في ١٠ جوانب (internal:true) ===== */
+ {id:"int-01",domain:'speech',aspect:"وضوح الكلام مع الغرباء",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"الغريب بيطلب منه يعيد",plain:"لما حد برّه البيت بيكلمه، بيسأله «إيه؟» أكتر من مرة، والأهل بيفهموه من أول مرة.",goal:"يفهمه شخص غريب ٣ مرات من ٥ في كلامه اليومي",freq:"٣ مرات في اليوم",
+  steps:["اختار ٥ كلمات بيقولها كتير واكتبها على ورقة", "اطلب منه يقولها لواحد من برّه البيت مرة كل يوم", "علّم على كل كلمة الغريب فهمها من أول مرة"],
+  alt:["قلّل لـ٢ مرات في اليوم لو تعب", "ابدأ بكلمات قصيرة من مقطع واحد"]},
+ {id:"int-02",domain:'speech',aspect:"وضوح الكلام مع الغرباء",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"الكلام بيبقى أوضح في البيت",plain:"نفس الجملة بتتفهم في البيت وبتحتاج إعادة لما يكون فيه ناس تانية أو ضجة.",goal:"جملة واحدة مفهومة لشخص غريب ٣ مرات في الأسبوع",freq:"مرة كل يوم",
+  steps:["سجّل الجملة بصوتك واسمعهاله", "خليه يقولها بصوت أعلى شوية وببطء", "كررها قدام شخص واحد برّه البيت"],
+  alt:["سجّل جملتين بس في الأسبوع", "ابدأ في مكان هادي مش في الشارع"]},
+ {id:"int-03",domain:'access',aspect:"الوصول للخدمة والتكلفة",kind:'family',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"الأهل مش عارفين مين يتصلوا بيه",plain:"الأهل بيسألوا «نروح فين؟» ومحدش في البيت عارف اسم مركز ولا رقم ولا التكلفة.",goal:"٣ جهات مكتوبة بالاسم والرقم والتكلفة في أسبوع",freq:"مرة في الأسبوع",
+  steps:["اكتب ٣ جهات قريبة من البيت", "اتصل بواحدة واسأل عن السعر ومدة الانتظار واكتب الرد", "قارن التلاتة واختار واحد بميعاد"],
+  alt:["ابدأ بجهة واحدة بس لو الوقت ضيق", "اسأل المركز الحكومي الأول لو التكلفة عائق"]},
+ {id:"int-04",domain:'access',aspect:"الوصول للخدمة والتكلفة",kind:'family',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"الموعد اتأجل ومحدش بيتابع",plain:"الموعد اتأجل مرتين والأهل مستنيين حد يتصل.",goal:"موعد مؤكد مكتوب في ٧ أيام",freq:"مرة كل ٣ أيام",
+  steps:["اتصل كل ٣ أيام واسأل عن أقرب ميعاد", "اطلب اسم الشخص اللي بيدير المواعيد", "اكتب الميعاد وتاريخ الحجز في نفس الورقة"],
+  alt:["ابعت رسالة لو الاتصال مش بيرد", "جرّب جهة تانية بالتوازي"]},
+ {id:"int-05",domain:'regulation',aspect:"تنظيم الانفعال",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"بينفجر لما يتقاله لأ",plain:"لما يتقاله «لأ» بيرمي اللي في إيده ويصرخ ٥ دقايق أو أكتر.",goal:"ينتهي الانفعال في أقل من دقيقتين في ٤ مرات من ٥",freq:"كل مرة يحصل",
+  steps:["قول «لأ» بجملة واحدة قصيرة من غير شرح", "اسيبه دقيقة من غير كلام وسيب المكان آمن", "أول ما يهدى، سمّي اللي حصل بكلمتين وكمّل اليوم"],
+  alt:["ابدأ بموقف واحد في اليوم بس", "استخدم مؤقت بصوت بدل الكلام لو الكلام بيزوّد"]},
+ {id:"int-06",domain:'regulation',aspect:"تنظيم الانفعال",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"بيتعلق وبيمنع الخروج",plain:"لما الأهل يلبسوا عشان يخرجوا، بيمسك رجلهم ويصرخ.",goal:"يخرج من البيت من غير صراخ ٤ مرات من ٥",freq:"مرة كل يوم",
+  steps:["قول قبلها بـ٥ دقايق «هنخرج»", "خليه يمسك حاجة بيحبها وهو خارج", "امدح أول ما يعدّي الباب"],
+  alt:["ابدأ بـ٣ أيام في الأسبوع", "غيّر ميعاد الخروج لميعاد هو مرتاح فيه"]},
+ {id:"int-07",domain:'feeding',aspect:"أدوات الأكل واستقلاليته",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"بيرفض يمسك المعلقة",plain:"لما المعلقة تتقرّب لإيده بيبعّدها ويستنى حد ياكلّه.",goal:"ياكل بالمعلقة ٥ لقيمات لوحده في الوجبة",freq:"مرة كل وجبة",
+  steps:["حط معلقة في إيده وهو بياكل بإيدك", "سيب لقمة واحدة هو اللي يرفعها", "زوّد لقمة كل أسبوع"],
+  alt:["ابدأ بـ٣ لقيمات بس", "استخدم معلقة مقبضها عريض لو المسك صعب"]},
+ {id:"int-08",domain:'feeding',aspect:"أدوات الأكل واستقلاليته",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"الأكل بيخلص بالملاحقة",plain:"الطفل بيمشي في البيت والأم بتمشي وراه بالمعلقة.",goal:"يجلس على الترابيزة ١٠ دقايق في الوجبة",freq:"٣ وجبات في اليوم",
+  steps:["حدد كرسي واحد للوجبة ومفيش أكل برّه", "حط مؤقت ١٠ دقايق قدامه", "اقفل الوجبة لما المؤقت يخلص من غير بديل"],
+  alt:["ابدأ بـ٥ دقايق", "خلي وجبة واحدة في اليوم بس بالقاعدة دي"]},
+ {id:"int-09",domain:'sensory',aspect:"المعالجة الحسية العامة",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"بيدور في المكان وبيخبط في الناس",plain:"بيمشي وبيجري في الأوضة وبيخبط في اللي قدامه أكتر من مرة في النص ساعة.",goal:"ينتقل من نشاط لنشاط في الأوضة من غير ما يخبط حد — ٣ انتقالات من ٣",freq:"٣ مرات في اليوم",
+  steps:["علّم مسار واضح في الأوضة (شرايط على الأرض) يمشي فيه", "قبل أي طلب، اعمل ٥ دقايق جري أو نط", "امدحه لما يعدّي جانب حد من غير خبط"],
+  alt:["ابدأ بانتقال واحد في اليوم", "قلل عدد الناس في الأوضة وقت الانتقال"]},
+ {id:"int-10",domain:'sensory',aspect:"المعالجة الحسية العامة",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"بيتضايق من الحركة المفاجئة",plain:"لما حد يلمسه من ورا أو يزقّه، بيصرخ وبيبعد.",goal:"يتقبل لمسة مفاجئة مرة واحدة في اليوم من غير صراخ",freq:"مرة كل يوم",
+  steps:["خلي اللمس من قدام وبصوت قبلها", "ابدأ بلمسة على الكتف بس", "امدح لما يفضل واقف"],
+  alt:["ابدأ بلمسة على إيده بس", "خلي اللي بيلمس شخص واحد معروف"]},
+ {id:"int-11",domain:'tactile',aspect:"الحساسية اللمسية",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"بيرفض أنواع قماش معينة",plain:"بيرفض يلبس قميص معيّن وبيقلعه بنفسه أول ما يتحط.",goal:"يلبس القميص ١٠ دقايق في اليوم",freq:"مرة كل يوم",
+  steps:["خليه يمسك القماشة وهو بيلعب", "حطها على رجله ٥ دقايق", "خليه يلبسها ١٠ دقايق وبعدها اقلعها"],
+  alt:["ابدأ بـ٥ دقايق", "اغسل القميص مرتين قبل ما تلبسه لو ناشف"]},
+ {id:"int-12",domain:'tactile',aspect:"الحساسية اللمسية",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"بيتضايق من غسل الشعر",plain:"بيصرخ ويحاول يهرب أول ما الماء يلمس راسه.",goal:"يخلص غسل الشعر من غير صراخ مرتين في الأسبوع",freq:"مرتين في الأسبوع",
+  steps:["خليه يمسك الشامبو بنفسه", "استخدم كوب بدل الدش", "قول «خلصنا» أول ما تخلص على طول"],
+  alt:["ابدأ بمرة في الأسبوع", "اغسل من غير شامبو أول مرتين"]},
+ {id:"int-13",domain:'inclusion',aspect:"الإدماج المدرسي",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"المدرسة بتطلب من الأم الحضور",plain:"المدرسة بتتصل بالأم تكمل مع الطفل في الفصل أكتر من مرة في الأسبوع.",goal:"٣ أيام في الأسبوع من غير اتصال من المدرسة",freq:"كل يوم دراسي",
+  steps:["اتفق مع المدرسة على إشارة واحدة للهدوء", "خلي الطفل يعرف الإشارة قبل اليوم", "اطلب تقرير يومي مكتوب بدل الاتصال"],
+  alt:["ابدأ بـيوم واحد في الأسبوع", "خلي الاتفاق مع مدرس واحد بس"]},
+ {id:"int-14",domain:'inclusion',aspect:"الإدماج المدرسي",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"الواجب بيخلص في البيت مش في الفصل",plain:"الشغل اللي بيتعمل في الفصل بيطلع ناقص، وبيتعمل كله في البيت.",goal:"يكمل ٣ مهام من ٥ في الفصل",freq:"كل يوم دراسي",
+  steps:["قسّم المهمة لـ٣ أجزاء مكتوبة", "خلي المدرس يعلّم على كل جزء خلص", "مفيش واجب في البيت للأجزاء اللي خلصت"],
+  alt:["ابدأ بمهمة واحدة", "قلل الأجزاء لاتنين"]},
+ {id:"int-15",domain:'multilingual',aspect:"الوضوح في بيئة متعددة اللغات",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"لغتين في البيت وكلام قليل",plain:"الأب بيتكلم لغة والأم لغة تانية، والطفل بيرد بكلمة واحدة أو بيسكت.",goal:"جملة من كلمتين بلغة واحدة ٥ مرات في اليوم",freq:"٣ مرات في اليوم",
+  steps:["اختار لغة واحدة للعب والكلام مع الطفل", "الشخص التاني يرد بنفس اللغة في نفس الوقت", "اكتب الكلمات اللي بيقولها كل يوم"],
+  alt:["ابدأ بوقت واحد في اليوم بس", "ابدأ بـ٣ مرات في اليوم"]},
+ {id:"int-16",domain:'multilingual',aspect:"الوضوح في بيئة متعددة اللغات",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"بيرد على شخص واحد بس",plain:"بيرد على الأم ويسكت لما حد تاني يكلمه بنفس اللغة.",goal:"يرد على شخصين مختلفين في اليوم",freq:"مرة كل يوم",
+  steps:["خلي الشخص التاني يستخدم نفس كلمات الأم", "خليه يلعب معاه ٥ دقايق لوحده", "امدح أي رد ولو كلمة"],
+  alt:["ابدأ بشخص واحد جديد في الأسبوع", "ابدأ بـ٣ دقايق لعب"]},
+ {id:"int-17",domain:'voice',aspect:"جودة الصوت",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"صوته بيتعب بسرعة",plain:"بعد ١٠ دقايق كلام صوته بيخف وبيبقى فيه بحة.",goal:"يتكلم ١٠ دقايق بصوت ثابت مرتين في اليوم",freq:"مرتين في اليوم",
+  steps:["قلل الكلام في الأماكن الصاخبة", "خليه يشرب ماء كل نص ساعة", "راحة صوت ١٠ دقايق بعد اللعب"],
+  alt:["ابدأ بـ٥ دقايق", "ابدأ بمرة واحدة في اليوم"]},
+ {id:"int-18",domain:'voice',aspect:"جودة الصوت",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"صوته مناخيره",plain:"الكلام بيطلع من الأنف ومش واضح، خصوصًا في حروف معينة.",goal:"يفهمه الأهل ٤ مرات من ٥ في الكلمات اللي فيها الحروف دي",freq:"مرة كل يوم",
+  steps:["اكتب ٥ كلمات فيها الحروف دي", "خليه يقولها وهو سادد مناخيره وشوف الفرق", "سجّل الصوت وقارن بعد أسبوع"],
+  alt:["ابدأ بـ٣ كلمات", "ابدأ بـ٣ مرات في الأسبوع"]},
+ {id:"int-19",domain:'swallow',aspect:"سلامة البلع",kind:'child',internal:true,risk:true,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
+  title:"بيكح وبيشرق وقت الأكل",plain:"بيكح أو بيشرق أكتر من مرة في الوجبة، وأحيانًا صوته بيتغير بعدها.",goal:"صفر كحة أو شرقة في الوجبة لمدة ٧ أيام",freq:"كل وجبة",
+  steps:["وقف الأكل فورًا لو حصل شرقة", "لو الأكل ناشف أوي، وقّف النوع ده لحد التقييم وقول للأخصائي", "احجز تقييم بلع قبل أي تمرين منزلي"],
+  alt:["متغيّرش قوام الأكل من غير رأي أخصائي بلع", "لو الشرقة اتكررت مرتين في نفس الوجبة وقّف الأكل وروح لأقرب طبيب"]}
+
 ];
 /* ================= الحالة ================= */
 
@@ -552,8 +649,16 @@ const GOALS=[];
 Object.keys(PLANMAP).forEach(cid=>PLANMAP[cid].forEach((pid,i)=>{
  const p=PROBLEMS.find(x=>x.id===pid); if(!p)return;
  GOALS.push({id:'g-'+cid+'-'+pid,childId:cid,problemId:pid,title:p.title,goal:p.goal,freq:p.freq,
-  domain:p.domain,start:'2026-11-2'+(i%5),status:(STATUS[cid]&&STATUS[cid][pid])||'active'});
+  domain:p.domain,start:'2026-11-2'+(i%5),status:(STATUS[cid]&&STATUS[cid][pid])||'active',kind:p.kind||'child',internal:!!p.internal,origin:p.origin||'بنك داخلي',aspect:p.aspect||''});
 }));
+/* أصل كل بند: كل بنود المكتبة مكتوبة عند المركز — مفيش بند مقنن ولا منسوخ من مقياس محمي */
+PROBLEMS.forEach(function(p){ p.origin='بنك داخلي'; p.internal=true; if(!p.basis)p.basis='خبرة عملية'; });
+/* أهداف من البنك الداخلي للتجربة */
+[['c1','int-01'],['c1','int-03'],['c5','int-12']].forEach(function(pair){
+ const p=PROBLEMS.find(x=>x.id===pair[1]);if(!p)return;
+ GOALS.push({id:'g-'+pair[0]+'-'+p.id,childId:pair[0],problemId:p.id,title:p.title,goal:p.goal,freq:p.freq,
+  domain:p.domain,start:'2026-12-01',status:'active',kind:p.kind||'child',internal:true,origin:p.origin||'بنك داخلي من إعداد المركز',aspect:p.aspect||''});
+});
 function mkSessions(){
  const out=[];let n=0;
  const dates={c1:['2026-11-25','2026-12-02','2026-12-09','2026-12-16'],c2:['2026-12-01','2026-12-08','2026-12-15'],
@@ -601,7 +706,7 @@ function derivedGoals(cid){
  (LIVE?LINK.results.filter(r=>r.childId===cid):[]).forEach(r=>{
   if(!(r.plan&&r.plan.reviewed&&Array.isArray(r.plan.problems)))return;
   r.plan.problems.forEach(pid=>{if(seen[pid])return;seen[pid]=1;const p=PROBLEMS.find(x=>x.id===pid);if(!p)return;
-   out.push({id:'g-'+cid+'-'+pid,childId:cid,problemId:pid,title:p.title,goal:p.goal,freq:p.freq,domain:p.domain,status:'active'});});
+   out.push({id:'g-'+cid+'-'+pid,childId:cid,problemId:pid,title:p.title,goal:p.goal,freq:p.freq,domain:p.domain,status:'active',kind:p.kind||'child',internal:!!p.internal,aspect:p.aspect||''});});
  });
  return out;
 }
@@ -616,7 +721,18 @@ function sourceLine(){
 }
 function uid(p){S.seq=(S.seq||1)+1;save();return p+'-'+S.seq;}
 function kidOf(id){return allKids().find(k=>k.id===id)||{name:'—',birth:'2000-01-01'};}
-function goalsOf(cid){return LIVE?derivedGoals(cid):S.goals.filter(g=>g.childId===cid);}
+function goalsOf(cid){
+ const local=S.goals.filter(g=>g.childId===cid);
+ if(!LIVE)return local;
+ const base=derivedGoals(cid),seen={};base.forEach(g=>seen[g.problemId]=1);
+ return base.concat(local.filter(g=>!seen[g.problemId]));
+}
+function probOf(g){return PROBLEMS.find(x=>x.id===g.problemId)||null;}
+function isFamily(g){return g.kind==='family';}
+function chipsFor(g){let h='';
+ if(g.internal)h+='<span class="chip int">بنك داخلي</span>';
+ if(g.kind==='family')h+='<span class="chip fam">مهمة على الأهل</span>';
+ return h;}
 function sessionsOf(cid){return S.sessions.filter(s=>s.childId===cid).sort((a,b)=>a.date<b.date?-1:1);}
 function resultsOf(cid){const rs=(LIVE?LINK.results:S.results).filter(r=>r.childId===cid);return rs.slice().sort((a,b)=>a.date<b.date?-1:1);}
 function toast(m){const t=document.getElementById('toast');t.querySelector('.t').textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
@@ -637,6 +753,7 @@ function render(){renderTabs();const {parts}=currentRoute();const v=document.get
  else if(parts[0]==='file')html=viewFile(parts[1]);
  else if(parts[0]==='session')html=viewSession(parts[1]);
  else if(parts[0]==='report')html=viewReport(parts[1]);
+ else if(parts[0]==='bank')html=viewBank(parts[1]);
  else html=viewCases();
  v.innerHTML=html;document.querySelector('main').scrollTop=0;}
 
@@ -660,14 +777,14 @@ function nextReview(cid){const l=lastSession(cid);if(!l)return '—';const d=new
  return d.toISOString().slice(0,10);}
 function viewCases(){
  const rows=allKids().map(k=>{
-  const gs=goalsOf(k.id),done=gs.filter(g=>g.status==='mastered').length,ls=lastSession(k.id);
+  const allG=goalsOf(k.id),gs=allG.filter(g=>!isFamily(g)),famN=allG.length-gs.length,done=gs.filter(g=>g.status==='mastered').length,ls=lastSession(k.id);
   return '<div class="row"><div class="avatar">'+esc(k.name.trim()[0])+'</div>'+
    '<div class="grow"><p class="nm">'+esc(k.name)+'</p><p class="mt">'+esc(ageOf(k.birth))+' · '+
-   (gs.length?ar(gs.length)+' هدف · '+ar(done)+' متقن':'مفيش أهداف')+(ls?' · آخر جلسة <span style="white-space:nowrap">'+esc(fmtDate(ls.date))+'</span>':'')+'</p></div>'+
+   (gs.length?ar(gs.length)+' هدف · '+ar(done)+' متقن'+(famN?' · '+ar(famN)+' مهمة أهل':''):(famN?ar(famN)+' مهمة أهل':'مفيش أهداف'))+(ls?' · آخر جلسة <span style="white-space:nowrap">'+esc(fmtDate(ls.date))+'</span>':'')+'</p></div>'+
    (gs.length?'<span class="chip '+(done===gs.length?'ok':'sky')+'">'+(done===gs.length?'كل الأهداف متقنة':'شغال')+'</span>':'<span class="chip neutral">مفيش خطة</span>')+
    '<button class="btn soft sm" data-act="openFile" data-id="'+k.id+'">الملف</button></div>';
  }).join('');
- const totalGoals=allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),totalSessions=S.sessions.length;
+ const totalGoals=allKids().reduce((n,k)=>n+goalsOf(k.id).filter(g=>!isFamily(g)).length,0),totalSessions=S.sessions.length;
  return '<div class="page">'+srcBanner()+
   '<div class="card" style="background:linear-gradient(135deg,var(--card),var(--tint2));margin-bottom:12px">'+
    '<div class="grid c2" style="align-items:center"><div><h2 style="font-size:16px">'+ico('chat','live')+' ملف الأخصائي</h2>'+
@@ -691,13 +808,14 @@ const CELL_LABEL={better:'اتحسن',trained:'اتدرّب',missed:'مش اتر
 function goalBlock(g){
  const ss=S.sessions.filter(s=>s.goals.indexOf(g.id)>=0);
  const last=ss.length?ss[ss.length-1]:null;
- return '<div class="goal"><h4>'+esc(g.title)+'</h4><p>'+esc(g.goal)+'</p>'+
+ return '<div class="goal"><div style="display:flex;gap:8px;align-items:flex-start"><h4 style="flex:1;min-width:0">'+esc(g.title)+'</h4>'+
+  '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'+chipsFor(g)+'</div></div><p>'+esc(g.goal)+'</p>'+
   '<div class="gf"><span class="tiny">'+esc(DOMAINS[g.domain]?DOMAINS[g.domain].label:'')+' · '+esc(g.freq)+' · '+ar(ss.length)+' جلسة'+
   (last?' · آخر تقييم: '+esc(CELL_LABEL[last.ratings[g.id]]||'مفيش'):' · لسه مفيش جلسات')+'</span>'+
   '<span class="chip '+ST_TONE[g.status]+'">'+ST_LABEL[g.status]+'</span></div></div>';}
 function shortDate(iso){return new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'short'}).format(new Date(iso+'T00:00:00'));}
 function weekGrid(cid){
- const gs=goalsOf(cid).filter(g=>g.status!=='paused');if(!gs.length)return '<p class="tiny">مفيش أهداف للمتابعة.</p>';
+ const gs=goalsOf(cid).filter(g=>g.status!=='paused'&&!isFamily(g));if(!gs.length)return '<p class="tiny">مفيش أهداف للمتابعة.</p>';
  const ws=lastWeeks(4);
  const rows=gs.map(g=>{
   const chips=ws.map(w=>{const r=ratingInWeek(cid,g.id,w);
@@ -737,7 +855,7 @@ function cmpBox(cid){
   rs.map(r=>'<option value="'+r.id+'" '+(r.id===b.id?'selected':'')+'>'+esc(toolOf(r.toolId).name)+' — '+esc(fmtDate(r.date))+'</option>').join('')+'</select></div></div>'+body;
 }
 function viewFile(cid){
- const k=kidOf(cid),gs=goalsOf(cid),ss=sessionsOf(cid).slice().reverse(),rs=resultsOf(cid);
+ const k=kidOf(cid),all=goalsOf(cid),gs=all.filter(g=>!isFamily(g)),fam=all.filter(isFamily),ss=sessionsOf(cid).slice().reverse(),rs=resultsOf(cid);
  if(CMP.a===null){const d=cmpDefault(cid);CMP=d||{a:null,b:null};}
  const lastR=rs.length?rs[rs.length-1]:null;
  const sessRows=ss.slice(0,5).map(s=>'<tr><td class="d">'+esc(fmtDate(s.date))+'</td><td>'+ar(s.minutes)+' د</td><td>'+
@@ -751,8 +869,10 @@ function viewFile(cid){
    '<button class="btn primary sm" data-act="newSession" data-id="'+cid+'">جلسة جديدة</button>'+
    '<button class="btn ghost sm" data-act="openReport" data-id="'+cid+'">التقرير</button></div></div>'+
   '<div class="grid c2" style="align-items:start">'+
-   '<section class="card"><h2>'+ico('check','live')+' الأهداف المعتمدة</h2>'+
-    (gs.length?gs.map(goalBlock).join(''):'<div class="empty"><div class="ei">'+ico('info')+'</div><h3>مفيش أهداف</h3><p>الأهداف بتتولد من خطة معتمدة في أداة المقاييس.</p></div>')+
+   '<section class="card"><h2>'+ico('check','live')+' أهداف الطفل</h2>'+
+    (gs.length?gs.map(goalBlock).join(''):'<div class="empty"><div class="ei">'+ico('info')+'</div><h3>مفيش أهداف</h3><p>الأهداف بتتولد من خطة معتمدة في أداة المقاييس، أو من بنك المشاكل.</p></div>')+
+    '<button class="btn soft wide" style="margin-top:10px" data-act="openBank" data-id="'+cid+'">ضيف هدف من بنك المشاكل</button>'+
+    (fam.length?'<h3 style="margin:14px 0 6px">مهام على الأهل</h3>'+fam.map(goalBlock).join(''):'')+
     '</section>'+
    '<div style="display:flex;flex-direction:column;gap:12px;min-width:0">'+
     '<section class="card"><h2>'+ico('chart')+' المتابعة الأسبوعية</h2>'+weekGrid(cid)+'</section>'+
@@ -766,6 +886,35 @@ function viewFile(cid){
   '</div>';
 }
 
+/* ================= بنك المشاكل ================= */
+function riskBlock(p){
+ return '<div class="risk" style="margin-bottom:10px"><h4>⚠ '+esc(p.title)+'</h4>'+
+  '<p class="rl">مش تمرين — تحويل لأخصائي بلع.</p>'+
+  '<p>'+esc(p.plain)+'</p>'+
+  '<p class="tiny">'+p.steps.map(esc).join(' · ')+'</p>'+
+  '<p class="tiny">مصدر البند: '+esc(p.source||'')+(p.basis?' · '+esc(p.basis):'')+'</p></div>';
+}
+function bankCard(p,added,cid){
+ if(p.risk)return riskBlock(p);
+ return '<div class="prob bank'+(added?' sel':'')+'" style="margin-bottom:8px"><div style="display:flex;gap:8px;align-items:flex-start">'+
+  '<div style="flex:1;min-width:0"><h4>'+esc(p.title)+'</h4><p>'+esc(p.plain)+'</p></div>'+
+  '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'+
+   (p.origin?'<span class="chip int">بنك داخلي</span>':'<span class="chip bad">بند من غير أصل</span>')+
+   (p.kind==='family'?'<span class="chip fam">مهمة على الأهل</span>':'')+'</div></div>'+
+  '<div class="pf"><span class="tiny">'+esc(p.goal)+'</span>'+
+  (added?'<span class="chip ok">مضاف</span>':'<button class="btn ghost sm" data-act="addGoal" data-cid="'+cid+'" data-pid="'+p.id+'">'+(p.kind==='family'?'ضيف مهمة':'ضيف هدف')+'</button>')+
+  '</div></div>';
+}
+function viewBank(cid){
+ const k=kidOf(cid),have={};goalsOf(cid).forEach(g=>have[g.problemId]=1);
+ const groups=Object.keys(DOMAINS).map(d=>{const items=PROBLEMS.filter(p=>p.domain===d);if(!items.length)return '';
+  return '<section class="card" style="margin-bottom:12px"><h2>'+ico(DOMAINS[d].icon)+' '+esc(DOMAINS[d].label)+'</h2>'+
+   items.map(p=>bankCard(p,!!have[p.id],cid)).join('')+'</section>';}).join('');
+ return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><span>بنك المشاكل</span></div>'+
+  '<div class="banner info" style="margin-bottom:12px"><span class="bi">'+ico('info')+'</span><div>البنود اللي عليها «بنك داخلي» مبنية على خبرة المركز، مش مقننة على عينة — تتاخد كبداية عمل تُراجع، مش كدليل. بند البلع مش تمرين.</div></div>'+
+  groups+'</div>';
+}
+
 /* ================= كل الجلسات ================= */
 function viewSessions(){
  const all=S.sessions.slice().sort((a,b)=>a.date<b.date?1:-1);
@@ -777,9 +926,9 @@ function viewSessions(){
   (rows?'<table class="tbl"><tr><th>التاريخ</th><th>الحالة</th><th>المدة</th><th>الأهداف</th></tr>'+rows+'</table>':'<p class="tiny">مفيش جلسات.</p>')+'</div></div>';
 }
 function viewReports(){
- const rows=allKids().filter(k=>goalsOf(k.id).length).map(k=>{const ss=sessionsOf(k.id);
+ const rows=allKids().filter(k=>goalsOf(k.id).length).map(k=>{const ss=sessionsOf(k.id),gc=goalsOf(k.id).filter(g=>!isFamily(g)).length;
   return '<div class="row"><div class="avatar">'+esc(k.name.trim()[0])+'</div><div class="grow"><p class="nm">'+esc(k.name)+'</p>'+
-   '<p class="mt">'+ar(goalsOf(k.id).length)+' هدف · '+ar(ss.length)+' جلسة</p></div>'+
+   '<p class="mt">'+ar(gc)+' هدف · '+ar(ss.length)+' جلسة</p></div>'+
    '<button class="btn soft sm" data-act="openReport" data-id="'+k.id+'">التقرير</button></div>';}).join('');
  return '<div class="page"><div class="crumbs"><span>التقارير</span></div>'+
   '<div class="card"><h2>'+ico('book','live')+' تقارير الملف</h2>'+(rows||'<p class="tiny">مفيش حالات.</p>')+'</div></div>';
@@ -824,8 +973,8 @@ function saveSession(cid){
 
 /* ================= التقرير ================= */
 function viewReport(cid){
- const k=kidOf(cid),gs=goalsOf(cid),ss=sessionsOf(cid),rs=resultsOf(cid);
- if(!gs.length)return '<div class="page"><div class="empty"><div class="ei">'+ico('book')+'</div><h3>مفيش تقرير</h3><p>الحالة دي ملهاش أهداف معتمدة.</p><button class="btn primary" style="margin-top:10px" data-act="nav" data-to="#/">الحالات</button></div></div>';
+ const k=kidOf(cid),allG=goalsOf(cid),gs=allG.filter(g=>!isFamily(g)),fam=allG.filter(isFamily),ss=sessionsOf(cid),rs=resultsOf(cid);
+ if(!allG.length)return '<div class="page"><div class="empty"><div class="ei">'+ico('book')+'</div><h3>مفيش تقرير</h3><p>الحالة دي ملهاش أهداف معتمدة.</p><button class="btn primary" style="margin-top:10px" data-act="nav" data-to="#/">الحالات</button></div></div>';
  const d=cmpDefault(cid);
  let cmp='';
  if(rs.length>=2&&d){
@@ -846,18 +995,24 @@ function viewReport(cid){
   cmp='<h3 style="font-size:13px;margin:14px 0 4px">النتيجة</h3><p class="muted">'+esc(toolOf(only.toolId).name)+' — '+esc(fmtDate(only.date))+'. مفيش نتيجة تانية بنفس الأداة، فمفيش مقارنة.</p>';
  }else cmp='<h3 style="font-size:13px;margin:14px 0 4px">النتايج</h3><p class="muted">مفيش نتايج مسجلة.</p>';
  const sessRows=ss.map(s=>'<tr><td class="d">'+esc(fmtDate(s.date))+'</td><td>'+ar(s.minutes)+'</td><td>'+
-  esc(s.goals.map(g=>{const gg=gs.find(x=>x.id===g);return gg?(gg.title+': '+(CELL_LABEL[s.ratings[g]]||'—')):'';}).filter(Boolean).join(' · '))+'</td></tr>').join('');
+  esc(s.goals.map(g=>{const gg=allG.find(x=>x.id===g);return gg?(gg.title+': '+(CELL_LABEL[s.ratings[g]]||'—')):'';}).filter(Boolean).join(' · '))+'</td></tr>').join('');
+ const riskGoal=allG.find(g=>{const pp=probOf(g);return pp&&pp.risk;});
  return '<div class="page"><div class="crumbs no-print"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><span>التقرير</span></div>'+
   '<div class="no-print" style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn ghost sm" data-act="print">طباعة / PDF</button></div>'+
   '<div class="rep"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">'+
    '<div><h2>تقرير ملف — '+esc(k.name)+'</h2><p class="meta">'+esc(ageOf(k.birth))+' · ولي الأمر: '+esc(k.guardian||'—')+' · بداية ونهاية</p></div>'+
    '<span class="chip sky">ملف الأخصائي</span></div>'+warnBox(ageWarnFor(rs[rs.length-1]),'margin:6px 0 10px;')+
-  '<h3 style="font-size:13px;margin:12px 0 4px">الأهداف</h3>'+
-  '<table class="tbl"><tr><th>الهدف</th><th>المهارة</th><th>الحالة</th><th>جلسات</th></tr>'+
-  gs.map(g=>'<tr><td>'+esc(g.goal)+'</td><td>'+esc(DOMAINS[g.domain]?DOMAINS[g.domain].label:'')+'</td><td>'+ST_LABEL[g.status]+'</td><td>'+ar(S.sessions.filter(s=>s.goals.indexOf(g.id)>=0).length)+'</td></tr>').join('')+'</table>'+
+  (riskGoal?riskBlock(probOf(riskGoal)):'')+
+  '<h3 style="font-size:13px;margin:12px 0 4px">أهداف الطفل</h3>'+
+  '<table class="tbl"><tr><th>الهدف</th><th>المهارة</th><th>أصل البند</th><th>الحالة</th><th>جلسات</th></tr>'+
+  gs.map(g=>'<tr><td>'+esc(g.goal)+'</td><td>'+esc(DOMAINS[g.domain]?DOMAINS[g.domain].label:'')+'</td><td>'+(g.origin?esc(g.origin):'<span class="chip bad">بند من غير أصل</span>')+'</td><td>'+ST_LABEL[g.status]+'</td><td>'+ar(S.sessions.filter(s=>s.goals.indexOf(g.id)>=0).length)+'</td></tr>').join('')+'</table><p class="tiny" style="margin:4px 0 0">كل البنود دي مكتوبة عند المركز — مش مقننة على عينة، ومش منسوخة من أي مقياس محمي. تتاخد كبداية عمل تُراجع، مش كدليل.</p>'+
+  (fam.length?'<h3 style="font-size:13px;margin:14px 0 4px">مهام على الأهل</h3>'+
+   '<table class="tbl"><tr><th>المهمة</th><th>العدد</th><th>أصل البند</th></tr>'+
+   fam.map(g=>'<tr><td>'+esc(g.title)+'</td><td>'+esc(g.freq)+'</td><td>'+(g.origin?esc(g.origin):'<span class="chip bad">بند من غير أصل</span>')+'</td></tr>').join('')+'</table>':'')+
   '<h3 style="font-size:13px;margin:14px 0 4px">سجل الجلسات</h3>'+
   (sessRows?'<table class="tbl"><tr><th>التاريخ</th><th>المدة</th><th>الأهداف والتقييم</th></tr>'+sessRows+'</table>':'<p class="muted">مفيش جلسات.</p>')+
   cmp+
+  '<div class="risk" style="margin-top:10px"><h4>⚠ تنبيه سلامة</h4><p class="rl">مش تمرين — تحويل لأخصائي بلع.</p><p>لو الطفل بيكح أو بيشرق أكتر من مرة في الوجبة، أو صوته بيتغير بعد البلع، أو الأكل بيقف في زوره — وقف أي تمرين تغذية أو بلع وحوّل لأخصائي بلع.</p></div>'+
   '<div class="sig"><div><div class="line">اسم الأخصائي وتوقيعه</div></div><div><div class="line">تاريخ المراجعة القادمة</div></div></div>'+
   '<p class="tiny" style="margin-top:10px">الدرجات مسجلة يدويًا من أدوات الأخصائي. الحدود المنشورة من مطوّري كل أداة، والفرق بين نتيجتين طرح حسابي — مفيش تفسير ولا نسبة تحسن ولا تشخيص.</p>'+
   '</div></div>';
@@ -872,6 +1027,18 @@ document.addEventListener('click',function(e){
  else if(a==='openReport'){go('#/report/'+b.dataset.id);}
  else if(a==='saveSession'){saveSession(b.dataset.id);}
  else if(a==='print'){window.print();}
+ else if(a==='openBank'){go('#/bank/'+b.dataset.id);}
+ else if(a==='addGoal'){
+  const cid=b.dataset.cid,pid=b.dataset.pid,p=PROBLEMS.find(x=>x.id===pid);
+  if(!p||p.risk)return;
+  const exists=S.goals.some(g=>g.childId===cid&&g.problemId===pid);
+  if(!exists){
+   S.goals.push({id:'g-'+cid+'-'+pid,childId:cid,problemId:pid,title:p.title,goal:p.goal,freq:p.freq,
+    domain:p.domain,start:todayISO(),status:'active',kind:p.kind||'child',internal:!!p.internal,aspect:p.aspect||''});
+   save();
+  }
+  toast(exists?'الهدف مضاف بالفعل':'اتضاف الهدف للخطة');render();
+ }
 });
 document.addEventListener('change',function(e){
  const t=e.target;
@@ -901,9 +1068,19 @@ function selfTest(){
  const out={vw:innerWidth,vh:innerHeight,screens:[],flow:{},ok:true};
  out.flow.link=LINK.state;out.flow.live=LIVE;out.flow.sharedResults=(LINK.results||[]).length;out.flow.kids=allKids().length;
  const routes=[['#/','الحالات'],['#/sessions','الجلسات'],['#/reports','التقارير'],['#/file/c1','ملف يوسف'],
-  ['#/file/c3','ملف بلا أهداف'],['#/session/c1','جلسة جديدة'],['#/report/c1','تقرير'],['#/report/c8','تقرير مختلط']];
+  ['#/file/c3','ملف بلا أهداف'],['#/session/c1','جلسة جديدة'],['#/report/c1','تقرير'],['#/report/c8','تقرير مختلط'],['#/bank/c1','بنك المشاكل']];
  routes.forEach(p=>{location.hash=p[0];render();out.screens.push(measureScreen(p[1]));});
  // تدفق: ملف ← جلسة ← حفظ ← رجوع ← تقرير
+ location.hash='#/bank/c1';render();
+ const bt=document.getElementById('app').innerText;
+ out.flow.problems=PROBLEMS.length;
+ out.flow.bankInternal=bt.indexOf('بنك داخلي')>=0;
+ out.flow.bankFamily=bt.indexOf('مهمة على الأهل')>=0;
+ out.flow.bankRisk=bt.indexOf('مش تمرين')>=0;
+ out.flow.originMissing=PROBLEMS.filter(p=>!p.origin).length;
+ out.flow.bankChips=(bt.match(/بنك داخلي/g)||[]).length;
+ out.flow.chipPerItem=out.flow.bankChips>=PROBLEMS.length;
+ out.flow.goalOriginMissing=goalsOf('c1').filter(g=>!g.origin).length;
  const before=S.sessions.length;
  const TGT=(allKids().find(k=>resultsOf(k.id).length&&goalsOf(k.id).length)||{id:'c1'}).id;
  location.hash='#/file/'+TGT;render();
@@ -952,7 +1129,7 @@ function selfTest(){
  out.flow.titleFits=h1?(h1.scrollWidth<=h1.clientWidth+1&&getComputedStyle(h1).textOverflow!=='ellipsis'):false;
  out.flow.counts={goals:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessions:S.sessions.length,
   goalsArr:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessionsArr:S.sessions.length};
- out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits;
+ out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits&&out.flow.problems===38&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk;
  out.ok=out.flow.pass&&out.screens.every(s=>s.eqVH&&s.outsideCount===0&&!s.mainHOver&&!s.tabsHOver&&s.deadButtons===0&&s.bidiRanges===0);
  location.hash='#/';render();
  document.getElementById('selftest').textContent=JSON.stringify(out,null,1);
