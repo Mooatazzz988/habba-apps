@@ -1,0 +1,487 @@
+<!doctype html><html lang="ar" dir="rtl" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>تلات ألعاب — تالتة</title>
+<style>
+:root{--brand:#A85E2E;--gold:#C9A227;--canvas:#FBF3E9;--surface:#FFFDF9;--surface-2:#F4EADC;--line:#E7D9C8;
+--ink:#3A2A1E;--ink-2:#5B4634;--muted:#8A7563;--ok:#2F7D5B;--ok-bg:#E3F1E8;--bad:#A6402F;--bad-bg:#FBE7E2;
+--r-lg:20px;--sh:0 8px 22px rgba(90,60,30,.10);--font:"Segoe UI","Noto Kufi Arabic",system-ui,sans-serif}
+html[data-theme="dark"]{--canvas:#20180F;--surface:#2A2016;--surface-2:#352818;--line:#463421;--ink:#F6ECDF;
+--ink-2:#DCC9B2;--muted:#A98F73;--brand:#D79A66;--ok:#8FD3B0;--ok-bg:#14301F;--bad:#E8A093;--bad-bg:#3A1E18;
+--sh:0 10px 26px rgba(0,0,0,.45)}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--canvas);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.65}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.top{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none}
+.screens{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;padding:8px 12px;background:var(--surface);
+ border-bottom:1px solid var(--line);position:sticky;top:56px;z-index:29;scrollbar-width:none}
+.screens::-webkit-scrollbar{display:none}
+.screens button{flex:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);border-radius:999px;
+ padding:6px 11px;font:inherit;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;
+ display:inline-flex;align-items:center;gap:6px;transition:transform .14s ease,background .14s ease}
+.screens button[aria-selected="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.screens button:active{transform:scale(.97)}
+.wrap{max-width:1180px;margin:0 auto;padding:10px}
+.wrap.fill{display:flex;align-items:stretch;height:calc(100dvh - 112px);max-width:820px;margin:0 auto}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;box-shadow:var(--sh)}
+.card.col{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden}
+h2{margin:0;font-size:15px}
+.mut{color:var(--muted);font-size:12.5px}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.timer{display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);padding:6px 12px;min-width:78px}
+.timer .num{font-weight:900;font-size:16px}
+.inst{font-size:13.5px;color:var(--ink-2);margin:6px 0 10px;min-height:22px}
+.board{flex:0 1 auto;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(0,240px);gap:8px;margin:2px 0 8px;overflow:hidden}
+.board .tile{width:100%;height:100%;min-height:0;max-height:240px;align-self:center}
+.bar{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.bar b{font-size:13px}
+.cta{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:14px;padding:10px 16px;font:inherit;
+ font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap;transition:transform .14s ease}
+.cta.ghost{background:transparent;color:var(--ink-2);border-color:var(--line)}
+.cta:active{transform:scale(.97)}
+/* كروت */
+.tile{container-type:size;position:relative;display:grid;place-items:center;gap:2px;border:1px solid var(--line);border-radius:16px;
+ background:var(--surface-2);color:var(--brand);cursor:pointer;font:inherit;padding:6px;transition:transform .12s ease,background .12s ease,border-color .12s ease}
+.tile:active{transform:scale(.97)}
+.tile .cap{font-size:11px;color:var(--muted);font-weight:700}
+.tile .art{width:min(58cqmin,120px);height:min(58cqmin,120px);display:grid;place-items:center;opacity:0;transform:scale(.8);transform-origin:center;
+ transition:opacity .18s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
+.tile.on .art{opacity:1;transform:scale(1)}
+.tile.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.tile.ok .cap{color:var(--ok)}
+.tile.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.tile.ping{animation:tPing .22s ease both}
+@keyframes tPing{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1)}}
+.tile[disabled]{cursor:default}
+/* متابعة الحكاية: مشهد = قطة + سمكات */
+.scene{display:grid;place-items:center;gap:4px}
+.fishrow{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:100%}
+/* اسمع واعمل */
+.inst .q{color:var(--brand);font-weight:800}
+.say{white-space:nowrap;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;margin-inline-start:8px;transition:transform .14s ease}
+.say:active{transform:scale(.96)}
+.say.next{border-color:var(--brand);color:var(--brand);font-weight:900}
+.bubble{font-size:13.5px;font-weight:800;color:var(--ink-2)}
+.drop{display:grid;place-items:center;border:2px dashed var(--line);border-radius:14px;margin:10px;padding:14px 8px;color:var(--muted);font-size:12.5px;font-weight:800;align-self:stretch;width:calc(100% - 20px)}
+.novoice{font-size:11.5px;color:var(--muted);margin-top:2px}
+[id$="-top"]{min-height:14px;margin:2px 0 8px}
+.dots{display:flex;gap:4px;align-items:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line);display:block}
+.dots i.on{background:var(--brand)}
+/* صياد الحروف */
+.hunt{display:grid;gap:8px}
+.tile .art.tiny{width:18px;height:18px}
+.letter{font-size:min(62cqmin,120px);font-weight:900;line-height:1;color:var(--ink)}
+.target{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);padding:8px 12px;margin-bottom:8px}
+.target .big{font-size:30px;font-weight:900;line-height:1;color:var(--brand)}
+.res{border:1px solid var(--ok);background:var(--ok-bg);border-radius:16px;padding:10px 12px;margin-top:2px}
+.res b{display:block;font-size:13px;color:var(--ok);margin-bottom:2px}
+.res p{margin:0;font-size:13.5px;color:var(--ink-2)}
+.res .nxt{font-size:12.5px;color:var(--ink-2);margin-top:6px}
+.field{position:relative;display:block;height:260px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);overflow:hidden;touch-action:none}
+.field .dot{position:absolute;left:0;top:0;width:56px;height:56px;border-radius:50%;border:0;background:var(--brand);box-shadow:0 6px 16px rgba(90,60,30,.28);cursor:grab;transition:transform .12s linear}
+.field .dot:active{transform:scale(.96)}
+.pad{width:100%;height:220px;border-radius:24px;border:2px dashed var(--line);background:var(--surface-2);font:inherit;font-weight:900;font-size:17px;color:var(--brand);display:grid;place-items:center}
+.board.pad{display:block;padding:0}
+.screen{display:none}.screen.on{display:block}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="top"><div class="brand"><span class="logo"><svg class="face" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 10l6-.8Z"/></svg></span> تلات ألعاب — تالتة</div></div>
+<div class="screens" role="tablist"><button type="button" data-go="focus" aria-selected="true">١ عين الصقر</button><button type="button" data-go="odd" aria-selected="false">٢ لقّط المختلف</button><button type="button" data-go="rhy" aria-selected="false">٣ محاكي الإيقاع</button></div>
+
+<section class="screen" data-screen="focus"><div class="wrap fill">
+ <div class="card col">
+  <div class="spread">
+   <div><h2>عين الصقر</h2><div class="mut">الانتباه والتتبع البصري · ٣ مستويات</div></div>
+   <div class="timer"><span class="num" id="focus-clock">٠٠:٠٠</span><span class="mut">الوقت</span></div>
+  </div>
+  <div class="inst" id="focus-inst">—</div>
+  
+  <div id="focus-top"></div>
+  <div class="board" id="focus-board"></div>
+  <div class="res" id="focus-res" hidden>
+    <b>إيه اللي اتحقق</b><p id="focus-what">—</p>
+    <div class="nxt" id="focus-next">—</div>
+  </div>
+  <div class="bar">
+   <b id="focus-prog">—</b>
+   <button class="cta ghost" type="button" id="focus-again" style="margin-inline-start:auto">ابدأ من جديد</button>
+   <button class="cta" type="button" id="focus-go">المستوى التالي</button>
+  </div>
+ </div>
+</div></section>
+
+<section class="screen" data-screen="odd"><div class="wrap fill">
+ <div class="card col">
+  <div class="spread">
+   <div><h2>لقّط المختلف</h2><div class="mut">الانتباه البصري · ٣ مستويات</div></div>
+   <div class="timer"><span class="num" id="odd-clock">٠٠:٠٠</span><span class="mut">الوقت</span></div>
+  </div>
+  <div class="inst" id="odd-inst">—</div>
+  
+  <div id="odd-top"></div>
+  <div class="board" id="odd-board"></div>
+  <div class="res" id="odd-res" hidden>
+    <b>إيه اللي اتحقق</b><p id="odd-what">—</p>
+    <div class="nxt" id="odd-next">—</div>
+  </div>
+  <div class="bar">
+   <b id="odd-prog">—</b>
+   <button class="cta ghost" type="button" id="odd-again" style="margin-inline-start:auto">ابدأ من جديد</button>
+   <button class="cta" type="button" id="odd-go">المستوى التالي</button>
+  </div>
+ </div>
+</div></section>
+
+<section class="screen" data-screen="rhy"><div class="wrap fill">
+ <div class="card col">
+  <div class="spread">
+   <div><h2>محاكي الإيقاع</h2><div class="mut">الطلاقة والإيقاع · ٣ مستويات</div></div>
+   <div class="timer"><span class="num" id="rhy-clock">٠٠:٠٠</span><span class="mut">الوقت</span></div>
+  </div>
+  <div class="inst" id="rhy-inst">—</div>
+  <div class="novoice" hidden>الصوت مش اشتغل على الجهاز ده — التعليم مكتوب فوق.</div>
+  <div id="rhy-top"></div>
+  <div class="board" id="rhy-board"></div>
+  <div class="res" id="rhy-res" hidden>
+    <b>إيه اللي اتحقق</b><p id="rhy-what">—</p>
+    <div class="nxt" id="rhy-next">—</div>
+  </div>
+  <div class="bar">
+   <b id="rhy-prog">—</b>
+   <button class="cta ghost" type="button" id="rhy-again" style="margin-inline-start:auto">ابدأ من جديد</button>
+   <button class="cta" type="button" id="rhy-go">المستوى التالي</button>
+  </div>
+ </div>
+</div></section>
+<script>
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>String(n).split('').map(c=>c==='.'?'٫':(AR[+c]!==undefined?AR[+c]:c)).join('');
+const CH={
+ bird:'<ellipse cx="12" cy="14.6" rx="6.2" ry="4.6"/><circle cx="8.2" cy="8.2" r="3"/><path d="M5.4 8 2.6 8.8l2.6 1.3"/><path d="M18 14.2 21.6 12.6"/><path d="M18.2 15.8 22 15.6"/><path d="M10.4 13.4c1.4.2 2.6.9 3.4 1.9"/><circle cx="7.4" cy="7.4" r=".8" fill="currentColor" stroke="none"/>',
+ fish:'<path d="M3.4 12c2.6-3.7 6.5-5.5 10.1-4.7 2 .4 3.7 1.7 4.9 3.5.4.6.4 1.8 0 2.4-1.2 1.8-2.9 3.1-4.9 3.5-3.6.8-7.5-1-10.1-4.7Z"/><path d="M18.4 12 21.6 8.8v6.4Z"/><path d="M10.4 8.2c.9 1.1 1.4 2.4 1.6 3.8"/><circle cx="7.4" cy="10.9" r=".85" fill="currentColor" stroke="none"/>',
+ cat:'<circle cx="12" cy="13.2" r="6.4"/><path d="M6.6 8.6 6 4.3l3.7 1.9"/><path d="M17.4 8.6 18 4.3l-3.7 1.9"/><path d="M12 14.2l-1 1.2h2z"/><path d="M4.7 13.4H2.2"/><path d="M19.3 13.4h2.5"/><circle cx="9.7" cy="12.6" r=".85" fill="currentColor" stroke="none"/><circle cx="14.3" cy="12.6" r=".85" fill="currentColor" stroke="none"/>',
+ star:'<path d="M12 3.6l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 10l6-.8Z"/>',
+ heart:'<path d="M12 20.4S3.6 15.6 3.6 9.8a4.5 4.5 0 0 1 8.4-2.6 4.5 4.5 0 0 1 8.4 2.6c0 5.8-8.4 10.6-8.4 10.6Z"/>'};
+const NAME={bird:'عصفور',fish:'سمكة',cat:'قطة',star:'نجمة',heart:'قلب'};
+const KEYS=['bird','fish','cat','star','heart'];
+function svg(k,s){return '<svg class="art" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+CH[k]+'</svg>';}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function clockText(s){const m=Math.floor(s/60),x=s%60;return ar(String(m).padStart(2,'0'))+':'+ar(String(x).padStart(2,'0'));}
+function wMoves(n){return n===1?'نقلة واحدة':n===2?'نقلتين':n<=10?ar(n)+' نقلات':ar(n)+' نقلة';}
+function wSecs(n){return n===1?'ثانية واحدة':n===2?'ثانيتين':n<=10?ar(n)+' ثواني':ar(n)+' ثانية';}
+function wSec1(n){return n===1?'ثانية واحدة':n===2?'ثانيتين':ar(n)+' ثانية';}
+const TTS=(()=>{
+  const S=window.speechSynthesis; let shown=false;
+  function arVoices(){try{return (S?S.getVoices():[]).filter(v=>/^ar/i.test(v.lang));}catch(e){return [];}}
+  function showNoVoice(){if(shown)return;shown=true;document.querySelectorAll('.novoice').forEach(e=>e.hidden=false);}
+  function speak(text){if(!S){showNoVoice();return false;}const vs=arVoices();if(!vs.length){showNoVoice();return false;}
+    try{S.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=vs[0].lang;u.voice=vs[0];u.rate=0.85;u.pitch=1;S.speak(u);return true;}catch(e){showNoVoice();return false;}}
+  return {speak,arVoices,showNoVoice,get speaking(){return !!(S&&S.speaking);}};
+})();
+
+const AUD={bird:'audio/bird.wav',fish:'audio/fish.wav',cat:'audio/cat.wav',star:'audio/star.wav',heart:'audio/heart.wav',listen:'audio/listen.wav',turn:'audio/turn.wav',good:'audio/good.wav',again:'audio/again.wav',done:'audio/done.wav',click:'audio/click.wav',tick:'audio/tick.wav'};
+let AUDIO_FAILED=false;
+const SND=(()=>{
+  const cache={};
+  function note(){document.querySelectorAll('.novoice').forEach(e=>{e.hidden=false;
+    e.textContent='الصوت مش اشتغل على الجهاز ده — التعليم مكتوب فوق. المهمة دي مش متحسبة، والطفل مش بياخد عليها درجة.';});}
+  Object.keys(AUD).forEach(k=>{const a=document.createElement('audio');a.preload='auto';a.src=AUD[k];
+    a.addEventListener('error',()=>{if(k!=='good'&&k!=='again'&&k!=='click'&&k!=='tick'){AUDIO_FAILED=true;note();}});cache[k]=a;document.body.appendChild(a);});
+  function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+  function play(k){return new Promise(res=>{
+    const a=cache[k]; if(!a||a.error){res(false);return;}
+    try{a.pause();a.currentTime=0;}catch(e){}
+    let fin=false; const end=ok=>{if(fin)return;fin=true;a.onended=null;a.onerror=null;res(ok);};
+    a.onended=()=>end(true); a.onerror=()=>end(false);
+    let p; try{p=a.play();}catch(e){end(false);return;}
+    if(p&&p.catch)p.catch(()=>end(false));
+    setTimeout(()=>end(false),9000);
+  });}
+  async function seq(list){
+    for(let i=0;i<list.length;i++){
+      const ok=await play(list[i]);
+      if(!ok)return false;
+      if(i<list.length-1) await sleep(300);
+    }
+    return true;
+  }
+  return {play,seq,sleep,note};
+})();
+function unscored(gid){
+  if(!AUDIO_FAILED)return false;
+  const el=document.getElementById(gid+'-what');
+  if(el)el.textContent='المهمة دي مش متحسبة: الصوت مش اشتغل، والطفل مش بياخد عليها درجة. التعليم كان مكتوب على الشاشة فوق.';
+  return true;
+}
+async function sayPrompt(text,clips){
+  const ok=await SND.seq(clips);
+  if(ok)return true;
+  if(TTS.speak(text))return true;
+  AUDIO_FAILED=true; SND.note(); return false;
+}
+
+function fitBoard(id,minW,forceCols){
+  const b=document.getElementById(id); if(!b)return;
+  const n=b.children.length; if(!n)return;
+  const avail=b.clientWidth||340;
+  let cols=forceCols||Math.max(1,Math.min(3,Math.floor(avail/minW)));
+  cols=Math.max(1,Math.min(cols,n));
+  b.style.gridTemplateColumns='repeat('+cols+',1fr)';
+  [...b.children].forEach(c=>c.style.gridColumn='');
+  if(n%cols!==0)[...b.children][n-1].style.gridColumn='1 / -1';
+  requestAnimationFrame(()=>{const ts=[...b.querySelectorAll('.tile')];
+    ts.forEach(t=>{const w=t.getBoundingClientRect().width;if(w>0)t.style.maxHeight=Math.min(240,Math.round(w*1.3))+'px';});
+    requestAnimationFrame(()=>{ts.forEach(t=>fitInk(t));requestAnimationFrame(()=>ts.forEach(t=>fitInk(t)));});});
+}
+
+function inkOf(svgEl){
+  const vb=svgEl.viewBox&&svgEl.viewBox.baseVal; if(!vb||!vb.width)return null;
+  let bb; try{bb=svgEl.getBBox();}catch(e){return null;}
+  if(!bb||!bb.width&&!bb.height)return null;
+  const sw=parseFloat(getComputedStyle(svgEl).strokeWidth)||0;
+  return {vbw:vb.width, inkw:bb.width+sw, inkh:bb.height+sw};
+}
+function setArt(svgEl,i,k){const s=Math.round(i.vbw*k*10)/10;svgEl.style.width=s+'px';svgEl.style.height=s+'px';}
+
+function fitLetter(tile){
+  const L=tile.querySelector('.letter'); if(!L)return;
+  const tw=tile.clientWidth, th=tile.clientHeight; if(!tw||!th)return;
+  const cs=getComputedStyle(L); const fs=parseFloat(cs.fontSize)||10;
+  const c=document.createElement('canvas').getContext('2d');
+  c.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+  const m=c.measureText(L.textContent||'ب');
+  const iw=(m.actualBoundingBoxLeft||0)+(m.actualBoundingBoxRight||0);
+  const ih=(m.actualBoundingBoxAscent||0)+(m.actualBoundingBoxDescent||0);
+  if(!iw||!ih)return;
+  const target=0.50*th;
+  const k=Math.min(target/ih,(tw*0.85)/iw);
+  L.style.fontSize=Math.round(fs*k*10)/10+'px';
+}
+function fitInk(tile){
+  const arts=[...tile.querySelectorAll('svg')].filter(a=>a.getAttribute('viewBox'));
+  if(!arts.length)return;
+  const tw=tile.clientWidth, th=tile.clientHeight;
+  if(!tw||!th)return;
+  const infos=arts.map(a=>({a,i:inkOf(a)})).filter(x=>x.i);
+  if(!infos.length){fitLetter(tile);return;}
+  if(infos.length===1){
+    const {a,i}=infos[0];
+    const k=Math.min((th*0.46)/i.inkh,(tw*0.80)/i.inkw);
+    setArt(a,i,k); return;
+  }
+  const cat=infos[0], rest=infos.slice(1);
+  const gaps=6*(rest.length-1)+10, R=1.35;
+  const catW=cat.i.inkw*R, fishW=rest.reduce((s,x)=>s+x.i.inkw,0);
+  const k=Math.min((tw*0.90)/(catW+fishW+gaps), (th*0.50)/(cat.i.inkh*R));
+  setArt(cat.a,cat.i,k*R);
+  rest.forEach(x=>setArt(x.a,x.i,k));
+}
+addEventListener('resize',()=>{const b=document.querySelector('.screen.on .board');if(b&&b.id&&b.dataset.minw)fitBoard(b.id,+b.dataset.minw,+(b.dataset.cols||0));});
+function mkClock(id){let t0=0,iv=null;return{start(){if(t0)return;t0=Date.now();iv=setInterval(()=>{document.getElementById(id).textContent=clockText(Math.floor((Date.now()-t0)/1000));},250);},
+ stop(){if(iv){clearInterval(iv);iv=null;}return t0?Math.max(1,Math.round((Date.now()-t0)/1000)):0;},reset(){this.stop();t0=0;iv=null;document.getElementById(id).textContent=clockText(0);}};}
+
+/* ============ ١ عين الصقر ============ */
+const FOCUS={level:1,on:0,ms:0,t0:0,done:false,raf:0,holding:false,last:0,secs:15,x:0,y:0,vx:0,vy:0};
+function focusSpeed(lv){return [70,110,150][lv-1];}
+function focusSecs(lv){return [15,18,20][lv-1];}
+function focusBuild(){
+  FOCUS.done=false; FOCUS.on=0; FOCUS.ms=0; FOCUS.holding=false; FOCUS.secs=focusSecs(FOCUS.level);
+  if(FOCUS.raf)cancelAnimationFrame(FOCUS.raf);
+  document.getElementById('focus-inst').innerHTML='حطّ صباعك على النقطة وخلّيه عليها وهي بتتحرك. <b>المهم تفضل عليها، مش تجري وراها.</b>';
+  document.getElementById('focus-top').innerHTML='<div class="target"><span class="mut">وقت على الهدف</span><b class="big num" id="focus-pct">٠٪</b><span class="mut num" id="focus-left">٠٠:١٥</span></div>';
+  const b=document.getElementById('focus-board');
+  b.className='board field'; b.innerHTML='';
+  const dot=document.createElement('button'); dot.type='button'; dot.className='dot'; dot.id='focus-dot'; dot.setAttribute('aria-label','النقطة');
+  b.appendChild(dot);
+  const W=b.clientWidth||340, H=b.clientHeight||260, S=56;
+  FOCUS.x=Math.max(2,W/2-S/2); FOCUS.y=Math.max(2,H/2-S/2);
+  const sp=focusSpeed(FOCUS.level), ang=Math.random()*Math.PI*2;
+  FOCUS.vx=Math.cos(ang)*sp; FOCUS.vy=Math.sin(ang)*sp;
+  const on=()=>{FOCUS.holding=true;};
+  const off=()=>{FOCUS.holding=false;};
+  dot.addEventListener('pointerdown',e=>{e.preventDefault();dot.setPointerCapture&&dot.setPointerCapture(e.pointerId);on();});
+  dot.addEventListener('pointerup',off); dot.addEventListener('pointercancel',off);
+  dot.addEventListener('pointerleave',off);
+  document.getElementById('focus-res').hidden=true;
+  document.getElementById('focus-go').hidden=true;
+  document.getElementById('focus-prog').innerHTML='جولة <span class="num">'+ar(1)+'</span> من <span class="num">'+ar(3)+'</span> · المستوى '+ar(FOCUS.level)+' من ٣';
+  FOCUS.clockReset=1; document.getElementById('focus-clock').textContent=clockText(0);
+  FOCUS.t0=performance.now(); FOCUS.last=FOCUS.t0;
+  let acc=0, tick=0;
+  const step=now=>{
+    if(FOCUS.done)return;
+    const dt=Math.min(64,now-FOCUS.last); FOCUS.last=now; acc+=dt; tick+=dt;
+    const bw=b.clientWidth||340, bh=b.clientHeight||260;
+    FOCUS.x+=FOCUS.vx*dt/1000; FOCUS.y+=FOCUS.vy*dt/1000;
+    if(FOCUS.x<0){FOCUS.x=0;FOCUS.vx=Math.abs(FOCUS.vx);} if(FOCUS.x>bw-S-2){FOCUS.x=bw-S-2;FOCUS.vx=-Math.abs(FOCUS.vx);}
+    if(FOCUS.y<0){FOCUS.y=0;FOCUS.vy=Math.abs(FOCUS.vy);} if(FOCUS.y>bh-S-2){FOCUS.y=bh-S-2;FOCUS.vy=-Math.abs(FOCUS.vy);}
+    dot.style.transform='translate('+FOCUS.x+'px,'+FOCUS.y+'px)';
+    FOCUS.ms+=dt; if(FOCUS.holding)FOCUS.on+=dt;
+    if(tick>=250){tick=0;
+      const el=Math.min(FOCUS.secs,FOCUS.ms/1000);
+      document.getElementById('focus-clock').textContent=clockText(Math.floor(el));
+      document.getElementById('focus-left').textContent=clockText(Math.max(0,Math.ceil(FOCUS.secs-el)));
+      document.getElementById('focus-pct').textContent=ar(Math.round(FOCUS.on/Math.max(1,FOCUS.ms)*100))+'٪';
+    }
+    if(FOCUS.ms>=FOCUS.secs*1000){focusFinish();return;}
+    FOCUS.raf=requestAnimationFrame(step);
+  };
+  FOCUS.raf=requestAnimationFrame(step);
+}
+function focusFinish(){
+  FOCUS.done=true; if(FOCUS.raf)cancelAnimationFrame(FOCUS.raf);
+  const pct=Math.round(FOCUS.on/Math.max(1,FOCUS.ms)*100);
+  const secs=Math.round(FOCUS.ms/1000);
+  if(!unscored('focus')) document.getElementById('focus-what').textContent='فضلت على الهدف '+ar(pct)+'٪ من '+wSecs(secs)+'. '+
+    (pct>=70?'ده تتبع ثابت — العين مسكت الهدف طول الوقت تقريبًا.':pct>=40?'في فترات سبت فيها الهدف، ورجعت عليه.':'الهدف كان بيفلت كتير — ده اللي بنقيسه بالظبط، مش غلط من الطفل.');
+  const nx=FOCUS.level+1;
+  document.getElementById('focus-next').textContent = FOCUS.level<3
+    ? 'المستوى '+ar(nx)+' من ٣ — النقطة بتتحرك أسرع ('+ar(focusSpeed(nx))+' بكسل في الثانية بدل '+ar(focusSpeed(FOCUS.level))+').'
+    : 'خلصت التلات مستويات. اللعبة دي بتقيس الانتباه والتتبع البصري، والأخصائي هو اللي يقرر لو تتكرر.';
+  document.getElementById('focus-res').hidden=false;
+  const go=document.getElementById('focus-go'); go.hidden=FOCUS.level>=3; go.textContent='العب المستوى '+ar(nx);
+  SND.play('done');
+}
+document.getElementById('focus-go').addEventListener('click',()=>{if(FOCUS.level<3){FOCUS.level++;focusBuild();}});
+document.getElementById('focus-again').addEventListener('click',focusBuild);
+
+/* ============ ٢ لقّط المختلف ============ */
+const ODD={level:1,i:0,total:4,errors:0,clock:mkClock('odd-clock'),done:false,same:'cat',diff:'bird',busy:false};
+function oddTotal(lv){return [4,5,6][lv-1];}
+function oddCells(lv){return [4,6,9][lv-1];}
+function oddBuild(){
+  ODD.total=oddTotal(ODD.level); ODD.i=0; ODD.errors=0; ODD.done=false; ODD.busy=false;
+  document.getElementById('odd-inst').innerHTML='كل الأشكال زي بعض، وفيهم <b>واحد مختلف</b>. لاقطه.';
+  document.getElementById('odd-top').innerHTML='';
+  document.getElementById('odd-res').hidden=true;
+  document.getElementById('odd-go').hidden=true;
+  document.getElementById('odd-prog').innerHTML='لقطت <span class="num">'+ar(0)+'</span> من <span class="num">'+ar(ODD.total)+'</span>';
+  ODD.clock.reset(); ODD.clock.start();
+  oddRound();
+}
+function oddRound(){
+  const n=oddCells(ODD.level);
+  const pool=shuffle(KEYS);
+  ODD.same=pool[0]; ODD.diff=pool[1];
+  const b=document.getElementById('odd-board'); b.innerHTML=''; b.dataset.minw='140'; b.style.gridAutoRows='minmax(0,120px)';
+  const at=Math.floor(Math.random()*n);
+  for(let k=0;k<n;k++){
+    const el=document.createElement('button'); el.type='button'; el.className='tile on';
+    el.dataset.k=(k===at?ODD.diff:ODD.same);
+    el.innerHTML=svg(el.dataset.k,60);
+    el.addEventListener('click',()=>oddTap(el));
+    b.appendChild(el);
+  }
+  fitBoard('odd-board',140);
+  ODD.busy=false;
+}
+function oddTap(el){
+  if(ODD.done||ODD.busy)return;
+  if(el.dataset.k!==ODD.diff){
+    ODD.errors++; el.classList.add('bad','ping'); SND.play('again');
+    setTimeout(()=>el.classList.remove('bad','ping'),240);
+    return;
+  }
+  ODD.busy=true; el.classList.add('ok','ping'); SND.play('good');
+  ODD.i++;
+  document.getElementById('odd-prog').innerHTML='لقطت <span class="num">'+ar(ODD.i)+'</span> من <span class="num">'+ar(ODD.total)+'</span>';
+  if(ODD.i>=ODD.total){setTimeout(oddFinish,260);return;}
+  setTimeout(oddRound,260);
+}
+function oddFinish(){
+  ODD.done=true; const secs=ODD.clock.stop();
+  if(!unscored('odd')) document.getElementById('odd-what').textContent='لقطت '+ar(ODD.total)+' مختلفين في '+wSecs(secs)+'. '+
+    (ODD.errors===0?'من غير ولا دوسة على الشكل الغلط.':'وفيها '+ar(ODD.errors)+' دوسة على شكل زي الباقي.');
+  const nx=ODD.level+1;
+  document.getElementById('odd-next').textContent = ODD.level<3
+    ? 'المستوى '+ar(nx)+' من ٣ — '+ar(oddCells(nx))+' شكل في الشبكة بدل '+ar(oddCells(ODD.level))+'، و'+ar(oddTotal(nx))+' جولات.'
+    : 'خلصت التلات مستويات. اللعبة دي بتقيس الانتباه البصري، والأخصائي هو اللي يقرر لو تتكرر.';
+  document.getElementById('odd-res').hidden=false;
+  const go=document.getElementById('odd-go'); go.hidden=ODD.level>=3; go.textContent='العب المستوى '+ar(nx);
+  SND.play('done');
+}
+document.getElementById('odd-go').addEventListener('click',()=>{if(ODD.level<3){ODD.level++;oddBuild();}});
+document.getElementById('odd-again').addEventListener('click',oddBuild);
+
+/* ============ ٣ محاكي الإيقاع ============ */
+const RHY={level:1,beats:16,beatMs:600,offs:[],done:false,start:0,idx:0,timer:0};
+function rhyBeat(lv){return [600,450,360][lv-1];}
+function rhyBeats(lv){return [16,20,24][lv-1];}
+function rhyBuild(){
+  RHY.beats=rhyBeats(RHY.level); RHY.beatMs=rhyBeat(RHY.level);
+  RHY.offs=[]; RHY.done=false; RHY.idx=0; clearInterval(RHY.timer);
+  document.getElementById('rhy-inst').innerHTML='دوس على الدايرة <b>مع كل نبضة</b> تسمعها. مش مهم تجري — المهم تكون على النبضة.';
+  document.getElementById('rhy-top').innerHTML='<div class="target"><span class="mut">آخر فرق</span><b class="big num" id="rhy-last">—</b><span class="mut num" id="rhy-left">٠</span></div>';
+  const b=document.getElementById('rhy-board'); b.className='board pad'; b.innerHTML='';
+  const pad=document.createElement('button'); pad.type='button'; pad.className='pad'; pad.id='rhy-pad';
+  pad.innerHTML='<span>دوس هنا</span>';
+  b.appendChild(pad);
+  pad.addEventListener('pointerdown',rhyTap);
+  document.getElementById('rhy-res').hidden=true;
+  document.getElementById('rhy-go').hidden=true;
+  document.getElementById('rhy-prog').innerHTML='نبضة <span class="num">'+ar(0)+'</span> من <span class="num">'+ar(RHY.beats)+'</span>';
+  document.getElementById('rhy-clock').textContent=clockText(0);
+  document.getElementById('rhy-last').textContent='—';
+  RHY.start=performance.now()+1000;
+  RHY.timer=setInterval(rhyStep,40);
+}
+function rhyStep(){
+  if(RHY.done)return;
+  const now=performance.now();
+  const k=Math.floor((now-RHY.start)/RHY.beatMs);
+  if(k>=0&&k<RHY.beats&&k>=RHY.idx){
+    RHY.idx=k+1;
+    SND.play(k%4===0?'click':'tick');
+    document.getElementById('rhy-prog').innerHTML='نبضة <span class="num">'+ar(k+1)+'</span> من <span class="num">'+ar(RHY.beats)+'</span>';
+    document.getElementById('rhy-left').textContent=ar(RHY.beats-k-1);
+  }
+  const el=Math.max(0,(now-RHY.start)/1000);
+  document.getElementById('rhy-clock').textContent=clockText(Math.floor(el));
+  if(now-RHY.start>RHY.beats*RHY.beatMs+900) rhyFinish();
+}
+function rhyTap(){
+  if(RHY.done)return;
+  const now=performance.now();
+  if(now<RHY.start)return;
+  const k=Math.round((now-RHY.start)/RHY.beatMs);
+  const off=Math.round(now-(RHY.start+k*RHY.beatMs));
+  RHY.offs.push(off);
+  const el=document.getElementById('rhy-last');
+  if(el)el.textContent=(off<0?'−':'+')+ar(Math.abs(off))+' ms';
+  SND.play(Math.abs(off)<=150?'good':'again');
+}
+function rhyFinish(){
+  RHY.done=true; clearInterval(RHY.timer);
+  const n=RHY.offs.length;
+  const abs=RHY.offs.map(x=>Math.abs(x)).sort((a,b)=>a-b);
+  const med=abs.length?abs[Math.floor(abs.length/2)]:0;
+  const inTime=RHY.offs.filter(x=>Math.abs(x)<=150).length;
+  const pct=n?Math.round(inTime/n*100):0;
+  if(!unscored('rhy')) document.getElementById('rhy-what').textContent=
+    'دوست '+ar(n)+' مرة على '+ar(RHY.beats)+' نبضة. '+ar(inTime)+' دوسة جوه ١٥٠ مللي ثانية من النبضة ('+ar(pct)+'٪)، والفرق الوسيط '+ar(med)+' مللي ثانية. '+
+    (pct>=70?'الإيقاع ثابت.':pct>=40?'في دوسات بعيدة عن النبضة — ده اللي بنقيسه.':'معظم الدوسات بعيدة عن النبضة، وده مش غلط من الطفل — ده اللي محتاج تمرين.');
+  const nx=RHY.level+1;
+  document.getElementById('rhy-next').textContent = RHY.level<3
+    ? 'المستوى '+ar(nx)+' من ٣ — النبضة أسرع (كل '+ar(rhyBeat(nx))+' مللي ثانية بدل '+ar(rhyBeat(RHY.level))+')، و'+ar(rhyBeats(nx))+' نبضة.'
+    : 'خلصت التلات مستويات. اللعبة دي بتقيس الطلاقة والإيقاع، والأخصائي هو اللي يقرر لو تتكرر.';
+  document.getElementById('rhy-res').hidden=false;
+  const go=document.getElementById('rhy-go'); go.hidden=RHY.level>=3; go.textContent='العب المستوى '+ar(nx);
+  SND.play('done');
+}
+document.getElementById('rhy-go').addEventListener('click',()=>{if(RHY.level<3){RHY.level++;rhyBuild();}});
+document.getElementById('rhy-again').addEventListener('click',rhyBuild);
+
+/* ============ التابات ============ */
+const tabs=[...document.querySelectorAll('.screens button')];
+function show(k){
+  tabs.forEach(x=>x.setAttribute('aria-selected',x.dataset.go===k?'true':'false'));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.dataset.screen===k));
+  window.scrollTo({top:0,behavior:'instant'});
+}
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+document.querySelectorAll('.screen').forEach(s=>s.classList.add('on'));
+focusBuild(); oddBuild(); rhyBuild();
+show('focus');
+</script></body></html>
