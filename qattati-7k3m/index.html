@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>قطتي وأوضتي</title>
+<style>
+  @font-face{font-family:'Cairo';src:url('fonts/cairo-1.ttf');font-weight:400}
+  @font-face{font-family:'Cairo';src:url('fonts/cairo-3.ttf');font-weight:700}
+  @font-face{font-family:'Cairo';src:url('fonts/cairo-4.ttf');font-weight:800}
+  :root{
+    --bg1:#FAF0DF;--bg2:#FBF3E5;--bg3:#F9EEDC;--card:#FDF7EC;--line:#EBDCC5;--ink:#3B2C21;--ink2:#7E6650;
+    --accent:#C9A46A;--rose:#D8A9A0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{overflow:hidden}
+  html,body{width:390px;height:844px}
+  body{position:relative;overflow:hidden;font-family:'Cairo',sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3))}
+  .screen{position:absolute;inset:0;overflow:hidden}
+  .scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-bottom:96px}
+  .scroll::-webkit-scrollbar{display:none}
+  .bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+  .wash{position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(160px 140px at 92% 4%, rgba(233,186,196,.38), transparent 70%),
+      radial-gradient(180px 180px at 2% 20%, rgba(226,178,150,.18), transparent 72%),
+      radial-gradient(220px 210px at 88% 62%, rgba(233,199,168,.24), transparent 72%)}
+  .statusbar{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:center;
+    padding:10px 22px 0;font-size:12px;font-weight:700;color:#3B2C21}
+  .statusbar .si{display:flex;align-items:center;gap:5px}
+  header{position:relative;z-index:3;height:54px;margin-top:2px}
+  .gear{position:absolute;left:16px;top:2px;width:42px;height:42px;border-radius:50%;background:#FFFDF8;
+    border:1px solid #EFE2CE;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 2px 8px rgba(150,110,60,.10)}
+  .hbtn{position:absolute;top:2px;width:40px;height:40px;border-radius:50%;background:#FFFDF8;border:1px solid #EFE2CE;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(150,110,60,.10);cursor:pointer}
+  .hbtn.left{left:14px}.hbtn.right{right:14px}
+  .title{position:absolute;top:4px;left:70px;right:70px;text-align:center}
+  .title h1{font-size:23px;font-weight:800;line-height:1.2}
+  .title .sub{font-size:12px;font-weight:600;color:var(--ink2);margin-top:-1px}
+  .deco{display:flex;justify-content:center;gap:6px;margin-top:1px}
+  .deco i{width:6px;height:6px;border-radius:50% 50% 45% 45%;background:#D8A9A0;display:block}
+  .deco i:nth-child(2){background:#C6A98D}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 6px 22px rgba(150,110,60,.07)}
+  .sec{margin:14px 14px 0}
+  .sec-title{font-size:13px;font-weight:700;color:var(--ink2);margin:0 4px 8px}
+  .row{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:10px}
+  .row .txt{flex:1;font-size:15px;font-weight:700}
+  .row .badge{width:34px;height:34px;border-radius:50%;background:#F6E7D2;display:flex;align-items:center;justify-content:center;flex:none}
+  .row .pencil{width:30px;height:30px;border-radius:50%;border:1.2px solid #CDB89B;background:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none}
+  .grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;direction:ltr}
+  .tile{width:176px;border-radius:18px;background:#FFFCF6;border:1px solid #F0E3D0;overflow:visible}
+  .tile .ph{position:relative;height:118px;border-radius:17px 17px 0 0;overflow:hidden}
+  .tile .ph img{width:100%;height:100%;object-fit:cover}
+  .tile .heart{position:absolute;top:7px;right:7px;width:23px;height:23px;border-radius:50%;
+    background:rgba(255,253,248,.93);display:flex;align-items:center;justify-content:center}
+  .tile .meta{padding:6px 10px 10px}
+  .tile .lbl{font-size:12px;font-weight:700;text-align:center;line-height:1.7;min-height:21px}
+  .tile .acts{display:flex;justify-content:space-between;margin-top:4px;padding:0 4px}
+  .addbar{margin:4px 14px 0;height:60px;border-radius:18px;border:1.5px dashed #D9C3A5;
+    background:rgba(253,246,234,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:13.5px;font-weight:700;color:#5E4A38;cursor:pointer}
+  .addbar .plus{width:22px;height:22px;border-radius:50%;background:#3B2C21;color:#FBF1E4;display:flex;
+    align-items:center;justify-content:center;font-size:14px;line-height:1}
+  .empty{margin:16px 14px;padding:26px 18px;text-align:center;border-radius:20px;border:1.5px dashed #DCC9AE;
+    background:rgba(253,246,234,.6);font-size:13px;color:#7E6650;line-height:1.8}
+  nav{position:absolute;z-index:9;left:10px;right:10px;bottom:12px;height:64px;border-radius:32px;
+    background:#FCF5E9;border:1px solid #EDDFC9;display:flex;align-items:center;justify-content:space-evenly;
+    box-shadow:0 10px 26px rgba(140,105,60,.16)}
+  .ni{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;font-weight:600;color:#6F5A45;
+    width:66px;line-height:1.15;cursor:pointer;padding:5px 0;border-radius:16px}
+  .ni svg{width:18px;height:18px;stroke:#6F5A45;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .ni.on{color:#3B2C21;font-weight:800;background:#F2E0C8}
+  .ni.on svg{stroke:#3B2C21}
+  .pill{flex:1;height:34px;border-radius:17px;background:#F7EBD9;border:1px solid var(--line);
+    display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:600}
+  .pill.on{background:#2F231B;color:#F8EFE2;border-color:#2F231B}
+  .dot{width:12px;height:12px;border-radius:50%;background:#DCC9AE;border:1px solid #CBB493}
+  .pill.on .dot{background:#F8EFE2;border-color:#F8EFE2}
+  .pills{display:flex;gap:7px;margin:14px 16px 0;direction:ltr}
+  .avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #FFFDF8;
+    box-shadow:0 0 0 2px rgba(201,164,106,.8)}
+  .hero{display:flex;flex-direction:column;align-items:center;margin-top:6px;position:relative;z-index:2}
+  .hero .name{font-size:25px;font-weight:800;margin-top:6px}
+  .hero .tag{font-size:12px;color:var(--ink2)}
+  .nums{display:flex;justify-content:center;gap:22px;margin:14px 0 6px;direction:ltr}
+  .num{width:74px;height:74px;border-radius:50%;background:#FCF4E7;border:1px solid #E7D6BE;
+    display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;
+    box-shadow:0 3px 12px rgba(150,110,60,.10)}
+  .mini{position:relative;flex:1;border-radius:20px;background:var(--card);border:1px solid var(--line);
+    min-height:112px;overflow:hidden}
+  .mini .body{position:absolute;inset:0;padding:9px 11px;text-align:right;z-index:1}
+  .mini .head{font-size:12px;font-weight:800;line-height:1.4}
+  .mini p{font-size:10.5px;line-height:1.6;font-weight:600;color:#6B5642;margin-top:2px}
+  .mini .ico{position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;background:#F6E7D2;
+    display:flex;align-items:center;justify-content:center;z-index:2}
+  .pair{display:flex;gap:8px;margin:10px 14px 0}
+  .cta{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 14px 0;height:52px;
+    border-radius:18px;background:#3B2C21;color:#FBF1E4;font-size:14px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="wash"></div>
+<div class="bg" aria-hidden="true">
+  <svg width="390" height="844" viewBox="0 0 390 844">
+    <defs>
+      <filter id="wc"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="3" seed="7"/>
+        <feDisplacementMap in="SourceGraphic" scale="26"/><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="wc2"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.03" numOctaves="2" seed="3"/>
+        <feDisplacementMap in="SourceGraphic" scale="18"/><feGaussianBlur stdDeviation="5"/></filter>
+    </defs>
+    <g filter="url(#wc)" opacity=".42"><ellipse cx="330" cy="640" rx="120" ry="150" fill="#E9BAC4"/></g>
+    <g filter="url(#wc2)" opacity=".34"><ellipse cx="60" cy="700" rx="110" ry="130" fill="#E2B296"/></g>
+    <g filter="url(#wc)" opacity=".18"><ellipse cx="250" cy="790" rx="140" ry="90" fill="#E9C7A8"/></g>
+    <path d="M0 300a195 190 0 0 1 390 0v544H0z" fill="#FDF6E9" opacity=".55"/>
+    <path d="M0 300a195 190 0 0 1 390 0" fill="none" stroke="#EEDCC2" stroke-width="1.2" opacity=".9"/>
+    <g transform="translate(348,700) scale(1.15)" opacity=".55">
+      <path d="M6 44c8-6 12-16 12-28" stroke="#9BB47A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M18 12c-8-2-11-9-8-14 5 0 10 5 8 14z" fill="#E7A9A0"/>
+      <path d="M18 12c5-5 5-13 1-16-4 4-4 11-1 16z" fill="#DC918C"/>
+      <path d="M6 44c-4-8-3-14 2-18 3 5 2 12-2 18z" fill="#9BB47A"/>
+    </g>
+    <g transform="translate(18,150) scale(.85)" opacity=".35">
+      <path d="M6 44c8-6 12-16 12-28" stroke="#9BB47A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M18 12c-8-2-11-9-8-14 5 0 10 5 8 14z" fill="#E7A9A0"/>
+      <path d="M18 12c5-5 5-13 1-16-4 4-4 11-1 16z" fill="#DC918C"/>
+    </g>
+  </svg>
+</div>
+  <div id="view"></div>
+  <nav id="nav"></nav>
+</div>
+<script>
+const BRAND='قطتي وأوضتي';
+const S = {
+  waiting:{t:'شوية كلام مني',sub:'قبل ما نبدأ'},
+  settings:{t:'إعدادات المظهر',sub:'الثيمات والألوان'},
+  song:{t:'راهنت عليك',sub:'غالية'},
+  splash:{t:'',sub:''},
+  home:{t:'الرئيسية',sub:''},
+  onny:{t:'عني',sub:'غرفتي … حكايتي'},
+  wardy:{t:'وردي وقططي',sub:'التوليب والليلي والقطط'},
+  akl:{t:'أكلاتي ومشروباتي',sub:'اللي بيطيّب خاطري'},
+  travel:{t:'سفرياتي',sub:'أماكن نفسي أروحها'},
+  time:{t:'وقتي وهواياتي',sub:'اللي بعمله في يومي'},
+  feelings:{t:'مشاعري',sub:'اللي بيفرحني واللي بيضايقني'},
+  songs:{t:'أغاني',sub:'اللي بحب أسمعه'},
+  films:{t:'أفلامي ومسلسلاتي',sub:'اللي بتابعه'},
+  books:{t:'كتبي واقتباساتي',sub:'اللي قرأته وحبيته'},
+  quran:{t:'قرآني',sub:'وردي كل يوم'},
+  duaa:{t:'أدعيتي وأذكاري',sub:'اللي بدعيه دايماً'},
+  places:{t:'أماكن لسه هتتملي',sub:'نفسي أزورها'},
+  sections:{t:'أقسامي',sub:'كل حاجة ليها مكان'},
+  themes:{t:'ثيماتي',sub:'الشكل ثابت والمزاج بيتبدل'},
+  themeMaker:{t:'اعملي ثيمك',sub:'لونك إنتِ'},
+  fav:{t:'المفضلة',sub:'اللي بحبه أكتر'},
+  account:{t:'حسابي',sub:'بياناتي وإعداداتي'},
+  addSection:{t:'إضافة قسم',sub:'قسم جديد'},
+  addItem:{t:'إضافة محتوى',sub:'عنصر جديد'}
+};
+const NAV = [
+  ['home','الرئيسية','<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'],
+  ['sections','أقسامي','<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
+  ['fav','المفضلة','<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>'],
+  ['feelings','مشاعري','<circle cx="12" cy="12" r="8"/><path d="M8.5 14.5c1-1.6 2.2-2.4 3.5-2.4s2.5.8 3.5 2.4"/><circle cx="9.5" cy="10" r=".6" fill="#6F5A45"/><circle cx="14.5" cy="10" r=".6" fill="#6F5A45"/>'],
+  ['account','حسابي','<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>']
+];
+const CAT_IMG='asset-cat-hi.png';
+const esc=s=>s;
+function statusbar(){return `<div class="statusbar"><div class="si">
+<svg width="17" height="11" viewBox="0 0 17 11" fill="#3B2C21"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+<svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="#3B2C21" stroke-width="1.6"><path d="M1 4.2a10 10 0 0 1 14 0"/><path d="M3.6 6.9a6.4 6.4 0 0 1 8.8 0"/><circle cx="8" cy="9.6" r="1.1" fill="#3B2C21" stroke="none"/></svg>
+</div><span>9:41</span></div>`;}
+function head(key,{back=true,gear=false}={}){
+  const s=S[key]||{t:'',sub:''};
+  return `<header>
+    ${gear?`<div class="gear" onclick="go('#/account')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5A4636" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></div>`:''}
+    ${back?`<div class="hbtn right" onclick="back()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A4636" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>`:''}
+    <div class="title"><h1>${s.t}</h1>${s.sub?`<div class="sub">${s.sub}</div>`:''}<div class="deco"><i></i><i></i><i></i></div></div>
+  </header>`;
+}
+const heartSvg='<svg width="11" height="11" viewBox="0 0 24 24" fill="#C08E85"><path d="M12 21s-8-5-8-10.2A4.6 4.6 0 0 1 12 7.6 4.6 4.6 0 0 1 20 10.8C20 16 12 21 12 21z"/></svg>';
+const pencilSvg='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9A8570" stroke-width="1.7"><path d="M4 20h4L20 8l-4-4L4 16v4z"/></svg>';
+const trashSvg='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9A8570" stroke-width="1.7"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+
+const DATA={
+  wardy:[['c1.png','التوليب'],['c2.png','الليلي'],['c3.png','القطط']],
+  akl:[['a1.png','بشاميل'],['a2.png','حلوبات سكرها خفيف'],['a3.png','عصير فراولة فريش'],['a4.png','عصير مانجا'],['a5.png','مانجا'],['a6.png','مش بحب السمك']],
+  travel:[],time:[],feelings:[],songs:[],films:[],books:[],quran:[],duaa:[],places:[]
+};
+function grid(key){
+  const items=DATA[key]||[];
+  if(!items.length) return `<div class="empty">لسه مفيش حاجة هنا.<br>أول ما نونو تحكي، بنكتبه هنا.</div>`;
+  return `<div class="grid">`+items.map(([img,l])=>`<div class="tile"><div class="ph"><img src="${img}">${`<div class="heart">${heartSvg}</div>`}</div><div class="meta"><div class="lbl">${l}</div><div class="acts">${pencilSvg}${trashSvg}</div></div></div>`).join('')+`</div>`;
+}
+function addbar(label){return `<div class="addbar" onclick="go('#/add-item')"><span class="plus">+</span>${label}</div>`;}
+
+function viewWaiting(){
+  return `<div class="scroll">${statusbar()}${head('waiting')}
+  <div class="sec"><div class="card" style="padding:18px;line-height:2;font-size:13.5px">
+    كل حاجة هنا مكتوبة بكلامك إنتِ.<br>مفيش حاجة من عندي.<br>ولو حبيتي تغيّري أي حرف، اضغطي القلم واكتبي.</div></div>
+  <div style="display:flex;justify-content:center;margin-top:18px"><img src="catpeek.png" style="width:110px"></div>
+  <div class="cta" onclick="go('#/home')">يلا ندخل</div></div>`;
+}
+function viewSettings(){
+  const rows=[['الثيم الحالي','بيج نونو'],['تغيير الثيم','ثيماتي'],['حجم الخط','متوسط'],['القطة الرفيقة','مفعّلة'],['الحركة','هادية']];
+  return `<div class="scroll">${statusbar()}${head('settings')}
+  <div class="sec">${rows.map(([a,b],i)=>`<div class="card row" ${i===1?'onclick="go(\'#/themes\')"':''}>
+    <div class="txt">${a}</div><div style="font-size:12.5px;color:#7E6650">${b}</div></div>`).join('')}</div>
+  </div>`;
+}
+function viewSong(){
+  return `<div class="scroll">${statusbar()}${head('song')}
+  <div class="sec"><div class="card" style="padding:20px;text-align:center;background:linear-gradient(160deg,#3B2C21,#6B4A33);color:#FBF1E4">
+    <div style="width:150px;height:150px;border-radius:22px;margin:0 auto;background:radial-gradient(circle at 40% 30%,#8A6A4C,#3B2C21)"></div>
+    <div style="font-size:18px;font-weight:800;margin-top:14px">راهنت عليك</div>
+    <div style="font-size:12px;opacity:.85">غالية</div>
+    <div style="display:flex;justify-content:center;gap:18px;margin-top:14px;align-items:center">
+      <span style="font-size:18px">⏮</span>
+      <span style="width:46px;height:46px;border-radius:50%;background:#FBF1E4;color:#3B2C21;display:flex;align-items:center;justify-content:center;font-size:18px">▶</span>
+      <span style="font-size:18px">⏭</span></div>
+    <div style="height:4px;border-radius:2px;background:rgba(251,241,228,.25);margin-top:16px;position:relative">
+      <div style="position:absolute;inset:0 60% 0 0;background:#FBF1E4;border-radius:2px"></div></div>
+  </div></div>
+  <div class="sec"><div class="sec-title">الكلمات</div>
+    <div class="card" style="padding:14px;font-size:12.5px;line-height:2.1;color:#6B5642">راهنت عليك وقلبي معاك…<br>وكل اللي فات مش هيرجع.</div></div>
+  </div>`;
+}
+function viewSplash(){
+  return `<div class="scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:844px;padding-bottom:0">${statusbar()}
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
+    <div style="width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#FFF9EF 0 62%,#F4E4CD 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(150,110,60,.16)">
+      <img src="${CAT_IMG}" style="width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #FFFDF8"></div>
+    <div style="font-size:22px;font-weight:800">${BRAND}</div>
+    <div style="font-size:12px;color:#7E6650">غرفتي … حكايتي</div>
+    <div class="cta" style="margin:18px 0 0;width:200px" onclick="go('#/home')">يلا ندخل</div>
+  </div>
+  <img src="catpeek.png" style="width:150px;margin-bottom:40px;opacity:.95"></div>`;
+}
+function viewThemeMaker(){
+  const sw=['#FAF0DF','#2F2A22','#E8D6BE','#F3E4D2','#DDE6E4'];
+  return `<div class="scroll">${statusbar()}${head('themeMaker')}
+  <div class="sec"><div class="card" style="padding:16px">
+    <div style="font-size:12px;color:#7E6650;margin-bottom:8px">لون الخلفية</div>
+    <div style="display:flex;gap:10px">${sw.map(c=>`<div style="width:34px;height:34px;border-radius:50%;background:${c};border:2px solid #E3CFAF"></div>`).join('')}</div>
+    <div style="font-size:12px;color:#7E6650;margin:16px 0 8px">اسم الثيم</div>
+    <div style="height:44px;border-radius:12px;border:1px solid var(--line);background:#fff"></div>
+  </div></div><div class="cta" onclick="back()">حفظ الثيم</div></div>`;
+}
+function viewHome(){
+  return `<div class="scroll">${statusbar()}${head('home',{gear:true,back:false})}
+  <div class="hero"><img class="avatar" src="${CAT_IMG}"><div class="name">نونو</div><div class="tag">غرفتي … حكايتي</div></div>
+  <div class="pills"><div class="pill on"><span class="dot"></span>أسود</div><div class="pill"><span class="dot"></span>جري</div><div class="pill"><span class="dot"></span>بيج</div></div>
+  <div class="sec"><div class="sec-title">أقسامي</div>
+    ${[['wardy','وردي وقططي'],['akl','أكلاتي ومشروباتي'],['feelings','مشاعري'],['songs','أغاني'],['films','أفلامي ومسلسلاتي'],['travel','سفرياتي']]
+      .map(([k,l])=>`<div class="card row" onclick="go('#/${k}')"><div class="pencil">${pencilSvg}</div><div class="txt">${l}</div><div class="badge">${heartSvg}</div></div>`).join('')}
+  </div></div>`;
+}
+function viewOnny(){
+  return `<div class="scroll">${statusbar()}${head('onny',{gear:true})}
+  <div class="hero"><img class="avatar" src="${CAT_IMG}"><div class="name">نونو</div><div class="tag">غرفتي … حكايتي</div></div>
+  <div class="pills"><div class="pill on"><span class="dot"></span>أسود</div><div class="pill"><span class="dot"></span>جري</div><div class="pill"><span class="dot"></span>بيج</div></div>
+  <div class="sec-title" style="text-align:center;margin:18px 0 6px">أرقامي المفضلة</div>
+  <div class="nums"><div class="num">١</div><div class="num">٥</div><div class="num">١٠</div></div>
+  <div class="sec"><div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">الخريف والربيع</div><div class="badge">🍂</div></div>
+  <div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">بحب أساعد أي حد</div><div class="badge">${heartSvg}</div></div></div>
+  <div class="pair"><div class="mini"><span class="ico">😊</span><div class="body"><div class="head">بيفرحني:</div><p>الورد<br>والكافيين</p></div></div>
+  <div class="mini"><span class="ico">🙁</span><div class="body"><div class="head">بيضايقني:</div><p>العصبية والكذب<br>وعدم التقدير</p></div></div></div>
+  </div>`;
+}
+function viewWardy(){
+  const items=[['c1.png','التوليب'],['c2.png','الليلي'],['c3.png','القطط']];
+  return `<div class="scroll">${statusbar()}${head('wardy')}
+  <div class="sec"><div style="display:flex;gap:7px;direction:ltr;justify-content:space-between">
+  ${items.map(([img,l])=>`<div style="width:114px;border-radius:16px;background:#FFFCF6;border:1px solid #F0E3D0;overflow:hidden">
+    <div style="position:relative;height:150px"><img src="${img}" style="width:100%;height:100%;object-fit:cover">
+      <div style="position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:rgba(255,253,248,.92);display:flex;align-items:center;justify-content:center">${heartSvg}</div></div>
+    <div style="padding:7px 9px 9px"><div style="font-size:13px;font-weight:700;text-align:right">${l}</div>
+      <div style="display:flex;justify-content:space-between;margin-top:5px">${pencilSvg}${trashSvg}</div></div></div>`).join('')}
+  </div></div>
+  <div style="display:flex;justify-content:center;margin-top:16px"><img src="catpeek.png" style="width:120px;opacity:.95"></div>
+  ${addbar('إضافة')}</div>`;
+}
+function viewSection(key){
+  const addLabel = key==='akl' ? 'إضافة أكلة أو مشروب' : (key==='wardy' ? 'إضافة' : 'إضافة عنصر');
+  return `<div class="scroll">${statusbar()}${head(key)}
+  <div class="sec">${grid(key)}</div>${addbar(addLabel)}</div>`;
+}
+function viewSections(){
+  const keys=['onny','wardy','akl','travel','time','feelings','songs','films','books','quran','duaa','places'];
+  return `<div class="scroll">${statusbar()}${head('sections',{gear:true})}
+  <div class="sec">${keys.map(k=>`<div class="card row" onclick="go('#/${k}')"><div class="pencil">${pencilSvg}</div><div class="txt">${S[k].t}</div><div class="badge">${heartSvg}</div></div>`).join('')}</div>
+  ${addbar('إضافة قسم')}</div>`;
+}
+function viewThemes(){
+  const th=['بيج نونو','أسود ليلي','خريف دافي','ربيع التوليب'];
+  return `<div class="scroll">${statusbar()}${head('themes')}
+  <div class="sec">${th.map((t,i)=>`<div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">${t}</div><div class="badge">${i===0?'✓':''}</div></div>`).join('')}</div>
+  ${addbar('اعملي ثيمك')}</div>`;
+}
+function viewAccount(){
+  return `<div class="scroll">${statusbar()}${head('account')}
+  <div class="sec">
+    <div class="card row"><div class="txt">الاسم</div><div style="font-size:13px;color:#7E6650">نونو</div></div>
+    <div class="card row" onclick="go('#/themes')"><div class="txt">المظهر والثيمات</div><div style="font-size:12px;color:#9A8570">›</div></div>
+    <div class="card row"><div class="txt">الأرقام المفضلة</div><div style="font-size:13px;color:#7E6650">١ · ٥ · ١٠</div></div>
+    <div class="card row"><div class="txt">القطة الرفيقة</div><div style="font-size:12px;color:#9A8570">مفعّلة</div></div>
+  </div></div>`;
+}
+function viewFav(){
+  return `<div class="scroll">${statusbar()}${head('fav')}<div class="empty">المفضلة بتتجمع لوحدها من كل الأقسام.</div></div>`;
+}
+function viewAddItem(){
+  return `<div class="scroll">${statusbar()}${head('addItem')}
+  <div class="sec"><div class="card" style="padding:16px">
+    <div style="font-size:12px;color:#7E6650;margin-bottom:6px">العنوان</div>
+    <div style="height:44px;border-radius:12px;border:1px solid var(--line);background:#fff"></div>
+    <div style="font-size:12px;color:#7E6650;margin:14px 0 6px">ملاحظة</div>
+    <div style="height:80px;border-radius:12px;border:1px solid var(--line);background:#fff"></div>
+  </div></div>
+  <div class="cta" onclick="back()">حفظ</div></div>`;
+}
+function viewAddSection(){
+  return `<div class="scroll">${statusbar()}${head('addSection')}
+  <div class="sec"><div class="card" style="padding:16px">
+    <div style="font-size:12px;color:#7E6650;margin-bottom:6px">اسم القسم</div>
+    <div style="height:44px;border-radius:12px;border:1px solid var(--line);background:#fff"></div>
+    <div style="font-size:12px;color:#7E6650;margin:14px 0 6px">نوع المحتوى</div>
+    <div style="height:44px;border-radius:12px;border:1px solid var(--line);background:#fff"></div>
+  </div></div><div class="cta" onclick="back()">إضافة القسم</div></div>`;
+}
+
+const FACE=(mouth)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7E6650" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="9.4" cy="9.8" r=".9" fill="#7E6650" stroke="none"/><circle cx="14.6" cy="9.8" r=".9" fill="#7E6650" stroke="none"/><path d="${mouth}"/></svg>`;
+const SMILE=FACE("M8.4 13.6c1 1.7 2.2 2.5 3.6 2.5s2.6-.8 3.6-2.5");
+const SAD=FACE("M8.4 16.4c1-1.7 2.2-2.5 3.6-2.5s2.6.8 3.6 2.5");
+const WORRY=FACE("M8.6 15.8h6.8");
+const ICO={
+ study:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6F52" stroke-width="1.7" stroke-linejoin="round"><path d="M12 4 3 8l9 4 9-4z"/><path d="M7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg>',
+ film:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6F52" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 5v14M16 5v14"/></svg>',
+ search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6F52" stroke-width="1.7"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>',
+ coffee:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6F52" stroke-width="1.7"><path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 9h2a2.5 2.5 0 0 1 0 5h-2"/></svg>',
+ book:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6F52" stroke-width="1.7"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>',
+ pin:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A6F52" stroke-width="1.8"><path d="M12 21s6-6.3 6-11a6 6 0 1 0-12 0c0 4.7 6 11 6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>'
+};
+
+const playSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="#3B2C21"><path d="M8 5l11 7-11 7z"/></svg>';
+function ring(label,pct,color){
+  return `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:74px">
+    <div style="width:64px;height:64px;border-radius:50%;background:conic-gradient(${color} ${pct}%, #EFE0CB 0);display:flex;align-items:center;justify-content:center">
+      <div style="width:50px;height:50px;border-radius:50%;background:#FDF7EC;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">${pct}%</div>
+    </div><div style="font-size:10.5px;font-weight:600;color:#6B5642">${label}</div></div>`;
+}
+function viewFeelings(){
+  const cards=[
+    ['بيفرحني','الورد والكافيين',SMILE,'linear-gradient(180deg,#FBF1E2,#F7E7D2)'],
+    ['بيضايقني','العصبية والكذب وعدم التقدير',SAD,'linear-gradient(180deg,#FBF0EC,#F6E4DE)'],
+    ['بيخوفني','الظلمة والوحدة',WORRY,'linear-gradient(180deg,#F5F1F6,#EAE4EF)']];
+  return `<div class="scroll">${statusbar()}${head('feelings')}
+  <div class="sec">${cards.map(([h,t,ic,g])=>`<div class="card" style="padding:14px;margin-bottom:12px;background:${g}">
+     <div style="display:flex;align-items:center;gap:10px">
+       <div class="badge" style="width:38px;height:38px;background:#FFFDF8">${ic}</div>
+       <div style="flex:1"><div style="font-size:14px;font-weight:800">${h}:</div>
+       <div style="font-size:12px;color:#6B5642;line-height:1.7">${t}</div></div>
+       <div class="pencil">${pencilSvg}</div>
+     </div></div>`).join('')}
+  </div>
+  <div style="display:flex;justify-content:center;margin-top:6px"><img src="catpeek.png" style="width:96px;opacity:.9"></div>
+  ${addbar('إضافة إحساس')}</div>`;
+}
+function viewSongs(){
+  const singers=['غالية','أم كلثوم','فيروز','عبد الحليم'];
+  const songs=[['راهنت عليك','غالية'],['ألف ليلة وليلة','أم كلثوم'],['نسّم علينا الهوى','فيروز']];
+  return `<div class="scroll">${statusbar()}${head('songs')}
+  <div style="display:flex;gap:12px;padding:12px 16px 0">
+    ${singers.map(n=>`<div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+      <div style="width:60px;height:60px;border-radius:50%;padding:3px;background:linear-gradient(140deg,#E7C9A6,#F3E0CB 45%,#D9B48F);box-shadow:0 4px 12px rgba(150,110,60,.18)">
+        <div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFDF8,#F4E4CE);display:flex;align-items:center;justify-content:center;position:relative">
+          <span style="font-size:20px;font-weight:800;color:#8A6F52;font-family:'Cairo',serif;line-height:1">${n[0]}</span>
+          <span style="position:absolute;bottom:-2px;left:-2px;width:16px;height:16px;border-radius:50%;background:#3B2C21;color:#FBF1E4;display:flex;align-items:center;justify-content:center;font-size:8px">♪</span>
+        </div></div>
+      <div style="font-size:10px;font-weight:600;color:#6B5642">${n}</div></div>`).join('')}
+  </div>
+  <div class="sec"><div class="card" style="padding:14px;background:linear-gradient(135deg,#3B2C21,#6B4A33);color:#FBF1E4">
+    <div style="font-size:10.5px;opacity:.8">أغنية الذكريات</div>
+    <div style="font-size:16px;font-weight:800;margin-top:2px">راهنت عليك</div>
+    <div style="font-size:11.5px;opacity:.85">غالية</div>
+    <div style="display:flex;justify-content:flex-end;margin-top:6px">
+      <div style="width:34px;height:34px;border-radius:50%;background:#FBF1E4;display:flex;align-items:center;justify-content:center">${playSvg}</div></div>
+  </div>
+  ${songs.map(([t,a])=>`<div class="card row"><div class="pencil" style="background:#3B2C21;border-color:#3B2C21">${playSvg.replace('#3B2C21','#FBF1E4')}</div>
+    <div class="txt" style="text-align:right"><div style="font-size:14px">${t}</div><div style="font-size:11px;color:#7E6650">${a}</div></div>
+    <div class="badge">${heartSvg}</div></div>`).join('')}
+  </div>${addbar('إضافة أغنية')}</div>`;
+}
+function viewFilms(){
+  return `<div class="scroll" style="background:linear-gradient(180deg,#2C2119,#3B2C21);color:#F7EEE2;padding-top:6px">${statusbar()}${head('films')}
+  <div class="sec"><div style="border-radius:20px;overflow:hidden;position:relative;height:190px;background:#4A3729">
+    <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#7A5B41,#3B2C21)"></div>
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px">
+      <div style="font-size:17px;font-weight:800">Avengers: Endgame</div>
+      <div style="font-size:11px;opacity:.8">بطولة · ٢٠١٩</div></div>
+    <div style="position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;background:#FBF1E4;display:flex;align-items:center;justify-content:center">${playSvg}</div>
+  </div></div>
+  <div class="sec"><div class="sec-title" style="color:#C9B49B">الأنواع</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${['أكشن','دراما','جريمة','خيال علمي'].map(g=>`<div style="padding:7px 14px;border-radius:14px;background:rgba(251,241,228,.12);font-size:11.5px">${g}</div>`).join('')}</div>
+  </div>${addbar('إضافة فيلم أو مسلسل')}</div>`;
+}
+function viewBooks(){
+  const books=[['فاتتني صلاة','إسلام جمال'],['ذكر شرقي منقرض','محمد صادق']];
+  return `<div class="scroll">${statusbar()}${head('books')}
+  <div class="sec"><div class="card" style="padding:16px;background:linear-gradient(135deg,#F7EAD6,#F1DCC0)">
+    <div style="font-size:11px;color:#8A6F52">اقتباسي المفضل</div>
+    <div style="font-size:15px;font-weight:800;line-height:1.8;margin-top:6px">«اللي بيحلم، لازم يصحى مرة على الأقل يحاول.»</div>
+  </div></div>
+  <div class="sec">${books.map(([t,a])=>`<div class="card row"><div class="pencil">${pencilSvg}</div>
+    <div class="txt" style="text-align:right"><div style="font-size:14px">${t}</div><div style="font-size:11px;color:#7E6650">${a}</div></div>
+    <div class="badge">${ICO.book}</div></div>`).join('')}
+  <div class="card row"><div class="txt">مش بحب الروايات</div><div class="badge">${heartSvg}</div></div>
+  </div>${addbar('إضافة كتاب أو اقتباس')}</div>`;
+}
+function viewQuran(){
+  const surahs=[['البقرة',286],['آل عمران',200],['النساء',176],['الكهف',110]];
+  return `<div class="scroll">${statusbar()}${head('quran')}
+  <div class="sec">${surahs.map(([n,a])=>`<div class="card row"><div class="badge" style="background:#EFE7D6">۝</div>
+    <div class="txt" style="text-align:right"><div style="font-size:14px">سورة ${n}</div><div style="font-size:11px;color:#7E6650">${a} آية</div></div>
+    <div class="badge">${heartSvg}</div></div>`).join('')}</div>
+  ${addbar('إضافة سورة أو آية')}</div>`;
+}
+function viewDuaa(){
+  return `<div class="scroll">${statusbar()}${head('duaa')}
+  <div class="sec"><div class="card" style="padding:16px;background:linear-gradient(135deg,#2F2A22,#4A3F31);color:#F7EEE2">
+    <div style="font-size:11px;opacity:.8">دعائي</div>
+    <div style="font-size:14px;font-weight:700;line-height:1.9;margin-top:6px">اللهم اجعل لي في كل خطوة توفيق، وفي كل دعاء إجابة.</div>
+  </div></div>
+  <div class="sec" style="display:flex;gap:10px;justify-content:space-between">
+    ${ring('أذكار الصباح',60,'#C9A46A')}${ring('أذكار المساء',35,'#9CAF88')}${ring('وردي',80,'#C9A46A')}
+  </div>
+  <div class="sec"><div class="sec-title">الشيوخ</div>
+    <div style="display:flex;gap:12px">${['المنشاوي','الحصري','الشعراوي'].map(n=>`<div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+      <div style="width:54px;height:54px;border-radius:50%;background:#F1E3CE;border:2px solid #E3CFAF"></div>
+      <div style="font-size:10px;font-weight:600;color:#6B5642">${n}</div></div>`).join('')}</div>
+  </div>${addbar('إضافة دعاء أو ذكر')}</div>`;
+}
+function viewTravel(){
+  const places=[['السعودية','#E8D6BE'],['سويسرا','#DDE6E4']];
+  return `<div class="scroll">${statusbar()}${head('travel')}
+  <div class="sec">${places.map(([n,c])=>`<div class="card" style="overflow:hidden;margin-bottom:12px">
+    <div style="height:150px;background:${c};position:relative">
+      <div style="position:absolute;bottom:10px;right:12px;font-size:15px;font-weight:800">${n}</div>
+      <div style="position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;background:#FFFDF8;display:flex;align-items:center;justify-content:center">${ICO.pin}</div>
+    </div></div>`).join('')}
+  <div style="height:76px;border-radius:18px;border:1.5px dashed #D9C3A5;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#5E4A38">مكان جديد نفسي أروحه</div>
+  <div style="margin-top:12px;font-size:12.5px;color:#7E6650;text-align:center">بحب أي حاجة جديدة</div>
+  </div>${addbar('إضافة مكان')}</div>`;
+}
+function viewTime(){
+  const items=[['أتعلم ما يفيدني',ICO.study],['أفلام أكشن',ICO.film],['جرائم وقتل',ICO.search],['وقت فراغي',ICO.coffee]];
+  return `<div class="scroll">${statusbar()}${head('time')}
+  <div class="sec">${items.map(([t,ic])=>`<div class="card row"><div class="pencil">${pencilSvg}</div>
+    <div class="txt">${t}</div><div class="badge">${ic}</div></div>`).join('')}</div>
+  ${addbar('إضافة نشاط')}</div>`;
+}
+
+const ROUTES={
+  waiting:viewWaiting,settings:viewSettings,song:viewSong,
+  splash:viewSplash,'theme-maker':viewThemeMaker,
+  home:viewHome,onny:viewOnny,wardy:viewWardy,akl:()=>viewSection('akl'),
+  travel:viewTravel,time:viewTime,feelings:viewFeelings,
+  songs:viewSongs,films:viewFilms,books:viewBooks,
+  quran:viewQuran,duaa:viewDuaa,places:()=>viewSection('places'),
+  sections:viewSections,themes:viewThemes,account:viewAccount,fav:viewFav,
+  'add-item':viewAddItem,'add-section':viewAddSection
+};
+let hist=[];
+function render(){
+  const key=(location.hash||'#/home').replace(/^#\/?/,'')||'home';
+  const fn=ROUTES[key]||ROUTES.home;
+  document.getElementById('view').innerHTML=fn();
+  const active=['home','sections','fav','feelings','account'].includes(key)?key:(key==='onny'?'home':'home');
+  document.getElementById('nav').style.display=(key==='splash')?'none':'flex';
+  document.getElementById('nav').innerHTML=(key==='splash')?'':NAV.map(([k,l,p])=>
+    `<div class="ni ${k===active?'on':''}" onclick="go('#/${k}')"><svg viewBox="0 0 24 24">${p}</svg>${l}</div>`).join('');
+}
+function go(h){if(h!==location.hash){hist.push(location.hash);}location.hash=h;}
+function back(){const p=hist.pop();location.hash=p||'#/home';}
+window.addEventListener('hashchange',()=>{render();document.querySelectorAll('.scroll').forEach(e=>e.scrollTop=0)});
+render();
+</script>
+</body>
+</html>
