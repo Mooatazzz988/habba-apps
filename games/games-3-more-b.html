@@ -92,7 +92,7 @@ h2{margin:0;font-size:15px}
    <div class="timer"><span class="num" id="speed-clock">٠٠:٠٠</span><span class="mut">الوقت</span></div>
   </div>
   <div class="inst" id="speed-inst">—</div>
-  <div class="novoice" hidden>الصوت مش اشتغل على الجهاز ده — التعليم مكتوب فوق.</div>
+  
   <div id="speed-top"></div>
   <div class="board" id="speed-board"></div>
   <div class="res" id="speed-res" hidden>
@@ -173,7 +173,6 @@ const TTS=(()=>{
   function showNoVoice(){if(shown)return;shown=true;document.querySelectorAll('.novoice').forEach(e=>e.hidden=false);}
   function speak(text){if(!S){showNoVoice();return false;}const vs=arVoices();if(!vs.length){showNoVoice();return false;}
     try{S.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=vs[0].lang;u.voice=vs[0];u.rate=0.85;u.pitch=1;S.speak(u);return true;}catch(e){showNoVoice();return false;}}
-  if(S&&S.addEventListener)S.addEventListener('voiceschanged',()=>{if(!arVoices().length)showNoVoice();});
   return {speak,arVoices,showNoVoice,get speaking(){return !!(S&&S.speaking);}};
 })();
 
@@ -229,7 +228,8 @@ function fitBoard(id,minW,forceCols){
   if(n%cols!==0)[...b.children][n-1].style.gridColumn='1 / -1';
   requestAnimationFrame(()=>{const ts=[...b.querySelectorAll('.tile')];
     ts.forEach(t=>{const w=t.getBoundingClientRect().width;if(w>0)t.style.maxHeight=Math.min(240,Math.round(w*1.3))+'px';});
-    requestAnimationFrame(()=>{ts.forEach(t=>fitInk(t));requestAnimationFrame(()=>ts.forEach(t=>fitInk(t)));});});
+    requestAnimationFrame(()=>{ts.forEach(t=>fitInk(t));requestAnimationFrame(()=>ts.forEach(t=>fitInk(t)));});
+    setTimeout(()=>ts.forEach(t=>fitInk(t)),260);setTimeout(()=>ts.forEach(t=>fitInk(t)),900);});
 }
 
 function inkOf(svgEl){
@@ -239,7 +239,9 @@ function inkOf(svgEl){
   const sw=parseFloat(getComputedStyle(svgEl).strokeWidth)||0;
   return {vbw:vb.width, inkw:bb.width+sw, inkh:bb.height+sw};
 }
-function setArt(svgEl,i,k){const s=Math.round(i.vbw*k*10)/10;svgEl.style.width=s+'px';svgEl.style.height=s+'px';}
+function setArt(svgEl,i,k){const s=Math.round(i.vbw*k*10)/10;svgEl.style.width=s+'px';svgEl.style.height=s+'px';
+  const par=svgEl.parentElement;
+  if(par&&par.classList&&par.classList.contains('art')){par.style.width=s+'px';par.style.height=s+'px';}}
 
 function fitLetter(tile){
   const L=tile.querySelector('.letter'); if(!L)return;
@@ -255,17 +257,28 @@ function fitLetter(tile){
   const k=Math.min(target/ih,(tw*0.85)/iw);
   L.style.fontSize=Math.round(fs*k*10)/10+'px';
 }
+
+function fitInkBox(el,svgEl,pct){
+  if(!svgEl)return;
+  const i=inkOf(svgEl); if(!i)return;
+  const r=el.getBoundingClientRect(); if(!r.width||!r.height)return;
+  const target=pct*Math.min(r.width,r.height);
+  const k=Math.min(target/i.inkh,(r.width*0.80)/i.inkw);
+  setArt(svgEl,i,k);
+}
 function fitInk(tile){
   const arts=[...tile.querySelectorAll('svg')].filter(a=>a.getAttribute('viewBox'));
   if(!arts.length)return;
-  const tw=tile.clientWidth, th=tile.clientHeight;
+  const trect=tile.getBoundingClientRect();
+  const tw=Math.round(trect.width), th=Math.round(trect.height);
   if(!tw||!th)return;
   const infos=arts.map(a=>({a,i:inkOf(a)})).filter(x=>x.i);
   if(!infos.length){fitLetter(tile);return;}
-  if(infos.length===1){
-    const {a,i}=infos[0];
-    const k=Math.min((th*0.46)/i.inkh,(tw*0.80)/i.inkw);
-    setArt(a,i,k); return;
+  const scene=tile.querySelector('.scene');
+  if(infos.length===1||!scene){
+    const best=infos.slice().sort((p,q)=>(q.i.inkw*q.i.inkh)-(p.i.inkw*p.i.inkh))[0];
+    const k=Math.min((th*0.46)/best.i.inkh,(tw*0.80)/best.i.inkw);
+    setArt(best.a,best.i,k); return;
   }
   const cat=infos[0], rest=infos.slice(1);
   const gaps=6*(rest.length-1)+10, R=1.35;
@@ -306,6 +319,8 @@ function speedNext(){
   SPEED.keys[cells.length-1]=KEYS[SPEED.hits%5];
   cells[SPEED.target].classList.add('on');
   cells[SPEED.target].querySelector('svg').outerHTML=svg(KEYS[SPEED.hits%5],46);
+  requestAnimationFrame(()=>{cells.forEach(fitInk);requestAnimationFrame(()=>cells.forEach(fitInk));});
+  setTimeout(()=>cells.forEach(fitInk),400);
   document.getElementById('speed-dots').innerHTML=Array.from({length:SPEED.total},(_,i)=>'<i class="'+(i<SPEED.hits?'on':'')+'"></i>').join('');
   SPEED.t0=performance.now(); SPEED.busy=false;
 }
@@ -376,7 +391,8 @@ function sortNext(){
   SORT.item=isAnimal?ANIMALS[Math.floor(Math.random()*3)]:OBJECTS[Math.floor(Math.random()*2)];
   const box=document.getElementById('sort-item');
   box.innerHTML=svg(SORT.item,72)+'<span class="mut">'+NAME[SORT.item]+'</span>';
-  box.querySelector('svg').classList.add('on');
+  const sv=box.querySelector('svg'); sv.classList.add('on');
+  requestAnimationFrame(()=>{fitInkBox(box,sv,0.46);requestAnimationFrame(()=>fitInkBox(box,sv,0.46));});
   SORT.busy=false;
 }
 function sortTap(el){
@@ -482,6 +498,8 @@ const tabs=[...document.querySelectorAll('.screens button')];
 function show(k){
   tabs.forEach(x=>x.setAttribute('aria-selected',x.dataset.go===k?'true':'false'));
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.dataset.screen===k));
+  const ab=document.querySelector('.screen.on .board');
+  if(ab&&ab.id&&ab.dataset.minw){fitBoard(ab.id,+ab.dataset.minw,+(ab.dataset.cols||0));}
   window.scrollTo({top:0,behavior:'instant'});
 }
 tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));

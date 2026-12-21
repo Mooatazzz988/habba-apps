@@ -316,7 +316,9 @@ function inkOf(svgEl){
   const sw=parseFloat(getComputedStyle(svgEl).strokeWidth)||0;
   return {vbw:vb.width, inkw:bb.width+sw, inkh:bb.height+sw};
 }
-function setArt(svgEl,i,k){const s=Math.round(i.vbw*k*10)/10;svgEl.style.width=s+'px';svgEl.style.height=s+'px';}
+function setArt(svgEl,i,k){const s=Math.round(i.vbw*k*10)/10;svgEl.style.width=s+'px';svgEl.style.height=s+'px';
+  const par=svgEl.parentElement;
+  if(par&&par.classList&&par.classList.contains('art')){par.style.width=s+'px';par.style.height=s+'px';}}
 
 function fitLetter(tile){
   const L=tile.querySelector('.letter'); if(!L)return;
@@ -335,7 +337,8 @@ function fitLetter(tile){
 function fitInk(tile){
   const arts=[...tile.querySelectorAll('svg')].filter(a=>a.getAttribute('viewBox'));
   if(!arts.length)return;
-  const tw=tile.clientWidth, th=tile.clientHeight;
+  const trect=tile.getBoundingClientRect();
+  const tw=Math.round(trect.width), th=Math.round(trect.height);
   if(!tw||!th)return;
   const infos=arts.map(a=>({a,i:inkOf(a)})).filter(x=>x.i);
   if(!infos.length){fitLetter(tile);return;}
