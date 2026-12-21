@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المقاييس — بداية ونهاية</title>
+<title>المقاييس · بداية ونهاية</title>
 <style>
 :root{
   /* توكنات الهوية — بداية ونهاية (كريمي/كراميل) */
@@ -22,6 +22,7 @@
   --gap:12px; --r:16px; --r2:12px;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0;padding:0;overflow:hidden;background:var(--bg);color:var(--ink);
   font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,system-ui,-apple-system,sans-serif;
   -webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
@@ -120,13 +121,13 @@ textarea{min-height:70px;resize:vertical}
 .help{font-size:11px;color:var(--ink3);line-height:1.55}
 .err{font-size:11.5px;color:var(--bad);display:flex;align-items:center;gap:5px}
 /* score rows */
-.srow{display:grid;grid-template-columns:1fr 96px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line3)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line3)}
 .srow:last-child{border-bottom:0}
 .srow .lab{font-size:13px;font-weight:600}
 .srow .lab span{display:block;font-size:11px;color:var(--ink3);font-weight:400;margin-top:2px}
-.srow .val{display:flex;align-items:center;gap:6px}
+.srow .val{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0}
 .srow input{text-align:center;font-weight:700;font-size:15px}
-.srow .of{font-size:11px;color:var(--ink3);white-space:nowrap}
+.srow .of{font-size:10.5px;color:var(--ink3);white-space:nowrap;text-align:center;overflow:hidden;text-overflow:ellipsis}
 /* banner */
 .banner{display:flex;gap:9px;align-items:flex-start;border-radius:var(--r2);padding:10px 12px;font-size:12px;
   line-height:1.6;border:1px solid var(--warn-line);background:linear-gradient(180deg,var(--warnbg),var(--warnbg));color:var(--warn-ink)}
@@ -268,26 +269,26 @@ const DOMAINS={
 const TOOLS={
  snap:{
   id:'snap', name:'SNAP-IV 26', domain:'الانتباه وفرط الحركة والتحدي', icon:'target',
-  ages:'أطفال المدرسة والمراهقين (٨–١٨ سنة حسب النسخة الشائعة)',
+  ages:'أطفال المدرسة والمراهقين (من ٨ لـ ١٨ سنة حسب النسخة الشائعة)',
   purpose:'يقدّر شدة أعراض الانتباه وفرط الحركة والاندفاع، وأعراض التحدي والاعتراض. أداة تسجيل شدة، مش تشخيص.',
   gives:'ثلاث درجات منفصلة، وكل درجة ليها نطاق منشور: انتباه · فرط حركة واندفاع · تحدي واعتراض.',
-  scoringNote:'كل بند بيتقيّم ٠–٣، ومجموع كل مجال بيتقارن بالنطاقات المنشورة في دليل تصحيح Swanson.',
+  scoringNote:'كل بند بيتقيّم من ٠ لـ ٣، ومجموع كل مجال بيتقارن بالنطاقات المنشورة في دليل تصحيح Swanson.',
   license:'النموذج متاح مجانًا من جامعة كاليفورنيا. بنوده مش منسوخة هنا: الأخصائي بيستخدم نسخته ويقفل الدرجة بنفسه.',
   source:{label:'دليل تصحيح SNAP-IV 26 — Swanson / UCSF', url:'https://capp.ucsf.edu/sites/g/files/tkssra5836/f/SNAP-IV-26-item-Teacher-and-Parent-rating-scale.pdf'},
   kind:'bands',
   subs:[
-   {key:'ia',label:'الانتباه',range:'بنود ١–٩',max:27,bands:[[0,12,'مش دال','ok'],[13,17,'خفيف','warn'],[18,22,'متوسط','warn2'],[23,27,'شديد','bad']]},
-   {key:'hi',label:'فرط الحركة والاندفاع',range:'بنود ١٠–١٨',max:27,bands:[[0,12,'مش دال','ok'],[13,17,'خفيف','warn'],[18,22,'متوسط','warn2'],[23,27,'شديد','bad']]},
-   {key:'od',label:'التحدي والاعتراض',range:'بنود ١٩–٢٦',max:24,bands:[[0,7,'مش دال','ok'],[8,13,'خفيف','warn'],[14,18,'متوسط','warn2'],[19,24,'شديد','bad']]}
+   {key:'ia',label:'الانتباه',range:'بنود ١ لـ ٩',max:27,bands:[[0,12,'مش دال','ok'],[13,17,'خفيف','warn'],[18,22,'متوسط','warn2'],[23,27,'شديد','bad']]},
+   {key:'hi',label:'فرط الحركة والاندفاع',range:'بنود ١٠ لـ ١٨',max:27,bands:[[0,12,'مش دال','ok'],[13,17,'خفيف','warn'],[18,22,'متوسط','warn2'],[23,27,'شديد','bad']]},
+   {key:'od',label:'التحدي والاعتراض',range:'بنود ١٩ لـ ٢٦',max:24,bands:[[0,7,'مش دال','ok'],[8,13,'خفيف','warn'],[14,18,'متوسط','warn2'],[19,24,'شديد','bad']]}
   ],
   map:{ia:'attention',hi:'hyper',od:'opposition'}
  },
  scared:{
   id:'scared', name:'SCARED', domain:'القلق والخوف', icon:'heart',
-  ages:'٨–١٨ سنة (نسخة الطفل ونسخة الوالدين)',
+  ages:'من ٨ لـ ١٨ سنة (نسخة الطفل ونسخة الوالدين)',
   purpose:'يقدّر أعراض القلق عند الأطفال: هلع وأعراض جسدية، قلق عام، قلق انفصال، قلق اجتماعي، وتجنّب المدرسة. أداة فرز، مش تشخيص.',
   gives:'مجموع كلي وحد منشور لكل مجال، وكل حد ليه رقمه المنشور من مطوّري الأداة.',
-  scoringNote:'كل بند ٠–٢. الحد الكلي المنشور ٢٥، والحدود الفرعية: هلع ٧ · قلق عام ٩ · انفصال ٥ · اجتماعي ٨ · مدرسة ٣.',
+  scoringNote:'كل بند من ٠ لـ ٢. الحد الكلي المنشور ٢٥، والحدود الفرعية: هلع ٧ · قلق عام ٩ · انفصال ٥ · اجتماعي ٨ · مدرسة ٣.',
   license:'الأداة متاحة مجانًا من جامعة بيتسبرج (Birmaher وزملاؤه). البنود مش منسوخة هنا؛ الأخصائي بيدخل مجموع مجاله.',
   source:{label:'SCARED — دليل التصحيح (Stanford / University of Pittsburgh)', url:'https://med.stanford.edu/content/dam/sm/ppc/documents/Mental_Health/SCARED-form-scoring.pdf'},
   kind:'cut',
@@ -303,17 +304,17 @@ const TOOLS={
  },
  psc:{
   id:'psc', name:'PSC', domain:'أعراض السلوك والمزاج', icon:'shield',
-  ages:'٤–١٦ سنة (استمارة الوالدين) · ١١+ (استمارة الشباب)',
+  ages:'من ٤ لـ ١٦ سنة (استمارة الوالدين) · ١١ سنة وأكبر (استمارة الشباب)',
   purpose:'فرز أعراض نفسية وسلوكية عامة: داخلي (قلق/اكتئاب)، انتباه، وخارجي (سلوك). أداة فرز، مش تشخيص.',
   gives:'مجموع كلي بيتقارن بحد منشور حسب الاستمارة، وثلاث درجات فرعية بحدود منشورة.',
-  scoringNote:'كل بند ٠–٢. الحد الكلي: ٢٨ مدرسة · ٢٤ حضانة · ٣٠ استمارة الشباب. الحدود الفرعية (PSC-17): داخلي ٥ · انتباه ٧ · خارجي ٧.',
+  scoringNote:'كل بند من ٠ لـ ٢. الحد الكلي: ٢٨ مدرسة · ٢٤ حضانة · ٣٠ استمارة الشباب. الحدود الفرعية (PSC-17): داخلي ٥ · انتباه ٧ · خارجي ٧.',
   license:'النموذج الرسمي متاح من Massachusetts General Hospital / Bright Futures. شروط الدمج الرقمي للنسخة العربية لسه مش متأكدين منها، عشان كده الأخصائي بيدخل الدرجات بنفسه.',
   source:{label:'PSC-35 — Bright Futures / MGH', url:'https://njaap.org/wp-content/uploads/2022/01/Bright-Futures-PSC-35-Only-w-instructions.pdf'},
   kind:'cut',
   forms:{
-   school:{label:'مدرسة (٦–١٦ سنة)',cut:28,max:70},
-   preschool:{label:'حضانة (٤–٥ سنين)',cut:24,max:70},
-   youth:{label:'استمارة الشباب (١١+)',cut:30,max:70}
+   school:{label:'مدرسة (من ٦ لـ ١٦ سنة)',cut:28,max:70},
+   preschool:{label:'حضانة (من ٤ لـ ٥ سنين)',cut:24,max:70},
+   youth:{label:'استمارة الشباب (١١ سنة وأكبر)',cut:30,max:70}
   },
   subs:[
    {key:'internal',label:'داخلي (قلق/اكتئاب)',range:'٥ بنود',max:10,cut:5},
@@ -956,6 +957,7 @@ function measureScreen(name){
   outsideCount:bad.length,outsideSample:bad.slice(0,5),
   mainHOver:main?main.scrollWidth>main.clientWidth+1:false,
   tabsHOver:tabs?tabs.scrollWidth>tabs.clientWidth+1:false,
+  bidiRanges:((document.getElementById('app').innerText.match(/[\u0660-\u0669]+\s*[\u2013\u2014\-]\s*[\u0660-\u0669]+/g)||[]).length),
   deadButtons:dead,buttons:document.querySelectorAll('button').length};
 }
 function selfTest(){try{
@@ -996,7 +998,7 @@ function selfTest(){try{
   const latin=(txt.match(/[0-9]/g)||[]).length;
   return {hasScores:/الدرجة:/.test(txt),leaks:leaks,latin:latin,len:txt.length};})();
  out.flow.pass=out.flow.emptyGuard&&/^#\/result\//.test(out.flow.computedHash)&&/^#\/report\//.test(out.flow.reportHash)&&out.flow.parentReport.hasScores===false&&out.flow.parentReport.leaks.length===0&&out.flow.parentReport.latin===0&&out.flow.specLatin===0;
- out.ok=out.flow.pass&&out.screens.every(s=>s.eqVH&&s.outsideCount===0&&!s.mainHOver&&!s.tabsHOver&&s.deadButtons===0);
+ out.ok=out.flow.pass&&out.screens.every(s=>s.eqVH&&s.outsideCount===0&&!s.mainHOver&&!s.tabsHOver&&s.deadButtons===0&&s.bidiRanges===0);
  location.hash='#/';
  document.getElementById('selftest').textContent=JSON.stringify(out,null,1);
  document.getElementById('selftest').hidden=false;
