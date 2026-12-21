@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=390, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=390, initial-scale=1">
 <title>قطتي وأوضتي</title>
 <style>
   @font-face{font-family:'Cairo';src:url('fonts/cairo-1.ttf');font-weight:400}
@@ -19,7 +19,7 @@
   body{position:relative;overflow:hidden;font-family:'Cairo',sans-serif;color:var(--ink);
     background:linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3))}
   .screen{position:absolute;inset:0;overflow:hidden}
-  .scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-bottom:96px}
+  .scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-bottom:104px;scroll-padding-bottom:104px}
   .scroll::-webkit-scrollbar{display:none}
   .bg{position:absolute;inset:0;z-index:0;pointer-events:none}
   .wash{position:absolute;inset:0;z-index:0;pointer-events:none;
@@ -87,7 +87,7 @@
   .hero .tag{font-size:12px;color:var(--ink2)}
   .nums{display:flex;justify-content:center;gap:22px;margin:14px 0 6px;direction:ltr}
   .num{width:74px;height:74px;border-radius:50%;background:#FCF4E7;border:1px solid #E7D6BE;
-    display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;
     box-shadow:0 3px 12px rgba(150,110,60,.10)}
   .mini{position:relative;flex:1;border-radius:20px;background:var(--card);border:1px solid var(--line);
     min-height:112px;overflow:hidden}
@@ -256,7 +256,7 @@ function viewHome(){
   <div class="pills"><div class="pill on"><span class="dot"></span>أسود</div><div class="pill"><span class="dot"></span>جري</div><div class="pill"><span class="dot"></span>بيج</div></div>
   <div class="sec"><div class="sec-title">أقسامي</div>
     ${[['wardy','وردي وقططي'],['akl','أكلاتي ومشروباتي'],['feelings','مشاعري'],['songs','أغاني'],['films','أفلامي ومسلسلاتي'],['travel','سفرياتي']]
-      .map(([k,l])=>`<div class="card row" onclick="go('#/${k}')"><div class="pencil">${pencilSvg}</div><div class="txt">${l}</div><div class="badge">${heartSvg}</div></div>`).join('')}
+      .map(([k,l])=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/${k}')"><div class="pencil">${pencilSvg}</div><div class="txt">${l}</div><div class="badge">${heartSvg}</div></div>`).join('')}
   </div></div>`;
 }
 function viewOnny(){
@@ -264,7 +264,7 @@ function viewOnny(){
   <div class="hero"><img class="avatar" src="${CAT_IMG}"><div class="name">نونو</div><div class="tag">غرفتي … حكايتي</div></div>
   <div class="pills"><div class="pill on"><span class="dot"></span>أسود</div><div class="pill"><span class="dot"></span>جري</div><div class="pill"><span class="dot"></span>بيج</div></div>
   <div class="sec-title" style="text-align:center;margin:18px 0 6px">أرقامي المفضلة</div>
-  <div class="nums"><div class="num">١</div><div class="num">٥</div><div class="num">١٠</div></div>
+  <div class="nums"><div class="num">١</div><div class="num">٥</div><div class="num" style="font-size:27px;letter-spacing:0">١٠</div></div>
   <div class="sec"><div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">الخريف والربيع</div><div class="badge">🍂</div></div>
   <div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">بحب أساعد أي حد</div><div class="badge">${heartSvg}</div></div></div>
   <div class="pair"><div class="mini"><span class="ico">😊</span><div class="body"><div class="head">بيفرحني:</div><p>الورد<br>والكافيين</p></div></div>
@@ -292,7 +292,7 @@ function viewSection(key){
 function viewSections(){
   const keys=['onny','wardy','akl','travel','time','feelings','songs','films','books','quran','duaa','places'];
   return `<div class="scroll">${statusbar()}${head('sections',{gear:true})}
-  <div class="sec">${keys.map(k=>`<div class="card row" onclick="go('#/${k}')"><div class="pencil">${pencilSvg}</div><div class="txt">${S[k].t}</div><div class="badge">${heartSvg}</div></div>`).join('')}</div>
+  <div class="sec">${keys.map(k=>`<div class="card row" style="padding:7px 14px;margin-bottom:5px" onclick="go('#/${k}')"><div class="pencil">${pencilSvg}</div><div class="txt">${S[k].t}</div><div class="badge">${heartSvg}</div></div>`).join('')}</div>
   ${addbar('إضافة قسم')}</div>`;
 }
 function viewThemes(){
@@ -353,6 +353,32 @@ function ring(label,pct,color){
       <div style="width:50px;height:50px;border-radius:50%;background:#FDF7EC;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">${pct}%</div>
     </div><div style="font-size:10.5px;font-weight:600;color:#6B5642">${label}</div></div>`;
 }
+
+function decoFoot(dark){
+  const st = dark?'#C9A98A':'#D8B695';
+  const p1 = dark?'#A9825F':'#DCA79B', p2 = dark?'#96755A':'#C98F87', p3 = dark?'#B08A64':'#E7C0AC';
+  const band = dark?'rgba(80,58,42,.35)':'rgba(255,252,246,.55)';
+  const bd = dark?'rgba(214,178,140,.3)':'rgba(214,188,155,.55)';
+  return `<div style="margin:14px 16px 0;height:186px;border-radius:26px;position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,252,246,0),${band});border:1px solid ${bd}">
+    <svg viewBox="0 0 320 186" style="position:absolute;inset:0;width:100%;height:100%" fill="none">
+      <path d="M40 186V96a120 120 0 0 1 240 0v90" stroke="${bd}" stroke-width="1.3" stroke-dasharray="4 6"/>
+      <path d="M0 186h320" stroke="${bd}" stroke-width="1.2"/>
+      <g stroke="${st}" stroke-width="1.8" stroke-linecap="round">
+        <path d="M92 186v-46"/><path d="M92 158c-16 1-26-7-27-19 14-1 26 7 27 19z" stroke-width="1.3"/>
+        <path d="M150 186v-62"/><path d="M150 142c17 1 27-8 28-21-15-1-27 8-28 21z" stroke-width="1.3"/>
+        <path d="M212 186v-38"/><path d="M212 164c-14 1-23-6-24-17 13-1 23 6 24 17z" stroke-width="1.3"/>
+        <path d="M262 186v-28"/><path d="M262 168c-11 1-18-5-19-13 10-1 18 5 19 13z" stroke-width="1.2"/>
+      </g>
+      <g transform="translate(92,132) scale(1.5)"><path d="M0 0c-8-3-11-12-6-17 2 3 4 4 6 4s4-1 6-4c5 5 2 14-6 17z" fill="${p1}"/></g>
+      <g transform="translate(154,108) scale(1.9)"><path d="M0 0c-8-3-11-12-6-17 2 3 4 4 6 4s4-1 6-4c5 5 2 14-6 17z" fill="${p2}"/></g>
+      <g transform="translate(209,142) scale(1.25)"><path d="M0 0c-8-3-11-12-6-17 2 3 4 4 6 4s4-1 6-4c5 5 2 14-6 17z" fill="${p3}"/></g>
+      <circle cx="248" cy="150" r="4.5" fill="${p3}" opacity=".5"/>
+      <circle cx="60" cy="140" r="3.5" fill="${p3}" opacity=".45"/>
+      <circle cx="288" cy="120" r="3" fill="${p1}" opacity=".4"/>
+    </svg>
+    <img src="catpeek.png" style="position:absolute;bottom:-3px;right:26px;width:104px;opacity:${dark?'.6':'.95'}">
+  </div>`;
+}
 function viewFeelings(){
   const cards=[
     ['بيفرحني','الورد والكافيين',SMILE,'linear-gradient(180deg,#FBF1E2,#F7E7D2)'],
@@ -367,20 +393,20 @@ function viewFeelings(){
        <div class="pencil">${pencilSvg}</div>
      </div></div>`).join('')}
   </div>
-  <div style="display:flex;justify-content:center;margin-top:6px"><img src="catpeek.png" style="width:96px;opacity:.9"></div>
-  ${addbar('إضافة إحساس')}</div>`;
+  ${addbar('إضافة إحساس')}${decoFoot(false)}</div>`;
 }
 function viewSongs(){
-  const singers=['غالية','أم كلثوم','فيروز','عبد الحليم'];
+  const singers=[['غالية',''],['أم كلثوم','singer2.png'],['فيروز','singer3.png'],['عبد الحليم','singer4.png']];
   const songs=[['راهنت عليك','غالية'],['ألف ليلة وليلة','أم كلثوم'],['نسّم علينا الهوى','فيروز']];
   return `<div class="scroll">${statusbar()}${head('songs')}
-  <div style="display:flex;gap:12px;padding:12px 16px 0">
-    ${singers.map(n=>`<div style="display:flex;flex-direction:column;align-items:center;gap:5px">
-      <div style="width:60px;height:60px;border-radius:50%;padding:3px;background:linear-gradient(140deg,#E7C9A6,#F3E0CB 45%,#D9B48F);box-shadow:0 4px 12px rgba(150,110,60,.18)">
-        <div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFDF8,#F4E4CE);display:flex;align-items:center;justify-content:center;position:relative">
-          <span style="font-size:20px;font-weight:800;color:#8A6F52;font-family:'Cairo',serif;line-height:1">${n[0]}</span>
-          <span style="position:absolute;bottom:-2px;left:-2px;width:16px;height:16px;border-radius:50%;background:#3B2C21;color:#FBF1E4;display:flex;align-items:center;justify-content:center;font-size:8px">♪</span>
-        </div></div>
+  <div style="display:flex;gap:10px;padding:12px 14px 0">
+    ${singers.map(([n,im])=>`<div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+      <div style="width:66px;height:66px;border-radius:50%;padding:3px;background:linear-gradient(140deg,#E7C9A6,#F3E0CB 45%,#D9B48F);box-shadow:0 4px 12px rgba(150,110,60,.18)">
+        ${im?`<img src="${im}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">`
+             :`<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 32% 26%,#F6E2D2,#DCA98D 62%,#BE7F63);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)">
+                 <span style="position:absolute;right:6px;top:6px;font-size:9px;color:rgba(255,255,255,.75)">♪</span>
+                 <span style="color:#FFF8EE;font-size:25px;font-weight:800;font-family:'Cairo',serif;line-height:1;text-shadow:0 1px 2px rgba(120,70,45,.25)">غ</span></div>`}
+      </div>
       <div style="font-size:10px;font-weight:600;color:#6B5642">${n}</div></div>`).join('')}
   </div>
   <div class="sec"><div class="card" style="padding:14px;background:linear-gradient(135deg,#3B2C21,#6B4A33);color:#FBF1E4">
@@ -396,17 +422,22 @@ function viewSongs(){
   </div>${addbar('إضافة أغنية')}</div>`;
 }
 function viewFilms(){
-  return `<div class="scroll" style="background:linear-gradient(180deg,#2C2119,#3B2C21);color:#F7EEE2;padding-top:6px">${statusbar()}${head('films')}
-  <div class="sec"><div style="border-radius:20px;overflow:hidden;position:relative;height:190px;background:#4A3729">
-    <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#7A5B41,#3B2C21)"></div>
-    <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px">
-      <div style="font-size:17px;font-weight:800">Avengers: Endgame</div>
-      <div style="font-size:11px;opacity:.8">بطولة · ٢٠١٩</div></div>
-    <div style="position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;background:#FBF1E4;display:flex;align-items:center;justify-content:center">${playSvg}</div>
+  return `<div class="scroll">${statusbar()}${head('films')}
+  <div class="sec"><div class="card" style="padding:12px;background:linear-gradient(140deg,#3B2C21,#5A4030);display:flex;gap:12px;align-items:stretch">
+    <img src="poster-endgame.jpg" style="width:96px;height:142px;border-radius:12px;object-fit:cover;display:block;box-shadow:0 6px 16px rgba(0,0,0,.35)">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;color:#FBF1E4">
+      <div style="font-size:10px;letter-spacing:.5px;color:#DCC0A2">الفيلم المفضل</div>
+      <div style="font-size:16px;font-weight:800;margin-top:3px;line-height:1.4">Avengers: Endgame</div>
+      <div style="font-size:11px;color:#E3CDB4;margin-top:4px">بطولة · ٢٠١٩</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
+        <div style="width:34px;height:34px;border-radius:50%;background:#FBF1E4;display:flex;align-items:center;justify-content:center">${playSvg}</div>
+        <div style="width:34px;height:34px;border-radius:50%;background:rgba(251,241,228,.16);display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="#F0C9C0"><path d="M12 21s-8-5-8-10.2A4.6 4.6 0 0 1 12 7.6 4.6 4.6 0 0 1 20 10.8C20 16 12 21 12 21z"/></svg></div>
+      </div>
+    </div>
   </div></div>
-  <div class="sec"><div class="sec-title" style="color:#C9B49B">الأنواع</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${['أكشن','دراما','جريمة','خيال علمي'].map(g=>`<div style="padding:7px 14px;border-radius:14px;background:rgba(251,241,228,.12);font-size:11.5px">${g}</div>`).join('')}</div>
-  </div>${addbar('إضافة فيلم أو مسلسل')}</div>`;
+  <div class="sec"><div class="sec-title">الأنواع</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${['أكشن','دراما','جريمة','خيال علمي'].map(g=>`<div style="padding:7px 14px;border-radius:14px;background:#F3E2CC;color:#5E4A38;font-size:11.5px;font-weight:600">${g}</div>`).join('')}</div>
+  </div>${addbar('إضافة فيلم أو مسلسل')}${decoFoot(false)}</div>`;
 }
 function viewBooks(){
   const books=[['فاتتني صلاة','إسلام جمال'],['ذكر شرقي منقرض','محمد صادق']];
@@ -419,7 +450,7 @@ function viewBooks(){
     <div class="txt" style="text-align:right"><div style="font-size:14px">${t}</div><div style="font-size:11px;color:#7E6650">${a}</div></div>
     <div class="badge">${ICO.book}</div></div>`).join('')}
   <div class="card row"><div class="txt">مش بحب الروايات</div><div class="badge">${heartSvg}</div></div>
-  </div>${addbar('إضافة كتاب أو اقتباس')}</div>`;
+  </div>${addbar('إضافة كتاب أو اقتباس')}${decoFoot(false)}</div>`;
 }
 function viewQuran(){
   const surahs=[['البقرة',286],['آل عمران',200],['النساء',176],['الكهف',110]];
@@ -427,7 +458,7 @@ function viewQuran(){
   <div class="sec">${surahs.map(([n,a])=>`<div class="card row"><div class="badge" style="background:#EFE7D6">۝</div>
     <div class="txt" style="text-align:right"><div style="font-size:14px">سورة ${n}</div><div style="font-size:11px;color:#7E6650">${a} آية</div></div>
     <div class="badge">${heartSvg}</div></div>`).join('')}</div>
-  ${addbar('إضافة سورة أو آية')}</div>`;
+  ${addbar('إضافة سورة أو آية')}${decoFoot(false)}</div>`;
 }
 function viewDuaa(){
   return `<div class="scroll">${statusbar()}${head('duaa')}
@@ -444,17 +475,19 @@ function viewDuaa(){
       <div style="font-size:10px;font-weight:600;color:#6B5642">${n}</div></div>`).join('')}</div>
   </div>${addbar('إضافة دعاء أو ذكر')}</div>`;
 }
+function travelCard(n,img){
+  return '<div class="card" style="overflow:hidden;margin-bottom:12px;padding:0">'
+    + '<img src="'+img+'" style="width:100%;height:174px;object-fit:cover;display:block">'
+    + '</div>';
+}
 function viewTravel(){
-  const places=[['السعودية','#E8D6BE'],['سويسرا','#DDE6E4']];
   return `<div class="scroll">${statusbar()}${head('travel')}
-  <div class="sec">${places.map(([n,c])=>`<div class="card" style="overflow:hidden;margin-bottom:12px">
-    <div style="height:150px;background:${c};position:relative">
-      <div style="position:absolute;bottom:10px;right:12px;font-size:15px;font-weight:800">${n}</div>
-      <div style="position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;background:#FFFDF8;display:flex;align-items:center;justify-content:center">${ICO.pin}</div>
-    </div></div>`).join('')}
-  <div style="height:76px;border-radius:18px;border:1.5px dashed #D9C3A5;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#5E4A38">مكان جديد نفسي أروحه</div>
-  <div style="margin-top:12px;font-size:12.5px;color:#7E6650;text-align:center">بحب أي حاجة جديدة</div>
-  </div>${addbar('إضافة مكان')}</div>`;
+  <div class="sec">${travelCard('السعودية','travel1.png')}${travelCard('سويسرا','travel2.png')}
+  <div style="height:88px;border-radius:18px;border:1.5px dashed #D9C3A5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:#5E4A38">
+    <span style="width:24px;height:24px;border-radius:50%;background:#3B2C21;color:#FBF1E4;display:flex;align-items:center;justify-content:center;font-size:15px">+</span>مكان جديد نفسي أروحه</div>
+  <div style="margin:14px auto 0;width:fit-content;padding:6px 16px;border-radius:14px;background:#F6E4DA;font-size:12.5px;font-weight:700;color:#7A5548">بحب أي حاجة جديدة ♡</div>
+  <div style="display:flex;justify-content:center;margin-top:10px"><img src="catpeek.png" style="width:104px;opacity:.95"></div>
+  </div></div>`;
 }
 function viewTime(){
   const items=[['أتعلم ما يفيدني',ICO.study],['أفلام أكشن',ICO.film],['جرائم وقتل',ICO.search],['وقت فراغي',ICO.coffee]];
