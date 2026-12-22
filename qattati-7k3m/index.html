@@ -104,6 +104,13 @@
   body.dark .tile .lbl{color:#EFE3D2}
   body.dark .cta{background:var(--accent);color:#1E1B18}
   body.dark .cta svg{stroke:#1E1B18}
+  .favbtn{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;margin-inline-start:4px;background:transparent;border:0}
+  .favbtn svg{width:17px;height:17px}
+  body.dark .favbtn svg{stroke:#C98F86}
+  .gear,.hbtn,.badge,.favbtn,.pill{position:relative}
+  .gear::after,.hbtn::after,.badge::after,.favbtn::after{content:'';position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%}
+  .pill::after{content:'';position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:48px;border-radius:14px}
   body[data-deco="0"] .wash::before{display:none}
   body[data-deco="2"] .wash::before{opacity:.8}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -296,7 +303,7 @@ function saveStore(){try{localStorage.setItem(LS,JSON.stringify(STORE));}catch(e
 function userItems(k){return (STORE.items&&STORE.items[k])||[];}
 function userRows(k){
   const it=userItems(k); if(!it.length) return '';
-  return `<div class="sec" style="margin-top:10px">`+it.map((x,i)=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="delItem('${k}',${i})">${trashSvg}</div></div>`).join('')+`</div>`;
+  return `<div class="sec" style="margin-top:10px">`+it.map((x,i)=>`<div class="card row" data-fav="${k}:${i}" style="padding:9px 14px;margin-bottom:8px"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="delItem('${k}',${i})">${trashSvg}</div></div>`).join('')+`</div>`;
 }
 let undoTimer=null;
 function toast(msg,label,action){
@@ -517,12 +524,62 @@ function viewAbout(){
   </div></div>
   <div style="text-align:center;font-size:11.5px;color:#9A8570;margin-top:6px">اتعملت بحب · ٢٠٢٦</div></div>`;
 }
+function storeBytes(){ try{ return new Blob([JSON.stringify(STORE)]).size; }catch(e){ return (JSON.stringify(STORE)||'').length; } }
+function kb(n){ return n<1024 ? (n+' بايت') : ((n/1024).toFixed(n<10240?1:0)+' كيلو'); }
 function viewSettings(){
-  const rows=[['الثيم الحالي','بيج نونو'],['تغيير الثيم','ثيماتي'],['حجم الخط','متوسط'],['القطة الرفيقة','مفعّلة'],['الحركة','هادية']];
+  const t=THEMES[STORE.theme]||(STORE.customThemes||[]).find(x=>x.id===STORE.theme)||THEMES.beige;
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const decoN=STORE.deco===undefined?1:STORE.deco;
+  const rows=[
+    ['الثيم الحالي', t.name, "go('#/themes')"],
+    ['كثافة التزيين', ['هادي','متوسط','غني'][decoN]||'متوسط', "go('#/themes')"],
+    ['الحركة', rm?'موقوفة من إعدادات الجهاز':'شغالة', ''],
+    ['حجم غرفتك', kb(storeBytes()), ''],
+    ['النسخ الاحتياطي', 'نسخة كاملة', "go('#/backup')"]
+  ];
   return `<div class="scroll">${statusbar()}${head('settings')}
-  <div class="sec">${rows.map(([a,b],i)=>`<div class="card row" ${i===1?'onclick="go(\'#/themes\')"':''}>
+  <div class="sec">${rows.map(([a,b,oc],i)=>`<div class="card row" ${oc?`onclick="${oc.replace(/"/g,'&quot;')}"`:''}>
     <div class="txt">${a}</div><div style="font-size:12.5px;color:#7E6650">${b}</div></div>`).join('')}</div>
-  </div>`;
+  <div class="sec"><div class="sec-title">حذف كامل</div>
+    <div class="card row" onclick="wipeStep=1;render()"><div class="txt" style="color:#A8544B">امسحي غرفتي كلها</div><div style="font-size:12px;color:#8A7360">مافيش رجوع</div></div>
+  </div>
+  ${wipeStep?wipeSheet():''}</div>`;
+}
+let wipeStep=0;
+function wipeSheet(){
+  if(wipeStep===1){
+    return `<div class="sheet on" style="position:fixed;inset:0;z-index:60"><div class="panel" style="padding-bottom:110px">
+      <div class="grab"></div>
+      <div style="font-size:15px;font-weight:800;text-align:center">هتتمسح كل حاجة في غرفتك</div>
+      <div style="font-size:12.5px;color:#7E6650;text-align:center;margin-top:8px;line-height:1.9">الأقسام والعناصر والمفضلة والثيمات. النسخة الاحتياطية اللي على جهازك مش هتتأثر.</div>
+      <div class="cta" style="background:#A8544B;margin-top:16px" onclick="wipeStep=2;render()">كمّلي</div>
+      <div class="cta" style="background:transparent;color:#7E6650;box-shadow:none;margin-top:4px" onclick="wipeStep=0;render()">إلغاء</div>
+    </div></div>`;
+  }
+  return `<div class="sheet on" style="position:fixed;inset:0;z-index:60"><div class="panel" style="padding-bottom:110px">
+    <div class="grab"></div>
+    <div style="font-size:15px;font-weight:800;text-align:center">آخر تأكيد</div>
+    <div style="font-size:12.5px;color:#7E6650;text-align:center;margin:8px 0 12px">اكتبي كلمة «امسحي» بالظبط</div>
+    <input id="wipeWord" class="inp" autocomplete="off" oninput="wipeCheck()">
+    <div id="wipeGo" class="cta" style="background:#A8544B;margin-top:14px;opacity:.45;pointer-events:none" onclick="doWipe()">امسحي غرفتي</div>
+    <div class="cta" style="background:transparent;color:#7E6650;box-shadow:none;margin-top:4px" onclick="wipeStep=0;render()">إلغاء</div>
+  </div></div>`;
+}
+function wipeCheck(){
+  const v=((document.getElementById('wipeWord')||{}).value||'').trim();
+  const b=document.getElementById('wipeGo'); if(!b) return;
+  const ok=(v==='امسحي');
+  b.style.opacity=ok?'1':'.45';
+  b.style.pointerEvents=ok?'auto':'none';
+}
+function doWipe(){
+  const v=((document.getElementById('wipeWord')||{}).value||'').trim();
+  if(v!=='امسحي'){ toast('ما اتمسحش حاجة'); return; }
+  try{ localStorage.removeItem(LS); }catch(e){}
+  try{ if(window.caches&&caches.keys){ caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }); } }catch(e){}
+  wipeStep=0;
+  toast('اتمسحت غرفتك');
+  setTimeout(function(){ location.reload(); },900);
 }
 function viewSong(){
   return `<div class="scroll">${statusbar()}${head('song')}
@@ -678,7 +735,7 @@ function itemDetailView(key,idx){
 function emptySectionView(key){
   const items=userItems(key);
   return `<div class="scroll">${statusbar()}${head(key)}
-  ${items.length?`<div class="sec">`+items.map((x,i)=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/c-${key}-${i}')"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="event.stopPropagation();delItem('${key}',${i})">${trashSvg}</div></div>`).join('')+`</div>`:
+  ${items.length?`<div class="sec">`+items.map((x,i)=>`<div class="card row" data-fav="${key}:${i}" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/c-${key}-${i}')"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="event.stopPropagation();delItem('${key}',${i})">${trashSvg}</div></div>`).join('')+`</div>`:
   `<div class="sec"><div class="card" style="padding:26px 18px;text-align:center">
     <img src="catpeek.webp" style="width:110px;opacity:.95">
     <div style="font-size:14px;font-weight:800;margin-top:10px">لسه هنضيفها سوا</div>
@@ -763,6 +820,81 @@ const THEMES={
   lily:{name:'ليلي أبيض',v:{'--bg1':'#FCFBF7','--bg2':'#FAF8F2','--bg3':'#F6F3EC','--card':'#FFFFFF','--line':'#E7E1D4','--ink':'#2E2A24','--ink2':'#6F6A60','--accent':'#C9A46A','--rose':'#D9C3B0'}}
 };
 function currentTheme(){return STORE.theme||'beige';}
+function moFx(cls,style){
+  try{
+    const d=document.createElement('div'); d.className=cls;
+    if(style) Object.keys(style).forEach(k=>{ if(k.slice(0,2)==='--') d.style.setProperty(k,style[k]); else d.style[k]=style[k]; });
+    document.body.appendChild(d);
+    if(getComputedStyle(d).animationName==='none'){ d.remove(); return null; }
+    setTimeout(()=>{ d.remove(); }, 1400); return d;
+  }catch(e){ return null; }
+}
+let catTimer=null;
+function catLoop(){
+  if(catTimer){ clearInterval(catTimer); catTimer=null; }
+  const a=document.getElementById('catAv'); if(!a) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  a.classList.add('mo-cat-breathe');
+  const h=new Date().getHours();
+  if(h>=23||h<7) return;
+  catTimer=setInterval(function(){
+    const el=document.getElementById('catAv');
+    if(!el){ clearInterval(catTimer); catTimer=null; return; }
+    el.classList.add('mo-cat-blink');
+    setTimeout(function(){ el.classList.remove('mo-cat-blink'); }, 460);
+  }, 8000);
+}
+function ensureId(it){ if(!it.id){ it.id='it'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); saveStore(); } return it.id; }
+function favSet(){ return new Set(STORE.fav||[]); }
+function favHeartSvg(on){
+  return '<svg viewBox="0 0 24 24" fill="'+(on?'#C98F86':'none')+'" stroke="#C98F86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3s-7.3-4.8-7.3-9.7A4.2 4.2 0 0 1 12 7.1a4.2 4.2 0 0 1 7.3 3.5c0 4.9-7.3 9.7-7.3 9.7z"/></svg>';
+}
+function favItems(){
+  const ids=favSet(); const out=[];
+  Object.keys(STORE.items||{}).forEach(k=>{
+    (STORE.items[k]||[]).forEach((it,i)=>{ if(it.id&&ids.has(it.id)) out.push({k:k,i:i,it:it}); });
+  });
+  return out;
+}
+function toggleFav(id,btn){
+  STORE.fav=STORE.fav||[];
+  const at=STORE.fav.indexOf(id);
+  if(at<0){
+    STORE.fav.push(id); saveStore();
+    if(btn){
+      const r=btn.getBoundingClientRect();
+      moFx('mo-heart',{left:(r.left+r.width/2-9)+'px',top:(r.top-8)+'px','--dx':(Math.round(Math.random()*30)-15)+'px'});
+      btn.innerHTML=favHeartSvg(true);
+    }
+    toast('اتضافت للمفضلة','تراجع',function(){ STORE.fav=STORE.fav.filter(x=>x!==id); saveStore(); render(); });
+  } else {
+    STORE.fav=STORE.fav.filter(x=>x!==id); saveStore(); render();
+    toast('اتشالت من المفضلة');
+  }
+}
+function decorateHearts(){
+  const v=document.getElementById('view'); if(!v) return;
+  v.querySelectorAll('.card.row').forEach(function(row){
+    if(row.querySelector('.favbtn')) return;
+    const dv=row.getAttribute('data-fav'); if(!dv) return;
+    const pr=dv.split(':'), kk=pr[0], ii=+pr[1];
+    const it=userItems(kk)[ii]; if(!it) return;
+    const id=ensureId(it);
+    const d=document.createElement('div'); d.className='favbtn';
+    d.innerHTML=favHeartSvg(favSet().has(id));
+    d.onclick=function(ev){ ev.stopPropagation(); toggleFav(id,d); };
+    row.appendChild(d);
+  });
+}
+function curtain(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  try{
+    const d=document.createElement('div'); d.className='mo-curtain';
+    document.body.appendChild(d);
+    d.addEventListener('animationend',function(){ d.remove(); },{once:true});
+    setTimeout(function(){ if(d.parentNode) d.remove(); },700);
+  }catch(e){}
+}
 function applyTheme(id){
   const t=THEMES[id]||(STORE.customThemes||[]).find(x=>x.id===id)||THEMES.beige;
   const v=t.v||{};
@@ -770,10 +902,11 @@ function applyTheme(id){
   document.body.classList.toggle('dark',!!t.dark);
   const deco=(STORE.deco===undefined?1:STORE.deco);
   document.body.setAttribute('data-deco',String(deco));
+  document.documentElement.style.setProperty('--mo-curtain', t.dark?'#1B1714':'#FDF6E9');
   const meta=document.querySelector('meta[name=theme-color]');
   if(meta)meta.setAttribute('content',v['--bg1']||'#FAF0DF');
 }
-function setTheme(id){STORE.theme=id;saveStore();applyTheme(id);render();toast('اتفعّل ثيم «'+((THEMES[id]||{}).name||id)+'»');}
+function setTheme(id){STORE.theme=id;saveStore();applyTheme(id);render();moFx('mo-theme-wave',{'--mo-wave':(THEMES[id]||{}).v?((THEMES[id].v['--accent'])||'#C9A46A'):'#C9A46A'});toast('اتفعّل ثيم «'+((THEMES[id]||{}).name||id)+'»');}
 function autoTheme(){
   if(!STORE.autoTheme)return;
   const h=new Date().getHours();
@@ -833,13 +966,17 @@ function viewAccount(){
   </div></div>`;
 }
 function viewFav(){
+  const favs=favItems();
   return `<div class="scroll">${statusbar()}${head('fav')}
-  <div class="sec"><div class="card" style="padding:26px 18px;text-align:center">
+  ${favs.length?`<div class="sec">`+favs.map(f=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/c-${f.k}-${f.i}')">
+      <div class="pencil">${pencilSvg}</div><div class="txt">${f.it.t}${f.it.note?`<div style="font-size:11px;color:#8A7360;font-weight:500;margin-top:2px">${f.it.note}</div>`:''}</div>
+      <div class="badge" style="background:none;border:0" onclick="event.stopPropagation();toggleFav('${f.it.id}')">${favHeartSvg(true)}</div></div>`).join('')+`</div>`:
+  `<div class="sec"><div class="card" style="padding:26px 18px;text-align:center">
     <img src="cat-sleep.webp" style="width:104px;opacity:.95">
     <div style="font-size:14.5px;font-weight:800;margin-top:10px">لسه مفيش حاجة في المفضلة</div>
     <div style="font-size:12px;color:#7E6650;margin-top:6px;line-height:1.9">كل حاجة تعلّمي عليها بقلب بتتجمع هنا لوحدها.</div>
     <div class="cta" style="margin:16px auto 0;width:196px" onclick="go('#/sections')">روحي للأقسام</div>
-  </div></div></div>`;
+  </div></div>`}</div>`;
 }
 function viewAddItem(){
   return `<div class="scroll">${statusbar()}${head('addItem')}
@@ -1063,11 +1200,14 @@ function render(){
     if(u){S[u.key]=S[u.key]||{t:u.label,sub:'قسمك إنتِ'};fn=()=>userSectionView(u);}
   }
   fn=fn||ROUTES.home;
+  curtain();
   document.getElementById('view').innerHTML=fn();
   const vEl=document.getElementById('view');
   const scEl=vEl.querySelector('.scroll'); if(scEl) scEl.classList.add('mo-view-enter');
   tagMo();
+  decorateHearts();
   setTimeout(function(){try{if(window.Motion&&window.Motion.refresh)window.Motion.refresh();}catch(e){}},80);
+  catLoop();
   const SECK=['wardy','akl','feelings','songs','films','travel','books','quran','duaa','places','theme-maker','themes'];
   const active=key==='onny'?'account':(SECK.includes(key)?'sections':(['home','sections','fav','account'].includes(key)?key:''));
   document.getElementById('nav').style.display=(key==='splash')?'none':'flex';
@@ -1081,12 +1221,13 @@ function render(){
     const sc=document.querySelector('#view .scroll');
     if(sc){const ex=userRows(key); if(ex) sc.insertAdjacentHTML('beforeend',ex);}
   }
+  decorateHearts();
   fitTitles();
 }
 
 function userSectionView(u){
   return `<div class="scroll">${statusbar()}${head(u.key)}
-  ${userItems(u.key).length?`<div class="sec">`+userItems(u.key).map((x,i)=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/c-${u.key}-${i}')"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="event.stopPropagation();delItem('${u.key}',${i})">${trashSvg}</div></div>`).join('')+`</div>`:`<div class="sec"><div class="empty" style="margin-bottom:14px">لسه مفيش حاجة في «${u.label}».</div></div>`}
+  ${userItems(u.key).length?`<div class="sec">`+userItems(u.key).map((x,i)=>`<div class="card row" data-fav="${u.key}:${i}" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/c-${u.key}-${i}')"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="event.stopPropagation();delItem('${u.key}',${i})">${trashSvg}</div></div>`).join('')+`</div>`:`<div class="sec"><div class="empty" style="margin-bottom:14px">لسه مفيش حاجة في «${u.label}».</div></div>`}
   ${addbar('إضافة محتوى')}</div>`;
 }
 function saveSection(){
