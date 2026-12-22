@@ -191,6 +191,9 @@ ol.steps li{margin-bottom:3px}
 .seg button{border:0;background:none;font-family:inherit;font-size:12px;font-weight:700;color:var(--ink2);
   padding:7px 13px;border-radius:999px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--sky);box-shadow:0 1px 4px var(--ink-sh2)}
+.docnote{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:58px;font-size:13px;line-height:1.6;white-space:pre-wrap;color:var(--ink);background:var(--card)}
+.docnote:focus{outline:2px solid var(--ink3);outline-offset:1px}
+.docnote .ph{color:var(--ink3)}
 .sig{margin-top:16px;display:grid;gap:14px;grid-template-columns:1fr;font-size:12px;color:var(--ink2)}
 @media(min-width:620px){.sig{grid-template-columns:1fr 1fr}}
 .sig .line{border-top:1px solid var(--ink3);padding-top:6px;margin-top:22px}
@@ -223,6 +226,8 @@ ol.steps li{margin-bottom:3px}
   .rep li .tiny::before{content:' — '}
   .rep h3{font-size:11.5px;margin:12px 0 5px}
   .sbres .rec{break-inside:avoid}
+  .docnote{min-height:80px;padding:6px 8px;border:1px solid #ddd}
+  .docnote+.docnote{min-height:58px}
   .sig{margin-top:10px}
   .sig .line{margin-top:14px;padding-top:4px}
   .card{box-shadow:none}
@@ -2383,6 +2388,16 @@ function rxProgress(cid){
   '<p class="tiny" style="margin:10px 0 0">الأرقام دي عددات زي ما اتسجلت. مفيش نسبة تحسن ولا تفسير — الفرق بين نتيجتين طرح حسابي بس.</p>';
  return rxShell(cid,'تقرير تقدم',body);
 }
+function genRecs(cid){
+ const gs=progGoals(cid).slice(0,2);
+ const lines=gs.map(function(g,i){return ar(i+1)+') '+g.goal;});
+ const d=new Date(todayISO()+'T00:00:00');d.setDate(d.getDate()+42);
+ const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ lines.push('إعادة تقييم بعد ٦ أسابيع — '+fmtDate(iso));
+ return lines.join('\n');
+}
+function docNote(cid){return (S.docNotes&&S.docNotes[cid])||'';}
+function docRecs(cid){return (S.docRecs&&S.docRecs[cid])||genRecs(cid);}
 function rxDoctor(cid){
  const k=kidOf(cid),gs=progGoals(cid),rs=resultsOf(cid),fam=goalsOf(cid).filter(isFamily);
  const resRows=rs.slice().reverse().map(r=>{const t=toolOf(r.toolId),ev=evalResult(r);
@@ -2412,6 +2427,10 @@ function rxDoctor(cid){
    '<ul style="margin:0;padding-inline-start:18px">'+fam.map(function(g){
      const p=probOf(g),acts=(p&&p.steps&&p.steps.length)?p.steps.slice(0,2):[g.goal];
      return '<li>'+esc(acts.join(' — '))+'<br><span class="tiny">'+esc(g.title)+'</span></li>';}).join('')+'</ul>':'')+
+  '<h3 style="font-size:13px;margin:14px 0 4px">ملاحظات الأخصائي</h3>'+
+  '<div class="docnote" contenteditable="true" data-cid="'+cid+'" data-kind="note">'+(docNote(cid)?esc(docNote(cid)):'<span class="ph">رأي الأخصائي في الحالة — بيتكتب هنا ويتحفظ مع الملف.</span>')+'</div>'+
+  '<h3 style="font-size:13px;margin:14px 0 4px">التوصيات</h3>'+
+  '<div class="docnote" contenteditable="true" data-cid="'+cid+'" data-kind="rec">'+esc(docRecs(cid))+'</div>'+
   '<p class="tiny" style="margin:10px 0 0">الأرقام مسجلة يدويًا من أدوات الأخصائي. المنصة مش بتصدر تشخيص، والتشخيص قرار الطبيب المعالج.</p>';
  return rxShell(cid,'تقرير للطبيب',body);
 }
@@ -2930,7 +2949,7 @@ document.addEventListener('click',function(e){
   toast(exists?'الهدف مضاف بالفعل':'اتضاف الهدف للخطة');render();
  }
 });
-document.addEventListener('input',function(e){const t=e.target;if(t&&t.id==='sb-q'){sbFilter();return;}if(t&&t.classList&&(t.classList.contains('bx-f')||t.classList.contains('bx-n')))bxRecalc();});
+document.addEventListener('input',function(e){const t=e.target;if(t&&t.classList&&t.classList.contains('docnote')){const cid=t.dataset.cid,kind=t.dataset.kind;S.docNotes=S.docNotes||{};S.docRecs=S.docRecs||{};(kind==='rec'?S.docRecs:S.docNotes)[cid]=t.innerText;save();return;}if(t&&t.id==='sb-q'){sbFilter();return;}if(t&&t.classList&&(t.classList.contains('bx-f')||t.classList.contains('bx-n')))bxRecalc();});
 document.addEventListener('change',function(e){
  const t=e.target;
  if(t.classList&&(t.classList.contains('pg-target')||t.classList.contains('pg-per')||t.classList.contains('pg-base'))){
