@@ -100,6 +100,7 @@
   body.dark .bg g[opacity]{opacity:.09 !important}
   body.dark .sec-title{color:#C9B69F}
   body.dark .tile{background:#2A2521;border-color:#3D352D}
+  body.dark .tile .meta{background:#2A2521}
   body.dark .tile .heart{background:rgba(42,37,33,.92)}
   body.dark .tile .lbl{color:#EFE3D2}
   body.dark .cta{background:var(--accent);color:#1E1B18}
@@ -145,10 +146,11 @@
       url(watercolor-splash-beige.webp) no-repeat 95% 57%/235px auto,
       url(watercolor-splash-beige.webp) no-repeat -9% 87%/215px auto;
     opacity:.5;mix-blend-mode:multiply}
+  @supports not (zoom:1){body{transform-origin:top center}}
   .statusbar{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:center;
     padding:10px 22px 0;font-size:12px;font-weight:700;color:#3B2C21}
   .statusbar .si{display:flex;align-items:center;gap:5px}
-  header{position:relative;z-index:3;height:54px;margin-top:2px}
+  header{position:relative;z-index:3;height:64px;margin-top:2px}
   .gear{position:absolute;left:16px;top:2px;width:42px;height:42px;border-radius:50%;background:#FFFDF8;
     border:1px solid #EFE2CE;display:flex;align-items:center;justify-content:center;
     box-shadow:0 2px 8px rgba(150,110,60,.10)}
@@ -156,8 +158,8 @@
     display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(150,110,60,.10);cursor:pointer}
   .hbtn.left{left:14px}.hbtn.right{right:14px}
   .title{position:absolute;top:4px;left:70px;right:70px;text-align:center}
-  .title h1{font-size:25px;font-weight:800;line-height:1.2}
-  .title .sub{font-size:12px;font-weight:600;color:var(--ink2);margin-top:-1px}
+  .title h1{font-size:25px;font-weight:800;line-height:1.34}
+  .title .sub{font-size:11.5px;font-weight:600;color:var(--ink2);margin-top:3px;line-height:1.5}
   .deco{display:flex;justify-content:center;gap:6px;margin-top:1px}
   .deco i{width:6px;height:6px;border-radius:50% 50% 45% 45%;background:#D8A9A0;display:block}
   .deco i:nth-child(2){background:#C6A98D}
@@ -171,13 +173,13 @@
   .row .pencil{width:30px;height:30px;border-radius:50%;border:1.2px solid #CDB89B;background:#fff;
     display:flex;align-items:center;justify-content:center;flex:none}
   .grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;direction:ltr}
-  .tile{width:176px;border-radius:18px;background:#FFFCF6;border:1px solid #F0E3D0;overflow:visible}
+  .tile{width:176px;border-radius:18px;background:#FFFCF6;border:1px solid #F0E3D0;overflow:hidden}
   .tile .ph{position:relative;height:118px;border-radius:17px 17px 0 0;overflow:hidden}
   .tile .ph img{width:100%;height:100%;object-fit:cover}
   .tile .heart{position:absolute;top:7px;right:7px;width:23px;height:23px;border-radius:50%;
     background:rgba(255,253,248,.93);display:flex;align-items:center;justify-content:center}
-  .tile .meta{padding:6px 10px 10px}
-  .tile .lbl{font-size:12px;font-weight:700;text-align:center;line-height:1.7;min-height:21px}
+  .tile .meta{padding:6px 10px 10px;position:relative;z-index:1;background:#FFFCF6}
+  .tile .lbl{font-size:12px;font-weight:700;text-align:center;line-height:1.6;min-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tile .acts{display:flex;justify-content:space-between;margin-top:4px;padding:0 4px}
   .addbar{margin:4px 14px 0;height:60px;border-radius:18px;border:1.5px dashed #D9C3A5;
     background:rgba(253,246,234,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -317,7 +319,7 @@ function saveStore(){try{localStorage.setItem(LS,JSON.stringify(STORE));}catch(e
 function userItems(k){return (STORE.items&&STORE.items[k])||[];}
 function userRows(k){
   const it=userItems(k); if(!it.length) return '';
-  return `<div class="sec" style="margin-top:10px">`+it.map((x,i)=>`<div class="card row" data-fav="${k}:${i}" style="padding:9px 14px;margin-bottom:8px"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="delItem('${k}',${i})">${trashSvg}</div></div>`).join('')+`</div>`;
+  return `<div class="sec" style="margin-top:10px">`+it.map((x,i)=>`<div class="card row" data-fav="${k}:${i}" style="padding:9px 14px;margin-bottom:8px"><div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" role="button" aria-label="حذف" onclick="delItem('${k}',${i})">${trashSvg}</div></div>`).join('')+`</div>`;
 }
 let undoTimer=null;
 function toast(msg,label,action){
@@ -406,9 +408,9 @@ function statusbar(){return `<div class="statusbar"><div class="si">
 function head(key,{back=true,gear=false,flower=false}={}){
   const s=S[key]||{t:'',sub:''};
   return `<header>
-    ${flower?`<img src="tulip-large.webp" style="position:absolute;top:-6px;right:58px;height:62px;opacity:.95;z-index:0;pointer-events:none">`:''}
-    ${gear?`<div class="gear" onclick="go('#/account')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5A4636" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></div>`:''}
-    ${back?`<div class="hbtn right" onclick="back()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A4636" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>`:''}
+    ${flower?`<img src="tulip-large.webp" style="position:absolute;top:-6px;right:58px;height:62px;opacity:.95;z-index:0;pointer-events:none" alt="">`:''}
+    ${gear?`<div class="gear" role="button" aria-label="الإعدادات" onclick="go('#/account')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5A4636" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></div>`:''}
+    ${back?`<div class="hbtn right" role="button" aria-label="رجوع" onclick="back()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A4636" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>`:''}
     <div class="title" style="z-index:1;right:96px"><h1>${s.t}</h1>${s.sub?`<div class="sub">${s.sub}</div>`:''}<div class="deco"><i></i><i></i><i></i></div></div>
   </header>`;
 }
@@ -435,7 +437,7 @@ function seedStore(){
 function grid(key){
   const items=(STORE.items&&STORE.items[key]&&STORE.items[key].length)?STORE.items[key].map(x=>[x.img||'a1.webp',x.t]):(DATA[key]||[]);
   if(!items.length) return `<div class="empty">لسه مفيش حاجة هنا.<br>أول ما نونو تحكي، بنكتبه هنا.</div>`;
-  return `<div class="grid">`+items.map(([img,l])=>`<div class="tile"><div class="ph"><img src="${img}">${`<div class="heart">${heartSvg}</div>`}</div><div class="meta"><div class="lbl">${l}</div><div class="acts">${pencilSvg}${trashSvg}</div></div></div>`).join('')+`</div>`;
+  return `<div class="grid">`+items.map(([img,l])=>`<div class="tile"><div class="ph"><img src="${img}" alt="">${`<div class="heart">${heartSvg}</div>`}</div><div class="meta"><div class="lbl">${l}</div><div class="acts">${pencilSvg}${trashSvg}</div></div></div>`).join('')+`</div>`;
 }
 function addbar(label){return `<div class="addbar" onclick="go('#/add-item')"><span class="plus">+</span>${label}</div>`;}
 
@@ -458,7 +460,7 @@ function runSearch(){
       <div class="txt"><div style="font-size:13.5px;font-weight:700">${h.t}</div><div style="font-size:10.5px;color:#8A7360;margin-top:2px">${h.sub}</div></div>
       <div class="badge">›</div></div>`).join(''):
     `<div class="card" style="padding:24px 18px;text-align:center">
-       <img src="cat-sleep.webp" style="width:96px;opacity:.95">
+       <img src="cat-sleep.webp" style="width:96px;opacity:.95" alt="">
        <div style="font-size:13.5px;font-weight:800;margin-top:8px">مش لاقية ده في غرفتك</div>
        <div style="font-size:11.5px;color:#7E6650;margin-top:6px">جرّبي كلمة تانية، أو ضيفيه من قسمه.</div>
      </div>`;
@@ -472,7 +474,7 @@ function viewWaiting(){
   return `<div class="scroll">${statusbar()}${head('waiting')}
   <div class="sec"><div class="card" style="padding:18px;line-height:2;font-size:13.5px">
     كل حاجة هنا مكتوبة بكلامك إنتِ.<br>مفيش حاجة من عندي.<br>ولو حبيتي تغيّري أي حرف، اضغطي القلم واكتبي.</div></div>
-  <div style="display:flex;justify-content:center;margin-top:18px"><img src="catpeek.webp" style="width:110px"></div>
+  <div style="display:flex;justify-content:center;margin-top:18px"><img src="catpeek.webp" style="width:110px" alt=""></div>
   <div class="cta" onclick="go('#/home')">يلا ندخل</div></div>`;
 }
 function exportBackup(){
@@ -597,7 +599,7 @@ function openBook(inp){
   const url=URL.createObjectURL(f);
   box.innerHTML=(f.type==='application/pdf')
     ? `<iframe src="${url}" style="width:100%;height:520px;border:0;border-radius:16px;background:#fff"></iframe>`
-    : `<img src="${url}" style="width:100%;border-radius:16px;display:block">`;
+    : `<img src="${url}" style="width:100%;border-radius:16px;display:block" alt="الملف اللي فتحتيه">`;
 }
 function viewReader(){
   return `<div class="scroll">${statusbar()}${head('reader')}
@@ -612,7 +614,7 @@ function viewReader(){
 function viewAbout(){
   return `<div class="scroll">${statusbar()}${head('about')}
   <div class="sec"><div class="card" style="padding:24px 18px;text-align:center">
-    <img src="cat-avatar-512.webp" style="width:104px;height:104px;border-radius:50%;box-shadow:0 8px 20px rgba(150,110,70,.16)">
+    <img src="cat-avatar-512.webp" alt="قطتي وأوضتي" style="width:104px;height:104px;border-radius:50%;box-shadow:0 8px 20px rgba(150,110,70,.16)">
     <div style="font-size:17px;font-weight:800;margin-top:12px">${BRAND}</div>
     <div style="font-size:12px;color:#7E6650;margin-top:6px;line-height:1.9">غرفة نونو… كل حاجة بتحبها في مكان واحد</div>
     <div style="font-size:11.5px;color:#9A8570;margin-top:14px">الإصدار 1.0</div>
@@ -654,6 +656,7 @@ function viewSettings(){
     <div class="pills" style="margin:0 16px 10px">
       ${[['1','عادي'],['1.15','كبير'],['1.3','أكبر']].map(([v,l])=>`<div class="pill ${String(STORE.fs||1)===v?'on':''}" onclick="setFs('${v}')">${l}</div>`).join('')}
     </div>
+    <div style="margin:0 16px 10px;font-size:11px;color:var(--ink2);opacity:.75;line-height:1.5">التكبير ممكن يبان غريب في متصفحات قديمة.</div>
     <div class="sec-title" style="margin-top:6px">خط الآيات</div>
     <div class="pills" style="margin:0 16px">
       ${[['1','عادي'],['1.25','كبير'],['1.5','أكبر']].map(([v,l])=>`<div class="pill ${String(STORE.fsAyah||1)===v?'on':''}" onclick="setFsAyah('${v}')">${l}</div>`).join('')}
@@ -752,7 +755,7 @@ function viewThemeMaker(){
 }
 function viewHome(){
   return `<div class="scroll">${statusbar()}${head('home',{gear:true,back:false})}
-  <div class="hero"><img class="avatar" id="catAv" onclick="pokeCat()" src="${CAT_IMG}"><div class="name" style="font-size:21px;white-space:nowrap">أهلًا يا نونو</div><div class="tag" style="font-size:10.5px;margin-top:2px">غرفة نونو… كل حاجة بتحبها في مكان واحد</div></div>
+  <div class="hero"><img class="avatar" id="catAv" onclick="pokeCat()" src="${CAT_IMG}" alt="قطتي" role="button" aria-label="دلّعي القطة"><div class="name" style="font-size:21px;white-space:nowrap">أهلًا يا نونو</div><div class="tag" style="font-size:10.5px;margin-top:2px">غرفة نونو… كل حاجة بتحبها في مكان واحد</div></div>
   <div class="pills"><div class="pill on"><span class="dot"></span>أسود</div><div class="pill"><span class="dot"></span>جري</div><div class="pill"><span class="dot"></span>بيج</div></div>
   <div style="margin:14px 16px 0" onclick="go('#/search')">
     <div style="height:44px;border-radius:14px;background:#FDF7EC;border:1px solid #EBDCC5;display:flex;align-items:center;gap:8px;padding:0 14px;color:#9A8570;font-size:12.5px">
@@ -769,17 +772,17 @@ function viewHome(){
   </div>
   <div class="sec"><div class="sec-title">أقسامي</div>
     ${[['wardy','وردي وقططي'],['akl','أكلاتي ومشروباتي'],['travel','سفرياتي'],['time','وقتي وهواياتي'],['feelings','مشاعري'],['songs','أغاني'],['films','أفلامي ومسلسلاتي'],['books','كتبي واقتباساتي'],['quran','قرآني'],['duaa','أدعيتي وأذكاري']]
-      .map(([k,l])=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/${k}')"><div class="pencil">${pencilSvg}</div><div class="txt">${l}</div><div class="badge">${heartSvg}</div></div>`).join('')}
+      .map(([k,l])=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/${k}')"><div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div><div class="txt">${l}</div><div class="badge">${heartSvg}</div></div>`).join('')}
   </div></div>`;
 }
 function viewOnny(){
   return `<div class="scroll">${statusbar()}${head('onny',{gear:true,flower:true})}
-  <div class="hero"><img class="avatar" id="catAv" onclick="pokeCat()" src="${CAT_IMG}"><div class="name">نونو</div><div class="tag">نورهان خالد فرج</div></div>
+  <div class="hero"><img class="avatar" id="catAv" onclick="pokeCat()" src="${CAT_IMG}" alt="قطتي" role="button" aria-label="دلّعي القطة"><div class="name">نونو</div><div class="tag">نورهان خالد فرج</div></div>
   <div class="pills"><div class="pill on"><span class="dot"></span>أسود</div><div class="pill"><span class="dot"></span>جري</div><div class="pill"><span class="dot"></span>بيج</div></div>
   <div class="sec-title" style="text-align:center;margin:18px 0 6px">أرقامي المفضلة</div>
   <div class="nums"><div class="num">١</div><div class="num">٥</div><div class="num" style="font-size:27px;letter-spacing:0">١٠</div></div>
-  <div class="sec"><div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">الخريف والربيع</div><div class="badge" style="background:none;border:0"><img src="maple-leaf.webp" style="width:30px;height:30px;object-fit:contain"></div></div>
-  <div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">بحاول أساعد أي حد</div><div class="badge" style="background:none;border:0"><img src="icon-heart.webp" style="width:30px;height:30px;object-fit:contain"></div></div></div>
+  <div class="sec"><div class="card row"><div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div><div class="txt">الخريف والربيع</div><div class="badge" style="background:none;border:0"><img src="maple-leaf.webp" style="width:30px;height:30px;object-fit:contain" alt=""></div></div>
+  <div class="card row"><div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div><div class="txt">بحاول أساعد أي حد</div><div class="badge" style="background:none;border:0"><img src="icon-heart.webp" style="width:30px;height:30px;object-fit:contain" alt=""></div></div></div>
   <div class="pair"><div class="mini"><span class="ico">😊</span><div class="body"><div class="head">بيفرحني:</div><p>الورد<br>والكافيين</p></div></div>
   <div class="mini"><span class="ico">🙁</span><div class="body"><div class="head">بيضايقني:</div><p>العصبية والكذب<br>وعدم التقدير</p></div></div></div>
   </div>`;
@@ -787,14 +790,14 @@ function viewOnny(){
 function viewWardy(){
   const items=[['c1.webp','التوليب'],['c2.webp','الليلي'],['c3.webp','القطط']];
   return `<div class="scroll">${statusbar()}${head('wardy',{flower:true})}
-  <div class="sec"><div style="display:flex;gap:7px;direction:ltr;justify-content:space-between">
-  ${items.map(([img,l])=>`<div style="width:114px;border-radius:16px;background:#FFFCF6;border:1px solid #F0E3D0;overflow:hidden">
-    <div style="position:relative;height:150px"><img src="${img}" style="width:100%;height:100%;object-fit:cover">
+  <div class="sec"><div style="display:flex;gap:7px;direction:ltr;justify-content:space-between;min-width:0">
+  ${items.map(([img,l])=>`<div style="flex:1 1 0;min-width:0;border-radius:16px;background:#FFFCF6;border:1px solid #F0E3D0;overflow:hidden">
+    <div style="position:relative;height:150px"><img src="${img}" style="width:100%;height:100%;object-fit:cover" alt="">
       <div style="position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:rgba(255,253,248,.92);display:flex;align-items:center;justify-content:center">${heartSvg}</div></div>
     <div style="padding:7px 9px 9px"><div style="font-size:13px;font-weight:700;text-align:right">${l}</div>
       <div style="display:flex;justify-content:space-between;margin-top:5px">${pencilSvg}${trashSvg}</div></div></div>`).join('')}
   </div></div>
-  <div style="display:flex;justify-content:center;margin-top:16px"><img src="catpeek.webp" style="width:120px;opacity:.95"></div>
+  <div style="display:flex;justify-content:center;margin-top:16px"><img src="catpeek.webp" style="width:120px;opacity:.95" alt=""></div>
   ${addbar('إضافة')}</div>`;
 }
 const EMPTY_SECS=['photos','looks','anime','makers','dreams','memories','videos','freeform'];
@@ -806,7 +809,7 @@ function viewPlaces(){
     <div class="badge" style="background:#3B2C21;color:#FBF1E4;font-size:15px">+</div></div>`).join('')}
   </div>
   <div style="display:flex;flex-direction:column;align-items:center;margin-top:6px">
-    <img src="catpeek.webp" style="width:96px;opacity:.95">
+    <img src="catpeek.webp" style="width:96px;opacity:.95" alt="">
     <div style="font-size:12px;color:#7E6650;margin-top:2px">لسه هنضيفها سوا</div>
   </div></div>`;
 }
@@ -842,7 +845,7 @@ function itemDetailView(key,idx){
   <div class="sec"><div class="sec-title">عناصره</div>
     ${el.length?el.map((e,i)=>`<div class="card row" style="padding:10px 14px;margin-bottom:8px">
         <div class="txt" style="font-size:13px">${e.t}</div>
-        <div class="badge" onclick="delElem('${key}',${idx},${i})">${trashSvg}</div></div>`).join(''):
+        <div class="badge" role="button" aria-label="حذف العنصر" onclick="delElem('${key}',${idx},${i})">${trashSvg}</div></div>`).join(''):
       `<div class="card" style="padding:20px 18px;text-align:center;font-size:12px;color:#7E6650">لسه مفيش عناصر جواه.</div>`}
   </div>
   <div class="sec"><div class="card" style="padding:14px">
@@ -854,9 +857,9 @@ function itemDetailView(key,idx){
 function emptySectionView(key){
   const items=userItems(key);
   return `<div class="scroll">${statusbar()}${head(key)}
-  ${items.length?`<div class="sec">`+items.map((x,i)=>`<div class="card row" data-fav="${key}:${i}" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/c-${key}-${i}')"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="event.stopPropagation();delItem('${key}',${i})">${trashSvg}</div></div>`).join('')+`</div>`:
+  ${items.length?`<div class="sec">`+items.map((x,i)=>`<div class="card row" data-fav="${key}:${i}" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/c-${key}-${i}')"><div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="event.stopPropagation();delItem('${key}',${i})">${trashSvg}</div></div>`).join('')+`</div>`:
   `<div class="sec"><div class="card" style="padding:26px 18px;text-align:center">
-    <img src="catpeek.webp" style="width:110px;opacity:.95">
+    <img src="catpeek.webp" style="width:110px;opacity:.95" alt="">
     <div style="font-size:14px;font-weight:800;margin-top:10px">لسه هنضيفها سوا</div>
     <div style="font-size:12px;color:#7E6650;margin-top:6px;line-height:1.9">أول ما نونو تحكي، بنكتبه هنا في مكانه.</div>
   </div></div>`}
@@ -884,7 +887,7 @@ function secRowsHTML(){
   if(!rows.length)return `<div class="card" style="padding:22px 18px;text-align:center;font-size:12px;color:#7E6650">مفيش قسم بالاسم ده.</div>`;
   return rows.map(r=>`<div class="card row" style="padding:7px 14px;margin-bottom:5px" onclick="go('#/${r.k}')"
       ontouchstart="lpStart('${r.k}')" ontouchend="lpEnd()" oncontextmenu="event.preventDefault();secMenu('${r.k}')">
-      <div class="pencil">${pencilSvg}</div><div class="txt">${r.t}</div>
+      <div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div><div class="txt">${r.t}</div>
       <div class="badge" onclick="event.stopPropagation();secMenu('${r.k}')">⋯</div></div>`).join('');
 }
 let lpTimer=null;
@@ -1122,7 +1125,11 @@ function applyFs(){
   const f=parseFloat(STORE.fs||1)||1;
   document.documentElement.style.setProperty('--fs',f);
   document.documentElement.style.setProperty('--fsAyah',parseFloat(STORE.fsAyah||1)||1);
-  document.body.style.zoom=f;
+  if(window.CSS&&CSS.supports&&CSS.supports('zoom','1.3')){
+    document.body.style.transform='';document.body.style.zoom=f;
+  }else{
+    document.body.style.zoom='';document.body.style.transform='scale('+f+')';document.body.style.transformOrigin='top center';
+  }
   document.body.style.width=(390/f)+'px';
   document.body.style.height=(844/f)+'px';
 }
@@ -1202,10 +1209,10 @@ function viewFav(){
   const favs=favItems();
   return `<div class="scroll">${statusbar()}${head('fav')}
   ${favs.length?`<div class="sec">`+favs.map(f=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/c-${f.k}-${f.i}')">
-      <div class="pencil">${pencilSvg}</div><div class="txt">${f.it.t}${f.it.note?`<div style="font-size:11px;color:#8A7360;font-weight:500;margin-top:2px">${f.it.note}</div>`:''}</div>
+      <div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div><div class="txt">${f.it.t}${f.it.note?`<div style="font-size:11px;color:#8A7360;font-weight:500;margin-top:2px">${f.it.note}</div>`:''}</div>
       <div class="badge" style="background:none;border:0" onclick="event.stopPropagation();toggleFav('${f.it.id}')">${favHeartSvg(true)}</div></div>`).join('')+`</div>`:
   `<div class="sec"><div class="card" style="padding:26px 18px;text-align:center">
-    <img src="cat-sleep.webp" style="width:104px;opacity:.95">
+    <img src="cat-sleep.webp" style="width:104px;opacity:.95" alt="">
     <div style="font-size:14.5px;font-weight:800;margin-top:10px">لسه مفيش حاجة في المفضلة</div>
     <div style="font-size:12px;color:#7E6650;margin-top:6px;line-height:1.9">كل حاجة تعلّمي عليها بقلب بتتجمع هنا لوحدها.</div>
     <div class="cta" style="margin:16px auto 0;width:196px" onclick="go('#/sections')">روحي للأقسام</div>
@@ -1263,10 +1270,10 @@ function decoFoot(dark){
       <path d="M40 186V96a120 120 0 0 1 240 0v90" stroke="${bd}" stroke-width="1.3" stroke-dasharray="4 6"/>
       <path d="M0 186h320" stroke="${bd}" stroke-width="1.2"/>
     </svg>
-    <img src="tulip-small.webp" style="position:absolute;bottom:-2px;left:56px;width:46px;opacity:${op}">
-    <img src="tulip-small.webp" style="position:absolute;bottom:-2px;left:112px;width:62px;opacity:${op}">
-    <img src="tulip-small.webp" style="position:absolute;bottom:-2px;left:180px;width:40px;opacity:${op}">
-    <img src="catpeek.webp" style="position:absolute;bottom:-3px;right:24px;width:104px;opacity:${dark?'.6':'.95'}">
+    <img src="tulip-small.webp" style="position:absolute;bottom:-2px;left:56px;width:46px;opacity:${op}" alt="">
+    <img src="tulip-small.webp" style="position:absolute;bottom:-2px;left:112px;width:62px;opacity:${op}" alt="">
+    <img src="tulip-small.webp" style="position:absolute;bottom:-2px;left:180px;width:40px;opacity:${op}" alt="">
+    <img src="catpeek.webp" style="position:absolute;bottom:-3px;right:24px;width:104px;opacity:${dark?'.6':'.95'}" alt="">
   </div>`;
 }
 function viewFeelings(){
@@ -1277,10 +1284,10 @@ function viewFeelings(){
   return `<div class="scroll">${statusbar()}${head('feelings')}
   <div class="sec">${cards.map(([h,t,ic,g,cat])=>`<div class="card" style="padding:14px;margin-bottom:12px;background:${g}">
      <div style="display:flex;align-items:center;gap:10px">
-       ${cat?`<img src="${cat}" style="width:54px;height:54px;object-fit:contain;flex:0 0 54px">`:`<div class="badge" style="width:38px;height:38px;background:#FFFDF8">${ic}</div>`}
+       ${cat?`<img src="${cat}" style="width:54px;height:54px;object-fit:contain;flex:0 0 54px" alt="">`:`<div class="badge" style="width:38px;height:38px;background:#FFFDF8">${ic}</div>`}
        <div style="flex:1"><div style="font-size:14px;font-weight:800">${h}:</div>
        <div style="font-size:12px;color:#6B5642;line-height:1.7">${t}</div></div>
-       <div class="pencil">${pencilSvg}</div>
+       <div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div>
      </div></div>`).join('')}
   </div>
   ${addbar('إضافة إحساس')}${decoFoot(false)}</div>`;
@@ -1315,7 +1322,7 @@ function viewSongs(){
 function viewFilms(){
   return `<div class="scroll">${statusbar()}${head('films')}
   <div class="sec"><div class="card" style="padding:12px;background:linear-gradient(140deg,#3B2C21,#5A4030);display:flex;gap:12px;align-items:stretch">
-    <img src="poster-endgame.webp" style="width:96px;height:142px;border-radius:12px;object-fit:cover;display:block;box-shadow:0 6px 16px rgba(0,0,0,.35)">
+    <img src="poster-endgame.webp" style="width:96px;height:142px;border-radius:12px;object-fit:cover;display:block;box-shadow:0 6px 16px rgba(0,0,0,.35)" alt="">
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;color:#FBF1E4">
       <div style="font-size:10px;letter-spacing:.5px;color:#DCC0A2">الفيلم المفضل</div>
       <div style="font-size:16px;font-weight:800;margin-top:3px;line-height:1.4">Avengers: Endgame</div>
@@ -1344,7 +1351,7 @@ function viewBooks(){
     <div style="font-size:11px;color:#8A6F52">اقتباسي المفضل</div>
     <div style="font-size:14.5px;font-weight:800;line-height:1.9;margin-top:6px">«ستظل تتعلم ما دمت حيًا، فالحياة لا تتوقف عن تعليمك ولن تنتهي دروسها إلا برحيلك.»</div>
   </div></div>
-  <div class="sec">${books.map(([t,a])=>`<div class="card row"><div class="pencil">${pencilSvg}</div>
+  <div class="sec">${books.map(([t,a])=>`<div class="card row"><div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div>
     <div class="txt" style="text-align:right"><div style="font-size:14px">${t}</div>${a?`<div style="font-size:11px;color:#7E6650">${a}</div>`:''}</div>
     <div class="badge">${ICO.book}</div></div>`).join('')}
   <div class="card row"><div class="txt">مش بحب الروايات</div><div class="badge">${heartSvg}</div></div>
@@ -1384,7 +1391,7 @@ function viewDuaa(){
 }
 function travelCard(n,img){
   return '<div class="card" style="overflow:hidden;margin-bottom:12px;padding:0">'
-    + '<img src="'+img+'" style="width:100%;height:174px;object-fit:cover;display:block">'
+    + '<img src="'+img+'" style="width:100%;height:174px;object-fit:cover;display:block" alt="">'
     + '</div>';
 }
 function viewTravel(){
@@ -1393,13 +1400,13 @@ function viewTravel(){
   <div style="height:88px;border-radius:18px;border:1.5px dashed #D9C3A5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:#5E4A38">
     <span style="width:24px;height:24px;border-radius:50%;background:#3B2C21;color:#FBF1E4;display:flex;align-items:center;justify-content:center;font-size:15px">+</span>مكان جديد نفسي أروحه</div>
   <div style="margin:14px auto 0;width:fit-content;padding:6px 16px;border-radius:14px;background:#F6E4DA;font-size:12.5px;font-weight:700;color:#7A5548">بحب أي حاجة جديدة ♡</div>
-  <div style="display:flex;justify-content:center;margin-top:10px"><img src="catpeek.webp" style="width:104px;opacity:.95"></div>
+  <div style="display:flex;justify-content:center;margin-top:10px"><img src="catpeek.webp" style="width:104px;opacity:.95" alt=""></div>
   </div></div>`;
 }
 function viewTime(){
   const items=[['أتعلم حاجات تفيدني في حياتي الشخصية',ICO.study],['أفلام أكشن وجرائم قتل في وقت الفراغ',ICO.film]];
   return `<div class="scroll">${statusbar()}${head('time')}
-  <div class="sec">${items.map(([t,ic])=>`<div class="card row"><div class="pencil">${pencilSvg}</div>
+  <div class="sec">${items.map(([t,ic])=>`<div class="card row"><div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div>
     <div class="txt">${t}</div><div class="badge">${ic}</div></div>`).join('')}</div>
   ${addbar('إضافة نشاط')}</div>`;
 }
@@ -1451,7 +1458,7 @@ function render(){
   document.getElementById('nav').style.display=(key==='splash')?'none':'flex';
   document.getElementById('nav').innerHTML=(key==='splash')?'':NAV.map(([k,l,p])=>
     k==='__plus'
-      ? `<div class="ni plus" onclick="openSheet()"><div class="plusbtn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFF8EE" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div></div>`
+      ? `<div class="ni plus" onclick="openSheet()"><div class="plusbtn" role="button" aria-label="إضافة"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFF8EE" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div></div>`
       : `<div class="ni ${k===active?'on':''}" onclick="go('#/${k}')"><svg viewBox="0 0 24 24">${p}</svg>${l}${k===active?'<i class="palm"></i>':''}</div>`).join('');
   const sh=document.getElementById('sheet');
   if(sh){sh.className='sheet'+(sheetOpen?' on':'');}
@@ -1466,7 +1473,7 @@ function render(){
 
 function userSectionView(u){
   return `<div class="scroll">${statusbar()}${head(u.key)}
-  ${userItems(u.key).length?`<div class="sec">`+userItems(u.key).map((x,i)=>`<div class="card row" data-fav="${u.key}:${i}" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/c-${u.key}-${i}')"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="event.stopPropagation();delItem('${u.key}',${i})">${trashSvg}</div></div>`).join('')+`</div>`:`<div class="sec"><div class="empty" style="margin-bottom:14px">لسه مفيش حاجة في «${u.label}».</div></div>`}
+  ${userItems(u.key).length?`<div class="sec">`+userItems(u.key).map((x,i)=>`<div class="card row" data-fav="${u.key}:${i}" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/c-${u.key}-${i}')"><div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="event.stopPropagation();delItem('${u.key}',${i})">${trashSvg}</div></div>`).join('')+`</div>`:`<div class="sec"><div class="empty" style="margin-bottom:14px">لسه مفيش حاجة في «${u.label}».</div></div>`}
   ${addbar('إضافة محتوى')}</div>`;
 }
 function saveSection(){
