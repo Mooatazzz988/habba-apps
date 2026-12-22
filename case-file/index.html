@@ -2404,8 +2404,8 @@ function rxDoctor(cid){
   const bands=ev.rows.map(x=>x.label+': '+(x.value==null?'—':ar(x.value))+(x.band?' ('+x.band.label+')':'')).join(' · ');
   return '<div class="rec"><p class="nm ltr">'+esc(t.name)+'</p><p class="tiny">'+esc(fmtDate(r.date))+'</p><p>'+esc(bands)+'</p></div>';}).join('');
  const runs=(S.runs||[]).filter(r=>r.childId===cid).slice().reverse().map(r=>{
-  const nm=SCT[r.tool].name;
-  const val=r.tool==='behavior'?('الدرجة '+ar(r.out.total)+' · '+r.out.band):(esc(ageText(r.out.ma))+' مقابل '+esc(ageText(r.out.ca))+' · '+ar(r.out.ratio)+' من ١٠٠ · '+r.out.band);
+  const nm=(SCT[r.tool]||TOOLS[r.tool]||{name:'—'}).name;
+  const val=!SCT[r.tool]?esc(r.out.band||''):(r.tool==='behavior'?('الدرجة '+ar(r.out.total)+' · '+r.out.band):(esc(ageText(r.out.ma))+' مقابل '+esc(ageText(r.out.ca))+' · '+ar(r.out.ratio)+' من ١٠٠ · '+r.out.band));
   return '<div class="rec"><p class="nm">'+esc(nm)+'</p><p class="tiny">'+esc(fmtDate(r.date))+'</p><p>'+val+'</p></div>';}).join('');
  const goalRows=gs.map(function(g){
   const meta=[];
@@ -2543,6 +2543,22 @@ function viewProgram(cid){
 }
 
 /* ================= المقاييس التلاتة ================= */
+TOOLS.mchat={
+ id:'mchat', name:'M-CHAT-R/F — فحص التوحد', domain:'تواصل واجتماعي', icon:'target',
+ ages:'من ١٦ لـ٣٠ شهر — من المصدر الرسمي', range:{min:0,max:20},
+ purpose:'فرز احتمالية التوحد عند الأطفال من ١٦ لـ٣٠ شهر، على مرحلتين: ٢٠ بند للأهل + مقابلة متابعة.',
+ gives:'نطاق الخطورة من المرحلة الأولى، وقرار الفرز النهائي بعد مقابلة المتابعة.',
+ scoringNote:'قاعدة المصدر: الدرجة = عدد البنود اللي طلعت عالية الخطورة. ٠–٢ منخفضة (ولو العمر أقل من ٢٤ شهر يُعاد الفحص بعد سنتين) · ٣–٧ متوسطة ولازم مقابلة متابعة · ٨–٢٠ عالية ويجوز تخطّي المتابعة والتحويل فورًا. الفرز إيجابي لو المتابعة فيها بندين أو أكتر عالي الخطورة. بنود ٢ و٥ و١٢ معكوسة (إجابة «أيوه» هي العالية). البنود نفسها مش منسوخة هنا — الأخصائي بيستخدم نسخته.',
+ license:'© Robins, Fein, & Barton, 2009. التحميل مجاني من mchatscreen.com لكن الأداة محمية بحقوق نشر ومش freeware: أي توزيع إلكتروني في منصة أو سوفتوير بيطلب اتفاقية ترخيص مكتوبة من المؤلفين. البنود مش منسوخة هنا.',
+ source:{label:'mchatscreen.com — M-CHAT-R/F (Robins, Fein & Barton)', url:'https://mchatscreen.com/'},
+ kind:'bands',
+ subs:[
+  {key:'r',label:'المرحلة ١ — الـ٢٠ بند: عدد البنود اللي طلعت عالية الخطورة',range:'من ٢٠ بند',max:20,
+   bands:[[0,2,'منخفضة الخطورة','ok'],[3,7,'متوسطة الخطورة','warn2'],[8,20,'عالية الخطورة','bad']]},
+  {key:'f',label:'المرحلة ٢ — مقابلة المتابعة: عدد البنود العالية (لو اتعملت)',range:'اختياري',max:20,
+   bands:[[0,1,'سلبي','ok'],[2,20,'إيجابي','bad']]}
+ ]
+};
 const SCT={
  devage:{name:'العمر النمائي مقابل العمر الحقيقي',icon:'ruler',
   what:'الأخصائي بيطبّق أداته المقنّنة، ويدخّل العمر المكافئ اللي طلع منها. المنصة بتحسب الفرق عن العمر الحقيقي بالأشهر بس.',
@@ -2618,7 +2634,12 @@ const SCALEBOOK=[
   name:'SCARED',domain:'قلق',age:[8,18],
   licenseText:'الاستخدام الورقي مجاني للبحث غير التجاري، لكن دمج البنود في منصة إلكترونية تجارية محتاج ترخيص من المؤلف الرئيسي. عشان كده هنا إدخال نتيجة بس.',
   source:'University of Pittsburgh',
-  note:'إدخال نتيجة: الأخصائي بيدخّل مجموع كل مجال. البنود مش مدمجة.'}
+  note:'إدخال نتيجة: الأخصائي بيدخّل مجموع كل مجال. البنود مش مدمجة.'},
+ {key:'mchat',mode:'entry',license:'paid',
+  name:'M-CHAT-R/F — فحص التوحد',domain:'تواصل واجتماعي',age:null,ageMonths:[16,30],
+  licenseText:'© Robins, Fein, & Barton, 2009. التحميل مجاني من mchatscreen.com، لكن الأداة محمية بحقوق نشر ومش freeware: أي توزيع إلكتروني جوه منصة أو سوفتوير بيطلب اتفاقية ترخيص مكتوبة. عشان كده هنا إدخال نتيجة بس — بنود الـ٢٠ بند ومقابلة المتابعة مش منسوخة.',
+  source:'mchatscreen.com — Diana Robins (M-CHAT-R/F, March 2025)',
+  note:'مرحلتين: ٢٠ بند للأهل + مقابلة متابعة. الاستغناء عن المتابعة بيرفع الإيجابيات الكاذبة، فالشاشة بتسأل عن الاتنين.'}
 ];
 function sbOf(k){return SCALEBOOK.find(function(x){return x.key===k;})||null;}
 const LIC_LABEL={free:'مجاني للدمج',paid:'ترخيص مدفوع',entry:'إدخال نتيجة بس'};
@@ -2691,7 +2712,35 @@ function viewScaleEntry(cid,key){
   '<button class="btn primary" style="margin-top:10px" data-act="calcScaleEntry" data-id="'+cid+'" data-key="'+key+'">احسب النتيجة</button>'+
   '<div class="banner info" style="margin-top:10px"><span class="bi">'+ico('info')+'</span><div>'+esc(t.scoringNote)+'</div></div></section></div>';
 }
+function calcMchat(cid){
+ const err=document.getElementById('se-errors');
+ const fail=function(m){if(err)err.innerHTML='<div class="banner"><span class="bi">'+ico('info')+'</span><div>'+esc(m)+'</div></div>';};
+ const ea=document.querySelector('.se-in[data-i="0"]'),eb=document.querySelector('.se-in[data-i="1"]');
+ const r1=(ea&&ea.value!=='')?+ea.value:null,r2=(eb&&eb.value!=='')?+eb.value:null;
+ if(r1==null){fail('ادخّل عدد البنود اللي طلعت عالية الخطورة في المرحلة الأولى.');return;}
+ if(isNaN(r1)||r1<0||r1>20){fail('عدد بنود المرحلة الأولى لازم يكون من ٠ لـ٢٠.');return;}
+ if(r2!=null&&(isNaN(r2)||r2<0||r2>20)){fail('عدد بنود مقابلة المتابعة لازم يكون من ٠ لـ٢٠.');return;}
+ const t=TOOLS.mchat,rows=[];
+ let b1,b1t,band,tone,note;
+ if(r1<=2){b1='منخفضة الخطورة';b1t='ok';band='منخفضة الخطورة';tone='ok';
+  note='لا إجراء مطلوب. ولو العمر أقل من ٢٤ شهر، يُعاد الفحص بعد سنتين.';}
+ else if(r1>=8){b1='عالية الخطورة';b1t='bad';band='عالية الخطورة — تحويل فوري';tone='bad';
+  note='يجوز تخطّي مقابلة المتابعة والتحويل فورًا للتقييم التشخيصي وتقييم التدخل المبكر.';}
+ else {b1='متوسطة الخطورة';b1t='warn2';
+  if(r2==null){band='النتيجة الأولية — محتاجة مقابلة متابعة قبل أي قرار';tone='warn2';
+   note='الدرجة في نطاق متوسط الخطورة، ومقابلة المتابعة لسه متعملتش. الاستغناء عنها بيرفع الإيجابيات الكاذبة.';}
+  else if(r2>=2){band='إيجابي — عالية الخطورة';tone='bad';
+   note='مقابلة المتابعة فيها بندين أو أكتر عالي الخطورة → تحويل للتقييم التشخيصي وتقييم التدخل المبكر.';}
+  else {band='سلبي';tone='ok';
+   note='مقابلة المتابعة ٠–١ → سلبي. لا إجراء مطلوب، ويُعاد الفحص في الزيارات القادمة.';}}
+ rows.push({label:t.subs[0].label,value:r1,band:b1,tone:b1t});
+ if(r2!=null)rows.push({label:t.subs[1].label,value:r2,band:(r2>=2?'إيجابي':'سلبي'),tone:(r2>=2?'bad':'ok')});
+ const id=uid('run');
+ S.runs.push({id:id,childId:cid,tool:'mchat',date:todayISO(),inputs:{r1:r1,r2:r2},out:{rows:rows,any:tone!=='ok',band:band+' · '+note,tone:tone}});
+ save();go('#/scalerep/'+id);
+}
 function calcScaleEntry(cid,key){
+ if(key==='mchat'){return calcMchat(cid);}
  const t=TOOLS[key],err=document.getElementById('se-errors');
  const fail=function(m){if(err)err.innerHTML='<div class="banner"><span class="bi">'+ico('info')+'</span><div>'+esc(m)+'</div></div>';};
  const rows=[];let any=false;
@@ -2713,10 +2762,11 @@ function calcScaleEntry(cid,key){
 function viewScaleBook(cid){
  const k=kidOf(cid),ca=Math.floor(ageMonths(k.birth,todayISO())/12);
  const rows=SCALEBOOK.map(function(x){
-  const okAge=x.age?ca>=x.age[0]&&ca<=x.age[1]:true;
+  const am=ageMonths(k.birth,todayISO());
+  const okAge=x.ageMonths?(am>=x.ageMonths[0]&&am<=x.ageMonths[1]):(x.age?ca>=x.age[0]&&ca<=x.age[1]:true);
   return '<div class="prob sbx" data-name="'+esc(x.name)+'" data-domain="'+esc(x.domain)+'" style="margin-bottom:8px">'+
    '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">'+
-   '<h4>'+esc(x.name)+'</h4><p class="tiny" style="margin:2px 0 0">'+esc(x.domain)+' · '+(x.age?('من '+ar(x.age[0])+' لـ'+ar(x.age[1])+' سنة'+(okAge?'':' · <b>بره سن الحالة</b>')):'المدى العمري غير مذكور في المصدر')+'</p></div>'+
+   '<h4>'+esc(x.name)+'</h4><p class="tiny" style="margin:2px 0 0">'+esc(x.domain)+' · '+(x.ageMonths?('من '+ar(x.ageMonths[0])+' لـ'+ar(x.ageMonths[1])+' شهر'+(okAge?'':' · <b>بره سن الحالة</b>')):(x.age?('من '+ar(x.age[0])+' لـ'+ar(x.age[1])+' سنة'+(okAge?'':' · <b>بره سن الحالة</b>')):'المدى العمري غير مذكور في المصدر'))+'</p></div>'+
    '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'+
    '<span class="chip '+(x.mode==='full'?'ok':'neutral')+'">'+(x.mode==='full'?'أداة كاملة':'إدخال نتيجة بس')+'</span>'+
    '<span class="chip '+LIC_TONE[x.license]+'">'+esc(LIC_LABEL[x.license])+'</span></div></div>'+
@@ -2844,7 +2894,7 @@ function calcScale(cid,tool){
 }
 function viewScaleRep(id){
  const r=runOf(id);if(!r)return '<div class="page"><div class="card"><p>النتيجة مش موجودة.</p></div></div>';
- const k=kidOf(r.childId),o=SCT[r.tool];
+ const k=kidOf(r.childId),o=SCT[r.tool]||TOOLS[r.tool]||{icon:'chart',name:'—'};
  let body='';
  if(!SCT[r.tool]&&TOOLS[r.tool]){
   const t=TOOLS[r.tool];
