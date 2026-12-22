@@ -210,7 +210,7 @@ ol.steps li{margin-bottom:3px}
 @media print{
   html,body{overflow:visible;height:auto;background:var(--card)}
   #app{height:auto;display:block;overflow:visible}
-  .topbar,.tabs,.no-print,#toast{display:none!important}
+  .topbar,.tabs,.no-print,#toast,.crumbs,.actionbar{display:none!important}
   main{overflow:visible;padding:0;height:auto}
   .rep{border:0;box-shadow:none;padding:0}
   .card{box-shadow:none}
@@ -221,7 +221,8 @@ ol.steps li{margin-bottom:3px}
   .rep h3{break-after:avoid}
   .pblock{break-inside:avoid}
   .rep tr{break-inside:avoid}
-  .sig{break-inside:avoid}
+  .sig{break-inside:avoid;break-before:avoid;margin-top:18px}
+  .rep section:last-of-type{break-after:avoid}
 }
 </style><style>
 .goal{border:1px solid var(--line);border-radius:var(--r2);padding:11px;background:var(--card);min-width:0}
@@ -2357,8 +2358,8 @@ function rxProgress(cid){
   const c={trained:0,better:0,missed:0};
   mine.forEach(s=>{const v=s.ratings[g.id];if(c[v]!=null)c[v]++;});
   const famN=famLogOf(cid).filter(x=>x.gid===g.id).length;
-  return '<div class="rec"><p class="nm">'+esc(g.title)+'</p>'+
-   '<p class="tiny">ابدأ من: '+esc(g.baseline||'—')+' · '+esc(ST_LABEL[g.status]||'')+' · جلسات: '+ar(mine.length)+'</p>'+
+  return '<div class="rec"><p class="nm">'+esc(g.title)+'</p><p>'+esc(g.goal)+'</p>'+
+   '<p class="tiny">'+(g.baseline?'ابدأ من: '+esc(g.baseline)+' · ':'')+esc(ST_LABEL[g.status]||'')+' · جلسات: '+ar(mine.length)+'</p>'+
    '<p class="tiny">اتحسن: '+ar(c.better)+' · اتدرب: '+ar(c.trained)+' · مش اتربّض: '+ar(c.missed)+' · أيام الأهل: '+ar(famN)+'</p></div>';}).join('');
  const sessRows=ss.slice().reverse().map(s=>'<div class="rec"><p class="nm">'+esc(fmtDate(s.date))+' · '+ar(s.minutes)+' دقيقة</p>'+
   '<p class="tiny">'+esc(s.goals.map(gid=>{const g=gs.find(x=>x.id===gid);return g?g.title+' ('+(RATE[s.ratings[gid]]||'—')+')':'';}).filter(Boolean).join(' · '))+'</p></div>').join('');
@@ -2379,7 +2380,13 @@ function rxDoctor(cid){
   const nm=SCT[r.tool].name;
   const val=r.tool==='behavior'?('الدرجة '+ar(r.out.total)+' · '+r.out.band):(esc(ageText(r.out.ma))+' مقابل '+esc(ageText(r.out.ca))+' · '+ar(r.out.ratio)+' من ١٠٠ · '+r.out.band);
   return '<div class="rec"><p class="nm">'+esc(nm)+'</p><p class="tiny">'+esc(fmtDate(r.date))+'</p><p>'+val+'</p></div>';}).join('');
- const goalRows=gs.map(g=>'<div class="rec"><p class="nm">'+esc(g.title)+'</p><p class="tiny">ابدأ من: '+esc(g.baseline||'—')+' · الوصول: '+esc(g.target?fmtDate(g.target):'—')+' · '+esc(ST_LABEL[g.status]||'')+'</p></div>').join('');
+ const goalRows=gs.map(function(g){
+  const meta=[];
+  if(g.baseline)meta.push('ابدأ من: '+esc(g.baseline));
+  if(g.target)meta.push('الوصول: '+esc(fmtDate(g.target)));
+  if(g.status)meta.push(esc(ST_LABEL[g.status]||''));
+  return '<div class="rec"><p class="nm">'+esc(g.title)+'</p><p>'+esc(g.goal)+'</p>'+
+   (meta.length?'<p class="tiny">'+meta.join(' · ')+'</p>':'')+'</div>';}).join('');
  const risks=gs.filter(g=>{const p=probOf(g);return p&&p.risk;});
  const body='<h3 style="margin:0 0 8px">ملخص للطبيب — '+esc(k.name)+'</h3>'+
   '<p class="tiny" style="margin:0 0 10px">ولي الأمر: '+esc(k.guardian||'—')+' · التاريخ: '+esc(fmtDate(todayISO()))+'</p>'+
@@ -2387,10 +2394,12 @@ function rxDoctor(cid){
   ((resRows||runs)?((resRows||'')+(runs||'')):'<p class="tiny">مفيش نتايج مسجلة.</p>')+
   '<h3 style="font-size:13px;margin:14px 0 4px">البرنامج</h3>'+
   (goalRows||'<p class="tiny">مفيش بنود.</p>')+
-  '<h3 style="font-size:13px;margin:14px 0 4px">بنود سلامة</h3>'+
-  (risks.length?'<ul style="margin:0;padding-inline-start:18px">'+risks.map(g=>'<li>'+esc(g.title)+' — تحويل لأخصائي بلع/طبيب</li>').join('')+'</ul>':'<p class="tiny">مفيش بنود سلامة في البرنامج.</p>')+
-  '<h3 style="font-size:13px;margin:14px 0 4px">مهام الأهل</h3>'+
-  (fam.length?'<ul style="margin:0;padding-inline-start:18px">'+fam.map(g=>'<li>'+esc(g.title)+'</li>').join('')+'</ul>':'<p class="tiny">مفيش.</p>')+
+  (risks.length?'<h3 style="font-size:13px;margin:14px 0 4px">بنود سلامة</h3>'+
+   '<ul style="margin:0;padding-inline-start:18px">'+risks.map(g=>'<li>'+esc(g.title)+' — تحويل لأخصائي بلع/طبيب</li>').join('')+'</ul>':'')+
+  (fam.length?'<h3 style="font-size:13px;margin:14px 0 4px">مهام الأهل</h3>'+
+   '<ul style="margin:0;padding-inline-start:18px">'+fam.map(function(g){
+     const p=probOf(g),acts=(p&&p.steps&&p.steps.length)?p.steps.slice(0,2):[g.goal];
+     return '<li>'+esc(acts.join(' — '))+'<br><span class="tiny">'+esc(g.title)+'</span></li>';}).join('')+'</ul>':'')+
   '<p class="tiny" style="margin:10px 0 0">الأرقام مسجلة يدويًا من أدوات الأخصائي. المنصة مش بتصدر تشخيص، والتشخيص قرار الطبيب المعالج.</p>';
  return rxShell(cid,'تقرير للطبيب',body);
 }
@@ -3032,7 +3041,10 @@ function selfTest(){
  out.flow.rxProgress=document.getElementById('app').innerText.indexOf('سجل الجلسات')>=0;
  location.hash='#/rx/c1/doctor';render();
  const docTxt=document.getElementById('app').innerText;
- out.flow.rxDoctor=docTxt.indexOf('ملخص للطبيب')>=0&&docTxt.indexOf('بنود سلامة')>=0;
+ out.flow.rxDoctor=docTxt.indexOf('ملخص للطبيب')>=0;
+ out.flow.rxDoctorGoal=docTxt.indexOf(progGoals('c1')[0].goal)>=0;
+ out.flow.rxNoEmptyDash=docTxt.indexOf('ابدأ من: —')<0&&docTxt.indexOf('الوصول: —')<0;
+ out.flow.rxNoSafetyEmpty=docTxt.indexOf('مفيش بنود سلامة')<0;
  // نسخة المعلم: من غير تشخيص
  location.hash='#/school/c1';render();
  const schTxt=document.getElementById('app').innerText;
@@ -3186,7 +3198,7 @@ function selfTest(){
  out.flow.titleFits=h1?(h1.scrollWidth<=h1.clientWidth+1&&getComputedStyle(h1).textOverflow!=='ellipsis'):false;
  out.flow.counts={goals:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessions:S.sessions.length,
   goalsArr:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessionsArr:S.sessions.length};
- out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&out.flow.ageWarnDemo&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0&&out.flow.domIconsUnique&&out.flow.domIconsExist&&out.flow.domIconPaths===18&&out.flow.addCoverage&&out.flow.countAddUp&&out.flow.scaleRepShows&&out.flow.scaleParentDigits===0&&out.flow.scaleParentHasPlan&&out.flow.scaleCalc&&out.flow.scaleCalcDiff&&out.flow.scaleCalcRatio&&out.flow.bxRows===5&&out.flow.bxLive&&out.flow.bxSaved&&out.flow.progReorder&&out.flow.progTarget&&out.flow.progPer&&out.flow.progPlan&&out.flow.progDel&&out.flow.progHeader&&out.flow.progHeaderNotZero&&out.flow.progBaseline&&out.flow.famToggle&&out.flow.famShown&&out.flow.famSeenBySpec&&out.flow.rxSession&&out.flow.rxProgress&&out.flow.rxDoctor&&out.flow.school&&out.flow.schoolDigits===0&&out.flow.homeHow&&out.flow.pscLive&&out.flow.pscSaved&&out.flow.pscCut&&out.flow.pscBand&&out.flow.pscInvalid&&out.flow.pscProrate&&out.flow.pscParentDigits===0&&out.flow.sbCount===4&&out.flow.sbCount2===4&&out.flow.vbRow&&out.flow.vbNoInventedAge&&out.flow.vbSubs&&out.flow.vbSaved&&out.flow.sbFilter===1&&out.flow.sbLicense&&out.flow.sbPscItems&&out.flow.sbLicenseFields&&out.flow.sbAgeNull&&out.flow.seSaved&&out.flow.seBand&&out.flow.seParentDigits===0;
+ out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&out.flow.ageWarnDemo&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0&&out.flow.domIconsUnique&&out.flow.domIconsExist&&out.flow.domIconPaths===18&&out.flow.addCoverage&&out.flow.countAddUp&&out.flow.scaleRepShows&&out.flow.scaleParentDigits===0&&out.flow.scaleParentHasPlan&&out.flow.scaleCalc&&out.flow.scaleCalcDiff&&out.flow.scaleCalcRatio&&out.flow.bxRows===5&&out.flow.bxLive&&out.flow.bxSaved&&out.flow.progReorder&&out.flow.progTarget&&out.flow.progPer&&out.flow.progPlan&&out.flow.progDel&&out.flow.progHeader&&out.flow.progHeaderNotZero&&out.flow.progBaseline&&out.flow.famToggle&&out.flow.famShown&&out.flow.famSeenBySpec&&out.flow.rxSession&&out.flow.rxProgress&&out.flow.rxDoctor&&out.flow.rxDoctorGoal&&out.flow.rxNoEmptyDash&&out.flow.rxNoSafetyEmpty&&out.flow.school&&out.flow.schoolDigits===0&&out.flow.homeHow&&out.flow.pscLive&&out.flow.pscSaved&&out.flow.pscCut&&out.flow.pscBand&&out.flow.pscInvalid&&out.flow.pscProrate&&out.flow.pscParentDigits===0&&out.flow.sbCount===4&&out.flow.sbCount2===4&&out.flow.vbRow&&out.flow.vbNoInventedAge&&out.flow.vbSubs&&out.flow.vbSaved&&out.flow.sbFilter===1&&out.flow.sbLicense&&out.flow.sbPscItems&&out.flow.sbLicenseFields&&out.flow.sbAgeNull&&out.flow.seSaved&&out.flow.seBand&&out.flow.seParentDigits===0;
  out.ok=out.flow.pass&&out.screens.every(s=>s.eqVH&&s.outsideCount===0&&!s.mainHOver&&!s.tabsHOver&&s.deadButtons===0&&s.bidiRanges===0);
  location.hash='#/';render();
  document.getElementById('selftest').textContent=JSON.stringify(out,null,1);
