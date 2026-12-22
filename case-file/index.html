@@ -2469,6 +2469,14 @@ function selfTest(){
  out.flow.addExpected=PROBLEMS.filter(p=>!p.risk&&goalsOf('c1').every(g=>g.problemId!==p.id)).length;
  out.flow.addButtons=document.querySelectorAll('[data-act="addGoal"]').length;
  out.flow.addCoverage=out.flow.addExpected===out.flow.addButtons;
+ const cards=[].slice.call(document.querySelectorAll('.prob.bank'));
+ out.flow.bankCards=cards.length;
+ out.flow.bankCardsExpected=PROBLEMS.filter(p=>!p.risk).length;
+ out.flow.addedChips=(document.getElementById('app').innerText.match(/مضاف/g)||[]).length;
+ out.flow.orphanCards=cards.filter(function(c){return !c.querySelector('[data-act="addGoal"]')&&!c.querySelector('.chip.ok');}).length;
+ out.flow.orphanIds=cards.filter(function(c){return !c.querySelector('[data-act="addGoal"]')&&!c.querySelector('.chip.ok');}).map(function(c){var b=c.querySelector('[data-act]');return b?b.dataset.pid:'?';}).slice(0,5);
+ out.flow.addCoverage=out.flow.addExpected===out.flow.addButtons&&out.flow.orphanCards===0&&out.flow.bankCards===out.flow.bankCardsExpected;
+ out.flow.countAddUp=(out.flow.addButtons+out.flow.addedChips+out.flow.riskBlocks)===PROBLEMS.length;
  out.flow.domainCounts=Object.keys(DOMAINS).reduce((m,d)=>{m[d]=PROBLEMS.filter(p=>p.domain===d).length;return m;},{});
  out.flow.everyDomain19=Object.keys(DOMAINS).every(d=>out.flow.domainCounts[d]===19);
  out.flow.emptyDomain=Object.keys(DOMAINS).filter(d=>!out.flow.domainCounts[d]);
@@ -2523,7 +2531,7 @@ function selfTest(){
  out.flow.titleFits=h1?(h1.scrollWidth<=h1.clientWidth+1&&getComputedStyle(h1).textOverflow!=='ellipsis'):false;
  out.flow.counts={goals:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessions:S.sessions.length,
   goalsArr:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessionsArr:S.sessions.length};
- out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0&&out.flow.addCoverage&&out.flow.scaleRepShows&&out.flow.scaleParentDigits===0&&out.flow.scaleParentHasPlan&&out.flow.scaleCalc&&out.flow.scaleCalcDiff&&out.flow.scaleCalcRatio;
+ out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0&&out.flow.addCoverage&&out.flow.countAddUp&&out.flow.scaleRepShows&&out.flow.scaleParentDigits===0&&out.flow.scaleParentHasPlan&&out.flow.scaleCalc&&out.flow.scaleCalcDiff&&out.flow.scaleCalcRatio;
  out.ok=out.flow.pass&&out.screens.every(s=>s.eqVH&&s.outsideCount===0&&!s.mainHOver&&!s.tabsHOver&&s.deadButtons===0&&s.bidiRanges===0);
  location.hash='#/';render();
  document.getElementById('selftest').textContent=JSON.stringify(out,null,1);
