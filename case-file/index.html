@@ -212,7 +212,20 @@ ol.steps li{margin-bottom:3px}
   #app{height:auto;display:block;overflow:visible}
   .topbar,.tabs,.no-print,#toast,.crumbs,.actionbar{display:none!important}
   main{overflow:visible;padding:0;height:auto}
-  .rep{border:0;box-shadow:none;padding:0}
+  .rep{border:0;box-shadow:none;padding:0;font-size:12px;line-height:1.55}
+  @page{margin:14mm 12mm}
+  .rep .rec{padding:8px 0}
+  .rep .rec .tiny{font-size:9.5px}
+  .rep .rec p{display:inline;margin:0}
+  .rep .rec .nm{display:inline;font-size:11px}
+  .rep .rec p+p::before{content:' · '}
+  .rep li br{display:none}
+  .rep li .tiny::before{content:' — '}
+  .rep h3{font-size:11.5px;margin:12px 0 5px}
+  .sbres{columns:2;column-gap:16px}
+  .sbres .rec{break-inside:avoid}
+  .sig{margin-top:10px}
+  .sig .line{margin-top:14px;padding-top:4px}
   .card{box-shadow:none}
   .page{animation:none!important;opacity:1!important;transform:none!important}
   .bar i{animation:none!important;transform:none!important}
@@ -2391,7 +2404,7 @@ function rxDoctor(cid){
  const body='<h3 style="margin:0 0 8px">ملخص للطبيب — '+esc(k.name)+'</h3>'+
   '<p class="tiny" style="margin:0 0 10px">ولي الأمر: '+esc(k.guardian||'—')+' · التاريخ: '+esc(fmtDate(todayISO()))+'</p>'+
   '<h3 style="font-size:13px;margin:10px 0 4px">نتايج المقاييس</h3>'+
-  ((resRows||runs)?((resRows||'')+(runs||'')):'<p class="tiny">مفيش نتايج مسجلة.</p>')+
+  ((resRows||runs)?('<div class="sbres">'+(resRows||'')+(runs||'')+'</div>'):'<p class="tiny">مفيش نتايج مسجلة.</p>')+
   '<h3 style="font-size:13px;margin:14px 0 4px">البرنامج</h3>'+
   (goalRows||'<p class="tiny">مفيش بنود.</p>')+
   (risks.length?'<h3 style="font-size:13px;margin:14px 0 4px">بنود سلامة</h3>'+
