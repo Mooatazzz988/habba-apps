@@ -1972,6 +1972,7 @@ function render(){renderTabs();const {parts}=currentRoute();const v=document.get
  else if(parts[0]==='session')html=viewSession(parts[1]);
  else if(parts[0]==='report')html=viewReport(parts[1]);
  else if(parts[0]==='bank')html=viewBank(parts[1]);
+ else if(parts[0]==='program')html=viewProgram(parts[1]);
  else if(parts[0]==='scales')html=viewScales(parts[1]);
  else if(parts[0]==='scale')html=viewScale(parts[1],parts[2]);
  else if(parts[0]==='scalerep')html=viewScaleRep(parts[1]);
@@ -2089,7 +2090,8 @@ function viewFile(cid){
    '<p class="tiny" style="margin:2px 0 0">'+(lastR?'آخر نتيجة: '+esc(toolOf(lastR.toolId).name)+' — '+esc(fmtDate(lastR.date)):'مفيش نتايج')+'</p>'+
    srcChip()+warnBox(ageWarnFor(lastR),'margin:6px 0 0;')+'</div>'+
    '<button class="btn primary sm" data-act="newSession" data-id="'+cid+'">جلسة جديدة</button>'+
-   '<button class="btn ghost sm" data-act="openScales" data-id="'+cid+'">المقاييس</button>'+'<button class="btn ghost sm" data-act="openReport" data-id="'+cid+'">التقرير</button></div></div>'+
+   '<button class="btn ghost sm" data-act="openScales" data-id="'+cid+'">المقاييس</button>'+
+   '<button class="btn ghost sm" data-act="openProgram" data-id="'+cid+'">باني البرنامج</button>'+'<button class="btn ghost sm" data-act="openReport" data-id="'+cid+'">التقرير</button></div></div>'+
   '<div class="grid c2" style="align-items:start">'+
    '<section class="card"><h2>'+ico('check','live')+' أهداف الطفل</h2>'+
     (gs.length?gs.map(goalBlock).join(''):'<div class="empty"><div class="ei">'+ico('info')+'</div><h3>مفيش أهداف</h3><p>الأهداف بتتولد من خطة معتمدة في أداة المقاييس، أو من بنك المشاكل.</p></div>')+
@@ -2240,6 +2242,70 @@ function viewReport(cid){
   '</div></div>';
 }
 
+/* ================= باني البرنامج ================= */
+function progGoals(cid){
+ const gs=goalsOf(cid).filter(g=>!isFamily(g));
+ gs.forEach((g,i)=>{if(g.order==null)g.order=i;});
+ return gs.slice().sort((a,b)=>a.order-b.order);
+}
+function progMove(cid,gid,dir){
+ const arr=progGoals(cid),i=arr.findIndex(g=>g.id===gid),j=i+dir;
+ if(i<0||j<0||j>=arr.length)return;
+ const moved=arr.splice(i,1)[0];
+ arr.splice(j,0,moved);
+ arr.forEach(function(g,k){
+  const local=S.goals.find(x=>x.id===g.id);
+  if(local){local.order=k;}
+  else{S.goals.push(Object.assign({},g,{order:k}));}
+ });
+ save();render();
+}
+function viewProgram(cid){
+ const k=kidOf(cid),gs=progGoals(cid),fam=goalsOf(cid).filter(isFamily);
+ if(!gs.length)return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><span>باني البرنامج</span></div>'+
+  '<div class="empty"><div class="ei">'+ico('spark')+'</div><h3>مفيش بنود في البرنامج</h3><p>ابدأ من بنك المشاكل: اختار البنود اللي تناسب النتيجة، وهيظهر هنا برنامج كامل.</p>'+
+  '<button class="btn primary" style="margin-top:10px" data-act="openBank" data-id="'+cid+'">افتح بنك المشاكل</button></div></div>';
+ const maxPer=Math.max.apply(null,gs.map(g=>+g.perWeek||2).concat([1]));
+ const rows=gs.map(function(g,i){
+  const p=probOf(g);
+  return '<div class="prob" style="margin-bottom:8px"><div style="display:flex;gap:8px;align-items:flex-start">'+
+   '<div style="flex:1;min-width:0"><h4>'+ar(i+1)+'. '+esc(g.title)+'</h4><p>'+esc(g.goal)+'</p>'+
+   '<p class="tiny" style="margin:4px 0 0">'+esc(DOMAINS[g.domain]?DOMAINS[g.domain].label:'')+' · '+esc(g.freq||'')+'</p></div>'+
+   '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'+
+    '<span class="chip '+ST_TONE[g.status]+'">'+ST_LABEL[g.status]+'</span>'+
+    '<button class="btn ghost sm" data-act="progUp" data-id="'+cid+'" data-g="'+g.id+'">↑</button>'+
+    '<button class="btn ghost sm" data-act="progDown" data-id="'+cid+'" data-g="'+g.id+'">↓</button>'+
+    '<button class="btn ghost sm" data-act="progDel" data-id="'+cid+'" data-g="'+g.id+'">شيل</button>'+
+   '</div></div>'+
+   '<div class="formrow two" style="margin-top:8px">'+
+    '<div class="field"><label>تاريخ الوصول</label><input type="date" class="pg-target" data-g="'+g.id+'" value="'+esc(g.target||'')+'"></div>'+
+    '<div class="field"><label>جلسات في الأسبوع</label><select class="pg-per" data-g="'+g.id+'">'+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+((+g.perWeek||2)===n?' selected':'')+'>'+ar(n)+'</option>').join('')+'</select></div>'+
+   '</div>'+
+   (p?'<p class="tiny" style="margin:6px 0 0">خطوات: '+p.steps.map(esc).join(' · ')+'</p>':'')+
+  '</div>';}).join('');
+ let plan='';
+ for(let sn=1;sn<=maxPer;sn++){
+  const inS=gs.filter(g=>(+g.perWeek||2)>=sn);
+  plan+='<div style="margin-bottom:10px"><h3 style="font-size:13px;margin:0 0 4px">جلسة '+ar(sn)+'</h3>'+
+   (inS.length?'<ul style="margin:0;padding-inline-start:18px">'+inS.map(g=>'<li>'+esc(g.title)+'</li>').join('')+'</ul>':'<p class="tiny">مفيش بنود.</p>')+'</div>';
+ }
+ const famBlock=fam.length?'<section class="card" style="margin-top:12px"><h2>'+ico('heart')+' مهام الأهل</h2>'+
+  fam.map(g=>'<div class="prob" style="margin-bottom:8px"><h4>'+esc(g.title)+'</h4><p>'+esc(g.goal)+'</p><p class="tiny">'+esc(g.freq||'')+'</p></div>').join('')+'</section>':'';
+ return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><span>باني البرنامج</span></div>'+
+  '<div class="actionbar" style="margin-bottom:12px"><div class="grow"><h2 style="margin:0">برنامج '+esc(k.name)+'</h2>'+
+   '<p class="tiny" style="margin:2px 0 0">'+ar(gs.length)+' بند · البرنامج بيتبني بيد الأخصائي من بنك المشاكل</p></div>'+
+   '<button class="btn ghost sm" data-act="openBank" data-id="'+cid+'">ضيف بنود</button>'+
+   '<button class="btn ghost sm" data-act="print">اطبع البرنامج</button></div>'+
+  '<div class="grid c2" style="align-items:start"><div>'+
+   '<section class="card"><h2>'+ico('check')+' بنود البرنامج بالترتيب</h2>'+rows+'</section>'+
+  '</div><div style="display:flex;flex-direction:column;gap:12px;min-width:0">'+
+   '<section class="card"><h2>'+ico('clock')+' خطة الجلسات الأسبوعية</h2>'+plan+'</section>'+
+   '<section class="card"><h2>'+ico('chart')+' المتابعة</h2><p class="tiny" style="margin:0 0 8px">كل جلسة بتتسجل بتقييم لكل بند، والتقرير بيجمع اللي اتعمل.</p>'+
+    '<button class="btn soft wide" data-act="newSession" data-id="'+cid+'">سجّل جلسة</button>'+
+    '<button class="btn ghost wide" style="margin-top:8px" data-act="openReport" data-id="'+cid+'">التقرير</button></section>'+
+  '</div></div>'+famBlock+'</div>';
+}
+
 /* ================= المقاييس التلاتة ================= */
 const SCT={
  devage:{name:'العمر النمائي مقابل العمر الحقيقي',icon:'ruler',
@@ -2257,6 +2323,36 @@ function runOf(id){return (S.runs||[]).find(r=>r.id===id)||null;}
 function ratioOf(ma,ca){return ca>0?Math.round(ma/ca*100):0;}
 function ratioBand(r){if(r>=85)return['في المدى المتوقع','ok'];if(r>=70)return['فرق بسيط عن المتوقع','warn'];if(r>=55)return['فرق متوسط عن المتوقع','warn2'];return['فرق كبير عن المتوقع','bad'];}
 function behavBand(v){if(v>=25)return['مرتفع','bad'];if(v>=10)return['متوسط','warn2'];return['منخفض','ok'];}
+let BXD=[{},{},{}];
+function bxRowsHtml(){
+ return BXD.map(function(r,i){
+  return '<div style="border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:8px;margin-bottom:8px">'+
+   '<input type="text" class="bx-n" data-i="'+i+'" value="'+esc(r.name||'')+'" placeholder="اسم السلوك" style="width:100%;box-sizing:border-box">'+
+   '<div style="display:flex;gap:8px;margin-top:6px;align-items:center">'+
+    '<input type="number" class="bx-f" data-i="'+i+'" min="0" max="70" step="1" value="'+(r.freq==null?'':r.freq)+'" placeholder="التكرار/أسبوع" style="flex:1;min-width:0">'+
+    '<select class="bx-s" data-i="'+i+'" style="flex:1;min-width:0"><option value="">الشدة</option>'+
+     '<option value="1"'+(r.sev==1?' selected':'')+'>١</option>'+
+     '<option value="2"'+(r.sev==2?' selected':'')+'>٢</option>'+
+     '<option value="3"'+(r.sev==3?' selected':'')+'>٣</option></select>'+
+    '<button class="btn ghost sm" data-act="bxDel" data-i="'+i+'">حذف</button>'+
+   '</div></div>';}).join('');
+}
+function bxSync(){
+ document.querySelectorAll('.bx-n').forEach(function(el){const i=+el.dataset.i;if(!BXD[i])BXD[i]={};BXD[i].name=el.value;});
+ document.querySelectorAll('.bx-f').forEach(function(el){const i=+el.dataset.i;if(!BXD[i])BXD[i]={};BXD[i].freq=el.value===''?null:+el.value;});
+ document.querySelectorAll('.bx-s').forEach(function(el){const i=+el.dataset.i;if(!BXD[i])BXD[i]={};BXD[i].sev=el.value===''?null:+el.value;});
+}
+function bxRecalc(){
+ let t=0;
+ document.querySelectorAll('.bx-f').forEach(function(el){
+  const i=el.dataset.i, sv=(document.querySelector('.bx-s[data-i="'+i+'"]')||{}).value;
+  const f=el.value===''?null:+el.value;
+  if(f!=null&&sv)t+=f*(+sv);
+ });
+ const box=document.getElementById('bx-total');
+ if(box)box.textContent='الدرجة: '+ar(t);
+ return t;
+}
 function viewScales(cid){
  const k=kidOf(cid),rs=runsOf(cid);
  const cards=Object.keys(SCT).map(t=>{const o=SCT[t];
@@ -2278,11 +2374,11 @@ function viewScale(cid,tool){
  const k=kidOf(cid),o=SCT[tool]||SCT.devage;
  let form='';
  if(tool==='behavior'){
-  const rows=[0,1,2,3,4].map(i=>'<tr><td><input type="text" id="bn-'+i+'" placeholder="اسم السلوك"></td>'+
-   '<td><input type="number" id="bf-'+i+'" min="0" max="70" step="1" style="width:74px"></td>'+
-   '<td><select id="bs-'+i+'"><option value="">·</option><option value="1">١</option><option value="2">٢</option><option value="3">٣</option></select></td></tr>').join('');
-  form='<table class="tbl"><tr><th>السلوك</th><th>التكرار في الأسبوع</th><th>الشدة</th></tr>'+rows+'</table>'+
-   '<p class="tiny" style="margin:6px 0 0">الدرجة = مجموع (التكرار × الشدة) لكل سلوك اتسجل. سيب الصف فاضي لو مش مسجل.</p>';
+  form='<div id="bx-rows">'+bxRowsHtml()+'</div>'+
+   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">'+
+   '<button class="btn ghost sm" data-act="bxAdd">ضيف سلوك</button>'+
+   '<span class="tiny" id="bx-total">الدرجة: ٠</span></div>'+
+   '<p class="tiny" style="margin:6px 0 0">الدرجة = مجموع (التكرار × الشدة)، وبتتحدث مع كل صف. مفيش حد أعلى لعدد السلوكيات.</p>';
  }else{
   form='<div class="formrow two"><div class="field"><label for="sc-date">تاريخ التطبيق <span class="req">*</span></label><input type="date" id="sc-date" value="'+todayISO()+'"></div>'+
    '<div class="field"><label for="sc-inst">الأداة اللي اتطبقت <span class="req">*</span></label><select id="sc-inst">'+
@@ -2305,19 +2401,22 @@ function calcScale(cid,tool){
  const fail=m=>{if(err)err.innerHTML='<div class="banner" style="margin-top:10px"><span class="bi">'+ico('info')+'</span><div>'+esc(m)+'</div></div>';};
  if(tool==='behavior'){
   const rows=[];let total=0;
-  for(let i=0;i<5;i++){
-   const n=(document.getElementById('bn-'+i)||{}).value||'';
-   const f=(document.getElementById('bf-'+i)||{}).value||'';
-   const sv=(document.getElementById('bs-'+i)||{}).value||'';
-   if(!n.trim()&&!f&&!sv)continue;
-   if(!n.trim()||!f||!sv){fail('كل صف لازم يكون فيه اسم السلوك والتكرار والشدة، أو يتساب فاضي.');return;}
-   const sc=(+f)*(+sv);total+=sc;rows.push({name:n.trim(),freq:+f,sev:+sv,score:sc});
+  const names=document.querySelectorAll('.bx-n');
+  for(const el of names){
+   const i=el.dataset.i;
+   const n=(el.value||'').trim();
+   const f=(document.querySelector('.bx-f[data-i="'+i+'"]')||{}).value||'';
+   const sv=(document.querySelector('.bx-s[data-i="'+i+'"]')||{}).value||'';
+   if(!n&&f===''&&!sv)continue;
+   if(!n||f===''||!sv){fail('كل صف لازم يكون فيه اسم السلوك والتكرار والشدة، أو يتساب فاضي.');return;}
+   if(+f<=0){fail('التكرار لازم يكون أكبر من صفر.');return;}
+   const sc=(+f)*(+sv);total+=sc;rows.push({name:n,freq:+f,sev:+sv,score:sc});
   }
   if(!rows.length){fail('سجّل سلوك واحد على الأقل.');return;}
   const band=behavBand(total);
   const id=uid('run');
   S.runs.push({id:id,childId:cid,tool:'behavior',date:todayISO(),inputs:{rows:rows},out:{rows:rows,total:total,band:band[0],tone:band[1]}});
-  save();go('#/scalerep/'+id);return;
+  BXD=[{},{},{}];save();go('#/scalerep/'+id);return;
  }
  const date=(document.getElementById('sc-date')||{}).value||'';
  const inst=(document.getElementById('sc-inst')||{}).value||'';
@@ -2353,7 +2452,8 @@ function viewScaleRep(id){
  return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+r.childId+'">ملف '+esc(k.name)+'</button><span>›</span><button data-act="nav" data-to="#/scales/'+r.childId+'">المقاييس</button><span>›</span><span>النتيجة</span></div>'+
   '<section class="card"><h2>'+ico(o.icon)+' '+esc(o.name)+' — '+esc(fmtDate(r.date))+'</h2>'+body+
   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
-   '<button class="btn primary sm" data-act="nav" data-to="#/bank/'+r.childId+'">ابنِ البرنامج من بنك المشاكل</button>'+
+   '<button class="btn primary sm" data-act="nav" data-to="#/program/'+r.childId+'">ابنِ البرنامج</button>'+
+   '<button class="btn ghost sm" data-act="nav" data-to="#/bank/'+r.childId+'">ضيف بنود من البنك</button>'+
    '<button class="btn ghost sm" data-act="nav" data-to="#/scalepar/'+r.id+'">نسخة الأهل (بدون درجات)</button>'+
   '</div>'+
   '<div class="banner info" style="margin-top:10px"><span class="bi">'+ico('info')+'</span><div>البرنامج مش بيتولّد من الشاشة دي. بتفتح بنك المشاكل وتختار الأهداف اللي تناسب النتيجة، بيد الأخصائي.</div></div>'+
@@ -2389,7 +2489,13 @@ document.addEventListener('click',function(e){
  else if(a==='print'){window.print();}
  else if(a==='openBank'){go('#/bank/'+b.dataset.id);}
  else if(a==='openScales'){go('#/scales/'+b.dataset.id);}
+ else if(a==='openProgram'){go('#/program/'+b.dataset.id);}
+ else if(a==='progUp'){progMove(b.dataset.id,b.dataset.g,-1);}
+ else if(a==='progDown'){progMove(b.dataset.id,b.dataset.g,1);}
+ else if(a==='progDel'){const gi=S.goals.findIndex(g=>g.id===b.dataset.g);if(gi>=0){S.goals.splice(gi,1);save();}render();}
  else if(a==='calcScale'){calcScale(b.dataset.id,b.dataset.tool);}
+ else if(a==='bxAdd'){bxSync();BXD.push({});document.getElementById('bx-rows').innerHTML=bxRowsHtml();bxRecalc();}
+ else if(a==='bxDel'){bxSync();BXD.splice(+b.dataset.i,1);if(!BXD.length)BXD=[{}];document.getElementById('bx-rows').innerHTML=bxRowsHtml();bxRecalc();}
  else if(a==='addGoal'){
   const cid=b.dataset.cid,pid=b.dataset.pid,p=PROBLEMS.find(x=>x.id===pid);
   if(!p||p.risk)return;
@@ -2402,8 +2508,15 @@ document.addEventListener('click',function(e){
   toast(exists?'الهدف مضاف بالفعل':'اتضاف الهدف للخطة');render();
  }
 });
+document.addEventListener('input',function(e){const t=e.target;if(t&&t.classList&&(t.classList.contains('bx-f')||t.classList.contains('bx-n')))bxRecalc();});
 document.addEventListener('change',function(e){
  const t=e.target;
+ if(t.classList&&(t.classList.contains('pg-target')||t.classList.contains('pg-per'))){
+  const g=S.goals.find(x=>x.id===t.dataset.g);
+  if(g){if(t.classList.contains('pg-target'))g.target=t.value;else g.perWeek=+t.value;save();}
+  return;
+ }
+ if(t.classList&&(t.classList.contains('bx-s')||t.classList.contains('bx-f')||t.classList.contains('bx-n'))){bxRecalc();}
  if(t.id==='cmpA'||t.id==='cmpB'){
   CMP[t.id==='cmpA'?'a':'b']=t.value;
   const box=document.getElementById('cmpBox');
@@ -2432,6 +2545,7 @@ function selfTest(){
  const routes=[['#/','الحالات'],['#/sessions','الجلسات'],['#/reports','التقارير'],['#/file/c1','ملف يوسف'],
   ['#/file/c3','ملف بلا أهداف'],['#/session/c1','جلسة جديدة'],['#/report/c1','تقرير'],['#/report/c8','تقرير مختلط'],['#/bank/c1','بنك المشاكل']];
  routes.forEach(p=>{location.hash=p[0];render();out.screens.push(measureScreen(p[1]));});
+ location.hash='#/program/c1';render();out.screens.push(measureScreen('باني البرنامج'));
  location.hash='#/scales/c1';render();out.screens.push(measureScreen('المقاييس'));
  location.hash='#/scale/c1/devage';render();out.screens.push(measureScreen('العمر النمائي'));
  location.hash='#/scale/c1/behavior';render();out.screens.push(measureScreen('درجة السلوكيات'));
@@ -2453,6 +2567,39 @@ function selfTest(){
  const kc=kidOf('c1'),caNow=ageMonths(kc.birth,todayISO()),expDiff=Math.abs(36-caNow);
  out.flow.scaleCalcDiff=document.getElementById('app').innerText.indexOf(ar(expDiff))>=0;
  out.flow.scaleCalcRatio=document.getElementById('app').innerText.indexOf(ar(ratioOf(36,caNow)))>=0;
+ location.hash='#/scale/c1/behavior';render();
+ document.querySelector('[data-act="bxAdd"]').click();
+ document.querySelector('[data-act="bxAdd"]').click();
+ out.flow.bxRows=document.querySelectorAll('.bx-n').length;
+ const nEls=document.querySelectorAll('.bx-n'),fEls=document.querySelectorAll('.bx-f'),sEls=document.querySelectorAll('.bx-s');
+ nEls[0].value='بيضرب';nEls[0].dispatchEvent(new Event('input',{bubbles:true}));
+ fEls[0].value='4';fEls[0].dispatchEvent(new Event('input',{bubbles:true}));
+ sEls[0].value='2';sEls[0].dispatchEvent(new Event('change',{bubbles:true}));
+ out.flow.bxLive=(document.getElementById('bx-total').textContent.indexOf('٨')>=0);
+ const rb=(S.runs||[]).length;
+ document.querySelector('[data-act="calcScale"]').click();
+ out.flow.bxSaved=(S.runs||[]).length===rb+1&&S.runs[S.runs.length-1].out.total===8;
+ // باني البرنامج: ترتيب + تاريخ وصول + عدد جلسات + خطة
+ location.hash='#/program/c1';render();
+ const pgBefore=progGoals('c1').map(g=>g.id);
+ out.flow.progCount=pgBefore.length;
+ const secondBtn=document.querySelectorAll('[data-act="progUp"]')[1];
+ if(secondBtn)secondBtn.click();
+ const pgAfter=progGoals('c1').map(g=>g.id);
+ out.flow.progReorder=pgAfter[0]===pgBefore[1]&&pgAfter[1]===pgBefore[0];
+ const tEl=document.querySelector('.pg-target');
+ if(tEl){tEl.value='2027-01-31';tEl.dispatchEvent(new Event('change',{bubbles:true}));}
+ const gT=S.goals.find(g=>g.id===(tEl&&tEl.dataset.g));
+ out.flow.progTarget=!!gT&&gT.target==='2027-01-31';
+ const pEl=document.querySelector('.pg-per');
+ if(pEl){pEl.value='3';pEl.dispatchEvent(new Event('change',{bubbles:true}));}
+ const gP=S.goals.find(g=>g.id===(pEl&&pEl.dataset.g));
+ out.flow.progPer=!!gP&&gP.perWeek===3;
+ out.flow.progPlan=document.getElementById('app').innerText.indexOf('جلسة ١')>=0;
+ const pgDel=document.querySelector('[data-act="progDel"]');
+ const cntBefore=S.goals.length;
+ if(pgDel)pgDel.click();
+ out.flow.progDel=S.goals.length===cntBefore-1;
  // تدفق: ملف ← جلسة ← حفظ ← رجوع ← تقرير
  location.hash='#/bank/c1';render();
  const bt=document.getElementById('app').innerText;
@@ -2531,7 +2678,7 @@ function selfTest(){
  out.flow.titleFits=h1?(h1.scrollWidth<=h1.clientWidth+1&&getComputedStyle(h1).textOverflow!=='ellipsis'):false;
  out.flow.counts={goals:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessions:S.sessions.length,
   goalsArr:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessionsArr:S.sessions.length};
- out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0&&out.flow.addCoverage&&out.flow.countAddUp&&out.flow.scaleRepShows&&out.flow.scaleParentDigits===0&&out.flow.scaleParentHasPlan&&out.flow.scaleCalc&&out.flow.scaleCalcDiff&&out.flow.scaleCalcRatio;
+ out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0&&out.flow.addCoverage&&out.flow.countAddUp&&out.flow.scaleRepShows&&out.flow.scaleParentDigits===0&&out.flow.scaleParentHasPlan&&out.flow.scaleCalc&&out.flow.scaleCalcDiff&&out.flow.scaleCalcRatio&&out.flow.bxRows===5&&out.flow.bxLive&&out.flow.bxSaved&&out.flow.progReorder&&out.flow.progTarget&&out.flow.progPer&&out.flow.progPlan&&out.flow.progDel;
  out.ok=out.flow.pass&&out.screens.every(s=>s.eqVH&&s.outsideCount===0&&!s.mainHOver&&!s.tabsHOver&&s.deadButtons===0&&s.bidiRanges===0);
  location.hash='#/';render();
  document.getElementById('selftest').textContent=JSON.stringify(out,null,1);
