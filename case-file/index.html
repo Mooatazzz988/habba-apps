@@ -1018,8 +1018,11 @@ function render(){renderTabs();const {parts}=currentRoute();const v=document.get
   html=!kind?rxHub(c):(kind==='session'?rxSession(c,parts[3]):(kind==='progress'?rxProgress(c):rxDoctor(c)));}
  else if(parts[0]==='scalebook')html=viewScaleBook(parts[1]);
  else if(parts[0]==='scaleentry')html=viewScaleEntry(parts[1],parts[2]);
- else if(parts[0]==='scales')html=viewScales(parts[1]);
- else if(parts[0]==='scale')html=viewScale(parts[1],parts[2]);
+ else if(parts[0]==='scales'){go('#/scalebook/'+parts[1]);return;}
+ else if(parts[0]==='scale'){
+  // المسار القديم للعمر النمائي/النسبة اتشال خالص — أي لينك قديم يتحوّل على مكتبة المقاييس
+  if(parts[2]==='devage'||parts[2]==='ratio'){go('#/scalebook/'+parts[1]);return;}
+  html=viewScale(parts[1],parts[2]);}
  else if(parts[0]==='scalerep')html=viewScaleRep(parts[1]);
  else if(parts[0]==='scalepar')html=viewScalePar(parts[1]);
  else html=viewCases();
@@ -1619,12 +1622,6 @@ TOOLS.mchat={
  ]
 };
 const SCT={
- devage:{name:'العمر النمائي مقابل العمر الحقيقي',icon:'ruler',
-  what:'الأخصائي بيطبّق أداته المقنّنة، ويدخّل العمر المكافئ اللي طلع منها. المنصة بتحسب الفرق عن العمر الحقيقي بالأشهر بس.',
-  note:'العمر المكافئ مبيطلعش غير من أداة مقنّنة: DP-4 بـ٦٩٩ دولار أو DAYC-2 بـ٤٤١ دولار. القرار قرار شراء عند معتز ولسه مفتوح — مفيش حساب بديل من عندنا.'},
- ratio:{name:'نسبة التخلف / معامل النسبة',icon:'chart',
-  what:'نفس العمرين، بس النتيجة بتطلع نسبة: العمر العقلي ÷ العمر الحقيقي × ١٠٠، والانحراف عن ١٠٠ بالنقط.',
-  note:'النسبة رقم حسابي من العمرين اللي الأخصائي دخّلهم. مش تشخيص، والتشخيص قرار الأخصائي بعد الفحص الكامل.'},
  psc35:{name:'PSC-35 — قائمة أعراض الأطفال',icon:'shield',
   what:'٣٥ فقرة، كل واحدة أبداً ٠ · أحياناً ١ · غالباً ٢. الدرجة الكلية من ٠ لـ٧٠، والحد الفاصل ٢٨ من ٦ لـ١٦ سنة و٢٤ للأصغر. تصحيح تلقائي على قاعدة القاعدة، مش على رأيي.',
   note:'PSC-35 — مستشفى ماساتشوستس العام: «لا يتطلب استخدام المقياس دفع أي رسوم ترخيص»، ونماذج التصحيح الآلية متاحة من الموقع الرسمي. البنود منقولة زي ما هي بالإنجليزي، والترجمة العربية صياغة داخلية ومش النسخة الرسمية.'},
@@ -1859,26 +1856,9 @@ function sbFilter(){
   el.style.display=(!q||hay.indexOf(q)>=0)?'':'none';
  });
 }
-function viewScales(cid){
- const k=kidOf(cid),rs=runsOf(cid);
- const cards=Object.keys(SCT).map(t=>{const o=SCT[t];
-  return '<section class="card" style="margin-bottom:12px"><h2>'+ico(o.icon)+' '+esc(o.name)+'</h2>'+
-   '<p class="tiny" style="margin:0 0 8px">'+esc(o.what)+'</p>'+
-   '<div class="banner info" style="margin:0 0 10px"><span class="bi">'+ico('info')+'</span><div>'+esc(o.note)+'</div></div>'+
-   '<button class="btn primary sm" data-act="nav" data-to="#/scale/'+cid+'/'+t+'">افتح الأداة</button></section>';}).join('');
- const rows=rs.map(r=>'<tr><td class="d">'+esc(fmtDate(r.date))+'</td><td>'+esc(SCT[r.tool].name)+'</td><td>'+
-   (r.tool==='behavior'?esc(behavBand(r.out.total)[0]):'عمر مكافئ')+'</td>'+
-   '<td><button class="btn ghost sm" data-act="nav" data-to="#/scalerep/'+r.id+'">النتيجة</button></td></tr>').join('');
- return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><span>المقاييس</span></div>'+
-  '<div class="actionbar" style="margin-bottom:10px"><div class="grow"></div><button class="btn ghost sm" data-act="nav" data-to="#/scalebook/'+cid+'">مكتبة المقاييس</button></div>'+
-  '<div class="banner info" style="margin-bottom:12px"><span class="bi">'+ico('info')+'</span><div>الأخصائي هو اللي بيطبّق ويدخّل. مفيش بند منسوخ من أي مقياس محمي، ومفيش برنامج بيتولّد لوحده — البرنامج بيتكتب من بنك المشاكل.</div></div>'+
-  cards+
-  '<section class="card"><h2>'+ico('clock')+' نتايج اتسجلت</h2>'+
-  (rows?'<table class="tbl"><tr><th>التاريخ</th><th>الأداة</th><th>الوصف</th><th></th></tr>'+rows+'</table>':'<p class="tiny">مفيش نتايج لسه.</p>')+
-  '</section></div>';
-}
 function viewScale(cid,tool){
- const k=kidOf(cid),o=SCT[tool]||SCT.devage;
+ const k=kidOf(cid),o=SCT[tool];
+ if(!o){go('#/scalebook/'+cid);return '';}
  let form='';
  if(tool==='psc35'){
   const SB=sbOf('psc35');
@@ -1904,7 +1884,7 @@ function viewScale(cid,tool){
    '<div class="formrow two"><div class="field"><label for="sc-y">العمر المكافئ — سنين</label><input type="number" id="sc-y" min="0" max="18" step="1"></div>'+
    '<div class="field"><label for="sc-m">العمر المكافئ — شهور</label><input type="number" id="sc-m" min="0" max="11" step="1"></div></div>';
  }
- return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><button data-act="nav" data-to="#/scales/'+cid+'">المقاييس</button><span>›</span><span>'+esc(o.name)+'</span></div>'+
+ return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><button data-act="nav" data-to="#/scalebook/'+cid+'">مكتبة المقاييس</button><span>›</span><span>'+esc(o.name)+'</span></div>'+
   '<section class="card"><h2>'+ico(o.icon)+' '+esc(o.name)+' — '+esc(k.name)+'</h2>'+
   '<p class="tiny" style="margin:0 0 10px">'+esc(o.what)+'</p>'+
   '<p class="tiny" style="margin:0 0 10px">العمر الحقيقي وقت التطبيق: '+esc(ageOf(k.birth))+'</p>'+
@@ -1967,10 +1947,9 @@ function calcScale(cid,tool){
 }
 function viewScaleRep(id){
  const r=runOf(id);if(!r)return '<div class="page"><div class="card"><p>النتيجة مش موجودة.</p></div></div>';
- const k=kidOf(r.childId),o=SCT[r.tool]||TOOLS[r.tool]||{icon:'chart',name:'—'};
+ const k=kidOf(r.childId),o=SCT[r.tool]||TOOLS[r.tool]||{icon:'chart',name:'—'},t=TOOLS[r.tool]||null;
  let body='';
  if(!SCT[r.tool]&&TOOLS[r.tool]){
-  const t=TOOLS[r.tool];
   if(t.domMap){
    const highs=r.out.rows.filter(x=>x.tone==='warn2'||x.tone==='bad');
    const pick=t.choiceMode?r.out.rows.filter(x=>x.value!=null&&t.domMap[x.key]):highs.filter(x=>t.domMap[x.key]);
@@ -2000,7 +1979,7 @@ function viewScaleRep(id){
      top.map(function(x){return '<li>'+ar(x.i+1)+'. '+esc(sbOf('psc35').items[x.i].ar)+'</li>';}).join('')+'</ul>':'')+
    '<p class="tiny" style="margin:8px 0 0">'+esc((sbOf('psc35')||{}).note||'')+'</p>';
  }
- else if(t.domMap){
+ else if(t&&t.domMap){
   const highs=r.out.rows.filter(x=>x.tone==='warn2'||x.tone==='bad');
   const pick=t.choiceMode?r.out.rows.filter(x=>x.value!=null&&t.domMap[x.key]):highs.filter(x=>t.domMap[x.key]);
   body='<div class="banner '+(highs.length?'':'info')+'" style="margin-bottom:10px"><span class="bi">'+ico('info')+'</span><div>'+
@@ -2022,7 +2001,7 @@ function viewScaleRep(id){
    '<tr><td>العمر المكافئ اللي أصدرته الأداة</td><td>'+esc(ageText(r.out.ma))+'</td></tr></table>'+
    '<div class="banner info" style="margin-top:10px"><span class="bi">'+ico('info')+'</span><div>العمر المكافئ مش درجة معيارية، ومينفعش يتطرح ولا يتقسم ولا يتاخد منه تشخيص.</div></div>';
  }
- return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+r.childId+'">ملف '+esc(k.name)+'</button><span>›</span><button data-act="nav" data-to="#/scales/'+r.childId+'">المقاييس</button><span>›</span><span>النتيجة</span></div>'+
+ return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+r.childId+'">ملف '+esc(k.name)+'</button><span>›</span><button data-act="nav" data-to="#/scalebook/'+r.childId+'">مكتبة المقاييس</button><span>›</span><span>النتيجة</span></div>'+
   '<section class="card"><h2>'+ico(o.icon)+' '+esc(o.name)+' — '+esc(fmtDate(r.date))+'</h2>'+body+
   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
    '<button class="btn primary sm" data-act="nav" data-to="#/program/'+r.childId+'">ابنِ البرنامج</button>'+
@@ -2071,7 +2050,7 @@ document.addEventListener('click',function(e){
   if(gaps2.length){toast('فيه '+ar(gaps2.length)+' بند محتاج رقم قبل الطباعة — املأ «حدد الرقم» في الكروت الأول');return;}
   window.print();}
  else if(a==='openBank'){go('#/bank/'+b.dataset.id);}
- else if(a==='openScales'){go('#/scales/'+b.dataset.id);}
+ else if(a==='openScales'){go('#/scalebook/'+b.dataset.id);}
  else if(a==='openProgram'){go('#/program/'+b.dataset.id);}
  else if(a==='openParent'){go('#/parent/'+b.dataset.id);}
  else if(a==='openRx'){go('#/rx/'+b.dataset.id);}
@@ -2146,28 +2125,13 @@ function selfTest(){
  location.hash='#/rx/c1/doctor';render();out.screens.push(measureScreen('تقرير للطبيب'));
  location.hash='#/school/c1';render();out.screens.push(measureScreen('نسخة المعلم'));
  location.hash='#/parent/c1';render();out.screens.push(measureScreen('متابعة الأهل'));
- location.hash='#/scales/c1';render();out.screens.push(measureScreen('المقاييس'));
- location.hash='#/scale/c1/devage';render();out.screens.push(measureScreen('العمر النمائي'));
+ 
+ 
  location.hash='#/scalebook/c1';render();out.screens.push(measureScreen('مكتبة المقاييس'));
  location.hash='#/scale/c1/psc35';render();out.screens.push(measureScreen('PSC-35'));
  location.hash='#/scale/c1/behavior';render();out.screens.push(measureScreen('درجة السلوكيات'));
- S.runs=[{id:'run-t1',childId:'c1',tool:'devage',date:todayISO(),inputs:{inst:'dp4',y:3,m:0},out:{ma:36,ca:84,diff:-48,ratio:43,band:'فرق كبير عن المتوقع',tone:'bad'}}];
- location.hash='#/scalerep/run-t1';render();out.screens.push(measureScreen('نتيجة مقياس'));
- const repTxt=document.getElementById('app').innerText;
- out.flow.scaleRepShows=repTxt.indexOf('٤٨')>=0&&repTxt.indexOf('٤٣')>=0;
- location.hash='#/scalepar/run-t1';render();
- const parTxt=document.getElementById('app').innerText;
- out.flow.scaleParentDigits=(parTxt.match(/[0-9\u0660-\u0669]/g)||[]).length;
- out.flow.scaleParentHasPlan=parTxt.indexOf('إيه البرنامج')>=0;
- // تشغيل حقيقي للأداة: إدخال عمر مكافئ ٣ سنين وحساب الفرق
- location.hash='#/scale/c1/devage';render();
- document.getElementById('sc-date').value=todayISO();
- document.getElementById('sc-y').value='3';document.getElementById('sc-m').value='0';
- const runsBefore=(S.runs||[]).length;
- document.querySelector('[data-act="calcScale"]').click();
- out.flow.scaleCalc=(S.runs||[]).length===runsBefore+1&&location.hash.indexOf('#/scalerep/')===0;
- const kc=kidOf('c1'),caNow=ageMonths(kc.birth,todayISO()),expDiff=Math.abs(36-caNow);
- out.flow.scaleCalcDiff=document.getElementById('app').innerText.indexOf(ar(expDiff))>=0;
+ 
+
  location.hash='#/scale/c1/behavior';render();
  document.querySelector('[data-act="bxAdd"]').click();
  document.querySelector('[data-act="bxAdd"]').click();
