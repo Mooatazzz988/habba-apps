@@ -121,7 +121,7 @@ svg.ic path,svg.ic rect,svg.ic circle{fill:none;stroke:currentColor;stroke-width
     <path d="M120 146l6 5-6 5-6-5z" fill="#3B2A22"/>
     <path d="M120 156v5M120 161c-4 5-10 5-13 1M120 161c4 5 10 5 13 1" fill="none" stroke="#3B2A22" stroke-width="3" stroke-linecap="round"/>
     <g class="paw"><path d="M84 198c-13-3-22-13-20-23 2-9 13-11 20-4" fill="#F6EFE6" stroke="#3B2A22" stroke-width="4.5" stroke-linecap="round"/><circle cx="76" cy="174" r="9" fill="#FFFDFA" stroke="#3B2A22" stroke-width="4"/>
-  </g></g></g></svg><span>دوسة على الموعد بتقدّم حالته: لسه ← جه ← خلص</span></div>
+  </g></g></g></svg><span data-speak>دوسة على الموعد بتقدّم حالته: لسه ← جه ← خلص</span></div>
   <div class="card">
     <div class="row1"><span class="date" id="dateLine">—</span><span class="big" id="countLine"></span></div>
     <div class="prog"><i id="progBar"></i></div>
@@ -144,14 +144,14 @@ svg.ic path,svg.ic rect,svg.ic circle{fill:none;stroke:currentColor;stroke-width
 
 <div class="sheet" id="sheetStatus"><div class="panel">
   <h2 id="stTitle">الموعد</h2>
-  <p>دوسة على الموعد بتقدّم الحالة: لسه ← جه ← خلص. ومن هنا تختار أي حالة.</p>
+  <p data-speak>دوسة على الموعد بتقدّم الحالة: لسه ← جه ← خلص. ومن هنا تختار أي حالة.</p>
   <div class="stgrid" id="stGrid"></div>
   <div class="rowbtns"><button class="btn" id="btnDel" type="button">امسح الموعد</button><button class="btn pri" data-close type="button">تمام</button></div>
 </div></div>
 
 <div class="sheet" id="sheetAdd"><div class="panel">
   <h2>موعد جديد</h2>
-  <p>الاسم والوقت بس. مفيش بيانات طبية هنا.</p>
+  <p data-speak>الاسم والوقت بس. مفيش بيانات طبية هنا.</p>
   <label for="inName">اسم الطفل</label><input id="inName" placeholder="مثال: يوسف" autocomplete="off">
   <label for="inTime">الساعة</label><input id="inTime" type="time" step="300">
   <div class="rowbtns"><button class="btn" data-close type="button">إلغاء</button><button class="btn pri" id="btnSave" type="button">أضف</button></div>
@@ -159,14 +159,14 @@ svg.ic path,svg.ic rect,svg.ic circle{fill:none;stroke:currentColor;stroke-width
 
 <div class="sheet" id="sheetFam"><div class="panel">
   <h2 style="margin:0">رسالة للأهل</h2>
-  <p>سطر جاهز لكل طفل النهاردة. انسخه وابعته لأمه على واتساب.</p>
+  <p data-speak>سطر جاهز لكل طفل النهاردة. انسخه وابعته لأمه على واتساب.</p>
   <div class="fam" id="famBody"></div>
   <div class="rowbtns"><button class="btn pri" data-close type="button">تمام</button></div>
 </div></div>
 
 <div class="sheet" id="sheetSum"><div class="panel">
   <h2 style="margin:0">ملخص اليوم</h2>
-  <p id="sumWhen"></p>
+  <p data-speak id="sumWhen"></p>
   <div class="sum" id="sumBody"></div>
   <div class="rowbtns"><button class="btn" id="btnExport" type="button">تصدير JSON</button><button class="btn pri" data-close type="button">تمام</button></div>
 </div></div>
