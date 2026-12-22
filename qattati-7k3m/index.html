@@ -1425,10 +1425,27 @@ const ROUTES={
 let hist=[];
 function tagMo(){
   const v=document.getElementById('view'); if(!v) return;
-  v.querySelectorAll('.card.row').forEach(el=>{if(!el.hasAttribute('data-mo'))el.setAttribute('data-mo','rows');});
-  v.querySelectorAll('.card,.tile').forEach(el=>{if(!el.hasAttribute('data-mo'))el.setAttribute('data-mo','cards');});
-  v.querySelectorAll('.addbar,.cta,.pills,.sheet .opt').forEach(el=>{if(!el.hasAttribute('data-mo'))el.setAttribute('data-mo','form');});
-  v.querySelectorAll('.avatar').forEach(el=>{if(!el.hasAttribute('data-mo'))el.setAttribute('data-mo','result');});
+  const set=(sel,type)=>v.querySelectorAll(sel).forEach(el=>{
+    if(el.closest('.mo-cat-breathe,.mo-cat-blink,.mo-heart,.mo-curtain,.mo-theme-wave,#mo-loader,[data-mo-own]')) return;
+    if(!el.hasAttribute('data-mo')) el.setAttribute('data-mo',type);
+  });
+  set('.card.row,.row','rows');
+  set('.card,.tile','cards');
+  set('.txt,.verse,.ayah,.duaa-txt','reader');
+  set('.addbar,.cta,.pills,.inp,.sheet .opt,.opt,.pill','form');
+  set('.avatar,.empty,.res,.badge','result');
+  // أي بلوك لسه من غير نوع: كل عنصر جوه .sec ياخد دخول
+  const sc=v.querySelector('.scroll');
+  if(sc){
+    sc.querySelectorAll('.sec').forEach(sec=>{
+      Array.prototype.forEach.call(sec.children,el=>{set1(el,'cards');});
+      sec.querySelectorAll(':scope > div > *').forEach(el=>{set1(el,'cards');});
+    });
+  }
+  function set1(el,type){
+    if(el.closest('.mo-cat-breathe,.mo-cat-blink,.mo-heart,.mo-curtain,.mo-theme-wave,#mo-loader,[data-mo-own]')) return;
+    if(!el.hasAttribute('data-mo')) el.setAttribute('data-mo',type);
+  }
 }
 function render(){
   const key=(location.hash||'#/home').replace(/^#\/?/,'')||'home';
