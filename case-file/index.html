@@ -1898,6 +1898,7 @@ const TESTMODE=new URLSearchParams(location.search).has('selftest');
 function seed(){return {goals:JSON.parse(JSON.stringify(GOALS)),sessions:mkSessions(),results:JSON.parse(JSON.stringify(RES)),seq:100};}
 let S=null;
 try{const raw=localStorage.getItem(LSKEY);S=raw?JSON.parse(raw):seed();}catch(e){S=seed();}
+if(S&&!S.runs)S.runs=[];
 if(!S||!S.goals)S=seed();
 function save(){if(TESTMODE)return;try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}}
 
@@ -1971,6 +1972,10 @@ function render(){renderTabs();const {parts}=currentRoute();const v=document.get
  else if(parts[0]==='session')html=viewSession(parts[1]);
  else if(parts[0]==='report')html=viewReport(parts[1]);
  else if(parts[0]==='bank')html=viewBank(parts[1]);
+ else if(parts[0]==='scales')html=viewScales(parts[1]);
+ else if(parts[0]==='scale')html=viewScale(parts[1],parts[2]);
+ else if(parts[0]==='scalerep')html=viewScaleRep(parts[1]);
+ else if(parts[0]==='scalepar')html=viewScalePar(parts[1]);
  else html=viewCases();
  v.innerHTML=html;document.querySelector('main').scrollTop=0;}
 
@@ -2084,7 +2089,7 @@ function viewFile(cid){
    '<p class="tiny" style="margin:2px 0 0">'+(lastR?'آخر نتيجة: '+esc(toolOf(lastR.toolId).name)+' — '+esc(fmtDate(lastR.date)):'مفيش نتايج')+'</p>'+
    srcChip()+warnBox(ageWarnFor(lastR),'margin:6px 0 0;')+'</div>'+
    '<button class="btn primary sm" data-act="newSession" data-id="'+cid+'">جلسة جديدة</button>'+
-   '<button class="btn ghost sm" data-act="openReport" data-id="'+cid+'">التقرير</button></div></div>'+
+   '<button class="btn ghost sm" data-act="openScales" data-id="'+cid+'">المقاييس</button>'+'<button class="btn ghost sm" data-act="openReport" data-id="'+cid+'">التقرير</button></div></div>'+
   '<div class="grid c2" style="align-items:start">'+
    '<section class="card"><h2>'+ico('check','live')+' أهداف الطفل</h2>'+
     (gs.length?gs.map(goalBlock).join(''):'<div class="empty"><div class="ei">'+ico('info')+'</div><h3>مفيش أهداف</h3><p>الأهداف بتتولد من خطة معتمدة في أداة المقاييس، أو من بنك المشاكل.</p></div>')+
@@ -2235,6 +2240,144 @@ function viewReport(cid){
   '</div></div>';
 }
 
+/* ================= المقاييس التلاتة ================= */
+const SCT={
+ devage:{name:'العمر النمائي مقابل العمر الحقيقي',icon:'ruler',
+  what:'الأخصائي بيطبّق أداته المقنّنة، ويدخّل العمر المكافئ اللي طلع منها. المنصة بتحسب الفرق عن العمر الحقيقي بالأشهر بس.',
+  note:'العمر المكافئ مبيطلعش غير من أداة مقنّنة: DP-4 بـ٦٩٩ دولار أو DAYC-2 بـ٤٤١ دولار. القرار قرار شراء عند معتز ولسه مفتوح — مفيش حساب بديل من عندنا.'},
+ ratio:{name:'نسبة التخلف / معامل النسبة',icon:'chart',
+  what:'نفس العمرين، بس النتيجة بتطلع نسبة: العمر العقلي ÷ العمر الحقيقي × ١٠٠، والانحراف عن ١٠٠ بالنقط.',
+  note:'النسبة رقم حسابي من العمرين اللي الأخصائي دخّلهم. مش تشخيص، والتشخيص قرار الأخصائي بعد الفحص الكامل.'},
+ behavior:{name:'درجة السلوكيات',icon:'bolt',
+  what:'الأخصائي بيسجّل كل سلوك بتكراره في الأسبوع وشدته من ١ إلى ٣. الدرجة = مجموع (التكرار × الشدة).',
+  note:'النطاقات دي حدود المركز الداخلية، مش مقننة على عينة، وتتاخد كبداية عمل تُراجع.'}
+};
+function runsOf(cid){return (S.runs||[]).filter(r=>r.childId===cid).sort((a,b)=>a.date<b.date?1:-1);}
+function runOf(id){return (S.runs||[]).find(r=>r.id===id)||null;}
+function ratioOf(ma,ca){return ca>0?Math.round(ma/ca*100):0;}
+function ratioBand(r){if(r>=85)return['في المدى المتوقع','ok'];if(r>=70)return['فرق بسيط عن المتوقع','warn'];if(r>=55)return['فرق متوسط عن المتوقع','warn2'];return['فرق كبير عن المتوقع','bad'];}
+function behavBand(v){if(v>=25)return['مرتفع','bad'];if(v>=10)return['متوسط','warn2'];return['منخفض','ok'];}
+function viewScales(cid){
+ const k=kidOf(cid),rs=runsOf(cid);
+ const cards=Object.keys(SCT).map(t=>{const o=SCT[t];
+  return '<section class="card" style="margin-bottom:12px"><h2>'+ico(o.icon)+' '+esc(o.name)+'</h2>'+
+   '<p class="tiny" style="margin:0 0 8px">'+esc(o.what)+'</p>'+
+   '<div class="banner info" style="margin:0 0 10px"><span class="bi">'+ico('info')+'</span><div>'+esc(o.note)+'</div></div>'+
+   '<button class="btn primary sm" data-act="nav" data-to="#/scale/'+cid+'/'+t+'">افتح الأداة</button></section>';}).join('');
+ const rows=rs.map(r=>'<tr><td class="d">'+esc(fmtDate(r.date))+'</td><td>'+esc(SCT[r.tool].name)+'</td><td>'+
+   (r.tool==='behavior'?esc(behavBand(r.out.total)[0]):esc(ratioBand(r.out.ratio||0)[0]))+'</td>'+
+   '<td><button class="btn ghost sm" data-act="nav" data-to="#/scalerep/'+r.id+'">النتيجة</button></td></tr>').join('');
+ return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><span>المقاييس</span></div>'+
+  '<div class="banner info" style="margin-bottom:12px"><span class="bi">'+ico('info')+'</span><div>الأخصائي هو اللي بيطبّق ويدخّل. مفيش بند منسوخ من أي مقياس محمي، ومفيش برنامج بيتولّد لوحده — البرنامج بيتكتب من بنك المشاكل.</div></div>'+
+  cards+
+  '<section class="card"><h2>'+ico('clock')+' نتايج اتسجلت</h2>'+
+  (rows?'<table class="tbl"><tr><th>التاريخ</th><th>الأداة</th><th>الوصف</th><th></th></tr>'+rows+'</table>':'<p class="tiny">مفيش نتايج لسه.</p>')+
+  '</section></div>';
+}
+function viewScale(cid,tool){
+ const k=kidOf(cid),o=SCT[tool]||SCT.devage;
+ let form='';
+ if(tool==='behavior'){
+  const rows=[0,1,2,3,4].map(i=>'<tr><td><input type="text" id="bn-'+i+'" placeholder="اسم السلوك"></td>'+
+   '<td><input type="number" id="bf-'+i+'" min="0" max="70" step="1" style="width:74px"></td>'+
+   '<td><select id="bs-'+i+'"><option value="">·</option><option value="1">١</option><option value="2">٢</option><option value="3">٣</option></select></td></tr>').join('');
+  form='<table class="tbl"><tr><th>السلوك</th><th>التكرار في الأسبوع</th><th>الشدة</th></tr>'+rows+'</table>'+
+   '<p class="tiny" style="margin:6px 0 0">الدرجة = مجموع (التكرار × الشدة) لكل سلوك اتسجل. سيب الصف فاضي لو مش مسجل.</p>';
+ }else{
+  form='<div class="formrow two"><div class="field"><label for="sc-date">تاريخ التطبيق <span class="req">*</span></label><input type="date" id="sc-date" value="'+todayISO()+'"></div>'+
+   '<div class="field"><label for="sc-inst">الأداة اللي اتطبقت <span class="req">*</span></label><select id="sc-inst">'+
+   '<option value="dp4">DP-4</option><option value="dayc2">DAYC-2</option><option value="center">أداة معتمدة عند المركز</option></select></div></div>'+
+   '<div class="formrow two"><div class="field"><label for="sc-y">العمر المكافئ — سنين</label><input type="number" id="sc-y" min="0" max="18" step="1"></div>'+
+   '<div class="field"><label for="sc-m">العمر المكافئ — شهور</label><input type="number" id="sc-m" min="0" max="11" step="1"></div></div>';
+ }
+ return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><button data-act="nav" data-to="#/scales/'+cid+'">المقاييس</button><span>›</span><span>'+esc(o.name)+'</span></div>'+
+  '<section class="card"><h2>'+ico(o.icon)+' '+esc(o.name)+' — '+esc(k.name)+'</h2>'+
+  '<p class="tiny" style="margin:0 0 10px">'+esc(o.what)+'</p>'+
+  '<p class="tiny" style="margin:0 0 10px">العمر الحقيقي وقت التطبيق: '+esc(ageOf(k.birth))+'</p>'+
+  form+
+  '<div id="sc-errors"></div>'+
+  '<button class="btn primary" style="margin-top:10px" data-act="calcScale" data-id="'+cid+'" data-tool="'+tool+'">احسب النتيجة</button>'+
+  '<div class="banner info" style="margin-top:10px"><span class="bi">'+ico('info')+'</span><div>'+esc(o.note)+'</div></div>'+
+  '</section></div>';
+}
+function calcScale(cid,tool){
+ const k=kidOf(cid),err=document.getElementById('sc-errors');
+ const fail=m=>{if(err)err.innerHTML='<div class="banner" style="margin-top:10px"><span class="bi">'+ico('info')+'</span><div>'+esc(m)+'</div></div>';};
+ if(tool==='behavior'){
+  const rows=[];let total=0;
+  for(let i=0;i<5;i++){
+   const n=(document.getElementById('bn-'+i)||{}).value||'';
+   const f=(document.getElementById('bf-'+i)||{}).value||'';
+   const sv=(document.getElementById('bs-'+i)||{}).value||'';
+   if(!n.trim()&&!f&&!sv)continue;
+   if(!n.trim()||!f||!sv){fail('كل صف لازم يكون فيه اسم السلوك والتكرار والشدة، أو يتساب فاضي.');return;}
+   const sc=(+f)*(+sv);total+=sc;rows.push({name:n.trim(),freq:+f,sev:+sv,score:sc});
+  }
+  if(!rows.length){fail('سجّل سلوك واحد على الأقل.');return;}
+  const band=behavBand(total);
+  const id=uid('run');
+  S.runs.push({id:id,childId:cid,tool:'behavior',date:todayISO(),inputs:{rows:rows},out:{rows:rows,total:total,band:band[0],tone:band[1]}});
+  save();go('#/scalerep/'+id);return;
+ }
+ const date=(document.getElementById('sc-date')||{}).value||'';
+ const inst=(document.getElementById('sc-inst')||{}).value||'';
+ const y=(document.getElementById('sc-y')||{}).value||'';
+ const m=(document.getElementById('sc-m')||{}).value||'';
+ if(!date){fail('حدد تاريخ التطبيق.');return;}
+ if(y===''&&m===''){fail('ادخّل العمر المكافئ اللي طلع من الأداة.');return;}
+ const ma=(+y||0)*12+(+m||0), ca=ageMonths(k.birth,date);
+ if(ca<=0){fail('تاريخ الميلاد في الملف مش صح، فمش قادر أحسب العمر الحقيقي.');return;}
+ if(ma<=0){fail('العمر المكافئ لازم يكون أكبر من صفر.');return;}
+ const diff=ma-ca, ratio=ratioOf(ma,ca), band=ratioBand(ratio), id=uid('run');
+ S.runs.push({id:id,childId:cid,tool:tool,date:date,inputs:{inst:inst,y:+y||0,m:+m||0},
+  out:{ma:ma,ca:ca,diff:diff,ratio:ratio,band:band[0],tone:band[1]}});
+ save();go('#/scalerep/'+id);
+}
+function viewScaleRep(id){
+ const r=runOf(id);if(!r)return '<div class="page"><div class="card"><p>النتيجة مش موجودة.</p></div></div>';
+ const k=kidOf(r.childId),o=SCT[r.tool];
+ let body='';
+ if(r.tool==='behavior'){
+  body='<table class="tbl"><tr><th>السلوك</th><th>التكرار × الشدة</th><th>الدرجة</th></tr>'+
+   r.out.rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+ar(x.freq)+' × '+ar(x.sev)+'</td><td>'+ar(x.score)+'</td></tr>').join('')+
+   '</table><p style="margin:8px 0 0"><b>المجموع:</b> '+ar(r.out.total)+' · <span class="chip '+r.out.tone+'">'+esc(r.out.band)+'</span></p>';
+ }else{
+  body='<table class="tbl"><tr><th>البند</th><th>القيمة</th></tr>'+
+   '<tr><td>العمر الحقيقي وقت التطبيق</td><td>'+esc(ageText(r.out.ca))+'</td></tr>'+
+   '<tr><td>العمر النمائي من الأداة</td><td>'+esc(ageText(r.out.ma))+'</td></tr>'+
+   '<tr><td>الفرق</td><td>'+esc(diffWord(r.out.diff))+' شهر</td></tr>'+
+   '<tr><td>النسبة</td><td>'+ar(r.out.ratio)+' من ١٠٠</td></tr>'+
+   '<tr><td>الوصف</td><td><span class="chip '+r.out.tone+'">'+esc(r.out.band)+'</span></td></tr></table>'+
+   '<p class="tiny" style="margin:8px 0 0">الفرق طرح حسابي بين العمرين. مفيش تفسير تلقائي ولا تشخيص من الشاشة.</p>';
+ }
+ return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+r.childId+'">ملف '+esc(k.name)+'</button><span>›</span><button data-act="nav" data-to="#/scales/'+r.childId+'">المقاييس</button><span>›</span><span>النتيجة</span></div>'+
+  '<section class="card"><h2>'+ico(o.icon)+' '+esc(o.name)+' — '+esc(fmtDate(r.date))+'</h2>'+body+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
+   '<button class="btn primary sm" data-act="nav" data-to="#/bank/'+r.childId+'">ابنِ البرنامج من بنك المشاكل</button>'+
+   '<button class="btn ghost sm" data-act="nav" data-to="#/scalepar/'+r.id+'">نسخة الأهل (بدون درجات)</button>'+
+  '</div>'+
+  '<div class="banner info" style="margin-top:10px"><span class="bi">'+ico('info')+'</span><div>البرنامج مش بيتولّد من الشاشة دي. بتفتح بنك المشاكل وتختار الأهداف اللي تناسب النتيجة، بيد الأخصائي.</div></div>'+
+  '</section></div>';
+}
+function viewScalePar(id){
+ const r=runOf(id);if(!r)return '<div class="page"><div class="card"><p>النتيجة مش موجودة.</p></div></div>';
+ const k=kidOf(r.childId),gs=goalsOf(r.childId).filter(g=>!isFamily(g));
+ const clean=t=>String(t||'').replace(/[٠-٩0-9]/g,'').trim();
+ const verdict=r.tool==='behavior'?(r.out.total>=10?'فيه سلوكيات محتاجة شغل':'السلوكيات في الحدود'):((r.out.ratio||0)>=85?'مفيش فرق كبير عن المتوقع':'فيه فرق عن المتوقع');
+ const line=r.tool==='behavior'
+  ?'الأخصائي سجّل سلوكيات بتتكرر أكتر من اللازم، ودي اللي هتشتغلوا عليها.'
+  :'مهارات الطفل في الأداة اللي اتطبقت أقل من المتوقع لسنه، وده اللي الخطة هتشتغل عليه.';
+ return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+r.childId+'">ملف '+esc(k.name)+'</button><span>›</span><span>نسخة الأهل</span></div>'+
+  '<section class="card"><h2>'+ico('heart')+' تقرير الأهل — '+esc(k.name)+'</h2>'+
+  '<p style="margin:0 0 10px"><b>'+esc(verdict)+'.</b></p>'+
+  '<p style="margin:0 0 10px">'+esc(line)+'</p>'+
+  '<h3 style="font-size:13px;margin:12px 0 4px">إيه البرنامج؟</h3>'+
+  (gs.length?'<ul style="margin:0;padding-inline-start:18px">'+gs.map(g=>'<li>'+esc(clean(g.title))+'</li>').join('')+'</ul>':'<p class="tiny">الخطة لسه بتتكتب مع الأخصائي.</p>')+
+  '<div class="banner info" style="margin-top:12px"><span class="bi">'+ico('info')+'</span><div>النسخة دي بدون درجات وبدون أرقام. لو محتاج تفاصيل الدرجات، الكلام مع الأخصائي.</div></div>'+
+  '<button class="btn ghost sm" style="margin-top:10px" data-act="nav" data-to="#/scalerep/'+r.id+'">نسخة الأخصائي</button>'+
+  '</section></div>';
+}
+
 /* ================= الأحداث ================= */
 document.addEventListener('click',function(e){
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
@@ -2245,6 +2388,8 @@ document.addEventListener('click',function(e){
  else if(a==='saveSession'){saveSession(b.dataset.id);}
  else if(a==='print'){window.print();}
  else if(a==='openBank'){go('#/bank/'+b.dataset.id);}
+ else if(a==='openScales'){go('#/scales/'+b.dataset.id);}
+ else if(a==='calcScale'){calcScale(b.dataset.id,b.dataset.tool);}
  else if(a==='addGoal'){
   const cid=b.dataset.cid,pid=b.dataset.pid,p=PROBLEMS.find(x=>x.id===pid);
   if(!p||p.risk)return;
@@ -2287,6 +2432,27 @@ function selfTest(){
  const routes=[['#/','الحالات'],['#/sessions','الجلسات'],['#/reports','التقارير'],['#/file/c1','ملف يوسف'],
   ['#/file/c3','ملف بلا أهداف'],['#/session/c1','جلسة جديدة'],['#/report/c1','تقرير'],['#/report/c8','تقرير مختلط'],['#/bank/c1','بنك المشاكل']];
  routes.forEach(p=>{location.hash=p[0];render();out.screens.push(measureScreen(p[1]));});
+ location.hash='#/scales/c1';render();out.screens.push(measureScreen('المقاييس'));
+ location.hash='#/scale/c1/devage';render();out.screens.push(measureScreen('العمر النمائي'));
+ location.hash='#/scale/c1/behavior';render();out.screens.push(measureScreen('درجة السلوكيات'));
+ S.runs=[{id:'run-t1',childId:'c1',tool:'devage',date:todayISO(),inputs:{inst:'dp4',y:3,m:0},out:{ma:36,ca:84,diff:-48,ratio:43,band:'فرق كبير عن المتوقع',tone:'bad'}}];
+ location.hash='#/scalerep/run-t1';render();out.screens.push(measureScreen('نتيجة مقياس'));
+ const repTxt=document.getElementById('app').innerText;
+ out.flow.scaleRepShows=repTxt.indexOf('٤٨')>=0&&repTxt.indexOf('٤٣')>=0;
+ location.hash='#/scalepar/run-t1';render();
+ const parTxt=document.getElementById('app').innerText;
+ out.flow.scaleParentDigits=(parTxt.match(/[0-9\u0660-\u0669]/g)||[]).length;
+ out.flow.scaleParentHasPlan=parTxt.indexOf('إيه البرنامج')>=0;
+ // تشغيل حقيقي للأداة: إدخال عمر مكافئ ٣ سنين وحساب الفرق
+ location.hash='#/scale/c1/devage';render();
+ document.getElementById('sc-date').value=todayISO();
+ document.getElementById('sc-y').value='3';document.getElementById('sc-m').value='0';
+ const runsBefore=(S.runs||[]).length;
+ document.querySelector('[data-act="calcScale"]').click();
+ out.flow.scaleCalc=(S.runs||[]).length===runsBefore+1&&location.hash.indexOf('#/scalerep/')===0;
+ const kc=kidOf('c1'),caNow=ageMonths(kc.birth,todayISO()),expDiff=Math.abs(36-caNow);
+ out.flow.scaleCalcDiff=document.getElementById('app').innerText.indexOf(ar(expDiff))>=0;
+ out.flow.scaleCalcRatio=document.getElementById('app').innerText.indexOf(ar(ratioOf(36,caNow)))>=0;
  // تدفق: ملف ← جلسة ← حفظ ← رجوع ← تقرير
  location.hash='#/bank/c1';render();
  const bt=document.getElementById('app').innerText;
@@ -2357,7 +2523,7 @@ function selfTest(){
  out.flow.titleFits=h1?(h1.scrollWidth<=h1.clientWidth+1&&getComputedStyle(h1).textOverflow!=='ellipsis'):false;
  out.flow.counts={goals:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessions:S.sessions.length,
   goalsArr:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessionsArr:S.sessions.length};
- out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0&&out.flow.addCoverage;
+ out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0&&out.flow.addCoverage&&out.flow.scaleRepShows&&out.flow.scaleParentDigits===0&&out.flow.scaleParentHasPlan&&out.flow.scaleCalc&&out.flow.scaleCalcDiff&&out.flow.scaleCalcRatio;
  out.ok=out.flow.pass&&out.screens.every(s=>s.eqVH&&s.outsideCount===0&&!s.mainHOver&&!s.tabsHOver&&s.deadButtons===0&&s.bidiRanges===0);
  location.hash='#/';render();
  document.getElementById('selftest').textContent=JSON.stringify(out,null,1);
