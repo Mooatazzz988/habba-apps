@@ -1734,23 +1734,26 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     var POOL = ['apple', 'star', 'moon', 'heart', 'square', 'triangle'];
     var AR = { apple: 'التفاحة', star: 'النجمة', moon: 'القمر', heart: 'القلب', square: 'المربع', triangle: 'المثلث' };
     var i = 0, seq = [], got = 0, t0 = 0, times = [], lock = false;
+    /* جولة تدريب واحدة قبل القياس: مش بتتحسب ومش بتتسجّل، والقواعد زي ما هي. */
+    var practice = true;
     function deal() {
       lock = false; got = 0;
-      if (i >= rounds) {
+      if (!practice && i >= rounds) {
         var avg = times.length ? Math.round(times.reduce(function (a, b) { return a + b; }, 0) / times.length) : 0;
         bar.textContent = 'خلصت';
         order.innerHTML = ''; grid.innerHTML = '';
         var extra = times.length ? ('متوسط ' + ar(avg) + ' مللي ثانية للتتابع') : 'ولا جولة كملت';
+        if (!times.length) extra += ' · للأخصائي: جرّبوا تبدأوا بالتدريب مرة كمان';
         if (times.length < rounds) extra += ' · ' + ar(times.length) + ' من ' + ar(rounds) + ' جولة';
         finish(box, stage, out, CH, o, times.length, rounds, extra);
         return;
       }
       if (CH) CH.set('waiting');
-      i++;
+      if (!practice) i++;
       var pool = POOL.slice();
       seq = [];
       while (seq.length < n && pool.length) seq.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-      bar.textContent = 'الجولة ' + ar(i) + ' من ' + ar(rounds);
+      bar.textContent = practice ? 'تدريب' : ('الجولة ' + ar(i) + ' من ' + ar(rounds));
       stage.textContent = 'دوس عليهم بالترتيب ده' + (times.length ? ' — الجولة اللي فاتت ' + ar(times[times.length - 1]) + ' مللي' : '');
       order.innerHTML = seq.map(function (k, ix) {
         return '<span class="pico-wrap"><b class="ordn">' + ar(ix + 1) + '</b>' + pico(k, 1, 'pico-sm') + '</span>';
@@ -1770,8 +1773,22 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
           if (got === 0) { t0 = performance.now(); }
           if (k === seq[got]) {
             got++; b.classList.add('ok'); b.disabled = true;
+            if (practice && got < seq.length) {
+              /* في التدريب بس: نبضة خفيفة على اللي بعده. مش بتلمس التوقيت. */
+              var nx = Array.prototype.slice.call(grid.querySelectorAll('.cell')).filter(function (c) {
+                return !c.disabled && c.getAttribute('aria-label') === (AR[seq[got]] || '');
+              })[0];
+              if (nx) { nx.classList.add('pr-next'); setTimeout(function () { nx.classList.remove('pr-next'); }, 1400); }
+            }
             if (got === seq.length) {
               lock = true;
+              if (practice) {
+                out.textContent = 'تمام كده — يلا نبدأ';
+                practice = false;
+                if (CH) { CH.set('correct'); CH.later(function () { CH.set('waiting'); }, 900); }
+                setTimeout(deal, 1000);
+                return;
+              }
               var ms = Math.round(performance.now() - t0);
               times.push(ms);
               out.textContent = 'خلصت في ' + ar(ms) + ' مللي ثانية';
@@ -1781,7 +1798,13 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
           } else {
             lock = true;
             b.classList.add('bad');
-            out.textContent = 'الترتيب: ' + seq.map(function (x) { return AR[x]; }).join(' ← ');
+            out.textContent = (practice ? 'الترتيب الصح: ' : 'الترتيب: ') + seq.map(function (x) { return AR[x]; }).join(' ← ');
+            if (practice) {
+              practice = false;
+              if (CH) { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
+              setTimeout(deal, 1800);
+              return;
+            }
             if (CH) { CH.set('wrong'); CH.later(function () { CH.set('trying'); }, 700); }
             setTimeout(deal, 1500);
           }

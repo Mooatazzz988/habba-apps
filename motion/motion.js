@@ -76,20 +76,35 @@
   /* شبكة أمان: طبقة حركة عمرها ما تخبّي محتوى.
      لو أي سبب خلّى الظهور ما حصلش، المحتوى بيظهر بعد ١٢٠٠ms مهما كان. */
   function failsafe(){
+    /* المرحلة ١: اللي المفروض ظاهر دلوقتي ومظهرش لأي سبب — يظهر بحركته.
+       (من غير أي ستايل inline، عشان الحركة تشتغل فعلًا.) */
+    setTimeout(function(){
+      document.querySelectorAll('[data-mo]:not(.mo-in)').forEach(function(el){
+        if(!inView(el)) return;
+        el.classList.add('mo-in');
+        var b = el.querySelector('[data-mo-bar]');
+        if(b) setTimeout(function(){ fill(b); }, 240);
+      });
+    }, 900);
+    /* المرحلة ٢ (آخر خط دفاع، ٦ ثواني): أي عنصر لسه مخفي بيظهر بالعافية.
+       ده ما بيحصلش في الحالة الطبيعية — العنصر اللي تحت الشاشة بيستنى دوره. */
     setTimeout(function(){
       document.querySelectorAll('[data-mo]:not(.mo-in)').forEach(function(el){
         var b = el.querySelector('[data-mo-bar]');
         el.style.animationDelay='0ms';
         el.classList.add('mo-in');
-        /* مش بنعتمد على الأنيميشن خالص هنا: بنظهر العنصر بإيدينا */
         el.style.opacity='1';
         el.style.transform='none';
         if(b) fill(b);
       });
-    }, 900);
+    }, 6000);
   }
 
-  function boot(){ upgrade(); loader(); scan(); failsafe(); }
+  function boot(){
+    /* العلامة اللي بتفعّل الإخفاء في الـCSS. محرّك مش محمّل = مفيش علامة = مفيش إخفاء. */
+    document.documentElement.classList.add('mo-js');
+    upgrade(); loader(); scan(); failsafe();
+  }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 

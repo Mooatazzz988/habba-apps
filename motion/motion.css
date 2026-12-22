@@ -14,20 +14,24 @@
 }
 
 /* ١) دخول أي عنصر معلَّم */
-[data-mo]{
+/* الإخفاء مشروط بوجود محرّك الحركة: الـJS بيضيف .mo-js على <html>.
+   لو motion.js ما حمّلش، مفيش .mo-js، فمفيش إخفاء — المحتوى بيبان عادي. */
+.mo-js [data-mo]{
   opacity:0;
   transform:translateY(var(--mo-rise)) rotateX(calc(var(--mo-tilt) * -1)) scale(.97);
   transform-origin:top center;
   will-change:transform,opacity;
 }
-[data-mo].mo-in{
-  animation:mo-in var(--mo-in) var(--mo-spring) forwards;
-  /* شبكة أمان: لو الحركة ما اشتغلتش لأي سبب، العنصر يظهر برضه.
-     الأنيميشن بيتغلّب على السطرين دول طول ما هو شغال. */
-  opacity:1;
-  transform:none;
+.mo-js [data-mo].mo-in{
+  animation:mo-in var(--mo-in) var(--mo-spring) both;
+  /* ملاحظة مهمة: ممنوع نكتب opacity:1 أو transform:none هنا.
+     لو كتبناهم، إطار ٠٪ بيتحسب منهم ف الحركة بتمشي من ١ لـ١ = مفيش حركة خالص.
+     الظهور الاضطراري مسئولية الـJS (شبكة أمان بعد ثانية)، مش الـCSS. */
 }
-@keyframes mo-in{to{opacity:1;transform:none}}
+@keyframes mo-in{
+  from{opacity:0;transform:translateY(var(--mo-rise)) rotateX(calc(var(--mo-tilt) * -1)) scale(.97)}
+  to{opacity:1;transform:none}
+}
 
 
 /* ١-ب) سبعة أنواع جاهزة — السمة نفسها، والسلوك بيتغير بالاسم
