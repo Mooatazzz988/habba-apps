@@ -380,7 +380,7 @@ const TOOLS={
 
 const REFS={
  cdc:{name:'CDC — قايمة معالم النمو', icon:'ruler',
-  what:'قايمة معالم للمتابعة من ٢ شهر لـ٥ سنين. مفيش درجة، مفيش حد، مفيش حساب عمر.',
+  what:'قايمة معالم للمتابعة من شهرين لـ٥ سنين. مفيش درجة، مفيش حد، مفيش حساب عمر.',
   why:'مكتوب عندهم صريح إنها مش بديل عن فحص مقنن. بتتسجل هنا كملاحظات متابعة بس.',
   source:{label:'CDC — Milestones', url:'https://www.cdc.gov/ncbddd/actearly/milestones/index.html'}},
  mfq:{name:'MFQ — أعراض المزاج', icon:'sun',
@@ -460,7 +460,7 @@ const PROBLEMS=[
   },
  {id:'anx-3',domain:'anxiety',tags:['social','total'],title:'خجل شديد في التجمعات',
   plain:'مش بيرد على الناس، وبيقف ساكت في أي تجمع أو نشاط جماعي.',
-  goal:'يرد على سؤال بسيط ويشارك في نشاط جماعي صغير.',freq:'٢ مرات أسبوعيًا · تدريج',
+  goal:'يرد على سؤال بسيط ويشارك في نشاط جماعي صغير.',freq:'مرتين أسبوعيًا · تدريج',
   steps:['تدريب في مواقف صغيرة ومألوفة الأول','سكربت قصير: سلام · اسمي · سؤال','مشاركة واحدة في النشاط وبعدين خروج مسموح'],
   alt:['ابدأ بطفل واحد بس مش مجموعة','خليه يساعد في مهمة (توزيع حاجة) عشان الكلام يبقى طبيعي']},
  {id:'anx-4',domain:'anxiety',tags:['gad','total'],title:'قلق وتفكير زيادة في كل حاجة',
@@ -500,7 +500,7 @@ const PROBLEMS=[
  {id:"int-01",domain:'speech',aspect:"وضوح الكلام مع الغرباء",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
   title:"الغريب بيطلب منه يعيد",plain:"لما حد برّه البيت بيكلمه، بيسأله «إيه؟» أكتر من مرة، والأهل بيفهموه من أول مرة.",goal:"يفهمه شخص غريب ٣ مرات من ٥ في كلامه اليومي",freq:"٣ مرات في اليوم",
   steps:["اختار ٥ كلمات بيقولها كتير واكتبها على ورقة", "اطلب منه يقولها لواحد من برّه البيت مرة كل يوم", "علّم على كل كلمة الغريب فهمها من أول مرة"],
-  alt:["قلّل لـ٢ مرات في اليوم لو تعب", "ابدأ بكلمات قصيرة من مقطع واحد"]},
+  alt:["قلّل لـمرتين في اليوم لو تعب", "ابدأ بكلمات قصيرة من مقطع واحد"]},
  {id:"int-02",domain:'speech',aspect:"وضوح الكلام مع الغرباء",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
   title:"الكلام بيبقى أوضح في البيت",plain:"نفس الجملة بتتفهم في البيت وبتحتاج إعادة لما يكون فيه ناس تانية أو ضجة.",goal:"جملة واحدة مفهومة لشخص غريب ٣ مرات في الأسبوع",freq:"مرة كل يوم",
   steps:["سجّل الجملة بصوتك واسمعهاله", "خليه يقولها بصوت أعلى شوية وببطء", "كررها قدام شخص واحد برّه البيت"],
@@ -590,7 +590,7 @@ const PROBLEMS=[
   steps:["شغّل المكنسة وهو في أوضة تانية", "قرّبه خطوة كل يوم", "امدح لما يفضل واقف"],
   alt:["ابدأ بدقيقة واحدة", "ابدأ بمكنسة أخف صوتًا"]},
  {id:"int-24",domain:'sensory',aspect:"المعالجة الحسية العامة",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
-  title:"بيحك جسمه كتير",plain:"بيحك دراعاته ورجليه أكتر من ٥ مرات في اليوم.",goal:"الحك يقل لـ٢ مرات في اليوم",freq:"كل يوم",
+  title:"بيحك جسمه كتير",plain:"بيحك دراعاته ورجليه أكتر من ٥ مرات في اليوم.",goal:"الحك يقل لـمرتين في اليوم",freq:"كل يوم",
   steps:["دوّر على الوقت اللي بيحك فيه", "غيّر القماش أو الغسول", "سجّل العدد كل يوم"],
   alt:["ابدأ بمرة واحدة في اليوم", "ابدأ بغسل الملابس بمية زيادة"]},
  {id:"int-25",domain:'sensory',aspect:"المعالجة الحسية العامة",kind:'child',internal:true,risk:false,source:"بنك داخلي من إعداد المركز",basis:"خبرة عملية",
@@ -2300,6 +2300,9 @@ function selfTest(){
  out.flow.goalOriginMissing=goalsOf('c1').filter(g=>!g.origin).length;
  out.flow.riskBlocks=(bt.match(/مش تمرين — تحويل لأخصائي بلع/g)||[]).length;
  out.flow.riskExpected=PROBLEMS.filter(p=>p.risk).length;
+ out.flow.addExpected=PROBLEMS.filter(p=>!p.risk&&goalsOf('c1').every(g=>g.problemId!==p.id)).length;
+ out.flow.addButtons=document.querySelectorAll('[data-act="addGoal"]').length;
+ out.flow.addCoverage=out.flow.addExpected===out.flow.addButtons;
  out.flow.domainCounts=Object.keys(DOMAINS).reduce((m,d)=>{m[d]=PROBLEMS.filter(p=>p.domain===d).length;return m;},{});
  out.flow.everyDomain19=Object.keys(DOMAINS).every(d=>out.flow.domainCounts[d]===19);
  out.flow.emptyDomain=Object.keys(DOMAINS).filter(d=>!out.flow.domainCounts[d]);
@@ -2354,7 +2357,7 @@ function selfTest(){
  out.flow.titleFits=h1?(h1.scrollWidth<=h1.clientWidth+1&&getComputedStyle(h1).textOverflow!=='ellipsis'):false;
  out.flow.counts={goals:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessions:S.sessions.length,
   goalsArr:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessionsArr:S.sessions.length};
- out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0;
+ out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0&&out.flow.addCoverage;
  out.ok=out.flow.pass&&out.screens.every(s=>s.eqVH&&s.outsideCount===0&&!s.mainHOver&&!s.tabsHOver&&s.deadButtons===0&&s.bidiRanges===0);
  location.hash='#/';render();
  document.getElementById('selftest').textContent=JSON.stringify(out,null,1);
