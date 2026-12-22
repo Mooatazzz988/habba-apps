@@ -741,6 +741,613 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
   }
 
   /* ---------- widgets ---------- */
+  /* ---------- شخصية المحاكي: مصنع واحد لكل الأقسام ----------
+     نفس الشخصية بتشتغل في المحاكيات وفي التمارين. الحالة من عقدة/خطوة، مش من زرار.
+     لمس = بتسمع · ضغط مطوّل = بتهدى · سحب = بتتابع. ولكل حالة ملف صوت. */
+  var SIMCAP = { waiting: 'مستنية اختيارك', listening: 'سامعاك', calm: 'خد وقتك، أنا معاك',
+                 follow: 'ماشية معاك', trying: 'بتحاول، كمّل', correct: 'كده صح', wrong: 'معلش، جرّب تاني',
+                 done: 'خلصت! برافو عليك' };
+  var SND = { correct: 'audio/state-correct.wav', wrong: 'audio/state-wrong.wav',
+              trying: 'audio/state-trying.wav', waiting: 'audio/state-waiting.wav',
+              listening: 'audio/state-listening.wav', calm: 'audio/state-calm.wav',
+              follow: 'audio/state-follow.wav', done: 'audio/state-done.wav' };
+  var sndCache = {};
+
+  function playSnd(s) {
+    var u = SND[s];
+    if (!u) return;
+    try {
+      var a = sndCache[u] || (sndCache[u] = new Audio(u));
+      a.currentTime = 0;
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  }
+
+  function simChar(o) {
+    if (!o || (!o.charfile && !o.charsvg)) return null;
+    var wrapC = el('div', 'simcharwrap');
+    /* الشخصية بتظهر بتلاشي ٢٠٠ms — عشان التبديل من الاحتفال للحيّ ميلعبش نطة */
+    wrapC.style.opacity = '0';
+    wrapC.style.transition = 'opacity 200ms ease';
+    requestAnimationFrame(function () { wrapC.style.opacity = '1'; });
+    var cbox = el('div', 'simchar');
+    if (o.charsvg) cbox.innerHTML = o.charsvg;
+    var cap = el('div', 'simcap', '');
+    wrapC.appendChild(cbox); wrapC.appendChild(cap);
+    var svg = null, base = 'owl', state = 'waiting', ready = false, timer = null, pressT = 0, moved = false, sx = 0, sy = 0, locked = false;
+    /* الأرنب (sprite التصميم): لمسة → «بيتنفس» وبعدها يرجع، ضغطة مطوّلة → «مبسوط» ويفضل
+       لحد ما الطفل يعمل حاجة تانية. الافتراضي «بيسمع» (st-waiting → listen في CSS الملف). */
+    var happyOn = false, tapOn = false, longT = null, tapT = null;
+    /* الحالة بتتكتب من apply() — لأن apply بيعيد كتابة كلاس الـsvg، فأي كلاس
+       بيتحط بـclassList بيتمسح مع أول تغيير حالة (وده اللي كان بيخفي «مبسوط»). */
+    function clearHappy() { if (happyOn) { happyOn = false; apply(state); } }
+    /* الضغطة بتتحسب من أي حتة في الكارت مش من الأرنب بس: الطفل بيدوس على الصورة،
+       و«مبسوط» هي الحالة اللي بتقول له «عملت صح» — فمش منطقي يستنى يلمس الأرنب. */
+    function inCard(t) {
+      var p = wrapC.parentNode;
+      return !!(p && t && p.contains && p.contains(t));
+    }
+    document.addEventListener('pointerdown', function (e) {
+      if (!inCard(e.target)) return;
+      clearHappy();
+      clearTimeout(longT);
+      longT = setTimeout(function () { happyOn = true; apply(state); }, 500);
+    }, true);
+    document.addEventListener('pointerup', function (e) {
+      if (!inCard(e.target)) return;
+      clearTimeout(longT);
+      if (happyOn) return;
+      tapOn = true; apply(state);
+      clearTimeout(tapT);
+      tapT = setTimeout(function () { tapOn = false; apply(state); }, 600);
+    }, true);
+    document.addEventListener('pointercancel', function () { clearTimeout(longT); }, true);
+    function attach() {
+      svg = cbox.querySelector('svg');
+      if (!svg) return;
+      base = svg.getAttribute('class') || 'owl';
+      apply(state);
+    }
+    function apply(s) {
+      if (!svg) return;
+      svg.setAttribute('class', base + ' st-' + s + (happyOn ? ' rb-happy-on' : '') + (tapOn ? ' rb-tap' : ''));
+      cap.textContent = SIMCAP[s] || '';
+    }
+    function set(s) {
+      if (locked && s !== 'done') return;   /* الاحتفال مش بيتقاطع مع مؤقت قديم */
+      var prev = state;
+      state = s;
+      if (ready && s !== prev) playSnd(s);
+      apply(s);
+    }
+    if (o.charsvg) attach();
+    if (o.charfile && !o.charsvg) {
+      var loaded = false;
+      var load = function () {
+        if (loaded) return; loaded = true;
+        try {
+          fetch(o.charfile).then(function (r) { return r.text(); }).then(function (t) {
+            cbox.innerHTML = t; attach();
+          }).catch(function () {});
+        } catch (e) {}
+      };
+      if (window.IntersectionObserver) {
+        var io = new IntersectionObserver(function (es) {
+          for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { load(); io.disconnect(); break; }
+        }, { rootMargin: '300px' });
+        io.observe(cbox);
+      } else { load(); }
+    }
+    function lookAt(cx, cy) {
+      if (!svg) return;
+      var r = svg.getBoundingClientRect();
+      var dx = (cx - (r.left + r.width / 2)) / (r.width / 2), dy = (cy - (r.top + r.height / 2)) / (r.height / 2);
+      dx = Math.max(-1, Math.min(1, dx)); dy = Math.max(-1, Math.min(1, dy));
+      svg.style.setProperty('--lookX', (dx * 4).toFixed(2) + 'px');
+      svg.style.setProperty('--lookY', (dy * 3).toFixed(2) + 'px');
+    }
+    cbox.addEventListener('pointerdown', function (e) {
+      pressT = Date.now(); moved = false; sx = e.clientX; sy = e.clientY;
+      lookAt(e.clientX, e.clientY); set('listening'); clearTimeout(timer);
+      timer = setTimeout(function () { if (!moved) set('calm'); }, 600);
+      if (cbox.setPointerCapture) { try { cbox.setPointerCapture(e.pointerId); } catch (_) {} }
+      e.preventDefault();
+    });
+    cbox.addEventListener('pointermove', function (e) {
+      if (!pressT) return;
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) { moved = true; clearTimeout(timer); set('follow'); lookAt(e.clientX, e.clientY); }
+    });
+    cbox.addEventListener('pointerup', function () {
+      clearTimeout(timer); var held = Date.now() - pressT; pressT = 0;
+      set(moved ? 'listening' : (held >= 600 ? 'calm' : 'listening'));
+      timer = setTimeout(function () { set('waiting'); }, 1400);
+    });
+    cbox.addEventListener('pointercancel', function () { pressT = 0; clearTimeout(timer); set('waiting'); });
+    /* ملف -done حالة مستقلة من التصميم: بيتحط جوه حاوية لوحدها،
+       والصفحة مش بتحط عليه أي كلاس حالة. لو حطّينا عليه st-done كنا بنغيّر ملف التصميم
+       بدل ما نعرضه — والكلاس الغلط بيظهر على حيوان مش متعمول له. */
+    /* تنظيف حالة الاحتفال — مكان واحد، بيتنادى من التلات مواضع:
+       توزيع مستوى جديد (deal) · «جولة جديدة» (unlock/restore) · بداية تمرين جديد (reset).
+       بيشيل .simdone والنص اللي بيقول «خلصت»، وبيرجّع الحالة لـ«مستنية اختيارك». */
+    function clearDone() {
+      clearTimeout(timer);
+      locked = false; svg = null; base = 'owl'; state = 'waiting';
+      cbox.innerHTML = '';
+      cap.textContent = SIMCAP.waiting || '';
+    }
+    /* capText: النص اللي بيتقال مع الاحتفال. افتراضي «خلصت! برافو عليك» لنهاية التمرين،
+       وبيتبدّل لما الاحتفال يكون على مستوى ولسه فيه مستوى بعده — عشان النص مايكذبش. */
+    function celebrate(file, capText) {
+      clearTimeout(timer);
+      if (!file) { set('correct'); return; }
+      locked = true;
+      fetch(file).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+        var doneBox = el('div', 'simdone');
+        doneBox.innerHTML = t;
+        cbox.innerHTML = '';
+        cbox.appendChild(doneBox);
+        svg = null;               /* apply() مبقاش ليه هدف — ملف الاحتفال بريء من كلاسات الحالة */
+        base = 'owl';
+        set('done');              /* الصوت والحالة */
+        cap.textContent = capText || SIMCAP.done || '';
+        /* الاحتفال مرة واحدة: ٢٫٨ ثانية وبيرجع لـ«بيسمع» لوحده — مؤقّت واحد بس،
+           وclearDone بتلغيه لو الطفل بدأ حاجة جديدة قبله. */
+        timer = setTimeout(function () { if (typeof restore === 'function') restore(); }, 2800);
+      }).catch(function () { locked = false; set('correct'); });
+    }
+    function unlock() { clearDone(); }
+    function reset() { clearDone(); }
+    /* رجوع من ملف الاحتفال للشخصية الحيّة: بيتنادى لما التمرين يوزّع جولة جديدة،
+       عشان رسمة الاحتفال و«خلصت!» مايفضلوش ظاهرين في مستوى جديد. */
+    function restore() {
+      clearDone();
+      if (o.charsvg) { cbox.innerHTML = o.charsvg; attach(); return; }
+      if (!o.charfile) return;
+      fetch(o.charfile).then(function (r) { return r.text(); }).then(function (t) {
+        cbox.innerHTML = t; attach();
+      }).catch(function () {});
+    }
+    return {
+      el: wrapC,
+      celebrate: celebrate,
+      unlock: unlock,
+      reset: reset,
+      restore: restore,
+      set: set,
+      state: function () { return state; },
+      ready: function () { ready = true; },
+      later: function (fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); },
+      stop: function () { clearTimeout(timer); }
+    };
+  }
+
+  /* ---------- موقف بقرارات متفرعة ----------
+     كل عقدة نص + مصدرها (مادة من المكتبة أو صياغة من الفريق) + اختيارات بتوصل لعقدة تانية. */
+  function wBranch(box, o) {
+    var nodes = o.nodes || {};
+    var cur = o.start || Object.keys(nodes)[0];
+    var path = [];
+    var out = el('div', 'branch');
+    box.appendChild(out);
+
+    var CH = simChar(o);
+    if (CH) box.insertBefore(CH.el, out);
+    function setSt(s) { if (CH) CH.set(s); }
+    function restSt() {
+      var nd0 = nodes[cur] || {};
+      if (nd0.end) {
+        setSt(nd0.outcome === 'good' ? 'correct' : (nd0.outcome === 'mixed' ? 'trying' : 'wrong'));
+        /* المواقف مالهاش حالة «خلصت»: مفيش إنجاز — الوالد بيقرا. النتيجة وزرار «من الأول» كفاية */
+      } else setSt('waiting');
+    }
+    function srcChip(nd) {
+      var s = nd.src || {};
+      var d = el('div', 'bsrc');
+      if (s.kind === 'source') {
+        d.className = 'bsrc from';
+        d.appendChild(el('span', 'btag', 'مقتبس من المادة' + (s.sec ? ' · ' + s.sec : '')));
+        d.appendChild(el('span', 'bquote', '«' + s.quote + '»'));
+        if (s.url) {
+          var a = el('a', 'blink', 'افتح المصدر');
+          a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
+          d.appendChild(a);
+        }
+        if (s.title) d.appendChild(el('span', 'bown', 'صياغة الفريق · المصدر: ' + s.title));
+      } else {
+        d.className = 'bsrc frame';
+        d.appendChild(el('span', 'btag', 'صياغة الفريق'));
+        if (s.note) d.appendChild(el('span', 'bquote', s.note));
+      }
+      return d;
+    }
+    function paint() {
+      out.innerHTML = '';
+      var nd = nodes[cur] || {};
+      if (path.length) {
+        var crumb = el('div', 'bcrumb');
+        crumb.textContent = path.map(function (p, i) { return (i + 1) + '· ' + p; }).join('  ←  ');
+        out.appendChild(crumb);
+      }
+      var p = el('p', 'btext');
+      p.textContent = nd.text || '';
+      out.appendChild(p);
+      out.appendChild(srcChip(nd));
+      if (nd.end) {
+        var res = el('div', 'bend ' + (nd.outcome === 'good' ? 'good' : 'bad'));
+        res.textContent = 'نتيجة: ' + (nd.outcome === 'good' ? 'الطريق ده بيبني' : (nd.outcome === 'mixed' ? 'بيمشي، بس محتاج تصحيح' : 'الطريق ده بيوقف')) + (nd.why ? ' — ' + nd.why : '');
+        out.appendChild(res);
+        var again = el('button', 'chip', 'من الأول');
+        again.type = 'button';
+        again.onclick = function () { cur = o.start; path = []; paint(); };
+        out.appendChild(again);
+        restSt();
+        return;
+      }
+      var row = el('div', 'chips wrap bchoices');
+      (nd.choices || []).forEach(function (c) {
+        var b = el('button', 'chip', c.label);
+        b.type = 'button';
+        b.onclick = function () {
+          path.push(c.label); cur = c.next; paint();
+          if (!(nodes[cur] || {}).end) { setSt('listening'); if (CH) CH.later(restSt, 900); }
+        };
+        row.appendChild(b);
+      });
+      out.appendChild(row);
+      restSt();
+    }
+    paint();
+    if (CH) CH.ready();
+  }
+
+  /* ذاكرة القائمة: الكلمات بتظهر ثواني، بتختفي، والطفل بيكتب اللي فاكره.
+     الشخصية بتستقبل كل كلمة: صح → أخضر، غلط → أحمر، وفي الآخر النتيجة. */
+  /* اسمع واعمل: التمرين بيقيس فهم اللغة عند الطفل — أمر بسيط، سؤال، وأمر من خطوتين.
+     مفيش إشارة بالإيد ولا نص على الشاشة (النص بيظهر بس لو الجهاز مالوش صوت عربي).
+     الحكم على فعل الطفل: بيختار الصورة الصح، والخطوتين بالترتيب. */
+  var LISTEN_OBJ = ['apple', 'star', 'moon', 'heart'];
+  var LISTEN_AR = { apple: 'التفاحة', star: 'النجمة', moon: 'القمر', heart: 'القلب' };
+  /* اديني وخد: التواصل الاجتماعي عند الطفل — بيطلب بحاجة (إشارة/لمسة) وبياخد دوره في تبادل.
+     بيغطي بندين بس من الستة: الإشارة للطلب، والتبادل. مش بيقيس الكلام ولا النظر ولا النبرة. */
+  var PEOPLE_OBJ = ['apple', 'star', 'moon', 'heart', 'square', 'triangle'];
+  var PEOPLE_AR = { apple: 'التفاحة', star: 'النجمة', moon: 'القمر', heart: 'القلب', square: 'المربع', triangle: 'المثلث' };
+  /* سرعة التتابع: يدوس على الصور بالترتيب اللي فوق، وأسرع وقت.
+     ده بيقيس سرعة المعالجة — مش سرعة التسمية اللفظية. الاسم في المحرك بيقول كده. */
+  function wBooking(box, o) {
+    var slots = o.slots || [];
+    var day = el('input'); day.type = 'date';
+    var list = el('div', 'chips'); var out = el('div', 'out');
+    var go = el('button', null, 'تأكيد الحجز'); go.disabled = true;
+    var picked = null;
+    box.appendChild(day); box.appendChild(list); box.appendChild(go); box.appendChild(out);
+    function drawSlots() {
+      list.innerHTML = ''; picked = null; go.disabled = true;
+      slots.forEach(function (s) {
+        var b = el('button', 'chip', s); b.type = 'button';
+        b.onclick = function () {
+          [].forEach.call(list.children, function (c) { c.classList.remove('on'); });
+          b.classList.add('on'); picked = s; go.disabled = false;
+          out.textContent = 'اخترت ' + s + ' — ' + (day.value || 'من غير تاريخ');
+        };
+        list.appendChild(b);
+      });
+      out.textContent = day.value ? slots.length + ' ميعاد متاح في اليوم ده' : 'اختار اليوم الأول';
+    }
+    day.onchange = drawSlots; drawSlots();
+    go.onclick = function () {
+      if (!picked) return;
+      var num = 'B-' + String(Date.now()).slice(-6);
+      var rec = { day: day.value, slot: picked, num: num };
+      var saved = store('bedaya_booking_v1', JSON.stringify(rec));
+      out.textContent = 'اتحجز: ' + day.value + ' الساعة ' + picked + ' · رقم الحجز ' + num +
+        (saved === false ? ' (المتصفح مش سامح بالحفظ، صوّر الرقم)' : ' (محفوظ على الجهاز)');
+      go.disabled = true;
+    };
+  }
+
+  function wPlanner(box, o) {
+    var games = o.games || [];
+    var sel = el('select');
+    (o.goals || []).forEach(function (g) { var op = el('option', null, g); op.value = g; sel.appendChild(op); });
+    var mins = el('select'); [10, 15, 20, 30].forEach(function (m) { var op = el('option', null, ar(m) + ' دقيقة'); op.value = m; mins.appendChild(op); });
+    mins.value = '15';
+    var row = el('div', 'srow'); row.appendChild(sel); row.appendChild(mins);
+    var out = el('div', 'plan'); box.appendChild(row); box.appendChild(out);
+    function build() {
+      var goal = sel.value, total = parseInt(mins.value, 10);
+      /* الهدف المختار أولًا: التمارين اللي مهارتها هي الهدف، وبعدها اللي تنفع للجمهور ده */
+      var bySkill = games.filter(function (g) { return g.skill === goal; });
+      var fit = bySkill.length ? bySkill.concat(games.filter(function (g) { return g.skill !== goal && (g.who || []).indexOf(o.audience) > -1; }))
+                               : games.filter(function (g) { return (g.who || []).indexOf(o.audience) > -1; });
+      if (!fit.length) fit = games.slice();
+      var each = Math.max(3, Math.round(total / Math.min(fit.length, 3)));
+      var plan = fit.slice(0, 3).map(function (g, i) { return '<div class="step"><span>' + ar(i + 1) + '</span><div><b>' + esc(g.name) + '</b><p>' + esc(g.blurb) + '</p><i>' + ar(each) + ' دقيقة · ' + esc(g.skill) + '</i></div></div>'; });
+      out.innerHTML = '<div class="sum">' + esc(goal) + ' · ' + ar(total) + ' دقيقة · ' + ar(Math.min(fit.length, 3)) + ' أنشطة</div>' + plan.join('');
+    }
+    sel.onchange = build; mins.onchange = build; build();
+  }
+
+  function wLetters(box, o) {
+    var letters = o.letters || [];
+    var grid = el('div', 'lgrid'); var out = el('div', 'out');
+    letters.forEach(function (L) {
+      var b = el('button', 'ltr', L[0]); b.type = 'button';
+      b.onclick = function () {
+        out.textContent = L[0] + ' · ' + L[1];
+        if ('speechSynthesis' in window) {
+          var u = new SpeechSynthesisUtterance(L[0] + ' … ' + L[1]);
+          u.lang = 'ar-EG'; u.rate = 0.85;
+          var has = speechSynthesis.getVoices().some(function (v) { return v.lang && v.lang.indexOf('ar') === 0; });
+          if (!has) out.textContent = L[0] + ' · ' + L[1] + ' (مفيش صوت عربي على الجهاز ده)';
+          speechSynthesis.cancel(); speechSynthesis.speak(u);
+        } else out.textContent = L[0] + ' · ' + L[1] + ' (الجهاز مش بيدعم النطق)';
+      };
+      grid.appendChild(b);
+    });
+    box.appendChild(grid); box.appendChild(out);
+  }
+
+  function wNote(box, o) {
+    var row = el('div', 'srow'); var input = el('input'); input.placeholder = 'اكتب هنا…'; input.maxLength = 120;
+    var save = el('button', null, 'احفظ'); save.disabled = true; var out = el('div', 'out');
+    row.appendChild(input); row.appendChild(save); box.appendChild(row); box.appendChild(out);
+    var kept = store('bedaya_note_v1');
+    if (kept) { input.value = kept; out.textContent = 'آخر حاجة كتبتها: ' + kept; }
+    input.oninput = function () { save.disabled = !input.value.trim(); };
+    save.onclick = function () {
+      var v = input.value.trim(); if (!v) return;
+      var r = store('bedaya_note_v1', v);
+      out.textContent = r === false ? 'المتصفح مش سامح بالحفظ هنا: ' + v : 'اتحفظ: ' + v;
+    };
+  }
+
+
+  /* ---------- ألعاب حقيقية: فرز · إيقاع · تسلسل · مواقف · تركيز · حساب · المختلف ---------- */
+  /* «العب تاني»: بيدوس على شريحة المستوى النشطة، فالتمرين بيتبني من الأول بنفس المستوى */
+  function againBtn(box) {
+    var b = el('button', 'ghost', 'العب تاني'); b.type = 'button';
+    b.onclick = function () {
+      var card = box.closest ? box.closest('section.card') : null;
+      var on = card ? card.querySelector('.lv .chip.on') : null;
+      /* انتقال ٢٠٠ms بدل تبديل فريم: الاحتفال بيرجع للحيّ بالحركة، مش بقفزة.
+         ولو الطفل دوس قبل ما الاحتفال يخلص، بنقفل الصندوق فورًا ومنستناش. */
+      /* تداخل ٢٠٠ms: نسخة من الشخصية الحالية بتفضل واقفة مكانها وبتتلاشى،
+         والحيّة بتظهر تحتها وبتطفى — الاتنين موجودين في نفس اللحظة. */
+      var wrap = box.querySelector('.simcharwrap');
+      var go = function () { if (on) on.click(); else box.innerHTML = ''; };
+      if (wrap) {
+        var r = wrap.getBoundingClientRect();
+        var ghost = wrap.cloneNode(true);
+        ghost.style.cssText += ';position:fixed;margin:0;left:' + r.left + 'px;top:' + r.top +
+          'px;width:' + r.width + 'px;height:' + r.height + 'px;z-index:40;pointer-events:none;' +
+          'transition:opacity 200ms ease;opacity:1';
+        document.body.appendChild(ghost);
+        requestAnimationFrame(function () { ghost.style.opacity = '0'; });
+        setTimeout(function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 280);
+      }
+      go();
+    };
+    return b;
+  }
+  /* نهاية التمرين: صندوق السؤال بيتشال (كان بيفضل فاضي)، والنتيجة والزرار بيقفوا مكانه */
+  function finish(box, stage, out, CH, o, right, total, extra, head) {
+    if (stage) stage.style.display = 'none';
+    var bar = box.querySelector('.bar');
+    if (bar) bar.style.display = 'none';
+    /* شبكة اللعب بتفضل في الـDOM بعد النتيجة — كانت بتطلع صندوق أبيض طويل
+       وفيه حرف سايب من آخر بلاطة. النتيجة مش محتاجة الشبكة، فتختفي. */
+    var gr = box.querySelector('.grid');
+    if (gr) gr.style.display = 'none';
+    /* حاويات تانية بتفضل في الـDOM بعد النتيجة. تختفي بس لو فاضية —
+       عشان ما نشيلش ملخّص فيه معلومة للطفل. */
+    ['.gridn', '.storygrid', '.srow', '.chips', '.baskets'].forEach(function (sel) {
+      var n = box.querySelector(sel);
+      if (n && !(n.innerText || '').trim()) n.style.display = 'none';
+    });
+    var tt = resultTitle(right, total);
+    /* العنوان يظهر مرة واحدة بس: في كابشن الشخصية. لو مفيش شخصية، يظهر في البلوك. */
+    /* العنوان لازم يظهر في مكان واحد. لو الشخصية هتكتبه في كابشنها (فيها donefile)
+       البلوك ميعرضهوش؛ ولو مفيش donefile الشخصية بترجع من غير ما تكتب حاجة،
+       فالبلوك هو اللي يعرضه. قبل كده الألعاب اللي ملهاش donefile كانت بتطلع
+       من غير عنوان خالص. */
+    var willCap = !!(CH && o.donefile);
+    score(out, right, total, extra, head, willCap ? null : tt);
+    if (CH) CH.celebrate(o.donefile, tt);
+    box.appendChild(againBtn(box));
+  }
+  /* التشجيع يتبع النتيجة — «برافو عليك» على ٠ من ٣ بيلخبط الطفل.
+     النصوص من مكوّن ميوز (result-live · e91ba750) بالنص. */
+  function resultTitle(right, total) {
+    if (!total) return 'خلصت! جرّب تاني';
+    if (right >= total) return 'خلصت! برافو عليك';
+    if (right > 0) return 'خلصت! قربت';
+    return 'خلصت! جرّب تاني';
+  }
+  function score(out, right, total, extra, head, title) {
+    var pct = total ? Math.round((right / total) * 100) : 0;
+    try {
+      var k = out.dataset.k;
+      if (k) {
+        var card = out.closest('section.card');
+        var lvRow = card ? card.querySelector('.lv') : null;
+        var lv = lvRow ? [].indexOf.call(lvRow.children, lvRow.querySelector('.on')) : 0;
+        if (lv < 0) lv = 0;
+        var key = 'bedaya_best_' + k + '_L' + lv;
+        var prev = parseFloat(bestOf(k, lv) || '0');
+        /* نتيجة محفوظة أكبر من الحد الأقصى = عدّاد قديم بايظ (7/5). تتشال، مش تتغطى. */
+        var _pv = (bestOf(k, lv) || '').split('/');
+        if (_pv.length === 2 && +_pv[0] > +_pv[1]) { store(key, ''); prev = 0; }
+        /* أول نتيجة بتتسجّل حتى لو صفر: اللعبة اتلعبت للآخر، و«لسه ما اتلعبتش» بعدها كذب.
+           بعد كده الأفضل بس هو اللي بيتسجّل. */
+        if (total && (bestOf(k, lv) === '' || (right / total) * 100 > prev)) {
+          store(key, right + '/' + total);
+          var bEl = card ? card.querySelector('.best') : null;
+          if (bEl) bEl.textContent = 'أفضل نتيجة في ' + (LEVEL_NAME[lv] || '') + ': ' + ar(right) + '/' + ar(total);
+        }
+      }
+    } catch (e) {}
+    out.innerHTML = (title ? '<p class="outhead">' + esc(title) + '</p>' : '') +
+      (head ? '<p class="outp">' + esc(head) + '</p>' : '') +
+      '<div class="stat-line"><b>' + ar(right) + ' من ' + ar(total) + '</b></div>' +
+      (extra ? '<p class="outp">' + esc(extra) + '</p>' : '');
+    store('bedaya_last_' + (out.dataset.k || 'g'), right + '/' + total);
+  }
+
+
+  /* صيّاد الحروف: ملاقاة شكل الحرف — مش صوت الحرف.
+     الطفل اللي مش بيقرأ بيشوف حرف كبير فوق وتلات حروف تحت، واحد منهم زي اللي فوق.
+     المشتتات من نفس مجموعة الحروف المتشابهة (ب · ت · ن · ث) عشان الجولة تقيس التمييز. */
+  /* خريطة الاسم → رسمة، بتتحمّل مرة واحدة. لو مش موجودة، الكلمة بس. */
+  function picMap() { return window.__SORTMAP || { items: {}, baskets: {} }; }
+  /* الشبكة بتاخد عدد أعمدتها من عدد خلاياها — مش من رقم ثابت في الـCSS.
+     قبل كده ٣ خلايا في شبكة ٤ أعمدة كانت بتسيب ربع فاضي. */
+  function fitGrid(g) {
+    if (!g) return;
+    function set() {
+      var n = Math.max(1, g.children.length);
+      /* لحد ٤ خلايا: عمود لكل خلية. فوق كده: ٣ أعمدة — ٧ خلايا في صف واحد على ٣٦٠px بتصغّر الكلمة لدرجة مش تتقرا. */
+      g.style.gridTemplateColumns = 'repeat(' + (n <= 4 ? n : 3) + ',1fr)';
+    }
+    set();
+    try { new MutationObserver(set).observe(g, { childList: true }); } catch (e) {}
+  }
+  function picSvg(id, cls) {
+    return id ? '<svg class="' + (cls || 'pic') + '" viewBox="0 0 100 100" aria-hidden="true"><use href="#' + id + '"/></svg>' : '';
+  }
+
+  /* محاكي الإيقاع: نبضة بتسمعها/بتشوفها، والطفل بيدوس معاها.
+     المهمة: دوسة قريبة من النبضة (±١٥٠ مللي ثانية — دقة طفل، مش دقة موسيقي).
+     النتيجة: جملة تشجيع فيها الرقم، مش «٠ من ١٦» في وش الطفل. */
+  var RHYTHM_TOL = 150;      /* التسامح حوالين النبضة */
+  var RHYTHM_SPREAD = 80;    /* أقصى فرق مسموح بين دوسة ودوسة (بعد شيل دوسة من كل طرف) */
+  /* عين الصقر: مهمة بحث بصري حقيقية — شكل مطلوب، والطفل بيلاقي كل نسخة منه
+     وسط أشكال تانية، والوقت ماشي. مش مؤقت فاضي ودايرة. */
+  /* صور العدّ: SVG مرسوم جوه الصفحة، مش إيموجي.
+     الإيموجي بيعتمد على خط في الجهاز — من غيره بيطلع مربعات فاضية (اتقاس: نفس عرض محرف مش موجود). */
+  var PICO = {
+    apple: '<path d="M12 8.2c-3.4 0-6.2 2.4-6.2 6.1 0 3.2 2.4 5.9 6.2 5.9s6.2-2.7 6.2-5.9c0-3.7-2.8-6.1-6.2-6.1Z" fill="#B84B55"/>' +
+           '<path d="M12 8.4V3.6" stroke="#5E4029" stroke-width="1.9" stroke-linecap="round"/>' +
+           '<path d="M12.6 5.4c1.6-1.7 3.6-2 4.8-1.2-.8 1.9-3 2.4-4.8 1.2Z" fill="#4F7A5B"/>',
+    star: '<path d="M12 3.6l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z" fill="#C9A45C"/>',
+    ball: '<circle cx="12" cy="12" r="8.4" fill="#12233D"/>' +
+          '<path d="M4.2 9.6c4 2.2 11.6 2.2 15.6 0M4.2 14.4c4-2.2 11.6-2.2 15.6 0" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>',
+    triangle: '<path d="M12 4.4l8.2 14.6H3.8Z" fill="#8F5227"/>',
+    square: '<rect x="4.4" y="4.4" width="15.2" height="15.2" rx="2.4" fill="#4F7A5B"/>',
+    heart: '<path d="M12 20.2S4.6 15.6 4.6 10.4A3.9 3.9 0 0 1 12 8.2a3.9 3.9 0 0 1 7.4 2.2c0 5.2-7.4 9.8-7.4 9.8Z" fill="#B84B55"/>',
+    moon: '<path d="M14.6 3.8a8.6 8.6 0 1 0 5.6 12.2A6.9 6.9 0 0 1 14.6 3.8Z" fill="#C9A45C"/>',
+    dot: '<circle cx="12" cy="12" r="7.6" fill="#456A4F"/>',
+  };
+  /* شكل النبضات: رسم الفريق (مش من التصميم) — بس عشان كارت الإيقاع يبقى متمايز */
+  var BARS_SVG = '<rect x="3.4" y="10" width="4" height="9" rx="2" fill="#4F7A5B"/><rect x="10" y="5" width="4" height="14" rx="2" fill="#8F5227"/><rect x="16.6" y="12" width="4" height="7" rx="2" fill="#8F5227"/>';
+  var GMAP = { '🍎': 'apple', '⭐': 'star', '⚽': 'circle', '🔵': 'circle', '🔺': 'triangle', '🟩': 'square', '❤️': 'heart', '🌙': 'moon', '◆': 'diamond' };
+  function pico(glyph, n, cls) {
+    if (glyph === 'bars') {
+      var o2 = '';
+      for (var j = 0; j < n; j++) o2 += '<svg class="pico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + BARS_SVG + '</svg>';
+      return o2;
+    }
+    var kind = GMAP[glyph] || (PICO[glyph] ? glyph : 'circle');
+    var body = PICO[kind], out = '';
+    var c = 'pico' + (cls ? ' ' + cls : '');
+    for (var i = 0; i < n; i++) out += '<svg class="' + c + '" viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>';
+    return out;
+  }
+  /* اسم الشكل بالعربي — للقارئ الصوتي، مش علامة على الإجابة */
+  var SHAPE_AR = { apple: 'تفاحة', star: 'نجمة', diamond: 'معين', triangle: 'مثلث', square: 'مربع', heart: 'قلب', moon: 'قمر', circle: 'دايرة' };
+
+  /* الطرح بالصور: المجموعة الكاملة ظاهرة، واللي بيتشال عليه علامة شطب — الطفل بيشوف العملية بتحصل، مش نتيجتها */
+  function picoTaken(glyph, n, taken) {
+    var kind = GMAP[glyph] || (PICO[glyph] ? glyph : 'circle');
+    var body = PICO[kind], out = '';
+    for (var i = 0; i < n; i++) {
+      var isTaken = i >= n - taken;
+      out += '<svg class="pico' + (isTaken ? ' taken' : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + body +
+        (isTaken ? '<path d="M4.5 4.5L19.5 19.5M19.5 4.5L4.5 19.5" stroke="#B84B55" stroke-width="2.4" stroke-linecap="round"/>' : '') + '</svg>';
+    }
+    return out;
+  }
+
+  /* ---------- مستويات: نفس اللعبة بثلاث صعوبات ---------- */
+  var LEVEL_PATCH = {
+    hunt:    function (o, L) { var c = Object.assign({}, o); c.rounds = [6, 8, 10][L]; return c; },
+    sort:    function (o, L) { var c = Object.assign({}, o); c.rounds = [8, 12, 16][L]; return c; },
+    rhythm:  function (o, L) { var c = Object.assign({}, o); c.bpm = [80, 100, 120][L]; return c; },
+    focus:   function (o, L) { var c = Object.assign({}, o); c.seconds = [20, 25, 30][L]; c.targets = [4, 5, 6][L]; c.size = [16, 20, 24][L]; return c; },
+    math:    function (o, L) { var c = Object.assign({}, o); c.max = [5, 8, 10][L]; c.rounds = [6, 8, 10][L]; return c; },
+    odd:     function (o, L) { var c = Object.assign({}, o); c.size = [16, 20, 24][L]; return c; },
+    /* فهم اللغة: سهل أمر واحد · متوسط سؤال «فين» · صعب أمر من خطوتين */
+    people:  function (o, L) { var c = Object.assign({}, o); c.rounds = [3, 5, 6][L]; return c; },
+    fast:    function (o, L) { var c = Object.assign({}, o); c.rounds = [2, 3, 4][L]; c.items = [4, 5, 6][L]; return c; },
+    listen:  function (o, L) { var c = Object.assign({}, o);
+                               c.rounds = [4, 6, 5][L]; c.choices = [3, 4, 4][L];
+                               c.twoStep = (L === 2); c.askForm = (L === 1); return c; },
+    recall:  function (o, L) { var c = Object.assign({}, o); c.count = [5, 6, 7][L]; c.seconds = [8, 7, 6][L]; return c; },
+    /* ذاكرة الأزواج: عدد الأزواج بيتغيّر مع الصعوبة — سهل ٣·٤·٥ · متوسط ٤·٦·٨ · صعب ٦·٨·١٠.
+       الحروف بتتاخد من حروف التمرين نفسه (بترتيبها)، وبتتزوّد من مخزون عربي لو الحروف مش كفاية.
+       الصف اللي قبل كده كان بيدي ٤·٤·٨ في التلات صعوبات — يعني الزرار مابيغيّرش حاجة. */
+    memory:  function (o, L) {
+      var pool = [];
+      (o.sets || []).forEach(function (st) { st.forEach(function (ch) { if (pool.indexOf(ch) < 0) pool.push(ch); }); });
+      ['ه','ن','ت','ص','ق','ش','ز','ط','ح','ض','ظ','ث'].forEach(function (ch) { if (pool.length < 12 && pool.indexOf(ch) < 0) pool.push(ch); });
+      var counts = [[3,4,5],[4,6,8],[6,8,10]][L] || [3,4,5];
+      var sets = counts.map(function (n, i) {
+        var out = [], k = 0;
+        while (out.length < n && k < pool.length * 4) {
+          var ch = pool[(i * 2 + k) % pool.length];
+          if (out.indexOf(ch) < 0) out.push(ch);
+          k++;
+        }
+        return out;
+      });
+      var c = Object.assign({}, o); c.sets = sets; return c;
+    },
+    seq:     function (o, L) { var c = Object.assign({}, o); c.hint = (L === 0); c.distract = (L === 2);
+                                 c.rounds = [3, 4, 4][L]; return c; }
+    /* مدينة المواقف مالهاش صف هنا بالعمد: شرائح «سهل · متوسط · صعب» كانت بتتعرض
+       وبتنادي دالة بترجّع نفس الإعداد، يعني تلات أزرار مابتعملش حاجة.
+       لغاية ما يبقى لها مواقف كفاية لصعوبات حقيقية، بتظهر بإعداد واحد. */
+  };
+  var LEVEL_NAME = ['سهل', 'متوسط', 'صعب'];
+
+  function wPicker(inner, o) {
+    var wrap = el('div', 'chips wrap picker');
+    (o.items || []).forEach(function (it) {
+      var b = el('button', 'chip', it.label); b.type = 'button';
+      b.onclick = function () {
+        var t = document.querySelector('[data-title="' + it.target.replace(/"/g, '\\"') + '"]');
+        var firstEl = null;
+        if (!t) return;
+        var y = t.getBoundingClientRect().top + window.scrollY - 58;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+        setTimeout(function () {
+          if (Math.abs(window.scrollY - y) > 40) window.scrollTo({ top: y, behavior: 'auto' });
+        }, 800);
+        t.classList.add('hit');
+        setTimeout(function () { t.classList.remove('hit'); }, 1400);
+        var first = t.querySelector('.opt, .chip');
+        if (first && first.focus) first.focus({ preventScroll: true });
+      };
+      wrap.appendChild(b);
+    });
+    if (o.hint) inner.appendChild(el('p', null, o.hint));
+    inner.appendChild(wrap);
+  }
+  /* ---------- متابعة الحكاية: ترتيب صور + جملة حرفية لكل صورة ----------
+     الصور والجمل متولّدة من ملف التصميم وقت البناء (window.__STORY)،
+     مفيش id ولا جملة مكتوبة بالإيد هنا. */
+  /* نطق عربي لو الجهاز فيه صوت عربي — لو مفيش، السكوت مش خطأ */
+  function sayAr(t) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      var has = speechSynthesis.getVoices().some(function (v) { return v.lang && v.lang.indexOf('ar') === 0; });
+      if (!has) return;
+      var u = new SpeechSynthesisUtterance(t); u.lang = 'ar-EG'; u.rate = 0.9;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  var WIDGETS = { picker: wPicker, branch: wBranch, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote };
   function wCatalogue(box, o) {
     var S = o._state || (o._state = { q: '', ct: '', cat: '', src: '', pageSize: 40 });
     var CH = o.more || null;   /* دليل الملفات: الإجمالي، وأنواعه، وعدد ملفات كل نوع */
@@ -1114,266 +1721,6 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
   }
 
 
-  /* ---------- شخصية المحاكي: مصنع واحد لكل الأقسام ----------
-     نفس الشخصية بتشتغل في المحاكيات وفي التمارين. الحالة من عقدة/خطوة، مش من زرار.
-     لمس = بتسمع · ضغط مطوّل = بتهدى · سحب = بتتابع. ولكل حالة ملف صوت. */
-  var SIMCAP = { waiting: 'مستنية اختيارك', listening: 'سامعاك', calm: 'خد وقتك، أنا معاك',
-                 follow: 'ماشية معاك', trying: 'بتحاول، كمّل', correct: 'كده صح', wrong: 'معلش، جرّب تاني',
-                 done: 'خلصت! برافو عليك' };
-  var SND = { correct: 'audio/state-correct.wav', wrong: 'audio/state-wrong.wav',
-              trying: 'audio/state-trying.wav', waiting: 'audio/state-waiting.wav',
-              listening: 'audio/state-listening.wav', calm: 'audio/state-calm.wav',
-              follow: 'audio/state-follow.wav', done: 'audio/state-done.wav' };
-  var sndCache = {};
-
-  function playSnd(s) {
-    var u = SND[s];
-    if (!u) return;
-    try {
-      var a = sndCache[u] || (sndCache[u] = new Audio(u));
-      a.currentTime = 0;
-      var pr = a.play();
-      if (pr && pr.catch) pr.catch(function () {});
-    } catch (e) {}
-  }
-
-  function simChar(o) {
-    if (!o || (!o.charfile && !o.charsvg)) return null;
-    var wrapC = el('div', 'simcharwrap');
-    /* الشخصية بتظهر بتلاشي ٢٠٠ms — عشان التبديل من الاحتفال للحيّ ميلعبش نطة */
-    wrapC.style.opacity = '0';
-    wrapC.style.transition = 'opacity 200ms ease';
-    requestAnimationFrame(function () { wrapC.style.opacity = '1'; });
-    var cbox = el('div', 'simchar');
-    if (o.charsvg) cbox.innerHTML = o.charsvg;
-    var cap = el('div', 'simcap', '');
-    wrapC.appendChild(cbox); wrapC.appendChild(cap);
-    var svg = null, base = 'owl', state = 'waiting', ready = false, timer = null, pressT = 0, moved = false, sx = 0, sy = 0, locked = false;
-    /* الأرنب (sprite التصميم): لمسة → «بيتنفس» وبعدها يرجع، ضغطة مطوّلة → «مبسوط» ويفضل
-       لحد ما الطفل يعمل حاجة تانية. الافتراضي «بيسمع» (st-waiting → listen في CSS الملف). */
-    var happyOn = false, tapOn = false, longT = null, tapT = null;
-    /* الحالة بتتكتب من apply() — لأن apply بيعيد كتابة كلاس الـsvg، فأي كلاس
-       بيتحط بـclassList بيتمسح مع أول تغيير حالة (وده اللي كان بيخفي «مبسوط»). */
-    function clearHappy() { if (happyOn) { happyOn = false; apply(state); } }
-    /* الضغطة بتتحسب من أي حتة في الكارت مش من الأرنب بس: الطفل بيدوس على الصورة،
-       و«مبسوط» هي الحالة اللي بتقول له «عملت صح» — فمش منطقي يستنى يلمس الأرنب. */
-    function inCard(t) {
-      var p = wrapC.parentNode;
-      return !!(p && t && p.contains && p.contains(t));
-    }
-    document.addEventListener('pointerdown', function (e) {
-      if (!inCard(e.target)) return;
-      clearHappy();
-      clearTimeout(longT);
-      longT = setTimeout(function () { happyOn = true; apply(state); }, 500);
-    }, true);
-    document.addEventListener('pointerup', function (e) {
-      if (!inCard(e.target)) return;
-      clearTimeout(longT);
-      if (happyOn) return;
-      tapOn = true; apply(state);
-      clearTimeout(tapT);
-      tapT = setTimeout(function () { tapOn = false; apply(state); }, 600);
-    }, true);
-    document.addEventListener('pointercancel', function () { clearTimeout(longT); }, true);
-    function attach() {
-      svg = cbox.querySelector('svg');
-      if (!svg) return;
-      base = svg.getAttribute('class') || 'owl';
-      apply(state);
-    }
-    function apply(s) {
-      if (!svg) return;
-      svg.setAttribute('class', base + ' st-' + s + (happyOn ? ' rb-happy-on' : '') + (tapOn ? ' rb-tap' : ''));
-      cap.textContent = SIMCAP[s] || '';
-    }
-    function set(s) {
-      if (locked && s !== 'done') return;   /* الاحتفال مش بيتقاطع مع مؤقت قديم */
-      var prev = state;
-      state = s;
-      if (ready && s !== prev) playSnd(s);
-      apply(s);
-    }
-    if (o.charsvg) attach();
-    if (o.charfile && !o.charsvg) {
-      var loaded = false;
-      var load = function () {
-        if (loaded) return; loaded = true;
-        try {
-          fetch(o.charfile).then(function (r) { return r.text(); }).then(function (t) {
-            cbox.innerHTML = t; attach();
-          }).catch(function () {});
-        } catch (e) {}
-      };
-      if (window.IntersectionObserver) {
-        var io = new IntersectionObserver(function (es) {
-          for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { load(); io.disconnect(); break; }
-        }, { rootMargin: '300px' });
-        io.observe(cbox);
-      } else { load(); }
-    }
-    function lookAt(cx, cy) {
-      if (!svg) return;
-      var r = svg.getBoundingClientRect();
-      var dx = (cx - (r.left + r.width / 2)) / (r.width / 2), dy = (cy - (r.top + r.height / 2)) / (r.height / 2);
-      dx = Math.max(-1, Math.min(1, dx)); dy = Math.max(-1, Math.min(1, dy));
-      svg.style.setProperty('--lookX', (dx * 4).toFixed(2) + 'px');
-      svg.style.setProperty('--lookY', (dy * 3).toFixed(2) + 'px');
-    }
-    cbox.addEventListener('pointerdown', function (e) {
-      pressT = Date.now(); moved = false; sx = e.clientX; sy = e.clientY;
-      lookAt(e.clientX, e.clientY); set('listening'); clearTimeout(timer);
-      timer = setTimeout(function () { if (!moved) set('calm'); }, 600);
-      if (cbox.setPointerCapture) { try { cbox.setPointerCapture(e.pointerId); } catch (_) {} }
-      e.preventDefault();
-    });
-    cbox.addEventListener('pointermove', function (e) {
-      if (!pressT) return;
-      if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) { moved = true; clearTimeout(timer); set('follow'); lookAt(e.clientX, e.clientY); }
-    });
-    cbox.addEventListener('pointerup', function () {
-      clearTimeout(timer); var held = Date.now() - pressT; pressT = 0;
-      set(moved ? 'listening' : (held >= 600 ? 'calm' : 'listening'));
-      timer = setTimeout(function () { set('waiting'); }, 1400);
-    });
-    cbox.addEventListener('pointercancel', function () { pressT = 0; clearTimeout(timer); set('waiting'); });
-    /* ملف -done حالة مستقلة من التصميم: بيتحط جوه حاوية لوحدها،
-       والصفحة مش بتحط عليه أي كلاس حالة. لو حطّينا عليه st-done كنا بنغيّر ملف التصميم
-       بدل ما نعرضه — والكلاس الغلط بيظهر على حيوان مش متعمول له. */
-    /* تنظيف حالة الاحتفال — مكان واحد، بيتنادى من التلات مواضع:
-       توزيع مستوى جديد (deal) · «جولة جديدة» (unlock/restore) · بداية تمرين جديد (reset).
-       بيشيل .simdone والنص اللي بيقول «خلصت»، وبيرجّع الحالة لـ«مستنية اختيارك». */
-    function clearDone() {
-      clearTimeout(timer);
-      locked = false; svg = null; base = 'owl'; state = 'waiting';
-      cbox.innerHTML = '';
-      cap.textContent = SIMCAP.waiting || '';
-    }
-    /* capText: النص اللي بيتقال مع الاحتفال. افتراضي «خلصت! برافو عليك» لنهاية التمرين،
-       وبيتبدّل لما الاحتفال يكون على مستوى ولسه فيه مستوى بعده — عشان النص مايكذبش. */
-    function celebrate(file, capText) {
-      clearTimeout(timer);
-      if (!file) { set('correct'); return; }
-      locked = true;
-      fetch(file).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
-        var doneBox = el('div', 'simdone');
-        doneBox.innerHTML = t;
-        cbox.innerHTML = '';
-        cbox.appendChild(doneBox);
-        svg = null;               /* apply() مبقاش ليه هدف — ملف الاحتفال بريء من كلاسات الحالة */
-        base = 'owl';
-        set('done');              /* الصوت والحالة */
-        cap.textContent = capText || SIMCAP.done || '';
-        /* الاحتفال مرة واحدة: ٢٫٨ ثانية وبيرجع لـ«بيسمع» لوحده — مؤقّت واحد بس،
-           وclearDone بتلغيه لو الطفل بدأ حاجة جديدة قبله. */
-        timer = setTimeout(function () { if (typeof restore === 'function') restore(); }, 2800);
-      }).catch(function () { locked = false; set('correct'); });
-    }
-    function unlock() { clearDone(); }
-    function reset() { clearDone(); }
-    /* رجوع من ملف الاحتفال للشخصية الحيّة: بيتنادى لما التمرين يوزّع جولة جديدة،
-       عشان رسمة الاحتفال و«خلصت!» مايفضلوش ظاهرين في مستوى جديد. */
-    function restore() {
-      clearDone();
-      if (o.charsvg) { cbox.innerHTML = o.charsvg; attach(); return; }
-      if (!o.charfile) return;
-      fetch(o.charfile).then(function (r) { return r.text(); }).then(function (t) {
-        cbox.innerHTML = t; attach();
-      }).catch(function () {});
-    }
-    return {
-      el: wrapC,
-      celebrate: celebrate,
-      unlock: unlock,
-      reset: reset,
-      restore: restore,
-      set: set,
-      state: function () { return state; },
-      ready: function () { ready = true; },
-      later: function (fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); },
-      stop: function () { clearTimeout(timer); }
-    };
-  }
-
-  /* ---------- موقف بقرارات متفرعة ----------
-     كل عقدة نص + مصدرها (مادة من المكتبة أو صياغة من الفريق) + اختيارات بتوصل لعقدة تانية. */
-  function wBranch(box, o) {
-    var nodes = o.nodes || {};
-    var cur = o.start || Object.keys(nodes)[0];
-    var path = [];
-    var out = el('div', 'branch');
-    box.appendChild(out);
-
-    var CH = simChar(o);
-    if (CH) box.insertBefore(CH.el, out);
-    function setSt(s) { if (CH) CH.set(s); }
-    function restSt() {
-      var nd0 = nodes[cur] || {};
-      if (nd0.end) {
-        setSt(nd0.outcome === 'good' ? 'correct' : (nd0.outcome === 'mixed' ? 'trying' : 'wrong'));
-        /* المواقف مالهاش حالة «خلصت»: مفيش إنجاز — الوالد بيقرا. النتيجة وزرار «من الأول» كفاية */
-      } else setSt('waiting');
-    }
-    function srcChip(nd) {
-      var s = nd.src || {};
-      var d = el('div', 'bsrc');
-      if (s.kind === 'source') {
-        d.className = 'bsrc from';
-        d.appendChild(el('span', 'btag', 'مقتبس من المادة' + (s.sec ? ' · ' + s.sec : '')));
-        d.appendChild(el('span', 'bquote', '«' + s.quote + '»'));
-        if (s.url) {
-          var a = el('a', 'blink', 'افتح المصدر');
-          a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
-          d.appendChild(a);
-        }
-        if (s.title) d.appendChild(el('span', 'bown', 'صياغة الفريق · المصدر: ' + s.title));
-      } else {
-        d.className = 'bsrc frame';
-        d.appendChild(el('span', 'btag', 'صياغة الفريق'));
-        if (s.note) d.appendChild(el('span', 'bquote', s.note));
-      }
-      return d;
-    }
-    function paint() {
-      out.innerHTML = '';
-      var nd = nodes[cur] || {};
-      if (path.length) {
-        var crumb = el('div', 'bcrumb');
-        crumb.textContent = path.map(function (p, i) { return (i + 1) + '· ' + p; }).join('  ←  ');
-        out.appendChild(crumb);
-      }
-      var p = el('p', 'btext');
-      p.textContent = nd.text || '';
-      out.appendChild(p);
-      out.appendChild(srcChip(nd));
-      if (nd.end) {
-        var res = el('div', 'bend ' + (nd.outcome === 'good' ? 'good' : 'bad'));
-        res.textContent = 'نتيجة: ' + (nd.outcome === 'good' ? 'الطريق ده بيبني' : (nd.outcome === 'mixed' ? 'بيمشي، بس محتاج تصحيح' : 'الطريق ده بيوقف')) + (nd.why ? ' — ' + nd.why : '');
-        out.appendChild(res);
-        var again = el('button', 'chip', 'من الأول');
-        again.type = 'button';
-        again.onclick = function () { cur = o.start; path = []; paint(); };
-        out.appendChild(again);
-        restSt();
-        return;
-      }
-      var row = el('div', 'chips wrap bchoices');
-      (nd.choices || []).forEach(function (c) {
-        var b = el('button', 'chip', c.label);
-        b.type = 'button';
-        b.onclick = function () {
-          path.push(c.label); cur = c.next; paint();
-          if (!(nodes[cur] || {}).end) { setSt('listening'); if (CH) CH.later(restSt, 900); }
-        };
-        row.appendChild(b);
-      });
-      out.appendChild(row);
-      restSt();
-    }
-    paint();
-    if (CH) CH.ready();
-  }
-
   function wMemory(box, o) {
     var sets = o.sets || [['ا','ب','ج','د']];
     var level = 0, first = null, lock = false, moves = 0, found = 0;
@@ -1440,8 +1787,6 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     if (CH) CH.ready();
   }
 
-  /* ذاكرة القائمة: الكلمات بتظهر ثواني، بتختفي، والطفل بيكتب اللي فاكره.
-     الشخصية بتستقبل كل كلمة: صح → أخضر، غلط → أحمر، وفي الآخر النتيجة. */
   function wRecall(box, o) {
     var words = o.words || [], n = Math.min(o.count || 5, words.length), secs = o.seconds || 8;
     var bar = el('div', 'bar'), stage = el('div', 'stage'), row = el('div', 'srow'), out = el('div', 'out');
@@ -1521,11 +1866,6 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     if (CH) CH.ready();
   }
 
-  /* اسمع واعمل: التمرين بيقيس فهم اللغة عند الطفل — أمر بسيط، سؤال، وأمر من خطوتين.
-     مفيش إشارة بالإيد ولا نص على الشاشة (النص بيظهر بس لو الجهاز مالوش صوت عربي).
-     الحكم على فعل الطفل: بيختار الصورة الصح، والخطوتين بالترتيب. */
-  var LISTEN_OBJ = ['apple', 'star', 'moon', 'heart'];
-  var LISTEN_AR = { apple: 'التفاحة', star: 'النجمة', moon: 'القمر', heart: 'القلب' };
   function wListen(box, o) {
     var rounds = o.rounds || 6, nChoice = o.choices || 4, twoStep = !!o.twoStep;
     var bar = el('div', 'bar'), stage = el('div', 'stage2'), grid = el('div', 'gridn'), out = el('div', 'out');
@@ -1617,10 +1957,6 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     if (CH) CH.ready();
   }
 
-  /* اديني وخد: التواصل الاجتماعي عند الطفل — بيطلب بحاجة (إشارة/لمسة) وبياخد دوره في تبادل.
-     بيغطي بندين بس من الستة: الإشارة للطلب، والتبادل. مش بيقيس الكلام ولا النظر ولا النبرة. */
-  var PEOPLE_OBJ = ['apple', 'star', 'moon', 'heart', 'square', 'triangle'];
-  var PEOPLE_AR = { apple: 'التفاحة', star: 'النجمة', moon: 'القمر', heart: 'القلب', square: 'المربع', triangle: 'المثلث' };
   function wPeople(box, o) {
     var rounds = o.rounds || 5;
     var bar = el('div', 'bar'), stage = el('div', 'stage2'), row = el('div', 'opts'), grid = el('div', 'gridn'), out = el('div', 'out');
@@ -1714,8 +2050,6 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     if (CH) CH.ready();
   }
 
-  /* سرعة التتابع: يدوس على الصور بالترتيب اللي فوق، وأسرع وقت.
-     ده بيقيس سرعة المعالجة — مش سرعة التسمية اللفظية. الاسم في المحرك بيقول كده. */
   function wFast(box, o) {
     var rounds = o.rounds || 3, n = o.items || 6;
     var bar = el('div', 'bar'), stage = el('div', 'stage2'), order = el('div', 'pics fastord'), grid = el('div', 'gridn'), out = el('div', 'out');
@@ -1809,190 +2143,6 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     if (CH) CH.ready();
   }
 
-  function wBooking(box, o) {
-    var slots = o.slots || [];
-    var day = el('input'); day.type = 'date';
-    var list = el('div', 'chips'); var out = el('div', 'out');
-    var go = el('button', null, 'تأكيد الحجز'); go.disabled = true;
-    var picked = null;
-    box.appendChild(day); box.appendChild(list); box.appendChild(go); box.appendChild(out);
-    function drawSlots() {
-      list.innerHTML = ''; picked = null; go.disabled = true;
-      slots.forEach(function (s) {
-        var b = el('button', 'chip', s); b.type = 'button';
-        b.onclick = function () {
-          [].forEach.call(list.children, function (c) { c.classList.remove('on'); });
-          b.classList.add('on'); picked = s; go.disabled = false;
-          out.textContent = 'اخترت ' + s + ' — ' + (day.value || 'من غير تاريخ');
-        };
-        list.appendChild(b);
-      });
-      out.textContent = day.value ? slots.length + ' ميعاد متاح في اليوم ده' : 'اختار اليوم الأول';
-    }
-    day.onchange = drawSlots; drawSlots();
-    go.onclick = function () {
-      if (!picked) return;
-      var num = 'B-' + String(Date.now()).slice(-6);
-      var rec = { day: day.value, slot: picked, num: num };
-      var saved = store('bedaya_booking_v1', JSON.stringify(rec));
-      out.textContent = 'اتحجز: ' + day.value + ' الساعة ' + picked + ' · رقم الحجز ' + num +
-        (saved === false ? ' (المتصفح مش سامح بالحفظ، صوّر الرقم)' : ' (محفوظ على الجهاز)');
-      go.disabled = true;
-    };
-  }
-
-  function wPlanner(box, o) {
-    var games = o.games || [];
-    var sel = el('select');
-    (o.goals || []).forEach(function (g) { var op = el('option', null, g); op.value = g; sel.appendChild(op); });
-    var mins = el('select'); [10, 15, 20, 30].forEach(function (m) { var op = el('option', null, ar(m) + ' دقيقة'); op.value = m; mins.appendChild(op); });
-    mins.value = '15';
-    var row = el('div', 'srow'); row.appendChild(sel); row.appendChild(mins);
-    var out = el('div', 'plan'); box.appendChild(row); box.appendChild(out);
-    function build() {
-      var goal = sel.value, total = parseInt(mins.value, 10);
-      /* الهدف المختار أولًا: التمارين اللي مهارتها هي الهدف، وبعدها اللي تنفع للجمهور ده */
-      var bySkill = games.filter(function (g) { return g.skill === goal; });
-      var fit = bySkill.length ? bySkill.concat(games.filter(function (g) { return g.skill !== goal && (g.who || []).indexOf(o.audience) > -1; }))
-                               : games.filter(function (g) { return (g.who || []).indexOf(o.audience) > -1; });
-      if (!fit.length) fit = games.slice();
-      var each = Math.max(3, Math.round(total / Math.min(fit.length, 3)));
-      var plan = fit.slice(0, 3).map(function (g, i) { return '<div class="step"><span>' + ar(i + 1) + '</span><div><b>' + esc(g.name) + '</b><p>' + esc(g.blurb) + '</p><i>' + ar(each) + ' دقيقة · ' + esc(g.skill) + '</i></div></div>'; });
-      out.innerHTML = '<div class="sum">' + esc(goal) + ' · ' + ar(total) + ' دقيقة · ' + ar(Math.min(fit.length, 3)) + ' أنشطة</div>' + plan.join('');
-    }
-    sel.onchange = build; mins.onchange = build; build();
-  }
-
-  function wLetters(box, o) {
-    var letters = o.letters || [];
-    var grid = el('div', 'lgrid'); var out = el('div', 'out');
-    letters.forEach(function (L) {
-      var b = el('button', 'ltr', L[0]); b.type = 'button';
-      b.onclick = function () {
-        out.textContent = L[0] + ' · ' + L[1];
-        if ('speechSynthesis' in window) {
-          var u = new SpeechSynthesisUtterance(L[0] + ' … ' + L[1]);
-          u.lang = 'ar-EG'; u.rate = 0.85;
-          var has = speechSynthesis.getVoices().some(function (v) { return v.lang && v.lang.indexOf('ar') === 0; });
-          if (!has) out.textContent = L[0] + ' · ' + L[1] + ' (مفيش صوت عربي على الجهاز ده)';
-          speechSynthesis.cancel(); speechSynthesis.speak(u);
-        } else out.textContent = L[0] + ' · ' + L[1] + ' (الجهاز مش بيدعم النطق)';
-      };
-      grid.appendChild(b);
-    });
-    box.appendChild(grid); box.appendChild(out);
-  }
-
-  function wNote(box, o) {
-    var row = el('div', 'srow'); var input = el('input'); input.placeholder = 'اكتب هنا…'; input.maxLength = 120;
-    var save = el('button', null, 'احفظ'); save.disabled = true; var out = el('div', 'out');
-    row.appendChild(input); row.appendChild(save); box.appendChild(row); box.appendChild(out);
-    var kept = store('bedaya_note_v1');
-    if (kept) { input.value = kept; out.textContent = 'آخر حاجة كتبتها: ' + kept; }
-    input.oninput = function () { save.disabled = !input.value.trim(); };
-    save.onclick = function () {
-      var v = input.value.trim(); if (!v) return;
-      var r = store('bedaya_note_v1', v);
-      out.textContent = r === false ? 'المتصفح مش سامح بالحفظ هنا: ' + v : 'اتحفظ: ' + v;
-    };
-  }
-
-
-  /* ---------- ألعاب حقيقية: فرز · إيقاع · تسلسل · مواقف · تركيز · حساب · المختلف ---------- */
-  /* «العب تاني»: بيدوس على شريحة المستوى النشطة، فالتمرين بيتبني من الأول بنفس المستوى */
-  function againBtn(box) {
-    var b = el('button', 'ghost', 'العب تاني'); b.type = 'button';
-    b.onclick = function () {
-      var card = box.closest ? box.closest('section.card') : null;
-      var on = card ? card.querySelector('.lv .chip.on') : null;
-      /* انتقال ٢٠٠ms بدل تبديل فريم: الاحتفال بيرجع للحيّ بالحركة، مش بقفزة.
-         ولو الطفل دوس قبل ما الاحتفال يخلص، بنقفل الصندوق فورًا ومنستناش. */
-      /* تداخل ٢٠٠ms: نسخة من الشخصية الحالية بتفضل واقفة مكانها وبتتلاشى،
-         والحيّة بتظهر تحتها وبتطفى — الاتنين موجودين في نفس اللحظة. */
-      var wrap = box.querySelector('.simcharwrap');
-      var go = function () { if (on) on.click(); else box.innerHTML = ''; };
-      if (wrap) {
-        var r = wrap.getBoundingClientRect();
-        var ghost = wrap.cloneNode(true);
-        ghost.style.cssText += ';position:fixed;margin:0;left:' + r.left + 'px;top:' + r.top +
-          'px;width:' + r.width + 'px;height:' + r.height + 'px;z-index:40;pointer-events:none;' +
-          'transition:opacity 200ms ease;opacity:1';
-        document.body.appendChild(ghost);
-        requestAnimationFrame(function () { ghost.style.opacity = '0'; });
-        setTimeout(function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 280);
-      }
-      go();
-    };
-    return b;
-  }
-  /* نهاية التمرين: صندوق السؤال بيتشال (كان بيفضل فاضي)، والنتيجة والزرار بيقفوا مكانه */
-  function finish(box, stage, out, CH, o, right, total, extra, head) {
-    if (stage) stage.style.display = 'none';
-    var bar = box.querySelector('.bar');
-    if (bar) bar.style.display = 'none';
-    /* شبكة اللعب بتفضل في الـDOM بعد النتيجة — كانت بتطلع صندوق أبيض طويل
-       وفيه حرف سايب من آخر بلاطة. النتيجة مش محتاجة الشبكة، فتختفي. */
-    var gr = box.querySelector('.grid');
-    if (gr) gr.style.display = 'none';
-    /* حاويات تانية بتفضل في الـDOM بعد النتيجة. تختفي بس لو فاضية —
-       عشان ما نشيلش ملخّص فيه معلومة للطفل. */
-    ['.gridn', '.storygrid', '.srow', '.chips', '.baskets'].forEach(function (sel) {
-      var n = box.querySelector(sel);
-      if (n && !(n.innerText || '').trim()) n.style.display = 'none';
-    });
-    var tt = resultTitle(right, total);
-    /* العنوان يظهر مرة واحدة بس: في كابشن الشخصية. لو مفيش شخصية، يظهر في البلوك. */
-    /* العنوان لازم يظهر في مكان واحد. لو الشخصية هتكتبه في كابشنها (فيها donefile)
-       البلوك ميعرضهوش؛ ولو مفيش donefile الشخصية بترجع من غير ما تكتب حاجة،
-       فالبلوك هو اللي يعرضه. قبل كده الألعاب اللي ملهاش donefile كانت بتطلع
-       من غير عنوان خالص. */
-    var willCap = !!(CH && o.donefile);
-    score(out, right, total, extra, head, willCap ? null : tt);
-    if (CH) CH.celebrate(o.donefile, tt);
-    box.appendChild(againBtn(box));
-  }
-  /* التشجيع يتبع النتيجة — «برافو عليك» على ٠ من ٣ بيلخبط الطفل.
-     النصوص من مكوّن ميوز (result-live · e91ba750) بالنص. */
-  function resultTitle(right, total) {
-    if (!total) return 'خلصت! جرّب تاني';
-    if (right >= total) return 'خلصت! برافو عليك';
-    if (right > 0) return 'خلصت! قربت';
-    return 'خلصت! جرّب تاني';
-  }
-  function score(out, right, total, extra, head, title) {
-    var pct = total ? Math.round((right / total) * 100) : 0;
-    try {
-      var k = out.dataset.k;
-      if (k) {
-        var card = out.closest('section.card');
-        var lvRow = card ? card.querySelector('.lv') : null;
-        var lv = lvRow ? [].indexOf.call(lvRow.children, lvRow.querySelector('.on')) : 0;
-        if (lv < 0) lv = 0;
-        var key = 'bedaya_best_' + k + '_L' + lv;
-        var prev = parseFloat(bestOf(k, lv) || '0');
-        /* نتيجة محفوظة أكبر من الحد الأقصى = عدّاد قديم بايظ (7/5). تتشال، مش تتغطى. */
-        var _pv = (bestOf(k, lv) || '').split('/');
-        if (_pv.length === 2 && +_pv[0] > +_pv[1]) { store(key, ''); prev = 0; }
-        /* أول نتيجة بتتسجّل حتى لو صفر: اللعبة اتلعبت للآخر، و«لسه ما اتلعبتش» بعدها كذب.
-           بعد كده الأفضل بس هو اللي بيتسجّل. */
-        if (total && (bestOf(k, lv) === '' || (right / total) * 100 > prev)) {
-          store(key, right + '/' + total);
-          var bEl = card ? card.querySelector('.best') : null;
-          if (bEl) bEl.textContent = 'أفضل نتيجة في ' + (LEVEL_NAME[lv] || '') + ': ' + ar(right) + '/' + ar(total);
-        }
-      }
-    } catch (e) {}
-    out.innerHTML = (title ? '<p class="outhead">' + esc(title) + '</p>' : '') +
-      (head ? '<p class="outp">' + esc(head) + '</p>' : '') +
-      '<div class="stat-line"><b>' + ar(right) + ' من ' + ar(total) + '</b></div>' +
-      (extra ? '<p class="outp">' + esc(extra) + '</p>' : '');
-    store('bedaya_last_' + (out.dataset.k || 'g'), right + '/' + total);
-  }
-
-
-  /* صيّاد الحروف: ملاقاة شكل الحرف — مش صوت الحرف.
-     الطفل اللي مش بيقرأ بيشوف حرف كبير فوق وتلات حروف تحت، واحد منهم زي اللي فوق.
-     المشتتات من نفس مجموعة الحروف المتشابهة (ب · ت · ن · ث) عشان الجولة تقيس التمييز. */
   function wHunt(box, o) {
     var rounds = o.rounds || 6;
     var groups = o.groups || [['ب', 'ت', 'ن', 'ث', 'ي'], ['ج', 'ح', 'خ'], ['د', 'ذ', 'ر', 'ز'], ['س', 'ش', 'ص', 'ض'], ['ط', 'ظ', 'ع', 'غ'], ['ف', 'ق'], ['ك', 'ل', 'م']];
@@ -2050,24 +2200,6 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     if (CH) CH.ready();
   }
 
-  /* خريطة الاسم → رسمة، بتتحمّل مرة واحدة. لو مش موجودة، الكلمة بس. */
-  function picMap() { return window.__SORTMAP || { items: {}, baskets: {} }; }
-  /* الشبكة بتاخد عدد أعمدتها من عدد خلاياها — مش من رقم ثابت في الـCSS.
-     قبل كده ٣ خلايا في شبكة ٤ أعمدة كانت بتسيب ربع فاضي. */
-  function fitGrid(g) {
-    if (!g) return;
-    function set() {
-      var n = Math.max(1, g.children.length);
-      /* لحد ٤ خلايا: عمود لكل خلية. فوق كده: ٣ أعمدة — ٧ خلايا في صف واحد على ٣٦٠px بتصغّر الكلمة لدرجة مش تتقرا. */
-      g.style.gridTemplateColumns = 'repeat(' + (n <= 4 ? n : 3) + ',1fr)';
-    }
-    set();
-    try { new MutationObserver(set).observe(g, { childList: true }); } catch (e) {}
-  }
-  function picSvg(id, cls) {
-    return id ? '<svg class="' + (cls || 'pic') + '" viewBox="0 0 100 100" aria-hidden="true"><use href="#' + id + '"/></svg>' : '';
-  }
-
   function wSort(box, o) {
     var rounds = o.rounds || 8, baskets = o.baskets || [], pool = (o.items || []).slice();
     /* خريطة الاسم → رسمة. لو الملف مش موجود، اللعبة بتشتغل بالكلمة بس. */
@@ -2110,11 +2242,6 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     next();
   }
 
-  /* محاكي الإيقاع: نبضة بتسمعها/بتشوفها، والطفل بيدوس معاها.
-     المهمة: دوسة قريبة من النبضة (±١٥٠ مللي ثانية — دقة طفل، مش دقة موسيقي).
-     النتيجة: جملة تشجيع فيها الرقم، مش «٠ من ١٦» في وش الطفل. */
-  var RHYTHM_TOL = 150;      /* التسامح حوالين النبضة */
-  var RHYTHM_SPREAD = 80;    /* أقصى فرق مسموح بين دوسة ودوسة (بعد شيل دوسة من كل طرف) */
   function wRhythm(box, o) {
     var bpm = o.bpm || 80, beats = o.beats || 16, per = 60000 / bpm;
     var bar = el('div', 'bar'), stage = el('div', 'stage2 note'), dot = el('div', 'pulse'), pad = el('button', 'beat', 'دوس مع النغمة'), out = el('div', 'out');
@@ -2282,8 +2409,6 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     if (CH) CH.ready();
   }
 
-  /* عين الصقر: مهمة بحث بصري حقيقية — شكل مطلوب، والطفل بيلاقي كل نسخة منه
-     وسط أشكال تانية، والوقت ماشي. مش مؤقت فاضي ودايرة. */
   function wFocus(box, o) {
     var seconds = o.seconds || 20, n = o.size || 16, targets = o.targets || 4;
     var shapes = o.shapes || ['star', 'diamond', 'triangle', 'square', 'heart', 'moon', 'apple', 'circle', 'cloud'];
@@ -2349,51 +2474,6 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     deal();
     startClock();      /* الساعة بتبدأ مع التمرين — الشريط بيقول «فاضل» وهو ماشي فعلًا */
     if (CH) CH.ready();
-  }
-
-  /* صور العدّ: SVG مرسوم جوه الصفحة، مش إيموجي.
-     الإيموجي بيعتمد على خط في الجهاز — من غيره بيطلع مربعات فاضية (اتقاس: نفس عرض محرف مش موجود). */
-  var PICO = {
-    apple: '<path d="M12 8.2c-3.4 0-6.2 2.4-6.2 6.1 0 3.2 2.4 5.9 6.2 5.9s6.2-2.7 6.2-5.9c0-3.7-2.8-6.1-6.2-6.1Z" fill="#B84B55"/>' +
-           '<path d="M12 8.4V3.6" stroke="#5E4029" stroke-width="1.9" stroke-linecap="round"/>' +
-           '<path d="M12.6 5.4c1.6-1.7 3.6-2 4.8-1.2-.8 1.9-3 2.4-4.8 1.2Z" fill="#4F7A5B"/>',
-    star: '<path d="M12 3.6l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z" fill="#C9A45C"/>',
-    ball: '<circle cx="12" cy="12" r="8.4" fill="#12233D"/>' +
-          '<path d="M4.2 9.6c4 2.2 11.6 2.2 15.6 0M4.2 14.4c4-2.2 11.6-2.2 15.6 0" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>',
-    triangle: '<path d="M12 4.4l8.2 14.6H3.8Z" fill="#8F5227"/>',
-    square: '<rect x="4.4" y="4.4" width="15.2" height="15.2" rx="2.4" fill="#4F7A5B"/>',
-    heart: '<path d="M12 20.2S4.6 15.6 4.6 10.4A3.9 3.9 0 0 1 12 8.2a3.9 3.9 0 0 1 7.4 2.2c0 5.2-7.4 9.8-7.4 9.8Z" fill="#B84B55"/>',
-    moon: '<path d="M14.6 3.8a8.6 8.6 0 1 0 5.6 12.2A6.9 6.9 0 0 1 14.6 3.8Z" fill="#C9A45C"/>',
-    dot: '<circle cx="12" cy="12" r="7.6" fill="#456A4F"/>',
-  };
-  /* شكل النبضات: رسم الفريق (مش من التصميم) — بس عشان كارت الإيقاع يبقى متمايز */
-  var BARS_SVG = '<rect x="3.4" y="10" width="4" height="9" rx="2" fill="#4F7A5B"/><rect x="10" y="5" width="4" height="14" rx="2" fill="#8F5227"/><rect x="16.6" y="12" width="4" height="7" rx="2" fill="#8F5227"/>';
-  var GMAP = { '🍎': 'apple', '⭐': 'star', '⚽': 'circle', '🔵': 'circle', '🔺': 'triangle', '🟩': 'square', '❤️': 'heart', '🌙': 'moon', '◆': 'diamond' };
-  function pico(glyph, n, cls) {
-    if (glyph === 'bars') {
-      var o2 = '';
-      for (var j = 0; j < n; j++) o2 += '<svg class="pico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + BARS_SVG + '</svg>';
-      return o2;
-    }
-    var kind = GMAP[glyph] || (PICO[glyph] ? glyph : 'circle');
-    var body = PICO[kind], out = '';
-    var c = 'pico' + (cls ? ' ' + cls : '');
-    for (var i = 0; i < n; i++) out += '<svg class="' + c + '" viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>';
-    return out;
-  }
-  /* اسم الشكل بالعربي — للقارئ الصوتي، مش علامة على الإجابة */
-  var SHAPE_AR = { apple: 'تفاحة', star: 'نجمة', diamond: 'معين', triangle: 'مثلث', square: 'مربع', heart: 'قلب', moon: 'قمر', circle: 'دايرة' };
-
-  /* الطرح بالصور: المجموعة الكاملة ظاهرة، واللي بيتشال عليه علامة شطب — الطفل بيشوف العملية بتحصل، مش نتيجتها */
-  function picoTaken(glyph, n, taken) {
-    var kind = GMAP[glyph] || (PICO[glyph] ? glyph : 'circle');
-    var body = PICO[kind], out = '';
-    for (var i = 0; i < n; i++) {
-      var isTaken = i >= n - taken;
-      out += '<svg class="pico' + (isTaken ? ' taken' : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + body +
-        (isTaken ? '<path d="M4.5 4.5L19.5 19.5M19.5 4.5L4.5 19.5" stroke="#B84B55" stroke-width="2.4" stroke-linecap="round"/>' : '') + '</svg>';
-    }
-    return out;
   }
 
   function wMath(box, o) {
@@ -2525,74 +2605,6 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     if (CH) CH.ready();
   }
 
-  /* ---------- مستويات: نفس اللعبة بثلاث صعوبات ---------- */
-  var LEVEL_PATCH = {
-    hunt:    function (o, L) { var c = Object.assign({}, o); c.rounds = [6, 8, 10][L]; return c; },
-    sort:    function (o, L) { var c = Object.assign({}, o); c.rounds = [8, 12, 16][L]; return c; },
-    rhythm:  function (o, L) { var c = Object.assign({}, o); c.bpm = [80, 100, 120][L]; return c; },
-    focus:   function (o, L) { var c = Object.assign({}, o); c.seconds = [20, 25, 30][L]; c.targets = [4, 5, 6][L]; c.size = [16, 20, 24][L]; return c; },
-    math:    function (o, L) { var c = Object.assign({}, o); c.max = [5, 8, 10][L]; c.rounds = [6, 8, 10][L]; return c; },
-    odd:     function (o, L) { var c = Object.assign({}, o); c.size = [16, 20, 24][L]; return c; },
-    /* فهم اللغة: سهل أمر واحد · متوسط سؤال «فين» · صعب أمر من خطوتين */
-    people:  function (o, L) { var c = Object.assign({}, o); c.rounds = [3, 5, 6][L]; return c; },
-    fast:    function (o, L) { var c = Object.assign({}, o); c.rounds = [2, 3, 4][L]; c.items = [4, 5, 6][L]; return c; },
-    listen:  function (o, L) { var c = Object.assign({}, o);
-                               c.rounds = [4, 6, 5][L]; c.choices = [3, 4, 4][L];
-                               c.twoStep = (L === 2); c.askForm = (L === 1); return c; },
-    recall:  function (o, L) { var c = Object.assign({}, o); c.count = [5, 6, 7][L]; c.seconds = [8, 7, 6][L]; return c; },
-    /* ذاكرة الأزواج: عدد الأزواج بيتغيّر مع الصعوبة — سهل ٣·٤·٥ · متوسط ٤·٦·٨ · صعب ٦·٨·١٠.
-       الحروف بتتاخد من حروف التمرين نفسه (بترتيبها)، وبتتزوّد من مخزون عربي لو الحروف مش كفاية.
-       الصف اللي قبل كده كان بيدي ٤·٤·٨ في التلات صعوبات — يعني الزرار مابيغيّرش حاجة. */
-    memory:  function (o, L) {
-      var pool = [];
-      (o.sets || []).forEach(function (st) { st.forEach(function (ch) { if (pool.indexOf(ch) < 0) pool.push(ch); }); });
-      ['ه','ن','ت','ص','ق','ش','ز','ط','ح','ض','ظ','ث'].forEach(function (ch) { if (pool.length < 12 && pool.indexOf(ch) < 0) pool.push(ch); });
-      var counts = [[3,4,5],[4,6,8],[6,8,10]][L] || [3,4,5];
-      var sets = counts.map(function (n, i) {
-        var out = [], k = 0;
-        while (out.length < n && k < pool.length * 4) {
-          var ch = pool[(i * 2 + k) % pool.length];
-          if (out.indexOf(ch) < 0) out.push(ch);
-          k++;
-        }
-        return out;
-      });
-      var c = Object.assign({}, o); c.sets = sets; return c;
-    },
-    seq:     function (o, L) { var c = Object.assign({}, o); c.hint = (L === 0); c.distract = (L === 2);
-                                 c.rounds = [3, 4, 4][L]; return c; }
-    /* مدينة المواقف مالهاش صف هنا بالعمد: شرائح «سهل · متوسط · صعب» كانت بتتعرض
-       وبتنادي دالة بترجّع نفس الإعداد، يعني تلات أزرار مابتعملش حاجة.
-       لغاية ما يبقى لها مواقف كفاية لصعوبات حقيقية، بتظهر بإعداد واحد. */
-  };
-  var LEVEL_NAME = ['سهل', 'متوسط', 'صعب'];
-
-  function wPicker(inner, o) {
-    var wrap = el('div', 'chips wrap picker');
-    (o.items || []).forEach(function (it) {
-      var b = el('button', 'chip', it.label); b.type = 'button';
-      b.onclick = function () {
-        var t = document.querySelector('[data-title="' + it.target.replace(/"/g, '\\"') + '"]');
-        var firstEl = null;
-        if (!t) return;
-        var y = t.getBoundingClientRect().top + window.scrollY - 58;
-        window.scrollTo({ top: y, behavior: 'smooth' });
-        setTimeout(function () {
-          if (Math.abs(window.scrollY - y) > 40) window.scrollTo({ top: y, behavior: 'auto' });
-        }, 800);
-        t.classList.add('hit');
-        setTimeout(function () { t.classList.remove('hit'); }, 1400);
-        var first = t.querySelector('.opt, .chip');
-        if (first && first.focus) first.focus({ preventScroll: true });
-      };
-      wrap.appendChild(b);
-    });
-    if (o.hint) inner.appendChild(el('p', null, o.hint));
-    inner.appendChild(wrap);
-  }
-  /* ---------- متابعة الحكاية: ترتيب صور + جملة حرفية لكل صورة ----------
-     الصور والجمل متولّدة من ملف التصميم وقت البناء (window.__STORY)،
-     مفيش id ولا جملة مكتوبة بالإيد هنا. */
   function wStory(box, o) {
     var D = window.__STORY || { stories: [] };
     var all = (D.stories || []).slice();
@@ -2666,19 +2678,21 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     if (CH) CH.ready();
   }
 
-  /* نطق عربي لو الجهاز فيه صوت عربي — لو مفيش، السكوت مش خطأ */
-  function sayAr(t) {
-    try {
-      if (!('speechSynthesis' in window)) return;
-      var has = speechSynthesis.getVoices().some(function (v) { return v.lang && v.lang.indexOf('ar') === 0; });
-      if (!has) return;
-      var u = new SpeechSynthesisUtterance(t); u.lang = 'ar-EG'; u.rate = 0.9;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-    } catch (e) {}
-  }
-
-  var WIDGETS = { picker: wPicker, branch: wBranch, catalogue: wCatalogue, memory: wMemory, recall: wRecall, booking: wBooking, planner: wPlanner, letters: wLetters, note: wNote, sort: wSort, rhythm: wRhythm, seq: wSeq, social: wSocial, focus: wFocus, math: wMath, odd: wOdd, hunt: wHunt, listen: wListen, people: wPeople, fast: wFast, story: wStory };
-
+  WIDGETS.catalogue = wCatalogue;
+  WIDGETS.memory = wMemory;
+  WIDGETS.recall = wRecall;
+  WIDGETS.listen = wListen;
+  WIDGETS.people = wPeople;
+  WIDGETS.fast = wFast;
+  WIDGETS.hunt = wHunt;
+  WIDGETS.sort = wSort;
+  WIDGETS.rhythm = wRhythm;
+  WIDGETS.seq = wSeq;
+  WIDGETS.social = wSocial;
+  WIDGETS.focus = wFocus;
+  WIDGETS.math = wMath;
+  WIDGETS.odd = wOdd;
+  WIDGETS.story = wStory;
   /* أيقونة من sprite التصميم بالمعرّف — مفيش شكل مكتوب في الكود،
      عشان تصحيح أي أيقونة عند التصميم ينزل كـdrop-in من غير إعادة شغل. */
   function ic(id, size, cls) {
