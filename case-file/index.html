@@ -1548,8 +1548,22 @@ function viewProgram(cid){
 }
 
 /* ================= المقاييس التلاتة ================= */
+TOOLS.cshq={
+ id:'cshq', name:'CSHQ — عادات النوم عند الأطفال', domain:'نوم', icon:'clock', noBands:true,
+ ages:'من ٤ لـ١٠ سنين — أطفال ما قبل المدرسة والمدرسة', range:{min:33,max:99},
+ purpose:'استبيان للأهل عن عادات النوم وصعوباته عند الأطفال: ٣٥ بند في ٨ مجالات، وكل بند من ١ لـ٣.',
+ gives:'مجموع كلي و٨ مجالات. المصدر اللي قريته مابيعطيش حد قطعي ولا قواعد تصحيح منشورة.',
+ scoringNote:'٣٥ بند على مقياس ١–٣، و٨ مجالات: مقاومة وقت النوم · تأخر بداية النوم · مدة النوم · قلق النوم · الصحيان بالليل · الباراسومنيا · اضطراب التنفس أثناء النوم · نعاس النهار. المصدر الرسمي بيقول «التصحيح: المعلومات غير متاحة» — فالشاشة بتسجّل المجموع من غير نطاق. البنود نفسها مش منسوخة هنا.',
+ license:'CSHQ © Owens, 2000 — كل الحقوق محفوظة. التوزيع والترخيص عن طريق Mapi Research Trust / ePROVIDE، وصفحتهم بتقول «ممكن تكون فيه رسوم على مشروعك» — فالتصنيف ترخيص مدفوع لحد ما يتأكد. البنود مش منسوخة هنا.',
+ source:{label:'ePROVIDE / Mapi Research Trust — CSHQ · American Thoracic Society — Sleep Questionnaires', url:'https://eprovide.mapi-trust.org/instruments/children-s-sleep-habits-questionnaire'},
+ kind:'bands',
+ subs:[
+  {key:'total',label:'المجموع الكلي للـ٣٥ بند',range:'كل بند من ١ لـ٣',max:99,
+   bands:[[0,99,'مجموع مسجّل — مفيش حد قطعي منشور في المصدر','neutral']]}
+ ]
+};
 TOOLS.vhi10={
- id:'vhi10', name:'VHI-10 — أثر الصوت على الحياة', domain:'صوت', icon:'chart',
+ id:'vhi10', name:'VHI-10 — أثر الصوت على الحياة', domain:'صوت', icon:'chart', noBands:true,
  ages:'مفيش مدى عمري محدد في المصدر — الأداة متطورة للبالغين', range:{min:0,max:40},
  purpose:'١٠ بنود عن أثر مشكلة الصوت على حياة الشخص، كل بند من ٠ لـ٤، والمجموع من ٠ لـ٤٠.',
  gives:'مجموع واحد. المصدر اللي قريته مابيعطيش حد قطعي — بيعطي قيم مرجعية لناس من غير شكوى صوت.',
@@ -1668,6 +1682,11 @@ const SCALEBOOK=[
   licenseText:'الاستخدام الورقي مجاني للبحث غير التجاري، لكن دمج البنود في منصة إلكترونية تجارية محتاج ترخيص من المؤلف الرئيسي. عشان كده هنا إدخال نتيجة بس.',
   source:'University of Pittsburgh',
   note:'إدخال نتيجة: الأخصائي بيدخّل مجموع كل مجال. البنود مش مدمجة.'},
+ {key:'cshq',mode:'entry',license:'paid',
+  name:'CSHQ — عادات النوم عند الأطفال',domain:'نوم',age:[4,10],audience:'للأطفال ٤–١٠ سنين',audienceTone:'warn',
+  licenseText:'CSHQ © Owens, 2000 — كل الحقوق محفوظة. التوزيع والترخيص عن طريق Mapi Research Trust / ePROVIDE، وصفحتهم بتقول إنه «ممكن تكون فيه رسوم على مشروعك» — يعني مش زي EAT-10 اللي اتفاقيته مجانية للإكليني. الترجمة العربية موجودة عندهم. البنود مش منسوخة هنا.',
+  source:'ePROVIDE / Mapi Research Trust · American Thoracic Society',
+  note:'٣٥ بند × ١–٣ · ٨ مجالات. المصدر الرسمي بيقول «التصحيح: المعلومات غير متاحة» — فمفيش نطاق على الشاشة.'},
  {key:'vhi10',mode:'entry',license:'unknown',
   name:'VHI-10 — أثر الصوت على الحياة',domain:'صوت',age:null,audience:'متطورة للبالغين — مش للأطفال',
   licenseText:'البنود منشورة في The Laryngoscope ٢٠٠٤ (Wiley) ومحمية بحقوق نشر. PhenX بتقول إن الـVHI الـ٣٠ بند متاح مجانًا ومش محتاج إذن — لكن ده مش الـ١٠ بنود. مفيش نص ترخيص صريح عن التضمين في منصة تجارية، فالتصنيف «مش معروف» لحد ما يتقرا. البنود مش منسوخة هنا.',
@@ -1797,7 +1816,7 @@ function calcScaleEntry(cid,key){
  }
  if(!rows.some(function(r){return r.value!=null;})){fail('ادخّل درجة مجال واحد على الأقل.');return;}
  const id=uid('run');
- S.runs.push({id:id,childId:cid,tool:key,date:todayISO(),inputs:{},out:{rows:rows,any:any,band:any?'فيه مجال فوق الحد المنشور':'كل المجاميع تحت الحدود المنشورة',tone:any?'warn2':'ok'}});
+ S.runs.push({id:id,childId:cid,tool:key,date:todayISO(),inputs:{},out:{rows:rows,any:any,band:(t.noBands?'مسجّل من غير نطاق — مفيش حد منشور في المصدر':(any?'فيه مجال فوق الحد المنشور':'كل المجاميع تحت الحدود المنشورة')),tone:any?'warn2':'ok'}});
  save();go('#/scalerep/'+id);
 }
 function viewScaleBook(cid){
@@ -1809,7 +1828,7 @@ function viewScaleBook(cid){
    '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">'+
    '<h4>'+esc(x.name)+'</h4><p class="tiny" style="margin:2px 0 0">'+esc(x.domain)+' · '+(x.ageMonths?('من '+ar(x.ageMonths[0])+' لـ'+ar(x.ageMonths[1])+' شهر'+(okAge?'':' · <b>بره سن الحالة</b>')):(x.age?('من '+ar(x.age[0])+' لـ'+ar(x.age[1])+' سنة'+(okAge?'':' · <b>بره سن الحالة</b>')):'المدى العمري غير مذكور في المصدر'))+'</p></div>'+
    '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'+
-   (x.audience?'<span class="chip bad">'+esc(x.audience)+'</span>':'')+
+   (x.audience?'<span class="chip '+(x.audienceTone||'bad')+'">'+esc(x.audience)+'</span>':'')+
    '<span class="chip '+(x.mode==='full'?'ok':'neutral')+'">'+(x.mode==='full'?'أداة كاملة':'إدخال نتيجة بس')+'</span>'+
    '<span class="chip '+LIC_TONE[x.license]+'">'+esc(LIC_LABEL[x.license])+'</span></div></div>'+
    '<p class="tiny" style="margin:6px 0 0">'+esc(x.licenseText)+'</p>'+
