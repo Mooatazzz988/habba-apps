@@ -22,8 +22,23 @@
 }
 [data-mo].mo-in{
   animation:mo-in var(--mo-in) var(--mo-spring) forwards;
+  /* شبكة أمان: لو الحركة ما اشتغلتش لأي سبب، العنصر يظهر برضه.
+     الأنيميشن بيتغلّب على السطرين دول طول ما هو شغال. */
+  opacity:1;
+  transform:none;
 }
 @keyframes mo-in{to{opacity:1;transform:none}}
+
+
+/* ١-ب) سبعة أنواع جاهزة — السمة نفسها، والسلوك بيتغير بالاسم
+   data-mo="cards" | rows | steps | game | reader | form | result
+   الافتراضي cards لو السمة فاضية. */
+[data-mo="rows"]  {transform:translateX(-16px);              --mo-in:520ms;--mo-stagger:50ms}
+[data-mo="steps"] {transform:translateY(18px);               --mo-in:560ms;--mo-stagger:90ms}
+[data-mo="game"]  {transform:scale(.9) rotate(-2deg);        --mo-in:560ms;--mo-stagger:80ms}
+[data-mo="reader"]{transform:none;                           --mo-in:400ms;--mo-stagger:30ms}
+[data-mo="form"]  {transform:translateY(12px);               --mo-in:380ms;--mo-stagger:40ms}
+[data-mo="result"]{transform:scale(.96);                     --mo-in:520ms;--mo-stagger:60ms}
 
 /* ٢) شريط تقدّم حقيقي */
 [data-mo-bar]{display:flex;align-items:center;gap:9px;margin-top:13px}

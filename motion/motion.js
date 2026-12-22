@@ -14,18 +14,21 @@
       ? root
       : (root||document).querySelectorAll('[data-mo]:not(.mo-in)');
     items = Array.prototype.slice.call(items);
-    var i = 0;
+    /* كل نوع له إيقاعه، والتأخير الكلي مسقوف على 560ms */
+    var STEP = {cards:70, rows:50, steps:90, game:80, reader:30, form:40, result:60};
+    var seen = {};
     items.forEach(function(el){
+      var p = el.getAttribute('data-mo') || 'cards';
+      var n = (seen[p] = (seen[p]||0) + 1) - 1;
       var d = el.hasAttribute('data-mo-delay')
         ? parseInt(el.getAttribute('data-mo-delay'),10)
-        : i * 70;
+        : Math.min(n * (STEP[p]||70), 560);
       el.style.animationDelay = d + 'ms';
       if(reduce){ el.classList.add('mo-in'); }
       else { void el.offsetWidth; el.classList.add('mo-in'); }
       /* شريط التقدّم جوه العنصر بيتحرك بعد ما العنصر يستقر */
       var bar = el.querySelector('[data-mo-bar]');
       if(bar) setTimeout(function(){ fill(bar); }, 240 + d);
-      i++;
     });
   }
 
@@ -78,6 +81,9 @@
         var b = el.querySelector('[data-mo-bar]');
         el.style.animationDelay='0ms';
         el.classList.add('mo-in');
+        /* مش بنعتمد على الأنيميشن خالص هنا: بنظهر العنصر بإيدينا */
+        el.style.opacity='1';
+        el.style.transform='none';
         if(b) fill(b);
       });
     }, 900);
