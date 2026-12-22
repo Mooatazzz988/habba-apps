@@ -1548,6 +1548,20 @@ function viewProgram(cid){
 }
 
 /* ================= المقاييس التلاتة ================= */
+TOOLS.eat10={
+ id:'eat10', name:'EAT-10 — فحص البلع', domain:'بلع', icon:'shield',
+ ages:'مفيش مدى عمري في المصدر — النموذج بيسأل عن العمر لكن مش بيحدد مدى', range:{min:0,max:40},
+ purpose:'فرز صعوبات البلع عند الكبار: ١٠ بنود، كل بند من ٠ لـ٤، والمجموع من ٠ لـ٤٠.',
+ gives:'مجموع واحد، وحد منشور: ٣ أو أكتر = احتمال مشكلة بلع تستدعي مراجعة طبيب.',
+ scoringNote:'قاعدة النموذج الرسمي بالحرف: مجموع الـ١٠ بنود أقصاه ٤٠، ولو المجموع ٣ أو أكتر «ممكن تكون فيه مشكلة في البلع بكفاءة وأمان، وبنوصي بمناقشة النتيجة مع طبيب». البنود نفسها مش منسوخة هنا — الأخصائي بيستخدم نسخته.',
+ license:'© Société des Produits Nestlé SA 2009 «amended 2023». التوزيع والترخيص عن طريق Mapi Research Trust / ePROVIDE. الاستخدام الإكليني بياخد اتفاقية ترخيص مجانية بس لازم تتوقّع، والنموذج ممنوع يتعدّل أو يتغير ترتيب بنوده. البنود مش منسوخة هنا.',
+ source:{label:'EAT-10 الرسمي — Nestlé Nutrition Institute (نسخة ١٨ يناير ٢٠٢٤)', url:'https://www.nestlenutrition-institute.org/resources/nutrition-tools/details/swallowing-assessment-tool'},
+ kind:'bands',
+ subs:[
+  {key:'total',label:'مجموع الـ١٠ بنود',range:'كل بند من ٠ لـ٤',max:40,
+   bands:[[0,2,'تحت الحد المنشور','ok'],[3,40,'فوق الحد المنشور — يستدعي مراجعة طبيب','bad']]}
+ ]
+};
 TOOLS.mchat={
  id:'mchat', name:'M-CHAT-R/F — فحص التوحد', domain:'تواصل واجتماعي', icon:'target',
  ages:'من ١٦ لـ٣٠ شهر — من المصدر الرسمي', range:{min:0,max:20},
@@ -1640,6 +1654,11 @@ const SCALEBOOK=[
   licenseText:'الاستخدام الورقي مجاني للبحث غير التجاري، لكن دمج البنود في منصة إلكترونية تجارية محتاج ترخيص من المؤلف الرئيسي. عشان كده هنا إدخال نتيجة بس.',
   source:'University of Pittsburgh',
   note:'إدخال نتيجة: الأخصائي بيدخّل مجموع كل مجال. البنود مش مدمجة.'},
+ {key:'eat10',mode:'entry',license:'paid',
+  name:'EAT-10 — فحص البلع',domain:'بلع',age:null,
+  licenseText:'© Société des Produits Nestlé SA 2009 «amended 2023» — علامة تجارية مسجّلة. التوزيع والترخيص عن طريق Mapi Research Trust / ePROVIDE: الاستخدام الإكليني بياخد اتفاقية ترخيص مجانية بس لازم تتوقّع، والنموذج ممنوع يتعدّل ولا يتغيّر ترتيب بنوده. البنود مش منسوخة هنا.',
+  source:'Nestlé Nutrition Institute — EAT-10 (نسخة ١٨ يناير ٢٠٢٤) · ترخيص عبر Mapi Research Trust',
+  note:'١٠ بنود × ٠–٤ = مجموع ٠–٤٠. الحد المنشور: ٣ أو أكتر = احتمال مشكلة بلع، مع التوصية بمراجعة طبيب.'},
  {key:'mchat',mode:'entry',license:'paid',
   name:'M-CHAT-R/F — فحص التوحد',domain:'تواصل واجتماعي',age:null,ageMonths:[16,30],
   licenseText:'© Robins, Fein, & Barton, 2009. التحميل مجاني من mchatscreen.com، لكن الأداة محمية بحقوق نشر ومش freeware: أي توزيع إلكتروني جوه منصة أو سوفتوير بيطلب اتفاقية ترخيص مكتوبة. عشان كده هنا إدخال نتيجة بس — بنود الـ٢٠ بند ومقابلة المتابعة مش منسوخة.',
