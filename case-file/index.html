@@ -364,7 +364,7 @@ const DOMAINS={
 
 const TOOLS={
  snap:{
-  id:'snap', name:'SNAP-IV 26', domain:'الانتباه وفرط الحركة والتحدي', icon:'target',
+  id:'snap', name:'SNAP-IV 26', domain:'الانتباه وفرط الحركة والتحدي', icon:'target', domMap:{ia:'attention',hi:'hyper',od:'opposition'},
   ages:'أطفال ومراهقون — مصدر UCSF مش بيذكر مدى عمري محدد', range:{min:0,max:99},
   purpose:'يقدّر شدة أعراض الانتباه وفرط الحركة والاندفاع، وأعراض التحدي والاعتراض. أداة تسجيل شدة، مش تشخيص.',
   gives:'ثلاث درجات منفصلة، وكل درجة ليها نطاق منشور: انتباه · فرط حركة واندفاع · تحدي واعتراض.',
@@ -1005,7 +1005,7 @@ function render(){renderTabs();const {parts}=currentRoute();const v=document.get
  else if(parts[0]==='file')html=viewFile(parts[1]);
  else if(parts[0]==='session')html=viewSession(parts[1]);
  else if(parts[0]==='report')html=viewReport(parts[1]);
- else if(parts[0]==='bank')html=viewBank(parts[1]);
+ else if(parts[0]==='bank')html=viewBank(parts[1],parts[2]);
  else if(parts[0]==='program')html=viewProgram(parts[1]);
  else if(parts[0]==='parent')html=viewParent(parts[1]);
  else if(parts[0]==='school')html=viewSchool(parts[1]);
@@ -1173,9 +1173,9 @@ function bankCard(p,added,cid){
   (added?'<span class="chip ok">مضاف</span>':'<button class="btn ghost sm" data-act="addGoal" data-cid="'+cid+'" data-pid="'+p.id+'">'+(p.kind==='family'?'ضيف مهمة':'ضيف هدف')+'</button>')+
   '</div></div>';
 }
-function viewBank(cid){
+function viewBank(cid,only){
  const k=kidOf(cid),have={};goalsOf(cid).forEach(g=>have[g.problemId]=1);
- const groups=Object.keys(DOMAINS).map(d=>{const items=PROBLEMS.filter(p=>p.domain===d);if(!items.length)return '';
+ const groups=Object.keys(DOMAINS).filter(d=>!only||d===only).map(d=>{const items=PROBLEMS.filter(p=>p.domain===d);if(!items.length)return '';
   return '<section class="card" style="margin-bottom:12px"><h2>'+ico(DOMAINS[d].icon)+' '+esc(DOMAINS[d].label)+'</h2>'+
    (DOMAINS[d].desc?'<p class="tiny" style="margin:2px 0 8px">'+esc(DOMAINS[d].desc)+'</p>':'')+
    items.map(p=>bankCard(p,!!have[p.id],cid)).join('')+'</section>';}).join('');
@@ -1812,7 +1812,7 @@ function calcScaleEntry(cid,key){
   if(isNaN(v)||v<0||v>t.subs[i].max){fail('«'+t.subs[i].label+'» لازم يكون رقم من ٠ لـ'+ar(t.subs[i].max)+'.');return;}
   const b=bandFor(t.subs[i].cut!=null?{cut:t.subs[i].cut}:{bands:t.subs[i].bands},v);
   if(b&&b.above)any=true;
-  rows.push({label:t.subs[i].label,value:v,band:b?b.label:null,tone:b?b.tone:null});
+  rows.push({label:t.subs[i].label,value:v,band:b?b.label:null,tone:b?b.tone:null,key:t.subs[i].key});
  }
  if(!rows.some(function(r){return r.value!=null;})){fail('ادخّل درجة مجال واحد على الأقل.');return;}
  const id=uid('run');
@@ -1959,11 +1959,23 @@ function viewScaleRep(id){
  let body='';
  if(!SCT[r.tool]&&TOOLS[r.tool]){
   const t=TOOLS[r.tool];
+  if(t.domMap){
+   const highs=r.out.rows.filter(x=>x.tone==='warn2'||x.tone==='bad');
+   body='<div class="banner '+(highs.length?'':'info')+'" style="margin-bottom:10px"><span class="bi">'+ico('info')+'</span><div>'+
+    (highs.length?('المجال المرتفع: <b>'+highs.map(x=>esc(x.label)).join(' · ')+'</b>'):'مفيش مجال فوق الحد المنشور.')+'</div></div>'+
+    '<table class="tbl"><tr><th>المجال</th><th>الدرجة</th><th>النطاق</th></tr>'+
+    r.out.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+(x.value==null?'—':ar(x.value))+'</td><td><span class="chip '+(x.tone||'neutral')+'">'+esc(x.band||'—')+'</span></td></tr>').join('')+
+    '</table>'+
+    (highs.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+      highs.map(x=>'<button class="btn primary sm" data-act="nav" data-to="#/bank/'+r.childId+'/'+t.domMap[x.key]+'">بنود مجال '+esc(x.label)+' في البنك</button>').join('')+'</div>':'')+
+    '<p class="tiny" style="margin:8px 0 0">'+esc(t.scoringNote)+'</p>';
+  } else {
   body='<div class="rec"><p class="nm">'+esc(t.name)+'</p><p class="tiny">'+esc(fmtDate(r.date))+'</p>'+
    '<p class="tiny">'+esc(r.out.band)+'</p></div>'+
    r.out.rows.map(function(x){return '<div class="rec"><p class="nm">'+esc(x.label)+'</p>'+
     '<p class="tiny">'+(x.value==null?'متعمل':(ar(x.value)+(x.band?' · '+esc(x.band):'')))+'</p></div>';}).join('')+
    '<p class="tiny" style="margin:8px 0 0">'+esc(t.scoringNote)+'</p>';
+  }
  }
  else if(r.tool==='psc35'){
   const top=r.out.scores.map(function(v,i){return {v:v,i:i};}).filter(function(x){return x.v===2;}).slice(0,6);
@@ -1974,6 +1986,17 @@ function viewScaleRep(id){
    (top.length?'<h3 style="font-size:13px;margin:12px 0 4px">بنود جاوب عليها «غالباً»</h3><ul style="margin:0;padding-inline-start:18px">'+
      top.map(function(x){return '<li>'+ar(x.i+1)+'. '+esc(sbOf('psc35').items[x.i].ar)+'</li>';}).join('')+'</ul>':'')+
    '<p class="tiny" style="margin:8px 0 0">'+esc((sbOf('psc35')||{}).note||'')+'</p>';
+ }
+ else if(t.domMap){
+  const highs=r.out.rows.filter(x=>x.tone==='warn2'||x.tone==='bad');
+  body='<div class="banner '+(highs.length?'':'info')+'" style="margin-bottom:10px"><span class="bi">'+ico('info')+'</span><div>'+
+   (highs.length?('المجال المرتفع: <b>'+highs.map(x=>esc(x.label)).join(' · ')+'</b> — الأهداف هتتبني من مجال '+(DOMAINS[t.domMap[highs[0].key]]?esc(DOMAINS[t.domMap[highs[0].key]].label):'')+'.'):'مفيش مجال فوق الحد المنشور.')+'</div></div>'+
+   '<table class="tbl"><tr><th>المجال</th><th>الدرجة</th><th>النطاق</th></tr>'+
+   r.out.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+ar(x.value)+'</td><td><span class="chip '+(x.tone||'neutral')+'">'+esc(x.band||'—')+'</span></td></tr>').join('')+
+   '</table>'+
+   (highs.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+     highs.map(x=>'<button class="btn primary sm" data-act="nav" data-to="#/bank/'+r.childId+'/'+t.domMap[x.key]+'">بنود مجال '+esc(x.label)+' في البنك</button>').join('')+'</div>':'')+
+   '<p class="tiny" style="margin:8px 0 0">'+esc(t.scoringNote)+'</p>';
  }
  else if(r.tool==='behavior'){
   body='<table class="tbl"><tr><th>السلوك</th><th>التكرار × الشدة</th><th>الدرجة</th></tr>'+
