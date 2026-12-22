@@ -1548,6 +1548,20 @@ function viewProgram(cid){
 }
 
 /* ================= المقاييس التلاتة ================= */
+TOOLS.vhi10={
+ id:'vhi10', name:'VHI-10 — أثر الصوت على الحياة', domain:'صوت', icon:'chart',
+ ages:'مفيش مدى عمري محدد في المصدر — الأداة متطورة للبالغين', range:{min:0,max:40},
+ purpose:'١٠ بنود عن أثر مشكلة الصوت على حياة الشخص، كل بند من ٠ لـ٤، والمجموع من ٠ لـ٤٠.',
+ gives:'مجموع واحد. المصدر اللي قريته مابيعطيش حد قطعي — بيعطي قيم مرجعية لناس من غير شكوى صوت.',
+ scoringNote:'البنود من ٠ (أبدًا) لـ٤ (دايمًا)، والمجموع من ٠ لـ٤٠. المصدر الأصلي (Rosen وزملاؤه ٢٠٠٤) بيربط الـ١٠ بنود بالـVHI الـ٣٠ بند. القيم المرجعية (Arffa وزملاؤه ٢٠١٢): متوسط ٢٫٨٣ وانحراف معياري ٣٫٩٣ عند ١٥٨ شخص من غير شكوى صوت. المصدر ده مابيحددش حد قطعي للتفسير، فالشاشة بتسجّل المجموع من غير نطاق. البنود نفسها مش منسوخة هنا.',
+ license:'البنود منشورة في The Laryngoscope ٢٠٠٤ (Wiley) ومحمية بحقوق نشر. PhenX بتقول إن الـVHI الـ٣٠ بند «متاح مجانًا ومش محتاج إذن» — وده مش نفس الـ١٠ بنود. مفيش نص ترخيص صريح عن التضمين في منصة تجارية. التصنيف: مش معروف، ومحتاج مراجعة. البنود مش منسوخة هنا.',
+ source:{label:'Rosen CA وزملاؤه — Laryngoscope 2004 · Arffa RE وزملاؤه — Journal of Voice 2012', url:'https://onlinelibrary.wiley.com/doi/10.1097/00005537-200409000-00009'},
+ kind:'bands',
+ subs:[
+  {key:'total',label:'مجموع الـ١٠ بنود',range:'كل بند من ٠ لـ٤',max:40,
+   bands:[[0,40,'مجموع مسجّل — مفيش حد قطعي منشور في المصدر','neutral']]}
+ ]
+};
 TOOLS.eat10={
  id:'eat10', name:'EAT-10 — فحص البلع', domain:'بلع', icon:'shield',
  ages:'مفيش مدى عمري في المصدر — النموذج بيسأل عن العمر لكن مش بيحدد مدى', range:{min:0,max:40},
@@ -1654,8 +1668,13 @@ const SCALEBOOK=[
   licenseText:'الاستخدام الورقي مجاني للبحث غير التجاري، لكن دمج البنود في منصة إلكترونية تجارية محتاج ترخيص من المؤلف الرئيسي. عشان كده هنا إدخال نتيجة بس.',
   source:'University of Pittsburgh',
   note:'إدخال نتيجة: الأخصائي بيدخّل مجموع كل مجال. البنود مش مدمجة.'},
+ {key:'vhi10',mode:'entry',license:'unknown',
+  name:'VHI-10 — أثر الصوت على الحياة',domain:'صوت',age:null,audience:'متطورة للبالغين — مش للأطفال',
+  licenseText:'البنود منشورة في The Laryngoscope ٢٠٠٤ (Wiley) ومحمية بحقوق نشر. PhenX بتقول إن الـVHI الـ٣٠ بند متاح مجانًا ومش محتاج إذن — لكن ده مش الـ١٠ بنود. مفيش نص ترخيص صريح عن التضمين في منصة تجارية، فالتصنيف «مش معروف» لحد ما يتقرا. البنود مش منسوخة هنا.',
+  source:'Rosen CA وزملاؤه (Laryngoscope 2004) · Arffa RE وزملاؤه (Journal of Voice 2012)',
+  note:'١٠ بنود × ٠–٤ = مجموع ٠–٤٠. مفيش حد قطعي منشور في المصدر اللي قريته — القيم المرجعية بس (متوسط ٢٫٨٣ · انحراف ٣٫٩٣).'},
  {key:'eat10',mode:'entry',license:'paid',
-  name:'EAT-10 — فحص البلع',domain:'بلع',age:null,
+  name:'EAT-10 — فحص البلع',domain:'بلع',age:null,audience:'متطورة للبالغين — مش للأطفال',
   licenseText:'© Société des Produits Nestlé SA 2009 «amended 2023» — علامة تجارية مسجّلة. التوزيع والترخيص عن طريق Mapi Research Trust / ePROVIDE: الاستخدام الإكليني بياخد اتفاقية ترخيص مجانية بس لازم تتوقّع، والنموذج ممنوع يتعدّل ولا يتغيّر ترتيب بنوده. البنود مش منسوخة هنا.',
   source:'Nestlé Nutrition Institute — EAT-10 (نسخة ١٨ يناير ٢٠٢٤) · ترخيص عبر Mapi Research Trust',
   note:'١٠ بنود × ٠–٤ = مجموع ٠–٤٠. الحد المنشور: ٣ أو أكتر = احتمال مشكلة بلع، مع التوصية بمراجعة طبيب.'},
@@ -1666,8 +1685,8 @@ const SCALEBOOK=[
   note:'مرحلتين: ٢٠ بند للأهل + مقابلة متابعة. الاستغناء عن المتابعة بيرفع الإيجابيات الكاذبة، فالشاشة بتسأل عن الاتنين.'}
 ];
 function sbOf(k){return SCALEBOOK.find(function(x){return x.key===k;})||null;}
-const LIC_LABEL={free:'مجاني للدمج',paid:'ترخيص مدفوع',entry:'إدخال نتيجة بس'};
-const LIC_TONE={free:'ok',paid:'bad',entry:'warn'};
+const LIC_LABEL={free:'مجاني للدمج',paid:'ترخيص مدفوع',entry:'إدخال نتيجة بس',unknown:'ترخيص مش معروف'};
+const LIC_TONE={free:'ok',paid:'bad',entry:'warn',unknown:'warn2'};
 function pscCut(ageM){return ageM<72?24:28;}
 function pscTotal(scores){
  const answered=scores.filter(function(v){return v!=null;});
@@ -1790,6 +1809,7 @@ function viewScaleBook(cid){
    '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">'+
    '<h4>'+esc(x.name)+'</h4><p class="tiny" style="margin:2px 0 0">'+esc(x.domain)+' · '+(x.ageMonths?('من '+ar(x.ageMonths[0])+' لـ'+ar(x.ageMonths[1])+' شهر'+(okAge?'':' · <b>بره سن الحالة</b>')):(x.age?('من '+ar(x.age[0])+' لـ'+ar(x.age[1])+' سنة'+(okAge?'':' · <b>بره سن الحالة</b>')):'المدى العمري غير مذكور في المصدر'))+'</p></div>'+
    '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'+
+   (x.audience?'<span class="chip bad">'+esc(x.audience)+'</span>':'')+
    '<span class="chip '+(x.mode==='full'?'ok':'neutral')+'">'+(x.mode==='full'?'أداة كاملة':'إدخال نتيجة بس')+'</span>'+
    '<span class="chip '+LIC_TONE[x.license]+'">'+esc(LIC_LABEL[x.license])+'</span></div></div>'+
    '<p class="tiny" style="margin:6px 0 0">'+esc(x.licenseText)+'</p>'+
