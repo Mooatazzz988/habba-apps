@@ -1553,7 +1553,8 @@ function viewProgram(cid){
 
 /* ================= المقاييس التلاتة ================= */
 TOOLS.cshq={
- id:'cshq', name:'CSHQ — عادات النوم عند الأطفال', domain:'نوم', icon:'clock', noBands:true,
+ id:'cshq', name:'CSHQ — عادات النوم عند الأطفال', domain:'نوم', icon:'clock', noBands:true, choiceMode:true,
+ domMap:{bed:'sleep',onset:'sleep',dur:'sleep',sanx:'anxiety',wak:'sleep',para:'sleep',sdb:'sleep',slp:'sleep'},
  ages:'من ٤ لـ١٠ سنين — أطفال ما قبل المدرسة والمدرسة', range:{min:33,max:99},
  purpose:'استبيان للأهل عن عادات النوم وصعوباته عند الأطفال: ٣٥ بند في ٨ مجالات، وكل بند من ١ لـ٣.',
  gives:'مجموع كلي و٨ مجالات. المصدر اللي قريته مابيعطيش حد قطعي ولا قواعد تصحيح منشورة.',
@@ -1562,8 +1563,14 @@ TOOLS.cshq={
  source:{label:'ePROVIDE / Mapi Research Trust — CSHQ · American Thoracic Society — Sleep Questionnaires', url:'https://eprovide.mapi-trust.org/instruments/children-s-sleep-habits-questionnaire'},
  kind:'bands',
  subs:[
-  {key:'total',label:'المجموع الكلي للـ٣٥ بند',range:'كل بند من ١ لـ٣',max:99,
-   bands:[[0,99,'مجموع مسجّل — مفيش حد قطعي منشور في المصدر','neutral']]}
+  {key:'bed',label:'مقاومة وقت النوم',range:'٦ بنود',max:18},
+  {key:'onset',label:'تأخر بداية النوم',range:'بند واحد',max:3},
+  {key:'dur',label:'مدة النوم',range:'٣ بنود',max:9},
+  {key:'sanx',label:'قلق النوم',range:'٤ بنود',max:12},
+  {key:'wak',label:'الصحيان بالليل',range:'٣ بنود',max:9},
+  {key:'para',label:'الباراسومنيا',range:'٧ بنود',max:21},
+  {key:'sdb',label:'اضطراب التنفس أثناء النوم',range:'٣ بنود',max:9},
+  {key:'slp',label:'نعاس النهار',range:'٨ بنود',max:24}
  ]
 };
 TOOLS.vhi10={
@@ -1965,13 +1972,14 @@ function viewScaleRep(id){
   const t=TOOLS[r.tool];
   if(t.domMap){
    const highs=r.out.rows.filter(x=>x.tone==='warn2'||x.tone==='bad');
+   const pick=t.choiceMode?r.out.rows.filter(x=>x.value!=null&&t.domMap[x.key]):highs.filter(x=>t.domMap[x.key]);
    body='<div class="banner '+(highs.length?'':'info')+'" style="margin-bottom:10px"><span class="bi">'+ico('info')+'</span><div>'+
-    (highs.length?('المجال المرتفع: <b>'+highs.map(x=>esc(x.label)).join(' · ')+'</b>'):'مفيش مجال فوق الحد المنشور.')+'</div></div>'+
+    ('<span class="chip '+(t.choiceMode?'neutral':'ok')+'">'+(t.choiceMode?'وضع اختيار':'وضع تلقائي')+'</span> ')+(t.choiceMode?'مفيش نطاق منشور لأي مجال، فالصفحة مابتقولش «مجال مرتفع». <b>اختار المجال اللي هتشتغل عليه.</b>':(highs.length?('المجال المرتفع: <b>'+highs.map(x=>esc(x.label)).join(' · ')+'</b>'):'مفيش مجال فوق الحد المنشور.'))+'</div></div>'+
     '<table class="tbl"><tr><th>المجال</th><th>الدرجة</th><th>النطاق</th></tr>'+
-    r.out.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+(x.value==null?'—':ar(x.value))+'</td><td><span class="chip '+(x.tone||'neutral')+'">'+esc(x.band||'—')+'</span></td></tr>').join('')+
+    r.out.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+(x.value==null?'—':ar(x.value))+'</td><td><span class="chip '+(x.tone||'neutral')+'">'+esc(x.value==null?'—':(x.band||(t.choiceMode?'مسجّل من غير نطاق':'—')))+'</span></td></tr>').join('')+
     '</table>'+
-    (highs.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
-      highs.filter(x=>t.domMap[x.key]).map(x=>'<button class="btn primary sm" data-act="nav" data-to="#/bank/'+r.childId+'/'+t.domMap[x.key]+'">بنود مجال '+esc(x.label)+' في البنك</button>').join('')+'</div>':'')+
+    (pick.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+      pick.map(x=>'<button class="btn '+(t.choiceMode?'soft':'primary')+' sm" data-act="nav" data-to="#/bank/'+r.childId+'/'+t.domMap[x.key]+'">بنود مجال '+esc(x.label)+' في البنك</button>').join('')+'</div>':'')+
     '<p class="tiny" style="margin:8px 0 0">'+esc(t.scoringNote)+'</p>';
   } else {
   body='<div class="rec"><p class="nm">'+esc(t.name)+'</p><p class="tiny">'+esc(fmtDate(r.date))+'</p>'+
@@ -1993,13 +2001,14 @@ function viewScaleRep(id){
  }
  else if(t.domMap){
   const highs=r.out.rows.filter(x=>x.tone==='warn2'||x.tone==='bad');
+  const pick=t.choiceMode?r.out.rows.filter(x=>x.value!=null&&t.domMap[x.key]):highs.filter(x=>t.domMap[x.key]);
   body='<div class="banner '+(highs.length?'':'info')+'" style="margin-bottom:10px"><span class="bi">'+ico('info')+'</span><div>'+
-   (highs.length?('المجال المرتفع: <b>'+highs.map(x=>esc(x.label)).join(' · ')+'</b> — الأهداف هتتبني من مجال '+(DOMAINS[t.domMap[highs[0].key]]?esc(DOMAINS[t.domMap[highs[0].key]].label):'')+'.'):'مفيش مجال فوق الحد المنشور.')+'</div></div>'+
+   ('<span class="chip '+(t.choiceMode?'neutral':'ok')+'">'+(t.choiceMode?'وضع اختيار':'وضع تلقائي')+'</span> ')+(t.choiceMode?'مفيش نطاق منشور لأي مجال، فالصفحة مابتقولش «مجال مرتفع». <b>اختار المجال اللي هتشتغل عليه.</b>':(highs.length?('المجال المرتفع: <b>'+highs.map(x=>esc(x.label)).join(' · ')+'</b> — الأهداف هتتبني من مجال '+(DOMAINS[t.domMap[highs[0].key]]?esc(DOMAINS[t.domMap[highs[0].key]].label):'')+'.'):'مفيش مجال فوق الحد المنشور.'))+'</div></div>'+
    '<table class="tbl"><tr><th>المجال</th><th>الدرجة</th><th>النطاق</th></tr>'+
-   r.out.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+ar(x.value)+'</td><td><span class="chip '+(x.tone||'neutral')+'">'+esc(x.band||'—')+'</span></td></tr>').join('')+
+   r.out.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+ar(x.value)+'</td><td><span class="chip '+(x.tone||'neutral')+'">'+esc(x.value==null?'—':(x.band||(t.choiceMode?'مسجّل من غير نطاق':'—')))+'</span></td></tr>').join('')+
    '</table>'+
-   (highs.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
-     highs.filter(x=>t.domMap[x.key]).map(x=>'<button class="btn primary sm" data-act="nav" data-to="#/bank/'+r.childId+'/'+t.domMap[x.key]+'">بنود مجال '+esc(x.label)+' في البنك</button>').join('')+'</div>':'')+
+   (pick.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+     pick.map(x=>'<button class="btn '+(t.choiceMode?'soft':'primary')+' sm" data-act="nav" data-to="#/bank/'+r.childId+'/'+t.domMap[x.key]+'">بنود مجال '+esc(x.label)+' في البنك</button>').join('')+'</div>':'')+
    '<p class="tiny" style="margin:8px 0 0">'+esc(t.scoringNote)+'</p>';
  }
  else if(r.tool==='behavior'){
