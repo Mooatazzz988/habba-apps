@@ -1899,6 +1899,7 @@ function seed(){return {goals:JSON.parse(JSON.stringify(GOALS)),sessions:mkSessi
 let S=null;
 try{const raw=localStorage.getItem(LSKEY);S=raw?JSON.parse(raw):seed();}catch(e){S=seed();}
 if(S&&!S.runs)S.runs=[];
+if(S&&!S.famLog)S.famLog=[];
 if(!S||!S.goals)S=seed();
 function save(){if(TESTMODE)return;try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}}
 
@@ -1973,6 +1974,7 @@ function render(){renderTabs();const {parts}=currentRoute();const v=document.get
  else if(parts[0]==='report')html=viewReport(parts[1]);
  else if(parts[0]==='bank')html=viewBank(parts[1]);
  else if(parts[0]==='program')html=viewProgram(parts[1]);
+ else if(parts[0]==='parent')html=viewParent(parts[1]);
  else if(parts[0]==='scales')html=viewScales(parts[1]);
  else if(parts[0]==='scale')html=viewScale(parts[1],parts[2]);
  else if(parts[0]==='scalerep')html=viewScaleRep(parts[1]);
@@ -2091,7 +2093,8 @@ function viewFile(cid){
    srcChip()+warnBox(ageWarnFor(lastR),'margin:6px 0 0;')+'</div>'+
    '<button class="btn primary sm" data-act="newSession" data-id="'+cid+'">جلسة جديدة</button>'+
    '<button class="btn ghost sm" data-act="openScales" data-id="'+cid+'">المقاييس</button>'+
-   '<button class="btn ghost sm" data-act="openProgram" data-id="'+cid+'">باني البرنامج</button>'+'<button class="btn ghost sm" data-act="openReport" data-id="'+cid+'">التقرير</button></div></div>'+
+   '<button class="btn ghost sm" data-act="openProgram" data-id="'+cid+'">باني البرنامج</button>'+
+   '<button class="btn ghost sm" data-act="openParent" data-id="'+cid+'">متابعة الأهل</button>'+'<button class="btn ghost sm" data-act="openReport" data-id="'+cid+'">التقرير</button></div></div>'+
   '<div class="grid c2" style="align-items:start">'+
    '<section class="card"><h2>'+ico('check','live')+' أهداف الطفل</h2>'+
     (gs.length?gs.map(goalBlock).join(''):'<div class="empty"><div class="ei">'+ico('info')+'</div><h3>مفيش أهداف</h3><p>الأهداف بتتولد من خطة معتمدة في أداة المقاييس، أو من بنك المشاكل.</p></div>')+
@@ -2242,7 +2245,42 @@ function viewReport(cid){
   '</div></div>';
 }
 
+/* ================= متابعة الأهل ================= */
+function famLogOf(cid){return (S.famLog||[]).filter(x=>x.cid===cid);}
+function famDone(cid,gid,date){return (S.famLog||[]).some(x=>x.cid===cid&&x.gid===gid&&x.date===(date||todayISO()));}
+function lastDays(n){const out=[];const d=new Date(todayISO()+'T00:00:00');for(let i=n-1;i>=0;i--){const x=new Date(d);x.setDate(x.getDate()-i);out.push(x.toISOString().slice(0,10));}return out;}
+function viewParent(cid){
+ const k=kidOf(cid),gs=goalsOf(cid).filter(g=>!isFamily(g)),fam=goalsOf(cid).filter(isFamily),days=lastDays(7);
+ const rows=gs.map(function(g){
+  const done=famDone(cid,g.id);
+  const dots=days.map(d=>'<span title="'+esc(d)+'" style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:3px;background:'+(famDone(cid,g.id,d)?'var(--ok)':'rgba(0,0,0,.12)')+'"></span>').join('');
+  return '<div class="prob" style="margin-bottom:8px"><div style="display:flex;gap:8px;align-items:flex-start">'+
+   '<div style="flex:1;min-width:0"><h4>'+esc(g.title)+'</h4><p>'+esc(g.goal)+'</p>'+
+   '<p class="tiny" style="margin:4px 0 0">'+dots+'</p></div>'+
+   '<button class="btn '+(done?'primary':'soft')+' sm" data-act="famToggle" data-id="'+cid+'" data-g="'+g.id+'">'+(done?'اتعمل النهاردة':'علّم إنه اتعمل')+'</button>'+
+  '</div></div>';}).join('');
+ const famRows=fam.map(g=>'<div class="prob" style="margin-bottom:8px"><h4>'+esc(g.title)+'</h4><p>'+esc(g.goal)+'</p>'+
+   '<button class="btn '+(famDone(cid,g.id)?'primary':'soft')+' sm" style="margin-top:6px" data-act="famToggle" data-id="'+cid+'" data-g="'+g.id+'">'+(famDone(cid,g.id)?'اتعمل النهاردة':'علّم إنه اتعمل')+'</button></div>').join('');
+ return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><span>متابعة الأهل</span></div>'+
+  '<div class="banner info" style="margin-bottom:12px"><span class="bi">'+ico('heart')+'</span><div>الصفحة دي للأهل: بيعلّموا اللي اتعمل النهاردة، والأخصائي بيشوفه في الجلسة اللي بعدها. مفيش درجات هنا.</div></div>'+
+  '<section class="card"><h2>'+ico('check')+' برنامج '+esc(k.name)+'</h2>'+
+  (rows||'<p class="tiny">مفيش بنود في البرنامج لسه.</p>')+
+  (fam?'<h3 style="font-size:13px;margin:14px 0 6px">مهام الأهل</h3>'+famRows:'')+
+  '</section>'+
+  '<section class="card" style="margin-top:12px"><h2>'+ico('info')+' الأيام السبعة اللي فاتوا</h2><p class="tiny" style="margin:0">كل دايرة = يوم. الأخضر يعني اتعمل.</p></section></div>';
+}
+function famToggle(cid,gid){
+ S.famLog=S.famLog||[];
+ const i=S.famLog.findIndex(x=>x.cid===cid&&x.gid===gid&&x.date===todayISO());
+ if(i>=0)S.famLog.splice(i,1);else S.famLog.push({cid:cid,gid:gid,date:todayISO()});
+ save();render();
+}
+
 /* ================= باني البرنامج ================= */
+function countWord(n){
+ const w={0:'مفيش بنود',1:'بند واحد',2:'بندين',3:'ثلاثة بنود',4:'أربعة بنود',5:'خمسة بنود',6:'ستة بنود',7:'سبعة بنود',8:'ثمانية بنود',9:'تسعة بنود',10:'عشرة بنود'};
+ return w[n]||ar(n)+' بند';
+}
 function progGoals(cid){
  const gs=goalsOf(cid).filter(g=>!isFamily(g));
  gs.forEach((g,i)=>{if(g.order==null)g.order=i;});
@@ -2277,8 +2315,10 @@ function viewProgram(cid){
     '<button class="btn ghost sm" data-act="progDown" data-id="'+cid+'" data-g="'+g.id+'">↓</button>'+
     '<button class="btn ghost sm" data-act="progDel" data-id="'+cid+'" data-g="'+g.id+'">شيل</button>'+
    '</div></div>'+
-   '<div class="formrow two" style="margin-top:8px">'+
-    '<div class="field"><label>تاريخ الوصول</label><input type="date" class="pg-target" data-g="'+g.id+'" value="'+esc(g.target||'')+'"></div>'+
+   '<div class="field" style="margin-top:8px"><label>ابدأ من (المستوى الحالي)</label>'+
+    '<input type="text" class="pg-base" data-g="'+g.id+'" value="'+esc(g.baseline||'')+'" placeholder="مثال: بيقعد دقيقتين بس"></div>'+
+    '<div class="formrow two" style="margin-top:8px">'+
+    '<div class="field"><label>تاريخ الوصول (يوم/شهر/سنة)</label><input type="date" lang="ar-EG" dir="ltr" class="pg-target" data-g="'+g.id+'" value="'+esc(g.target||'')+'"></div>'+
     '<div class="field"><label>جلسات في الأسبوع</label><select class="pg-per" data-g="'+g.id+'">'+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+((+g.perWeek||2)===n?' selected':'')+'>'+ar(n)+'</option>').join('')+'</select></div>'+
    '</div>'+
    (p?'<p class="tiny" style="margin:6px 0 0">خطوات: '+p.steps.map(esc).join(' · ')+'</p>':'')+
@@ -2293,14 +2333,18 @@ function viewProgram(cid){
   fam.map(g=>'<div class="prob" style="margin-bottom:8px"><h4>'+esc(g.title)+'</h4><p>'+esc(g.goal)+'</p><p class="tiny">'+esc(g.freq||'')+'</p></div>').join('')+'</section>':'';
  return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><span>باني البرنامج</span></div>'+
   '<div class="actionbar" style="margin-bottom:12px"><div class="grow"><h2 style="margin:0">برنامج '+esc(k.name)+'</h2>'+
-   '<p class="tiny" style="margin:2px 0 0">'+ar(gs.length)+' بند · البرنامج بيتبني بيد الأخصائي من بنك المشاكل</p></div>'+
+   '<p class="tiny" style="margin:2px 0 0">'+esc(countWord(gs.length))+' في البرنامج · رتّبهم وحدد لكل بند تاريخ وصوله</p></div>'+
    '<button class="btn ghost sm" data-act="openBank" data-id="'+cid+'">ضيف بنود</button>'+
    '<button class="btn ghost sm" data-act="print">اطبع البرنامج</button></div>'+
   '<div class="grid c2" style="align-items:start"><div>'+
    '<section class="card"><h2>'+ico('check')+' بنود البرنامج بالترتيب</h2>'+rows+'</section>'+
   '</div><div style="display:flex;flex-direction:column;gap:12px;min-width:0">'+
    '<section class="card"><h2>'+ico('clock')+' خطة الجلسات الأسبوعية</h2>'+plan+'</section>'+
-   '<section class="card"><h2>'+ico('chart')+' المتابعة</h2><p class="tiny" style="margin:0 0 8px">كل جلسة بتتسجل بتقييم لكل بند، والتقرير بيجمع اللي اتعمل.</p>'+
+   '<section class="card"><h2>'+ico('heart')+' اللي عمله الأهل (٧ أيام)</h2>'+
+    (gs.filter(function(g){return famLogOf(cid).some(function(x){return x.gid===g.id;});}).length?
+     '<ul style="margin:0 0 8px;padding-inline-start:18px">'+gs.filter(function(g){return famLogOf(cid).some(function(x){return x.gid===g.id;});}).map(function(g){const n=famLogOf(cid).filter(function(x){return x.gid===g.id;}).length;return '<li>'+esc(g.title)+' — '+ar(n)+' يوم</li>';}).join('')+'</ul>'
+     :'<p class="tiny" style="margin:0 0 8px">الأهل لسه معلموش حاجة.</p>')+'</section>'+
+    '<section class="card"><h2>'+ico('chart')+' المتابعة</h2><p class="tiny" style="margin:0 0 8px">كل جلسة بتتسجل بتقييم لكل بند، والتقرير بيجمع اللي اتعمل.</p>'+
     '<button class="btn soft wide" data-act="newSession" data-id="'+cid+'">سجّل جلسة</button>'+
     '<button class="btn ghost wide" style="margin-top:8px" data-act="openReport" data-id="'+cid+'">التقرير</button></section>'+
   '</div></div>'+famBlock+'</div>';
@@ -2490,6 +2534,8 @@ document.addEventListener('click',function(e){
  else if(a==='openBank'){go('#/bank/'+b.dataset.id);}
  else if(a==='openScales'){go('#/scales/'+b.dataset.id);}
  else if(a==='openProgram'){go('#/program/'+b.dataset.id);}
+ else if(a==='openParent'){go('#/parent/'+b.dataset.id);}
+ else if(a==='famToggle'){famToggle(b.dataset.id,b.dataset.g);}
  else if(a==='progUp'){progMove(b.dataset.id,b.dataset.g,-1);}
  else if(a==='progDown'){progMove(b.dataset.id,b.dataset.g,1);}
  else if(a==='progDel'){const gi=S.goals.findIndex(g=>g.id===b.dataset.g);if(gi>=0){S.goals.splice(gi,1);save();}render();}
@@ -2511,9 +2557,9 @@ document.addEventListener('click',function(e){
 document.addEventListener('input',function(e){const t=e.target;if(t&&t.classList&&(t.classList.contains('bx-f')||t.classList.contains('bx-n')))bxRecalc();});
 document.addEventListener('change',function(e){
  const t=e.target;
- if(t.classList&&(t.classList.contains('pg-target')||t.classList.contains('pg-per'))){
+ if(t.classList&&(t.classList.contains('pg-target')||t.classList.contains('pg-per')||t.classList.contains('pg-base'))){
   const g=S.goals.find(x=>x.id===t.dataset.g);
-  if(g){if(t.classList.contains('pg-target'))g.target=t.value;else g.perWeek=+t.value;save();}
+  if(g){if(t.classList.contains('pg-target'))g.target=t.value;else if(t.classList.contains('pg-base'))g.baseline=t.value;else g.perWeek=+t.value;save();}
   return;
  }
  if(t.classList&&(t.classList.contains('bx-s')||t.classList.contains('bx-f')||t.classList.contains('bx-n'))){bxRecalc();}
@@ -2600,6 +2646,21 @@ function selfTest(){
  const cntBefore=S.goals.length;
  if(pgDel)pgDel.click();
  out.flow.progDel=S.goals.length===cntBefore-1;
+ location.hash='#/program/c1';render();
+ out.flow.progHeader=document.getElementById('app').innerText.indexOf(countWord(progGoals('c1').length)+' في البرنامج')>=0;
+ out.flow.progHeaderNotZero=document.getElementById('app').innerText.indexOf('٠ بنود في البرنامج')<0;
+ const bEl=document.querySelector('.pg-base');
+ if(bEl){bEl.value='بيقعد دقيقتين بس';bEl.dispatchEvent(new Event('change',{bubbles:true}));}
+ const gB=S.goals.find(g=>g.id===(bEl&&bEl.dataset.g));
+ out.flow.progBaseline=!!gB&&gB.baseline==='بيقعد دقيقتين بس';
+ location.hash='#/parent/c1';render();
+ const famBefore=(S.famLog||[]).length;
+ const fBtn=document.querySelector('[data-act="famToggle"]');
+ if(fBtn)fBtn.click();
+ out.flow.famToggle=(S.famLog||[]).length===famBefore+1;
+ out.flow.famShown=document.getElementById('app').innerText.indexOf('اتعمل النهاردة')>=0;
+ location.hash='#/program/c1';render();
+ out.flow.famSeenBySpec=document.getElementById('app').innerText.indexOf('اللي عمله الأهل')>=0;
  // تدفق: ملف ← جلسة ← حفظ ← رجوع ← تقرير
  location.hash='#/bank/c1';render();
  const bt=document.getElementById('app').innerText;
@@ -2678,7 +2739,7 @@ function selfTest(){
  out.flow.titleFits=h1?(h1.scrollWidth<=h1.clientWidth+1&&getComputedStyle(h1).textOverflow!=='ellipsis'):false;
  out.flow.counts={goals:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessions:S.sessions.length,
   goalsArr:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessionsArr:S.sessions.length};
- out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0&&out.flow.addCoverage&&out.flow.countAddUp&&out.flow.scaleRepShows&&out.flow.scaleParentDigits===0&&out.flow.scaleParentHasPlan&&out.flow.scaleCalc&&out.flow.scaleCalcDiff&&out.flow.scaleCalcRatio&&out.flow.bxRows===5&&out.flow.bxLive&&out.flow.bxSaved&&out.flow.progReorder&&out.flow.progTarget&&out.flow.progPer&&out.flow.progPlan&&out.flow.progDel;
+ out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0&&out.flow.addCoverage&&out.flow.countAddUp&&out.flow.scaleRepShows&&out.flow.scaleParentDigits===0&&out.flow.scaleParentHasPlan&&out.flow.scaleCalc&&out.flow.scaleCalcDiff&&out.flow.scaleCalcRatio&&out.flow.bxRows===5&&out.flow.bxLive&&out.flow.bxSaved&&out.flow.progReorder&&out.flow.progTarget&&out.flow.progPer&&out.flow.progPlan&&out.flow.progDel&&out.flow.progHeader&&out.flow.progHeaderNotZero&&out.flow.progBaseline&&out.flow.famToggle&&out.flow.famShown&&out.flow.famSeenBySpec;
  out.ok=out.flow.pass&&out.screens.every(s=>s.eqVH&&s.outsideCount===0&&!s.mainHOver&&!s.tabsHOver&&s.deadButtons===0&&s.bidiRanges===0);
  location.hash='#/';render();
  document.getElementById('selftest').textContent=JSON.stringify(out,null,1);
