@@ -345,7 +345,7 @@ const DOMAINS={
 const TOOLS={
  snap:{
   id:'snap', name:'SNAP-IV 26', domain:'الانتباه وفرط الحركة والتحدي', icon:'target',
-  ages:'أطفال المدرسة والمراهقين (من ٨ لـ ١٨ سنة حسب النسخة الشائعة)', range:{min:8,max:18},
+  ages:'أطفال ومراهقون — مصدر UCSF مش بيذكر مدى عمري محدد', range:{min:0,max:99},
   purpose:'يقدّر شدة أعراض الانتباه وفرط الحركة والاندفاع، وأعراض التحدي والاعتراض. أداة تسجيل شدة، مش تشخيص.',
   gives:'ثلاث درجات منفصلة، وكل درجة ليها نطاق منشور: انتباه · فرط حركة واندفاع · تحدي واعتراض.',
   scoringNote:'كل بند بيتقيّم من ٠ لـ ٣، ومجموع كل مجال بيتقارن بالنطاقات المنشورة في دليل تصحيح Swanson.',
@@ -390,7 +390,7 @@ const TOOLS={
   forms:{
    school:{label:'مدرسة (من ٦ لـ ١٦ سنة)',cut:28,max:70,range:{min:6,max:16}},
    preschool:{label:'حضانة (من ٤ لـ ٥ سنين)',cut:24,max:70,range:{min:4,max:5}},
-   youth:{label:'استمارة الشباب (١١ سنة وأكبر)',cut:30,max:70,range:{min:11,max:99}}
+   youth:{label:'استمارة الشباب (١١ سنة وأكبر)',cut:30,max:70,range:{min:11,max:70}}
   },
   subs:[
    {key:'internal',label:'داخلي (قلق/اكتئاب)',range:'٥ بنود',max:10,cut:5},
@@ -401,6 +401,25 @@ const TOOLS={
  }
 };
 
+TOOLS.vanderbilt={
+ id:'vanderbilt', name:'Vanderbilt ADHD (VADPRS / VADTRS)', domain:'الانتباه وفرط الحركة والتحدي', icon:'bolt',
+ ages:'دراسات التقنين من ٦ لـ١٢ سنة، والمصدر بيقول إنها تنفع لأعمار تانية — مفيش مدى عمري منشور كحد',
+ purpose:'فرز أعراض الانتباه وفرط الحركة والتحديات المصاحبة (تحدي · سلوك · قلق) مع قياس الأثر على الأداء الدراسي والاجتماعي.',
+ gives:'عدد البنود الموجبة (٢ أو ٣) في كل مجال، وعدد بنود الأداء اللي أخدت ٤ أو ٥.',
+ scoringNote:'معايير NICHQ: ٦ من ٩ للانتباه أو ٦ من ٩ لفرط الحركة · تحدي ٤ من ٨ · سلوك ٣ من ١٤ · قلق ٣ من ٧ · ولازم بند أداء واحد على الأقل بـ٤ أو ٥ (إعاقة). نسخة AAP الطبعة التالتة بتختلف في ترقيم بنود السلوك (٣ من ١٥) وفي شرط الإعاقة (٤ في بندين أو ٥ في بند).',
+ license:'حقوق النشر لـ AAP وNICHQ. التحميل مجاني، لكن مفيش نص بيسمح بالدمج في منصة أو برمجية — عشان كده هنا إدخال نتيجة بس، والبنود مش منسوخة.',
+ source:{label:'NICHQ — Vanderbilt Scoring Instructions', url:'https://nichq.org/wp-content/uploads/2024/09/07Scoring-Instructions.pdf'},
+ kind:'entry',
+ subs:[
+  {key:'ia',label:'انتباه — عدد البنود اللي أخدت ٢ أو ٣ (بنود من ١ لـ٩)',max:9,cut:6},
+  {key:'hi',label:'فرط حركة واندفاع — عدد البنود ٢ أو ٣ (بنود من ١٠ لـ١٨)',max:9,cut:6},
+  {key:'odd',label:'تحدي واعتراض — عدد البنود ٢ أو ٣ (بنود من ١٩ لـ٢٦)',max:8,cut:4},
+  {key:'cd',label:'سلوك — عدد البنود ٢ أو ٣ (بنود من ٢٧ لـ٤٠)',max:14,cut:3},
+  {key:'anx',label:'قلق/اكتئاب — عدد البنود ٢ أو ٣ (بنود من ٤١ لـ٤٧)',max:7,cut:3},
+  {key:'perf',label:'أداء — عدد بنود الأداء اللي أخدت ٤ أو ٥',max:5,cut:1}
+ ],
+ map:{ia:'attention',hi:'hyper',odd:'opposition',cd:'opposition',anx:'anxiety'}
+};
 const REFS={
  cdc:{name:'CDC — قايمة معالم النمو', icon:'ruler',
   what:'قايمة معالم للمتابعة من شهرين لـ٥ سنين. مفيش درجة، مفيش حد، مفيش حساب عمر.',
@@ -2001,6 +2020,8 @@ function render(){renderTabs();const {parts}=currentRoute();const v=document.get
  else if(parts[0]==='school')html=viewSchool(parts[1]);
  else if(parts[0]==='rx'){const c=parts[1],kind=parts[2];
   html=!kind?rxHub(c):(kind==='session'?rxSession(c,parts[3]):(kind==='progress'?rxProgress(c):rxDoctor(c)));}
+ else if(parts[0]==='scalebook')html=viewScaleBook(parts[1]);
+ else if(parts[0]==='scaleentry')html=viewScaleEntry(parts[1],parts[2]);
  else if(parts[0]==='scales')html=viewScales(parts[1]);
  else if(parts[0]==='scale')html=viewScale(parts[1],parts[2]);
  else if(parts[0]==='scalerep')html=viewScaleRep(parts[1]);
@@ -2489,10 +2510,88 @@ const SCT={
  ratio:{name:'نسبة التخلف / معامل النسبة',icon:'chart',
   what:'نفس العمرين، بس النتيجة بتطلع نسبة: العمر العقلي ÷ العمر الحقيقي × ١٠٠، والانحراف عن ١٠٠ بالنقط.',
   note:'النسبة رقم حسابي من العمرين اللي الأخصائي دخّلهم. مش تشخيص، والتشخيص قرار الأخصائي بعد الفحص الكامل.'},
+ psc35:{name:'PSC-35 — قائمة أعراض الأطفال',icon:'shield',
+  what:'٣٥ فقرة، كل واحدة أبداً ٠ · أحياناً ١ · غالباً ٢. الدرجة الكلية من ٠ لـ٧٠، والحد الفاصل ٢٨ من ٦ لـ١٦ سنة و٢٤ للأصغر. تصحيح تلقائي على قاعدة القاعدة، مش على رأيي.',
+  note:'PSC-35 — مستشفى ماساتشوستس العام: «لا يتطلب استخدام المقياس دفع أي رسوم ترخيص»، ونماذج التصحيح الآلية متاحة من الموقع الرسمي. البنود منقولة زي ما هي بالإنجليزي، والترجمة العربية من إعداد المركز ومش النسخة الرسمية.'},
  behavior:{name:'درجة السلوكيات',icon:'bolt',
   what:'الأخصائي بيسجّل كل سلوك بتكراره في الأسبوع وشدته من ١ إلى ٣. الدرجة = مجموع (التكرار × الشدة).',
   note:'النطاقات دي حدود المركز الداخلية، مش مقننة على عينة، وتتاخد كبداية عمل تُراجع.'}
 };
+const PSC35=[
+ {en:'Complains of aches and pains',ar:'بيشتكي من وجع أو مغص'},
+ {en:'Spends more time alone',ar:'بيقعد لوحده أكتر من الأول'},
+ {en:'Tires easily, has little energy',ar:'بيتعب بسرعة وطاقته قليلة'},
+ {en:'Fidgety, unable to sit still',ar:'مش قادر يقعد ساكن'},
+ {en:'Has trouble with teacher',ar:'عنده مشاكل مع المدرس'},
+ {en:'Less interested in school',ar:'اهتمامه بالمدرسة قل'},
+ {en:'Acts as if driven by a motor',ar:'بيتحرك كأن فيه موتور'},
+ {en:'Daydreams too much',ar:'بيسرح كتير'},
+ {en:'Distracted easily',ar:'بيتشتت بسهولة'},
+ {en:'Is afraid of new situations',ar:'بيخاف من المواقف الجديدة'},
+ {en:'Feels sad, unhappy',ar:'بيحس بالحزن'},
+ {en:'Is irritable, angry',ar:'سريع الغضب'},
+ {en:'Feels hopeless',ar:'بيحس إن مفيش أمل'},
+ {en:'Has trouble concentrating',ar:'عنده صعوبة في التركيز'},
+ {en:'Less interested in friends',ar:'اهتمامه بأصحابه قل'},
+ {en:'Fights with other children',ar:'بيتخانق مع الأطفال'},
+ {en:'Absent from school',ar:'بيتغيب عن المدرسة'},
+ {en:'School grades dropping',ar:'درجاته في المدرسة بتنزل'},
+ {en:'Down on him or herself',ar:'بيقلل من نفسه'},
+ {en:'Visits the doctor with doctor finding nothing wrong',ar:'بيروح للدكتور والدكتور مبيقولش فيه حاجة'},
+ {en:'Has trouble sleeping',ar:'عنده مشكلة في النوم'},
+ {en:'Worries a lot',ar:'بيقلق كتير'},
+ {en:'Wants to be with you more than before',ar:'عايز يبقى معاك أكتر من الأول'},
+ {en:'Feels he or she is bad',ar:'بيحس إنه وحش'},
+ {en:'Takes unnecessary risks',ar:'بياخد مخاطر من غير داعي'},
+ {en:'Gets hurt frequently',ar:'بيتصاب كتير'},
+ {en:'Seems to be having less fun',ar:'بقى يتسلى أقل'},
+ {en:'Acts younger than children his or her age',ar:'بيتصرف أصغر من سنه'},
+ {en:'Does not listen to rules',ar:'مش بيسمع القواعد'},
+ {en:'Does not show feelings',ar:'مبيظهرش إحساسه'},
+ {en:'Does not understand other people\'s feelings',ar:'مش فاهم إحساس الناس'},
+ {en:'Teases others',ar:'بيتريق على غيره'},
+ {en:'Blames others for his or her troubles',ar:'بيلوم غيره على مشاكله'},
+ {en:'Takes things that do not belong to him or her',ar:'بياخد حاجات مش بتاعته'},
+ {en:'Refuses to share',ar:'بيرفض يشارك'}
+];
+const PSC_LICENSE='PSC-35 — مستشفى ماساتشوستس العام: «لا يتطلب استخدام المقياس دفع أي رسوم ترخيص»، ونماذج التصحيح الآلية متاحة من الموقع الرسمي. البنود منقولة زي ما هي بالإنجليزي، والترجمة العربية من إعداد المركز ومش النسخة الرسمية.';
+const SCALEBOOK=[
+ {key:'psc35',mode:'full',license:'free',
+  name:'PSC-35 — قائمة أعراض الأطفال',
+  domain:'سلوك ومزاج',age:[4,16],
+  licenseText:'مستشفى ماساتشوستس العام: «لا يتطلب استخدام المقياس دفع أي رسوم ترخيص»، ونماذج التصحيح الآلية متاحة من الموقع الرسمي.',
+  source:'Massachusetts General Hospital — Pediatric Symptom Checklist',
+  items:PSC35,options:['أبداً','أحياناً','غالباً'],values:[0,1,2],
+  scoring:{type:'sum',max:70,cutoffs:[{ageMonths:72,cut:28},{ageMonths:0,cut:24}],missing:{prorateUpTo:3,invalidAt:4},reverse:[]},
+  note:'التصحيح على قاعدة القاعدة: مجموع ٠–٧٠ · الحد ٢٨ (٦–١٦ سنة) أو ٢٤ للأصغر · مفيش بنود معكوسة · ٤ فقرات فاضية = غير صالح. الأداة فرز، مش تشخيص.'},
+ {key:'snap',mode:'entry',license:'free',
+  name:'SNAP-IV 26',domain:'انتباه وحركة',age:null,
+  licenseText:'النموذج متاح مجانًا من جامعة كاليفورنيا. بنوده مش منسوخة هنا: الأخصائي بيدخّل مجموع مجاله من نسخته.',
+  source:'UCSF / Swanson',
+  note:'إدخال نتيجة: الأخصائي بيطبّق بنسخته ويجمع بنود كل مجال ويدخّل المجموع. المنصة بتحسب النطاق المنشور.'},
+ {key:'vanderbilt',mode:'entry',license:'paid',
+  name:'Vanderbilt ADHD — VADPRS/VADTRS',domain:'انتباه وحركة',age:null,
+  licenseText:'حقوق النشر لـ American Academy of Pediatrics وNICHQ. التحميل مجاني من موقعهم، لكن مفيش نص بيسمح بالدمج في منصة أو برمجية — فده إدخال نتيجة بس، والبنود مش منسوخة.',
+  source:'NICHQ / AAP — Vanderbilt Assessment Scales',
+  note:'إدخال نتيجة: الأخصائي يعدّ البنود الموجبة (٢ أو ٣) في كل مجال من نموذجه، والمنصة تطابقها بمعايير NICHQ المنشورة.'},
+ {key:'scared',mode:'entry',license:'paid',
+  name:'SCARED',domain:'قلق',age:[8,18],
+  licenseText:'الاستخدام الورقي مجاني للبحث غير التجاري، لكن دمج البنود في منصة إلكترونية تجارية محتاج ترخيص من المؤلف الرئيسي. عشان كده هنا إدخال نتيجة بس.',
+  source:'University of Pittsburgh',
+  note:'إدخال نتيجة: الأخصائي بيدخّل مجموع كل مجال. البنود مش مدمجة.'}
+];
+function sbOf(k){return SCALEBOOK.find(function(x){return x.key===k;})||null;}
+const LIC_LABEL={free:'مجاني للدمج',paid:'ترخيص مدفوع',entry:'إدخال نتيجة بس'};
+const LIC_TONE={free:'ok',paid:'bad',entry:'warn'};
+function pscCut(ageM){return ageM<72?24:28;}
+function pscTotal(scores){
+ const answered=scores.filter(function(v){return v!=null;});
+ const missing=scores.length-answered.length;
+ if(missing>=4)return {invalid:true,missing:missing};
+ const raw=answered.reduce(function(a,b){return a+b;},0);
+ const total=missing?Math.round(raw/answered.length*scores.length):raw;
+ return {invalid:false,missing:missing,total:total,raw:raw,prorated:!!missing};
+}
 function runsOf(cid){return (S.runs||[]).filter(r=>r.childId===cid).sort((a,b)=>a.date<b.date?1:-1);}
 function runOf(id){return (S.runs||[]).find(r=>r.id===id)||null;}
 function ratioOf(ma,ca){return ca>0?Math.round(ma/ca*100):0;}
@@ -2528,6 +2627,75 @@ function bxRecalc(){
  if(box)box.textContent='الدرجة: '+ar(t);
  return t;
 }
+function pscLive(){
+ let sum=0,ans=0;
+ for(let i=0;i<PSC35.length;i++){const el=document.querySelector('input[name="ps-'+i+'"]:checked');if(el){sum+=+el.value;ans++;}}
+ const box=document.getElementById('ps-total');
+ if(box)box.textContent='الدرجة: '+ar(sum)+' من ٧٠ · فاضل '+ar(PSC35.length-ans)+' بند';
+}
+function pscZero(){
+ for(let i=0;i<PSC35.length;i++){const el=document.querySelector('input[name="ps-'+i+'"][value="0"]');if(el)el.checked=true;}
+ pscLive();
+}
+function viewScaleEntry(cid,key){
+ const t=TOOLS[key],k=kidOf(cid);
+ if(!t)return '<div class="page"><div class="card"><p>المقياس مش موجود.</p></div></div>';
+ const rows=t.subs.map(function(sub,i){
+  return '<div class="field" style="margin-bottom:8px"><label>'+esc(sub.label)+(sub.range?' — '+esc(sub.range):'')+' (من ٠ لـ'+ar(sub.max)+')</label>'+
+   '<input type="number" class="se-in" data-i="'+i+'" min="0" max="'+sub.max+'" step="1" style="max-width:160px"></div>';}).join('');
+ return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><button data-act="nav" data-to="#/scalebook/'+cid+'">مكتبة المقاييس</button><span>›</span><span>'+esc(t.name)+'</span></div>'+
+  '<section class="card"><h2>'+ico('chart')+' '+esc(t.name)+' — '+esc(k.name)+'</h2>'+
+  '<p class="tiny" style="margin:0 0 6px">'+esc((sbOf(key)&&sbOf(key).age)?('العمر: من '+ar(sbOf(key).age[0])+' لـ'+ar(sbOf(key).age[1])+' سنة'):esc(t.ages))+'</p>'+
+  '<p class="tiny" style="margin:0 0 10px">'+esc((sbOf(key)&&sbOf(key).licenseText)||t.license)+'</p>'+
+  rows+'<div id="se-errors"></div>'+
+  '<button class="btn primary" style="margin-top:10px" data-act="calcScaleEntry" data-id="'+cid+'" data-key="'+key+'">احسب النتيجة</button>'+
+  '<div class="banner info" style="margin-top:10px"><span class="bi">'+ico('info')+'</span><div>'+esc(t.scoringNote)+'</div></div></section></div>';
+}
+function calcScaleEntry(cid,key){
+ const t=TOOLS[key],err=document.getElementById('se-errors');
+ const fail=function(m){if(err)err.innerHTML='<div class="banner"><span class="bi">'+ico('info')+'</span><div>'+esc(m)+'</div></div>';};
+ const rows=[];let any=false;
+ for(let i=0;i<t.subs.length;i++){
+  const el=document.querySelector('.se-in[data-i="'+i+'"]');
+  const raw=el?el.value:'';
+  if(raw===''){rows.push({label:t.subs[i].label,value:null,band:null,tone:null});continue;}
+  const v=+raw;
+  if(isNaN(v)||v<0||v>t.subs[i].max){fail('«'+t.subs[i].label+'» لازم يكون رقم من ٠ لـ'+ar(t.subs[i].max)+'.');return;}
+  const b=bandFor(t.subs[i].cut!=null?{cut:t.subs[i].cut}:{bands:t.subs[i].bands},v);
+  if(b&&b.above)any=true;
+  rows.push({label:t.subs[i].label,value:v,band:b?b.label:null,tone:b?b.tone:null});
+ }
+ if(!rows.some(function(r){return r.value!=null;})){fail('ادخّل درجة مجال واحد على الأقل.');return;}
+ const id=uid('run');
+ S.runs.push({id:id,childId:cid,tool:key,date:todayISO(),inputs:{},out:{rows:rows,any:any,band:any?'فيه مجال فوق الحد المنشور':'كل المجاميع تحت الحدود المنشورة',tone:any?'warn2':'ok'}});
+ save();go('#/scalerep/'+id);
+}
+function viewScaleBook(cid){
+ const k=kidOf(cid),ca=Math.floor(ageMonths(k.birth,todayISO())/12);
+ const rows=SCALEBOOK.map(function(x){
+  const okAge=x.age?ca>=x.age[0]&&ca<=x.age[1]:true;
+  return '<div class="prob sbx" data-name="'+esc(x.name)+'" data-domain="'+esc(x.domain)+'" style="margin-bottom:8px">'+
+   '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">'+
+   '<h4>'+esc(x.name)+'</h4><p class="tiny" style="margin:2px 0 0">'+esc(x.domain)+' · '+(x.age?('من '+ar(x.age[0])+' لـ'+ar(x.age[1])+' سنة'+(okAge?'':' · <b>بره سن الحالة</b>')):'المدى العمري غير مذكور في المصدر')+'</p></div>'+
+   '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'+
+   '<span class="chip '+(x.mode==='full'?'ok':'neutral')+'">'+(x.mode==='full'?'أداة كاملة':'إدخال نتيجة بس')+'</span>'+
+   '<span class="chip '+LIC_TONE[x.license]+'">'+esc(LIC_LABEL[x.license])+'</span></div></div>'+
+   '<p class="tiny" style="margin:6px 0 0">'+esc(x.licenseText)+'</p>'+
+   '<div style="margin-top:8px">'+(x.mode==='full'
+     ?'<button class="btn primary sm" data-act="nav" data-to="#/scale/'+cid+'/'+x.key+'">افتح الأداة — '+ar(x.items.length)+' بند</button>'
+     :'<button class="btn soft sm" data-act="nav" data-to="#/scaleentry/'+cid+'/'+x.key+'">إدخال النتيجة</button>')+'</div></div>';}).join('');
+ return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><span>مكتبة المقاييس</span></div>'+
+  '<div class="banner info" style="margin-bottom:10px"><span class="bi">'+ico('info')+'</span><div>كل مقياس مكتوب في ملف بيانات (اسم · بنود · مفتاح تصحيح · نطاقات · ترخيص · عمر). على كل مقياس شارتين منفصلتين: <b>طريقة الاستخدام</b> (أداة كاملة / إدخال نتيجة بس) و<b>الترخيص</b> (مجاني للدمج / ترخيص مدفوع).</div></div>'+
+  '<div class="field" style="margin-bottom:10px"><label for="sb-q">دوّر بالاسم أو المجال</label><input type="text" id="sb-q" placeholder="مثال: قلق · سلوك · PSC"></div>'+
+  '<div id="sb-list">'+rows+'</div></div>';
+}
+function sbFilter(){
+ const q=(document.getElementById('sb-q').value||'').trim();
+ document.querySelectorAll('.sbx').forEach(function(el){
+  const hay=(el.dataset.name+' '+el.dataset.domain);
+  el.style.display=(!q||hay.indexOf(q)>=0)?'':'none';
+ });
+}
 function viewScales(cid){
  const k=kidOf(cid),rs=runsOf(cid);
  const cards=Object.keys(SCT).map(t=>{const o=SCT[t];
@@ -2539,6 +2707,7 @@ function viewScales(cid){
    (r.tool==='behavior'?esc(behavBand(r.out.total)[0]):esc(ratioBand(r.out.ratio||0)[0]))+'</td>'+
    '<td><button class="btn ghost sm" data-act="nav" data-to="#/scalerep/'+r.id+'">النتيجة</button></td></tr>').join('');
  return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><span>المقاييس</span></div>'+
+  '<div class="actionbar" style="margin-bottom:10px"><div class="grow"></div><button class="btn ghost sm" data-act="nav" data-to="#/scalebook/'+cid+'">مكتبة المقاييس</button></div>'+
   '<div class="banner info" style="margin-bottom:12px"><span class="bi">'+ico('info')+'</span><div>الأخصائي هو اللي بيطبّق ويدخّل. مفيش بند منسوخ من أي مقياس محمي، ومفيش برنامج بيتولّد لوحده — البرنامج بيتكتب من بنك المشاكل.</div></div>'+
   cards+
   '<section class="card"><h2>'+ico('clock')+' نتايج اتسجلت</h2>'+
@@ -2548,7 +2717,18 @@ function viewScales(cid){
 function viewScale(cid,tool){
  const k=kidOf(cid),o=SCT[tool]||SCT.devage;
  let form='';
- if(tool==='behavior'){
+ if(tool==='psc35'){
+  const SB=sbOf('psc35');
+  const rows=SB.items.map(function(it,i){
+   return '<div class="rec"><p class="nm">'+ar(i+1)+'. '+esc(it.ar)+'</p><p class="tiny ltr" style="text-align:right">'+esc(it.en)+'</p>'+
+    '<div class="radio" style="margin-top:6px">'+SB.options.map(function(lab,j){
+      return '<label><input type="radio" name="ps-'+i+'" value="'+SB.values[j]+'">'+esc(lab)+'</label>';}).join('')+'</div></div>';}).join('');
+  form='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">'+
+   '<span class="tiny" id="ps-total">الدرجة: ٠ من ٧٠ · فاضل ٣٥ بند</span>'+
+   '<button class="btn ghost sm" data-act="pscZero">املا كله «أبداً» (لو الأعراض مش موجودة)</button></div>'+rows+
+   '<p class="tiny" style="margin:8px 0 0">لو من ١ لـ٣ بنود اتسابت فاضية، الدرجة بتتعمّم على المجاب. ٤ بنود فاضية أو أكتر = الاستبيان مش صالح.</p>';
+ }
+ else if(tool==='behavior'){
   form='<div id="bx-rows">'+bxRowsHtml()+'</div>'+
    '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">'+
    '<button class="btn ghost sm" data-act="bxAdd">ضيف سلوك</button>'+
@@ -2574,6 +2754,21 @@ function viewScale(cid,tool){
 function calcScale(cid,tool){
  const k=kidOf(cid),err=document.getElementById('sc-errors');
  const fail=m=>{if(err)err.innerHTML='<div class="banner" style="margin-top:10px"><span class="bi">'+ico('info')+'</span><div>'+esc(m)+'</div></div>';};
+ if(tool==='psc35'){
+  const SB=sbOf('psc35'),sc=SB.scoring;
+  const scores=[];
+  for(let i=0;i<SB.items.length;i++){const el=document.querySelector('input[name="ps-'+i+'"]:checked');scores.push(el?+el.value:null);}
+  const t=pscTotal(scores);
+  if(t.invalid){fail(ar(sc.missing.invalidAt)+' بنود أو أكتر فاضية — الاستبيان مش صالح. كمّل الناقص الأول.');return;}
+  const ca=ageMonths(k.birth,todayISO());
+  const band0=sc.cutoffs.filter(function(c){return ca>=c.ageMonths;}).sort(function(a,b){return b.ageMonths-a.ageMonths;})[0];
+  const cut=band0?band0.cut:sc.cutoffs[sc.cutoffs.length-1].cut;
+  const over=t.total>=cut,id=uid('run');
+  S.runs.push({id:id,childId:cid,tool:'psc35',date:todayISO(),inputs:{scores:scores},
+   out:{total:t.total,raw:t.raw,missing:t.missing,prorated:t.prorated,cut:cut,
+    band:over?'فوق الحد الفاصل':'تحت الحد الفاصل',tone:over?'bad':'ok',scores:scores}});
+  save();go('#/scalerep/'+id);return;
+ }
  if(tool==='behavior'){
   const rows=[];let total=0;
   const names=document.querySelectorAll('.bx-n');
@@ -2611,7 +2806,25 @@ function viewScaleRep(id){
  const r=runOf(id);if(!r)return '<div class="page"><div class="card"><p>النتيجة مش موجودة.</p></div></div>';
  const k=kidOf(r.childId),o=SCT[r.tool];
  let body='';
- if(r.tool==='behavior'){
+ if(!SCT[r.tool]&&TOOLS[r.tool]){
+  const t=TOOLS[r.tool];
+  body='<div class="rec"><p class="nm">'+esc(t.name)+'</p><p class="tiny">'+esc(fmtDate(r.date))+'</p>'+
+   '<p class="tiny">'+esc(r.out.band)+'</p></div>'+
+   r.out.rows.map(function(x){return '<div class="rec"><p class="nm">'+esc(x.label)+'</p>'+
+    '<p class="tiny">'+(x.value==null?'متعمل':(ar(x.value)+(x.band?' · '+esc(x.band):'')))+'</p></div>';}).join('')+
+   '<p class="tiny" style="margin:8px 0 0">'+esc(t.scoringNote)+'</p>';
+ }
+ else if(r.tool==='psc35'){
+  const top=r.out.scores.map(function(v,i){return {v:v,i:i};}).filter(function(x){return x.v===2;}).slice(0,6);
+  body='<div class="rec"><p class="nm">الدرجة الكلية: '+ar(r.out.total)+' من ٧٠</p>'+
+   '<p class="tiny">الحد الفاصل المستخدم: '+ar(r.out.cut)+' · <span class="chip '+r.out.tone+'">'+esc(r.out.band)+'</span></p>'+
+   (r.out.missing?'<p class="tiny">بنود فاضية: '+ar(r.out.missing)+' — الدرجة اتعمّمت على المجاب ('+ar(r.out.raw)+' خام).</p>':'')+
+   '</div>'+
+   (top.length?'<h3 style="font-size:13px;margin:12px 0 4px">بنود جاوب عليها «غالباً»</h3><ul style="margin:0;padding-inline-start:18px">'+
+     top.map(function(x){return '<li>'+ar(x.i+1)+'. '+esc(sbOf('psc35').items[x.i].ar)+'</li>';}).join('')+'</ul>':'')+
+   '<p class="tiny" style="margin:8px 0 0">'+esc((sbOf('psc35')||{}).note||'')+'</p>';
+ }
+ else if(r.tool==='behavior'){
   body='<table class="tbl"><tr><th>السلوك</th><th>التكرار × الشدة</th><th>الدرجة</th></tr>'+
    r.out.rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+ar(x.freq)+' × '+ar(x.sev)+'</td><td>'+ar(x.score)+'</td></tr>').join('')+
    '</table><p style="margin:8px 0 0"><b>المجموع:</b> '+ar(r.out.total)+' · <span class="chip '+r.out.tone+'">'+esc(r.out.band)+'</span></p>';
@@ -2638,10 +2851,17 @@ function viewScalePar(id){
  const r=runOf(id);if(!r)return '<div class="page"><div class="card"><p>النتيجة مش موجودة.</p></div></div>';
  const k=kidOf(r.childId),gs=goalsOf(r.childId).filter(g=>!isFamily(g));
  const clean=t=>String(t||'').replace(/[٠-٩0-9]/g,'').trim();
- const verdict=r.tool==='behavior'?(r.out.total>=10?'فيه سلوكيات محتاجة شغل':'السلوكيات في الحدود'):((r.out.ratio||0)>=85?'مفيش فرق كبير عن المتوقع':'فيه فرق عن المتوقع');
- const line=r.tool==='behavior'
-  ?'الأخصائي سجّل سلوكيات بتتكرر أكتر من اللازم، ودي اللي هتشتغلوا عليها.'
-  :'مهارات الطفل في الأداة اللي اتطبقت أقل من المتوقع لسنه، وده اللي الخطة هتشتغل عليه.';
+ const isToolOnly=!SCT[r.tool]&&!!TOOLS[r.tool];
+ let verdict;
+ if(isToolOnly)verdict=r.out.any?'فيه حاجة محتاجة تقييم':'مفيش حاجة فوق الحدود';
+ else if(r.tool==='psc35')verdict=r.out.total>=r.out.cut?'فيه أعراض محتاجة تقييم':'مفيش أعراض تستدعي قلق';
+ else if(r.tool==='behavior')verdict=r.out.total>=10?'فيه سلوكيات محتاجة شغل':'السلوكيات في الحدود';
+ else verdict=(r.out.ratio||0)>=85?'مفيش فرق كبير عن المتوقع':'فيه فرق عن المتوقع';
+ let line;
+ if(isToolOnly)line=r.out.any?'النتيجة اللي اتسجلت فيها مجال فوق الحد المنشور، والأخصائي هيراجعها ويحدد الخطوة الجاية.':'النتيجة اللي اتسجلت مفيش فيها مجال فوق الحد المنشور.';
+ else if(r.tool==='psc35')line=r.out.total>=r.out.cut?'الاستبيان اللي ملّاه الأهل بيقول إن فيه أعراض محتاجة الأخصائي يبص عليها. ده فرز مبدئي، مش تشخيص.':'الاستبيان اللي ملّاه الأهل مبيقولش إن فيه أعراض تستدعي قلق دلوقتي.';
+ else if(r.tool==='behavior')line='الأخصائي سجّل سلوكيات بتتكرر أكتر من اللازم، ودي اللي هتشتغلوا عليها.';
+ else line='مهارات الطفل في الأداة اللي اتطبقت أقل من المتوقع لسنه، وده اللي الخطة هتشتغل عليه.';
  return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+r.childId+'">ملف '+esc(k.name)+'</button><span>›</span><span>نسخة الأهل</span></div>'+
   '<section class="card"><h2>'+ico('heart')+' تقرير الأهل — '+esc(k.name)+'</h2>'+
   '<p style="margin:0 0 10px"><b>'+esc(verdict)+'.</b></p>'+
@@ -2673,6 +2893,8 @@ document.addEventListener('click',function(e){
  else if(a==='progDown'){progMove(b.dataset.id,b.dataset.g,1);}
  else if(a==='progDel'){const gi=S.goals.findIndex(g=>g.id===b.dataset.g);if(gi>=0){S.goals.splice(gi,1);save();}render();}
  else if(a==='calcScale'){calcScale(b.dataset.id,b.dataset.tool);}
+ else if(a==='calcScaleEntry'){calcScaleEntry(b.dataset.id,b.dataset.key);}
+ else if(a==='pscZero'){pscZero();}
  else if(a==='bxAdd'){bxSync();BXD.push({});document.getElementById('bx-rows').innerHTML=bxRowsHtml();bxRecalc();}
  else if(a==='bxDel'){bxSync();BXD.splice(+b.dataset.i,1);if(!BXD.length)BXD=[{}];document.getElementById('bx-rows').innerHTML=bxRowsHtml();bxRecalc();}
  else if(a==='addGoal'){
@@ -2687,7 +2909,7 @@ document.addEventListener('click',function(e){
   toast(exists?'الهدف مضاف بالفعل':'اتضاف الهدف للخطة');render();
  }
 });
-document.addEventListener('input',function(e){const t=e.target;if(t&&t.classList&&(t.classList.contains('bx-f')||t.classList.contains('bx-n')))bxRecalc();});
+document.addEventListener('input',function(e){const t=e.target;if(t&&t.id==='sb-q'){sbFilter();return;}if(t&&t.classList&&(t.classList.contains('bx-f')||t.classList.contains('bx-n')))bxRecalc();});
 document.addEventListener('change',function(e){
  const t=e.target;
  if(t.classList&&(t.classList.contains('pg-target')||t.classList.contains('pg-per')||t.classList.contains('pg-base'))){
@@ -2695,6 +2917,7 @@ document.addEventListener('change',function(e){
   if(g){if(t.classList.contains('pg-target'))g.target=t.value;else if(t.classList.contains('pg-base'))g.baseline=t.value;else g.perWeek=+t.value;save();}
   return;
  }
+ if(t.name&&t.name.indexOf('ps-')===0){pscLive();}
  if(t.classList&&(t.classList.contains('bx-s')||t.classList.contains('bx-f')||t.classList.contains('bx-n'))){bxRecalc();}
  if(t.id==='cmpA'||t.id==='cmpB'){
   CMP[t.id==='cmpA'?'a':'b']=t.value;
@@ -2732,6 +2955,8 @@ function selfTest(){
  location.hash='#/parent/c1';render();out.screens.push(measureScreen('متابعة الأهل'));
  location.hash='#/scales/c1';render();out.screens.push(measureScreen('المقاييس'));
  location.hash='#/scale/c1/devage';render();out.screens.push(measureScreen('العمر النمائي'));
+ location.hash='#/scalebook/c1';render();out.screens.push(measureScreen('مكتبة المقاييس'));
+ location.hash='#/scale/c1/psc35';render();out.screens.push(measureScreen('PSC-35'));
  location.hash='#/scale/c1/behavior';render();out.screens.push(measureScreen('درجة السلوكيات'));
  S.runs=[{id:'run-t1',childId:'c1',tool:'devage',date:todayISO(),inputs:{inst:'dp4',y:3,m:0},out:{ma:36,ca:84,diff:-48,ratio:43,band:'فرق كبير عن المتوقع',tone:'bad'}}];
  location.hash='#/scalerep/run-t1';render();out.screens.push(measureScreen('نتيجة مقياس'));
@@ -2816,6 +3041,68 @@ function selfTest(){
  // البيت: إزاي في البيت
  location.hash='#/parent/c1';render();
  out.flow.homeHow=document.getElementById('app').innerText.indexOf('إزاي في البيت')>=0;
+ // PSC-35: تشغيل حقيقي — ١٠ بنود «غالباً» = ٢٠ درجة، تحت الحد
+ location.hash='#/scale/c1/psc35';render();
+ for(let i=0;i<35;i++){document.querySelector('input[name="ps-'+i+'"][value="'+(i<10?'2':'0')+'"]').checked=true;}
+ pscLive();
+ out.flow.pscLive=document.getElementById('ps-total').textContent.indexOf('٢٠')>=0;
+ let rp=(S.runs||[]).length;
+ document.querySelector('[data-act="calcScale"]').click();
+ out.flow.pscSaved=(S.runs||[]).length===rp+1&&S.runs[S.runs.length-1].out.total===20;
+ const pscRun=S.runs[S.runs.length-1];
+ out.flow.pscCut=pscRun.out.cut===(ageMonths(kidOf('c1').birth,todayISO())<72?24:28);
+ out.flow.pscBand=pscRun.out.band==='تحت الحد الفاصل';
+ // ٤ بنود فاضية = غير صالح
+ location.hash='#/scale/c1/psc35';render();
+ for(let i=0;i<31;i++){document.querySelector('input[name="ps-'+i+'"][value="0"]').checked=true;}
+ const rp2=(S.runs||[]).length;
+ document.querySelector('[data-act="calcScale"]').click();
+ out.flow.pscInvalid=(S.runs||[]).length===rp2&&document.getElementById('sc-errors').textContent.indexOf('مش صالح')>=0;
+ // ٢ فاضية = تعميم
+ location.hash='#/scale/c1/psc35';render();
+ for(let i=0;i<33;i++){document.querySelector('input[name="ps-'+i+'"][value="2"]').checked=true;}
+ const rp3=(S.runs||[]).length;
+ document.querySelector('[data-act="calcScale"]').click();
+ const pr=S.runs[S.runs.length-1];
+ out.flow.pscProrate=(S.runs||[]).length===rp3+1&&pr.out.missing===2&&pr.out.total===Math.round(66/33*35);
+ // نسخة الأهل: صفر أرقام
+ location.hash='#/scalepar/'+pr.id;render();
+ out.flow.pscParentDigits=(document.getElementById('app').innerText.match(/[0-9\u0660-\u0669]/g)||[]).length;
+ // مكتبة المقاييس: بحث + وسم ترخيص + كل مقياس له مفتاحه
+ location.hash='#/scalebook/c1';render();
+ out.flow.sbCount=document.querySelectorAll('.sbx').length;
+ const qEl=document.getElementById('sb-q');
+ qEl.value='قلق';qEl.dispatchEvent(new Event('input',{bubbles:true}));
+ out.flow.sbFilter=[].slice.call(document.querySelectorAll('.sbx')).filter(function(e){return e.style.display!=='none';}).length;
+ qEl.value='';qEl.dispatchEvent(new Event('input',{bubbles:true}));
+ const sbTxt=document.getElementById('app').innerText;
+ out.flow.sbLicense=sbTxt.indexOf('مجاني للدمج')>=0&&sbTxt.indexOf('إدخال نتيجة بس')>=0;
+ out.flow.sbPscItems=(sbOf('psc35').items.length===35&&sbOf('psc35').scoring.max===70);
+ out.flow.sbLicenseFields=(sbOf('scared').license==='paid'&&sbOf('snap').license==='free'&&sbOf('snap').mode==='entry'&&!sbOf('psc'));
+ out.flow.sbCount2=SCALEBOOK.length;
+ out.flow.vbRow=!!sbOf('vanderbilt')&&sbOf('vanderbilt').mode==='entry'&&sbOf('vanderbilt').age===null;
+ location.hash='#/scaleentry/c1/vanderbilt';render();
+ const vbTxt=document.getElementById('app').innerText;
+ out.flow.vbNoInventedAge=vbTxt.indexOf('من ٨ لـ ١٨')<0&&vbTxt.indexOf('حسب النسخة الشائعة')<0;
+ const vbIn=document.querySelectorAll('.se-in');
+ out.flow.vbSubs=vbIn.length===6;
+ vbIn[0].value='6';vbIn[1].value='2';vbIn[5].value='1';
+ const rv=(S.runs||[]).length;
+ document.querySelector('[data-act="calcScaleEntry"]').click();
+ const rvRun=S.runs[S.runs.length-1];
+ out.flow.vbSaved=(S.runs||[]).length===rv+1&&rvRun.out.any===true&&rvRun.out.rows[0].band==='فوق الحد المنشور';
+ out.flow.sbAgeNull=(sbOf('snap').age===null&&sbOf('scared').age[0]===8&&sbOf('psc35').age[1]===16);
+ // إدخال نتيجة: SNAP بمجاميع
+ location.hash='#/scaleentry/c1/snap';render();
+ const seIn=document.querySelectorAll('.se-in');
+ seIn[0].value='20';seIn[1].value='15';seIn[2].value='12';
+ const rs=(S.runs||[]).length;
+ document.querySelector('[data-act="calcScaleEntry"]').click();
+ const runE=S.runs[S.runs.length-1];
+ out.flow.seSaved=(S.runs||[]).length===rs+1&&runE.out.rows.length===3&&runE.out.rows[0].value===20;
+ out.flow.seBand=runE.out.rows[0].band==='متوسط';
+ location.hash='#/scalepar/'+runE.id;render();
+ out.flow.seParentDigits=(document.getElementById('app').innerText.match(/[0-9\u0660-\u0669]/g)||[]).length;
  // تدفق: ملف ← جلسة ← حفظ ← رجوع ← تقرير
  location.hash='#/bank/c1';render();
  const bt=document.getElementById('app').innerText;
@@ -2893,13 +3180,13 @@ function selfTest(){
  out.flow.reportHasResult=resultsOf(TGT).length?raw.indexOf(toolOf(resultsOf(TGT)[resultsOf(TGT).length-1].toolId).name)>=0:false;
  out.flow.target=TGT;
  location.hash='#/file/c1';render();
- out.flow.ageWarnDemo=(document.getElementById('app').innerText.indexOf('خارج نطاق العمر')>=0);
+ out.flow.ageWarnDemo=!!ageWarnFor({toolId:'psc',form:'youth',childId:'c1',date:todayISO(),scores:{}});
  const h1=document.querySelector('.brand h1');
  out.flow.titleFull=h1?h1.textContent.trim():'';
  out.flow.titleFits=h1?(h1.scrollWidth<=h1.clientWidth+1&&getComputedStyle(h1).textOverflow!=='ellipsis'):false;
  out.flow.counts={goals:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessions:S.sessions.length,
   goalsArr:allKids().reduce((n,k)=>n+goalsOf(k.id).length,0),sessionsArr:S.sessions.length};
- out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&(LIVE||out.flow.ageWarnDemo)&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0&&out.flow.domIconsUnique&&out.flow.domIconsExist&&out.flow.domIconPaths===18&&out.flow.addCoverage&&out.flow.countAddUp&&out.flow.scaleRepShows&&out.flow.scaleParentDigits===0&&out.flow.scaleParentHasPlan&&out.flow.scaleCalc&&out.flow.scaleCalcDiff&&out.flow.scaleCalcRatio&&out.flow.bxRows===5&&out.flow.bxLive&&out.flow.bxSaved&&out.flow.progReorder&&out.flow.progTarget&&out.flow.progPer&&out.flow.progPlan&&out.flow.progDel&&out.flow.progHeader&&out.flow.progHeaderNotZero&&out.flow.progBaseline&&out.flow.famToggle&&out.flow.famShown&&out.flow.famSeenBySpec&&out.flow.rxSession&&out.flow.rxProgress&&out.flow.rxDoctor&&out.flow.school&&out.flow.schoolDigits===0&&out.flow.homeHow;
+ out.flow.pass=out.flow.sessionAdded&&out.flow.emptyGuard&&out.flow.incomparable!==false&&out.flow.reportLatin===0&&!out.flow.reportPct&&out.flow.reportHasSession&&out.flow.reportHasResult&&out.flow.ageWarnDemo&&out.flow.titleFits&&out.flow.problems===342&&out.flow.originMissing===0&&out.flow.goalOriginMissing===0&&out.flow.chipPerItem&&out.flow.riskBlocks===out.flow.riskExpected&&!out.flow.riskHasAdd&&out.flow.familyInC1===5&&out.flow.bankInternal&&out.flow.bankFamily&&out.flow.bankRisk&&out.flow.everyDomain19&&out.flow.emptyDomain.length===0&&out.flow.domIconsUnique&&out.flow.domIconsExist&&out.flow.domIconPaths===18&&out.flow.addCoverage&&out.flow.countAddUp&&out.flow.scaleRepShows&&out.flow.scaleParentDigits===0&&out.flow.scaleParentHasPlan&&out.flow.scaleCalc&&out.flow.scaleCalcDiff&&out.flow.scaleCalcRatio&&out.flow.bxRows===5&&out.flow.bxLive&&out.flow.bxSaved&&out.flow.progReorder&&out.flow.progTarget&&out.flow.progPer&&out.flow.progPlan&&out.flow.progDel&&out.flow.progHeader&&out.flow.progHeaderNotZero&&out.flow.progBaseline&&out.flow.famToggle&&out.flow.famShown&&out.flow.famSeenBySpec&&out.flow.rxSession&&out.flow.rxProgress&&out.flow.rxDoctor&&out.flow.school&&out.flow.schoolDigits===0&&out.flow.homeHow&&out.flow.pscLive&&out.flow.pscSaved&&out.flow.pscCut&&out.flow.pscBand&&out.flow.pscInvalid&&out.flow.pscProrate&&out.flow.pscParentDigits===0&&out.flow.sbCount===4&&out.flow.sbCount2===4&&out.flow.vbRow&&out.flow.vbNoInventedAge&&out.flow.vbSubs&&out.flow.vbSaved&&out.flow.sbFilter===1&&out.flow.sbLicense&&out.flow.sbPscItems&&out.flow.sbLicenseFields&&out.flow.sbAgeNull&&out.flow.seSaved&&out.flow.seBand&&out.flow.seParentDigits===0;
  out.ok=out.flow.pass&&out.screens.every(s=>s.eqVH&&s.outsideCount===0&&!s.mainHOver&&!s.tabsHOver&&s.deadButtons===0&&s.bidiRanges===0);
  location.hash='#/';render();
  document.getElementById('selftest').textContent=JSON.stringify(out,null,1);
