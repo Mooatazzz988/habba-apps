@@ -1170,6 +1170,33 @@ function riskBlock(p){
   '<p class="tiny">'+p.steps.map(esc).join(' · ')+'</p>'+
   '<p class="tiny">مصدر البند: '+esc(p.source||'')+(p.basis?' · '+esc(p.basis):'')+'</p></div>';
 }
+/* ===== المشغّل الصوتي: ملف محلي، أوفلاين، زر واحد لكل بند عنده ملف ===== */
+const AUDIOBANK={'att-1':{f:'../audio/bank/att-1.mp3',s:26},'att-2':{f:'../audio/bank/att-2.mp3',s:30}};
+let AU=null,AU_PID=null;
+function audioBtn(pid){
+ const a=AUDIOBANK[pid]; if(!a)return '';
+ return '<button class="btn soft sm" data-act="playAudio" data-pid="'+esc(pid)+'" data-src="'+esc(a.f)+'">'+
+  '<span class="au-i" aria-hidden="true">▶</span> <span class="au-t">اسمع</span> <span class="tiny">'+ar(a.s)+' ث</span></button>';
+}
+function auLabel(btn,txt,icon){if(!btn)return;const t=btn.querySelector('.au-t'),i=btn.querySelector('.au-i');if(t)t.textContent=txt;if(i)i.textContent=icon;}
+function playAudio(pid,src,btn){
+ if(!AU){
+  AU=new Audio(); AU.preload='none'; window.__AU=AU; // خطّاف للفحص: بيسمح للاختبار يقيس currentTime فعلًا
+  AU.addEventListener('loadstart',function(){if(AU._btn)auLabel(AU._btn,'بيحمّل…','…');});
+  AU.addEventListener('waiting',function(){if(AU._btn)auLabel(AU._btn,'بيحمّل…','…');});
+  AU.addEventListener('playing',function(){if(AU._btn)auLabel(AU._btn,'وقف','❚❚');});
+  AU.addEventListener('pause',function(){if(AU._btn&&!AU.ended)auLabel(AU._btn,'كمّل','▶');});
+  AU.addEventListener('ended',function(){if(AU._btn)auLabel(AU._btn,'اسمع تاني','▶');});
+  AU.addEventListener('error',function(){if(AU._btn)auLabel(AU._btn,'الصوت مش متاح','!');});
+ }
+ if(AU_PID===pid&&!AU.paused){AU.pause();return;}
+ if(AU_PID===pid&&AU.paused&&AU.currentTime>0&&!AU.ended){AU.play();return;}
+ const prev=AU._btn; AU.pause();
+ if(prev&&prev!==btn)auLabel(prev,'اسمع','▶');
+ AU._btn=btn;AU_PID=pid;AU.src=src;
+ const pr=AU.play();
+ if(pr&&pr.catch)pr.catch(function(){auLabel(btn,'الصوت مش متاح','!');});
+}
 function bankCard(p,added,cid){
  if(p.risk)return riskBlock(p);
  return '<div class="prob bank'+(added?' sel':'')+'" style="margin-bottom:8px"><div style="display:flex;gap:8px;align-items:flex-start">'+
@@ -1179,6 +1206,7 @@ function bankCard(p,added,cid){
    (p.kind==='family'?'<span class="chip fam">مهمة على الأهل</span>':'')+'</div></div>'+
   '<div class="pf"><span class="tiny">'+esc(p.goal)+'</span>'+
   (added?'<span class="chip ok">مضاف</span>':'<button class="btn ghost sm" data-act="addGoal" data-cid="'+cid+'" data-pid="'+p.id+'">'+(p.kind==='family'?'ضيف مهمة':'ضيف هدف')+'</button>')+
+  audioBtn(p.id)+
   '</div></div>';
 }
 function viewBank(cid,only){
@@ -1512,6 +1540,7 @@ function viewProgram(cid){
    '<p class="tiny" style="margin:4px 0 0">'+esc(DOMAINS[g.domain]?DOMAINS[g.domain].label:'')+' · '+esc(g.freq||'')+'</p></div>'+
    '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'+
     '<span class="chip '+ST_TONE[g.status]+'">'+ST_LABEL[g.status]+'</span>'+
+    audioBtn(g.problemId)+
     '<button class="btn ghost sm" data-act="progUp" data-id="'+cid+'" data-g="'+g.id+'">↑</button>'+
     '<button class="btn ghost sm" data-act="progDown" data-id="'+cid+'" data-g="'+g.id+'">↓</button>'+
     '<button class="btn ghost sm" data-act="progDel" data-id="'+cid+'" data-g="'+g.id+'">شيل</button>'+
@@ -2061,6 +2090,7 @@ document.addEventListener('click',function(e){
  else if(a==='progDel'){const gi=S.goals.findIndex(g=>g.id===b.dataset.g);if(gi>=0){S.goals.splice(gi,1);save();}render();}
  else if(a==='calcScale'){calcScale(b.dataset.id,b.dataset.tool);}
  else if(a==='calcScaleEntry'){calcScaleEntry(b.dataset.id,b.dataset.key);}
+ else if(a==='playAudio'){playAudio(b.dataset.pid,b.dataset.src,b);}
  else if(a==='pscZero'){pscZero();}
  else if(a==='bxAdd'){bxSync();BXD.push({});document.getElementById('bx-rows').innerHTML=bxRowsHtml();bxRecalc();}
  else if(a==='bxDel'){bxSync();BXD.splice(+b.dataset.i,1);if(!BXD.length)BXD=[{}];document.getElementById('bx-rows').innerHTML=bxRowsHtml();bxRecalc();}
