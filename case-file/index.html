@@ -1073,6 +1073,7 @@ function goalBlock(g){
  const last=ss.length?ss[ss.length-1]:null;
  return '<div class="goal"><div style="display:flex;gap:8px;align-items:flex-start"><h4 style="flex:1;min-width:0">'+esc(g.title)+'</h4>'+
   '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'+chipsFor(g)+'</div></div><p>'+esc(g.goal)+'</p>'+
+  (function(){const _p=probOf(g);return _p&&_p.basis?'<p class="tiny" style="margin:4px 0 0">أساس البند: '+esc(_p.basis)+'</p>':'';})()+
   '<div class="gf"><span class="tiny">'+esc(DOMAINS[g.domain]?DOMAINS[g.domain].label:'')+' · '+esc(g.freq)+' · '+ar(ss.length)+' جلسة'+
   (last?' · آخر تقييم: '+esc(CELL_LABEL[last.ratings[g.id]]||'مفيش'):' · لسه مفيش جلسات')+'</span>'+
   '<span class="chip '+ST_TONE[g.status]+'">'+ST_LABEL[g.status]+'</span></div></div>';}
@@ -1176,6 +1177,7 @@ function viewBank(cid){
  const k=kidOf(cid),have={};goalsOf(cid).forEach(g=>have[g.problemId]=1);
  const groups=Object.keys(DOMAINS).map(d=>{const items=PROBLEMS.filter(p=>p.domain===d);if(!items.length)return '';
   return '<section class="card" style="margin-bottom:12px"><h2>'+ico(DOMAINS[d].icon)+' '+esc(DOMAINS[d].label)+'</h2>'+
+   (DOMAINS[d].desc?'<p class="tiny" style="margin:2px 0 8px">'+esc(DOMAINS[d].desc)+'</p>':'')+
    items.map(p=>bankCard(p,!!have[p.id],cid)).join('')+'</section>';}).join('');
  return '<div class="page"><div class="crumbs"><button data-act="openFile" data-id="'+cid+'">ملف '+esc(k.name)+'</button><span>›</span><span>بنك المشاكل</span></div>'+
   '<div class="banner info" style="margin-bottom:12px"><span class="bi">'+ico('info')+'</span><div>البنود اللي عليها «بنك داخلي» مبنية على خبرة المركز، مش مقننة على عينة — تتاخد كبداية عمل تُراجع، مش كدليل. بند البلع مش تمرين.</div></div>'+
@@ -1386,7 +1388,8 @@ function rxDoctor(cid){
   if(g.target)meta.push('الوصول: '+esc(fmtDate(g.target)));
   if(g.status)meta.push(esc(ST_LABEL[g.status]||''));
   return '<div class="rec"><p class="nm">'+esc(g.title)+'</p><p>'+esc(g.goal)+'</p>'+
-   (meta.length?'<p class="tiny">'+meta.join(' · ')+'</p>':'')+'</div>';}).join('');
+   (meta.length?'<p class="tiny">'+meta.join(' · ')+'</p>':'')+
+   (function(){const _p=probOf(g);return _p&&_p.basis?'<p class="tiny">أساس البند: '+esc(_p.basis)+'</p>':'';})()+'</div>';}).join('');
  const risks=gs.filter(g=>{const p=probOf(g);return p&&p.risk;});
  const body='<h3 style="margin:0 0 8px">ملخص للطبيب — '+esc(k.name)+'</h3>'+
   '<p class="tiny" style="margin:0 0 10px">ولي الأمر: '+esc(k.guardian||'—')+' · التاريخ: '+esc(fmtDate(todayISO()))+'</p>'+
@@ -1504,6 +1507,7 @@ function viewProgram(cid){
     '<div class="field"><label>جلسات في الأسبوع</label><select class="pg-per" data-g="'+g.id+'">'+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+((+g.perWeek||2)===n?' selected':'')+'>'+ar(n)+'</option>').join('')+'</select></div>'+
    '</div>'+
    (p?'<p class="tiny" style="margin:6px 0 0">خطوات: '+p.steps.map(esc).join(' · ')+'</p>':'')+
+   (p&&p.basis?'<p class="tiny" style="margin:4px 0 0">أساس البند: '+esc(p.basis)+'</p>':'')+
   '</div>';}).join('');
  let plan='';
  for(let sn=1;sn<=maxPer;sn++){
