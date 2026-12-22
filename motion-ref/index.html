@@ -314,13 +314,23 @@ if(Q.get('step')==='loader') document.body.classList.add('keep-loader');
 if(Q.get('step')==='welcome') document.body.classList.add('keep-welcome');
 function typewriter(){
   const el=document.getElementById('tw'), LINE="كل طفل له بداية مختلفة.";
-  let i=0;
-  const t=setInterval(()=>{
-    el.textContent=LINE.slice(0,++i);
-    if(i>=LINE.length){clearInterval(t);
-      setTimeout(()=>{document.getElementById('welp').classList.add('in');
-        setTimeout(()=>document.getElementById('go').classList.add('in'),260);},240);}
-  },52);
+  const welp=document.getElementById('welp'), go=document.getElementById('go');
+  const caret=document.querySelector('#welcome .caret');
+  // الوصف والزر مستقلين عن الكتابة: يظهروا فورًا (≤1.2s من فتح الشاشة)
+  requestAnimationFrame(()=>{ welp.classList.add('in'); go.classList.add('in'); });
+  let i=0, done=false, t=null;
+  function finish(){
+    if(done) return; done=true;
+    clearInterval(t);
+    el.textContent=LINE;
+    if(caret) caret.style.display='none';   // مفيش مؤشر بعد ما الكتابة تخلص
+  }
+  // أول ضغطة على الشاشة تخطّي الكتابة كلها
+  const skip=()=>finish();
+  document.getElementById('welcome').addEventListener('pointerdown', skip, {once:true});
+  // العنوان كله يخلص في ~1.2 ثانية
+  const step=Math.max(28, Math.round(1100/LINE.length));
+  t=setInterval(()=>{ el.textContent=LINE.slice(0,++i); if(i>=LINE.length) finish(); }, step);
 }
 document.getElementById('go').addEventListener('click',()=>{
   const w=document.getElementById('welcome');
@@ -348,10 +358,11 @@ if(START==='cards'){
   document.getElementById('welcome').style.display='none';
   reveal(); setTimeout(()=>open(document.querySelector('.card'),DATA[0]),60);
 }else{
+  // التحميل ما يعديش ٧٠٠ مللي: اللي بيفتح التطبيق لازم يلاقي حاجة يدوسها في أول ثانية
   setTimeout(()=>{
     document.getElementById('loader').classList.add('gone');
-    setTimeout(()=>{document.getElementById('welcome').classList.add('on');typewriter();},380);
-  },2350);
+    setTimeout(()=>{document.getElementById('welcome').classList.add('on');typewriter();},200);
+  },600);
 }
 
 </script>
