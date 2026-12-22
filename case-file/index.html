@@ -423,6 +423,7 @@ const TOOLS={
 
 TOOLS.vanderbilt={
  id:'vanderbilt', name:'Vanderbilt ADHD (VADPRS / VADTRS)', domain:'الانتباه وفرط الحركة والتحدي', icon:'bolt',
+ domMap:{ia:'attention',hi:'hyper',odd:'opposition',anx:'anxiety'},
  ages:'دراسات التقنين من ٦ لـ١٢ سنة، والمصدر بيقول إنها تنفع لأعمار تانية — مفيش مدى عمري منشور كحد',
  purpose:'فرز أعراض الانتباه وفرط الحركة والتحديات المصاحبة (تحدي · سلوك · قلق) مع قياس الأثر على الأداء الدراسي والاجتماعي.',
  gives:'عدد البنود الموجبة (٢ أو ٣) في كل مجال، وعدد بنود الأداء اللي أخدت ٤ أو ٥.',
@@ -431,12 +432,12 @@ TOOLS.vanderbilt={
  source:{label:'NICHQ — Vanderbilt Scoring Instructions', url:'https://nichq.org/wp-content/uploads/2024/09/07Scoring-Instructions.pdf'},
  kind:'entry',
  subs:[
-  {key:'ia',label:'انتباه — عدد البنود اللي أخدت ٢ أو ٣ (بنود من ١ لـ٩)',max:9,cut:6},
-  {key:'hi',label:'فرط حركة واندفاع — عدد البنود ٢ أو ٣ (بنود من ١٠ لـ١٨)',max:9,cut:6},
-  {key:'odd',label:'تحدي واعتراض — عدد البنود ٢ أو ٣ (بنود من ١٩ لـ٢٦)',max:8,cut:4},
-  {key:'cd',label:'سلوك — عدد البنود ٢ أو ٣ (بنود من ٢٧ لـ٤٠)',max:14,cut:3},
-  {key:'anx',label:'قلق/اكتئاب — عدد البنود ٢ أو ٣ (بنود من ٤١ لـ٤٧)',max:7,cut:3},
-  {key:'perf',label:'أداء — عدد بنود الأداء اللي أخدت ٤ أو ٥',max:5,cut:1}
+  {key:'ia',label:'الانتباه',range:'بنود ١ لـ٩ — عدد البنود اللي أخدت ٢ أو ٣',max:9,cut:6},
+  {key:'hi',label:'فرط الحركة والاندفاع',range:'بنود ١٠ لـ١٨ — عدد البنود اللي أخدت ٢ أو ٣',max:9,cut:6},
+  {key:'odd',label:'التحدي والاعتراض',range:'بنود ١٩ لـ٢٦ — عدد البنود اللي أخدت ٢ أو ٣',max:8,cut:4},
+  {key:'cd',label:'السلوك',range:'بنود ٢٧ لـ٤٠ — عدد البنود اللي أخدت ٢ أو ٣',max:14,cut:3},
+  {key:'anx',label:'القلق والاكتئاب',range:'بنود ٤١ لـ٤٧ — عدد البنود اللي أخدت ٢ أو ٣',max:7,cut:3},
+  {key:'perf',label:'الأداء',range:'بنود الأداء — عدد اللي أخدت ٤ أو ٥',max:5,cut:1}
  ],
  map:{ia:'attention',hi:'hyper',odd:'opposition',cd:'opposition',anx:'anxiety'}
 };
@@ -966,7 +967,10 @@ function sourceLine(){
  if(LINK.state==='version')return {tone:'bad',text:'البيانات من نسخة مختلفة من الأداة — افتح أداة المقاييس وحدّثها.'};
  if(LINK.state==='shape'||LINK.state==='corrupt')return {tone:'bad',text:'بيانات أداة المقاييس غير مقروءة — افتح الأداة وحلّ المشكلة هناك.'};
  if(LINK.state==='blocked')return {tone:'neutral',text:'مش قادر أقرأ بيانات أداة المقاييس على الجهاز ده.'};
- if(LINK.state==='empty')return {tone:'neutral',text:'مفيش نتايج مسجلة على الجهاز ده — اللي بتشوفه بيانات عرض تجريبية.'};
+ if(LINK.state==='empty'){
+  const n=(S.runs||[]).length;
+  if(n)return {tone:'ok',text:'فيه '+ar(n)+' نتيجة مسجّلة جوّه الملف ده — بس مفيش نتايج مربوطة من أداة المقاييس على الجهاز، فاللي بتشوفه بره الملف بيانات عرض تجريبية.'};
+  return {tone:'neutral',text:'مفيش نتايج مسجلة على الجهاز ده — اللي بتشوفه بيانات عرض تجريبية.'};}
  const rs=LINK.results.slice().sort((a,b)=>a.date<b.date?-1:1);
  const last=rs[rs.length-1];
  return {tone:'ok',text:'النتايج جاية من أداة المقاييس · '+ar(rs.length)+' نتيجة · آخر نتيجة '+fmtDate(last?last.date:'')};
@@ -1967,7 +1971,7 @@ function viewScaleRep(id){
     r.out.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+(x.value==null?'—':ar(x.value))+'</td><td><span class="chip '+(x.tone||'neutral')+'">'+esc(x.band||'—')+'</span></td></tr>').join('')+
     '</table>'+
     (highs.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
-      highs.map(x=>'<button class="btn primary sm" data-act="nav" data-to="#/bank/'+r.childId+'/'+t.domMap[x.key]+'">بنود مجال '+esc(x.label)+' في البنك</button>').join('')+'</div>':'')+
+      highs.filter(x=>t.domMap[x.key]).map(x=>'<button class="btn primary sm" data-act="nav" data-to="#/bank/'+r.childId+'/'+t.domMap[x.key]+'">بنود مجال '+esc(x.label)+' في البنك</button>').join('')+'</div>':'')+
     '<p class="tiny" style="margin:8px 0 0">'+esc(t.scoringNote)+'</p>';
   } else {
   body='<div class="rec"><p class="nm">'+esc(t.name)+'</p><p class="tiny">'+esc(fmtDate(r.date))+'</p>'+
@@ -1995,7 +1999,7 @@ function viewScaleRep(id){
    r.out.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+ar(x.value)+'</td><td><span class="chip '+(x.tone||'neutral')+'">'+esc(x.band||'—')+'</span></td></tr>').join('')+
    '</table>'+
    (highs.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
-     highs.map(x=>'<button class="btn primary sm" data-act="nav" data-to="#/bank/'+r.childId+'/'+t.domMap[x.key]+'">بنود مجال '+esc(x.label)+' في البنك</button>').join('')+'</div>':'')+
+     highs.filter(x=>t.domMap[x.key]).map(x=>'<button class="btn primary sm" data-act="nav" data-to="#/bank/'+r.childId+'/'+t.domMap[x.key]+'">بنود مجال '+esc(x.label)+' في البنك</button>').join('')+'</div>':'')+
    '<p class="tiny" style="margin:8px 0 0">'+esc(t.scoringNote)+'</p>';
  }
  else if(r.tool==='behavior'){
