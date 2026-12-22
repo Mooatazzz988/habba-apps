@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بداية ونهاية · مرجع الحركة</title>
+<style>
+:root{
+  --cream:#F6EFE6; --cream2:#FBF6EF; --ink:#3B2A22; --ink2:#6B5548;
+  --line:#E7DACA; --brand:#8A4B2A; --brand2:#C2703C; --gold:#D9A24A;
+  --soft:#FFFFFF;
+  --spring:cubic-bezier(.22,1.4,.36,1);
+  --ease:cubic-bezier(.22,.9,.28,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--cream); color:var(--ink);
+  font-family:"Noto Naskh Arabic","Segoe UI",system-ui,-apple-system,sans-serif;
+  overflow:hidden;
+}
+.wrap{position:fixed;inset:0;display:grid;place-items:center}
+
+/* ---------- 1. شاشة التحميل ---------- */
+#loader{
+  position:fixed;inset:0;z-index:50;background:
+    radial-gradient(120% 90% at 50% 0%, #FFF9F1 0%, var(--cream) 55%, #EFE3D3 100%);
+  display:grid;place-items:center;
+  transition:transform .85s var(--ease), opacity .6s ease;
+}
+#loader.gone{transform:translateY(-6%) scale(1.03);opacity:0;pointer-events:none}
+.ld-inner{display:flex;flex-direction:column;align-items:center;gap:22px}
+.mark{width:112px;height:112px;overflow:visible}
+.mark .ring{fill:none;stroke:var(--brand);stroke-width:5;stroke-linecap:round;
+  stroke-dasharray:var(--len);stroke-dashoffset:var(--len);
+  animation:draw 1.15s var(--ease) forwards}
+.mark .ring.b{stroke:var(--brand2);animation-delay:.18s}
+.mark .dot{fill:var(--gold);opacity:0;transform-origin:center;
+  animation:pop .5s var(--spring) 1.05s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+
+.brandline{display:flex;gap:1px;font-size:27px;font-weight:700;letter-spacing:.5px}
+.brandline span{opacity:0;transform:translateY(10px) rotate(2deg);
+  animation:letterIn .55s var(--spring) forwards}
+@keyframes letterIn{to{opacity:1;transform:none}}
+.brand-sub{font-size:12.5px;color:var(--ink2);opacity:0;animation:fadeUp .6s var(--ease) .75s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.bar{width:168px;height:4px;border-radius:99px;background:#E9DCCB;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--brand),var(--brand2),var(--gold));
+  animation:fill 1.75s var(--ease) .25s forwards}
+@keyframes fill{to{width:100%}}
+.bar::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);
+  transform:translateX(-120%);animation:sheen 1.3s ease-in-out .9s infinite}
+@keyframes sheen{to{transform:translateX(120%)}}
+
+/* ---------- 2. الترحيب ---------- */
+#welcome{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:26px}
+#welcome.on{display:grid}
+.wel{width:100%;max-width:420px;text-align:center;position:relative;z-index:2}
+.wel h1{font-size:29px;line-height:1.6;margin:0 0 12px;min-height:52px;font-weight:700}
+
+/* كائنات هادية بتتحرك في الخلفية */
+.orb{position:fixed;border-radius:50%;filter:blur(2px);opacity:.5;pointer-events:none;z-index:1}
+.orb.a{width:190px;height:190px;top:-50px;right:-60px;
+  background:radial-gradient(circle at 35% 35%,#FBE3C8,#F2D2AE);animation:drift1 13s ease-in-out infinite}
+.orb.b{width:150px;height:150px;bottom:-40px;left:-50px;
+  background:radial-gradient(circle at 40% 40%,#F6DCC6,#EDC9A8);animation:drift2 17s ease-in-out infinite}
+.orb.c{width:64px;height:64px;top:22%;left:12%;opacity:.34;
+  background:radial-gradient(circle at 40% 40%,#E9C79E,#DDB07E);animation:drift1 9s ease-in-out infinite reverse}
+@keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-14px,18px) scale(1.07)}}
+@keyframes drift2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(16px,-14px) scale(1.09)}}
+
+/* تميمة الترحيب */
+.totem{width:96px;height:96px;margin:0 auto 18px;position:relative;
+  opacity:0;transform:scale(.85);animation:totemIn .8s var(--spring) .1s forwards}
+@keyframes totemIn{to{opacity:1;transform:scale(1)}}
+.totem .halo{position:absolute;inset:-14px;border-radius:50%;
+  background:radial-gradient(circle,rgba(217,162,74,.22),transparent 68%);
+  animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:.95}}
+.totem svg{position:relative;width:96px;height:96px;animation:float 4.4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.caret{display:inline-block;width:2px;height:1em;background:var(--brand);
+  vertical-align:-2px;margin-inline-start:2px;animation:blink .9s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.wel p{color:var(--ink2);font-size:15px;line-height:1.9;margin:0 0 26px;opacity:0}
+.wel p.in{animation:fadeUp .7s var(--ease) forwards}
+.cta{display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;
+  background:linear-gradient(180deg,var(--brand2),var(--brand));color:#fff;
+  font:inherit;font-weight:700;font-size:16px;padding:14px 30px;border-radius:16px;
+  box-shadow:0 10px 24px -10px rgba(138,75,42,.7),0 2px 0 rgba(255,255,255,.25) inset;
+  opacity:0;transform:translateY(14px) scale(.96);
+  transition:transform .35s var(--spring),box-shadow .3s ease}
+.cta.in{opacity:1;transform:none;animation:nudge 2.4s ease-in-out 1s infinite}
+.cta:active{transform:scale(.965);box-shadow:0 4px 12px -8px rgba(138,75,42,.7)}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* ---------- 3. التطبيق والكروت ---------- */
+#app{position:fixed;inset:0;display:none;flex-direction:column;opacity:0}
+#app.on{display:flex;animation:appIn .6s var(--ease) forwards}
+@keyframes appIn{to{opacity:1}}
+.top{padding:18px 18px 10px;display:flex;align-items:center;justify-content:space-between}
+.top h2{margin:0;font-size:19px;font-weight:700}
+.top .sub{font-size:11.5px;color:var(--ink2);margin-top:3px}
+.badge{background:var(--soft);border:1px solid var(--line);border-radius:12px;
+  padding:7px 11px;font-size:11.5px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.pulse{width:7px;height:7px;border-radius:99px;background:#5FA36A;position:relative}
+.pulse::after{content:"";position:absolute;inset:-4px;border-radius:99px;
+  border:2px solid #5FA36A;opacity:.5;animation:ping 1.8s ease-out infinite}
+@keyframes ping{to{transform:scale(1.9);opacity:0}}
+
+.scroller{flex:1;overflow-y:auto;padding:6px 18px 30px;scroll-behavior:smooth}
+.cards{display:grid;gap:12px}
+.card{
+  position:relative;background:var(--soft);border:1px solid var(--line);
+  border-radius:20px;padding:16px;overflow:hidden;
+  opacity:0;transform:translateY(26px) rotateX(-8deg) scale(.97);
+  transform-origin:top center;
+  transition:transform .45s var(--spring),box-shadow .3s ease,border-color .3s ease;
+  will-change:transform,opacity;
+}
+.card.in{animation:cardIn .62s var(--spring) forwards}
+@keyframes cardIn{to{opacity:1;transform:none}}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 80% at 85% -10%,rgba(217,162,74,.16),transparent 60%);opacity:0;
+  transition:opacity .35s ease}
+.card:active{transform:scale(.985)}
+.card:active::before,.card:hover::before{opacity:1}
+.card h3{margin:0 0 5px;font-size:15.5px;font-weight:700}
+.card p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.75}
+.card .row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.pill{font-size:10.5px;background:var(--cream);border:1px solid var(--line);
+  border-radius:99px;padding:4px 9px;color:var(--ink2)}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#FBEFE0,#F3E1CB);border:1px solid var(--line);
+  transition:transform .4s var(--spring)}
+.card:hover .ico,.card:active .ico{transform:rotate(-6deg) scale(1.08)}
+.ico svg{width:19px;height:19px;stroke:var(--brand);fill:none;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+.arrow{margin-inline-start:auto;width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;background:var(--cream);border:1px solid var(--line);
+  color:var(--brand2);transition:transform .35s var(--spring),background .3s ease}
+.card:hover .arrow,.card:active .arrow{transform:translateX(-4px);background:#F7E9D8}
+.arrow svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* شريط تقدّم حقيقي في كل كارت — بيتحرك لما الكارت يدخل */
+.prog{margin-top:13px;display:flex;align-items:center;gap:9px}
+.track{flex:1;height:5px;border-radius:99px;background:#EFE3D3;overflow:hidden}
+.fill{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--brand),var(--brand2),var(--gold));
+  transition:width 1.1s var(--ease)}
+.pct{font-size:10.5px;color:var(--brand);font-weight:700;min-width:32px;text-align:start;
+  font-variant-numeric:tabular-nums}
+/* نبضة خفيفة في الأيقونة — مفيش حاجة ساكنة */
+.card:hover .ico svg,.card:active .ico svg{animation:icoPulse 1.6s ease-in-out infinite}
+@keyframes icoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+
+/* انتقال الأقسام: خروج باتجاه، دخول من الاتجاه التاني */
+.view-enter{animation:viewIn .42s var(--ease) both}
+@keyframes viewIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+/* وضع اللقطة: الحالة النهائية بدون انتظار حركة */
+body.shot *,body.shot *::before,body.shot *::after{animation:none !important;transition:none !important}
+body.shot #app{opacity:1}
+body.shot .card{opacity:1;transform:none}
+body.shot .fill{transition:none !important}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48"><meta name="robots" content="noindex,nofollow"><style id="tok-root">:root{--c-ink:#33261C;--c-ink-2:#5E4029;--c-muted:#7A5A3E;--c-canvas:#FBF3E9;--c-surface:#FFFFFF;--c-cream:#F2DCC4;--c-sand:#DFC09F;--c-brand:#BF7646;--c-brand-2:#C29B74;--c-accent:#B84B55;--c-navy:#12233D;--c-pink:#E4928C;--c-gold:#C9A45C;--c-success:#4F7A5B;--c-success-bg:#EDF3EE;--c-danger-bg:#FBEDEE;--c-neutral-bg:#F6EDE0;--c-brand-fill:#BF7646;--c-brand-text:#8F5227;--c-accent-text:#A2424B;--c-success-text:#456A4F;--c-white:#FFFFFF;--c-soft:#F7EFDF;--c-brand-solid:#8F5227;--c-border-strong:#B87F45;--c-navy:#12233D;--c-r1:8px;--c-r2:12px;--c-r3:16px;--c-r4:20px;--c-full:999px;--c-e1:0 1px 2px rgba(51,38,28,.06);--c-e2:0 6px 16px rgba(51,38,28,.08);--c-e3:0 12px 28px rgba(51,38,28,.12);--c-motion-fast:120ms;--c-motion-base:180ms;--c-motion-slow:260ms;--c-ease:cubic-bezier(.22,.9,.24,1);--c-spring:cubic-bezier(.2,1.35,.4,1);--canvas:var(--c-canvas);--surface:var(--c-surface);--paper:var(--c-canvas);--ink:var(--c-ink);--ink2:var(--c-ink-2);--muted:var(--c-muted);--sand:var(--c-sand);--brand:var(--c-brand);--brand-solid:var(--c-brand-solid);--brand-text:var(--c-brand-text);--brand-fill:var(--c-brand);--neutral-bg:var(--c-neutral-bg);--ease:var(--c-ease);--spring:var(--c-spring);--tok-src:tokens.json}</style><style id="dark-tokens">:root[data-theme="dark"]{--c-canvas:#12233D;--c-surface:#1B2F4A;--c-surface-2:#223A59;--c-soft:#1E3450;--c-neutral-bg:#223A59;--c-border:#3A5573;--c-ink:#F4EADC;--c-ink-2:#DDCBB6;--c-muted:#B79E86;--c-brand-text:#C29B74;--c-brand-solid:#A85E2E;--c-success-text:#9CC7A6;--c-success-bg:#1C3A2C;--c-accent-text:#E4928C;--c-danger-bg:#3A2126;--c-border-strong:#628BB4}</style><style id="fix-overflow">.grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}.grid>*{min-width:0}.app{min-width:0}.cnt{min-width:0;flex:0 1 auto}</style><style id="a11y-focus">:focus-visible,a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:solid 2px var(--c-brand-text)!important;outline-offset:2px}</style><style id="body-canvas">html{background:var(--c-canvas)!important}body{background:var(--c-canvas)!important;color:var(--c-ink);font-variant-numeric:tabular-nums}.prose p,.ds,.tx,.card,.nm,.ch2{unicode-bidi:plaintext}</style></head>
+<body>
+
+<!-- ١. تحميل -->
+<div id="loader">
+  <div class="ld-inner">
+    <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="ring a" cx="60" cy="60" r="46" style="--len:145" transform="rotate(-90 60 60)"/>
+      <circle class="ring b" cx="60" cy="60" r="30" style="--len:95" transform="rotate(90 60 60)"/>
+      <circle class="dot" cx="60" cy="14" r="5.5"/>
+    </svg>
+    <div class="brandline" id="brandline" aria-label="بداية ونهاية"></div>
+    <div class="brand-sub">تأهيل بالتكنولوجيا · من أول كلمة لآخر خطوة</div>
+    <div class="bar"><i></i></div>
+  </div>
+</div>
+
+<!-- ٢. ترحيب -->
+<div id="welcome">
+  <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+  <div class="wel">
+    <div class="totem"><div class="halo"></div>
+      <svg viewBox="0 0 96 96" fill="none">
+        <circle cx="48" cy="48" r="34" stroke="#C2703C" stroke-width="3" stroke-linecap="round" stroke-dasharray="150 64" transform="rotate(-40 48 48)"/>
+        <circle cx="48" cy="48" r="21" stroke="#D9A24A" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 40" transform="rotate(140 48 48)"/>
+        <circle cx="48" cy="14" r="4.5" fill="#8A4B2A"/>
+      </svg>
+    </div>
+    <h1><span id="tw"></span><span class="caret"></span></h1>
+    <p id="welp">برنامج كل طفل يتكتب من حالته هو، مش من قايمة جاهزة.<br>إنت بتختار، وإحنا بنرتّب الخطوات.</p>
+    <button class="cta" id="go">يلا نبدأ
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ٣. التطبيق -->
+<div id="app">
+  <div class="top">
+    <div>
+      <h2>ملف الأخصائي</h2>
+      <div class="sub">حالات · برامج · جلسات</div>
+    </div>
+    <div class="badge"><span class="pulse"></span> شغال</div>
+  </div>
+  <div class="scroller">
+    <div class="cards" id="cards"></div>
+  </div>
+</div>
+
+<script>
+/* حروف البراند تدخل واحدة واحدة */
+(function(){
+  /* كلمة كلمة مش حرف حرف: العربي بيتوصل */
+  const box=document.getElementById('brandline');
+  ["بداية","ونهاية"].forEach((w,i)=>{
+    const s=document.createElement('span');
+    s.textContent=w;
+    s.style.animationDelay=(0.34+i*0.14)+'s';
+    box.appendChild(s);
+  });
+})();
+
+/* التحميل يمشي، وبعدين يخرج بحركة مش قطع */
+setTimeout(()=>{
+  document.getElementById('loader').classList.add('gone');
+  setTimeout(()=>{
+    document.getElementById('welcome').classList.add('on');
+    typewriter();
+  },380);
+},2350);
+
+/* آلة كاتبة */
+const LINE="كل طفل له بداية مختلفة.";
+function typewriter(){
+  const el=document.getElementById('tw');
+  let i=0;
+  const t=setInterval(()=>{
+    el.textContent=LINE.slice(0,++i);
+    if(i>=LINE.length){
+      clearInterval(t);
+      setTimeout(()=>{
+        document.getElementById('welp').classList.add('in');
+        setTimeout(()=>document.getElementById('go').classList.add('in'),260);
+      },240);
+    }
+  },52);
+}
+
+/* الكروت: دخول متتابع، وكل واحد بزاوية خفيفة */
+const DATA=[
+  {t:'انتباه وتنظيم',d:'٥ بنود في البرنامج · جلسة أسبوعية',p:['٣ مرات أسبوعيًا'],i:'target',v:72},
+  {t:'فرط حركة واندفاع',d:'٣ بنود · متابعة مع المدرسة',p:['يوميًا'],i:'bolt',v:45},
+  {t:'النطق والكلام',d:'بندين · تسجيل صوتي للجلسة',p:['٢ مرات أسبوعيًا'],i:'mic',v:88},
+  {t:'السمع وزرع القوقعة',d:'٤ بنود · تدريب الأهل',p:['يوميًا'],i:'ear',v:31},
+  {t:'النوم',d:'٣ بنود · متابعة أسبوعية',p:['أسبوعيًا'],i:'moon',v:60}
+];
+const ICONS={
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>',
+  bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',
+  ear:'<path d="M7 9a5 5 0 1 1 9 3.2c-1 1.3-2.4 2-2.4 3.8a2.2 2.2 0 0 1-4.4 0"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'
+};
+function render(){
+  const box=document.getElementById('cards');
+  box.innerHTML='';
+  DATA.forEach((c,idx)=>{
+    const a=document.createElement('article');
+    a.className='card';
+    a.innerHTML=
+      '<h3>'+c.t+'</h3><p>'+c.d+'</p>'+
+      '<div class="row"><span class="ico"><svg viewBox="0 0 24 24">'+(ICONS[c.i]||'')+'</svg></span>'+
+      c.p.map(x=>'<span class="pill">'+x+'</span>').join('')+
+      '<span class="arrow"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span></div>'+
+      '<div class="prog"><span class="track"><i class="fill"></i></span><span class="pct">'+c.v+'٪</span></div>';
+    box.appendChild(a);
+    a.style.animationDelay=(idx*70)+'ms';
+    void a.offsetWidth; a.classList.add('in');
+    const fill=a.querySelector('.fill');
+    if(fill) setTimeout(()=>{fill.style.width=c.v+'%';}, 240+idx*70);
+    a.addEventListener('click',()=>{
+      a.animate([{transform:'scale(.985)'},{transform:'scale(1)'}],{duration:220,easing:'cubic-bezier(.22,1.4,.36,1)'});
+    });
+  });
+}
+document.getElementById('go').addEventListener('click',()=>{
+  const w=document.getElementById('welcome');
+  w.style.transition='opacity .32s ease, transform .32s ease';
+  w.style.opacity='0'; w.style.transform='translateY(-10px)';
+  setTimeout(()=>{
+    w.classList.remove('on');
+    const app=document.getElementById('app');
+    app.classList.add('on');
+    app.querySelector('.scroller').classList.add('view-enter');
+    render();
+  },300);
+});
+
+/* وضع التصوير: افتح على التطبيق مباشرة */
+if(new URLSearchParams(location.search).get('app')==='1'){
+  document.getElementById('loader').style.display='none';
+  document.getElementById('welcome').classList.remove('on');
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('app').classList.add('on');
+  render();
+  if(new URLSearchParams(location.search).get('still')==='1'){
+    document.body.classList.add('shot');
+    document.querySelectorAll('.fill').forEach((f,i)=>{f.style.width=DATA[i].v+'%';});
+  }
+}
+</script>
+</body>
+</html>
