@@ -390,12 +390,13 @@ const TOOLS={
   kind:'cut',
   subs:[
    {key:'total',label:'المجموع الكلي',range:'٤١ بند',max:82,cut:25},
-   {key:'panic',label:'هلع / أعراض جسدية',range:'بنود ١، ٦، ٩…',max:26,cut:7},
-   {key:'gad',label:'قلق عام',range:'بنود ٥، ٧، ١٤…',max:18,cut:9},
-   {key:'sep',label:'قلق الانفصال',range:'بنود ٤، ٨، ١٣…',max:16,cut:5},
-   {key:'social',label:'قلق اجتماعي',range:'بنود ٣، ١٠، ٢٦…',max:14,cut:8},
-   {key:'school',label:'تجنّب المدرسة',range:'بنود ٢، ١١، ١٧، ٣٦',max:8,cut:3}
+   {key:'panic',label:'هلع / أعراض جسدية',range:'١٣ بند: ١ ٦ ٩ ١٢ ١٥ ١٨ ١٩ ٢٢ ٢٤ ٢٧ ٣٠ ٣٤ ٣٨',max:26,cut:7},
+   {key:'gad',label:'قلق عام',range:'٩ بنود: ٥ ٧ ١٤ ٢١ ٢٣ ٢٨ ٣٣ ٣٥ ٣٧',max:18,cut:9},
+   {key:'sep',label:'قلق الانفصال',range:'٨ بنود: ٤ ٨ ١٣ ١٦ ٢٠ ٢٥ ٢٩ ٣١',max:16,cut:5},
+   {key:'social',label:'قلق اجتماعي',range:'٧ بنود: ٣ ١٠ ٢٦ ٣٢ ٣٩ ٤٠ ٤١',max:14,cut:8},
+   {key:'school',label:'تجنّب المدرسة',range:'٤ بنود: ٢ ١١ ١٧ ٣٦',max:8,cut:3}
   ],
+  domMap:{panic:'anxiety',gad:'anxiety',sep:'anxiety',social:'social',school:'school'},
   map:{total:'anxiety',panic:'anxiety',gad:'anxiety',sep:'anxiety',social:'social',school:'school'}
  },
  psc:{
