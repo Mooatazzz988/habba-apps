@@ -2,7 +2,6 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=390, initial-scale=1">
 <title>قطتي وأوضتي</title>
 <link rel="manifest" href="manifest.json">
@@ -11,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="قطتي وأوضتي">
+<link rel="stylesheet" href="../motion/motion.css">
 <style>
   a,a:visited{text-decoration:none;color:inherit}
   u{text-decoration:none}
@@ -51,6 +51,61 @@
     --bg1:#FAF0DF;--bg2:#FBF3E5;--bg3:#F9EEDC;--card:#FDF7EC;--line:#EBDCC5;--ink:#3B2C21;--ink2:#7E6650;
     --accent:#C9A46A;--rose:#D8A9A0;
   }
+  body.dark{background:linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3));color:var(--ink)}
+  body.dark .card{background:var(--card);border-color:var(--line);color:var(--ink)}
+  body.dark .card .txt,body.dark .sec-title,body.dark header .title h1,body.dark .hero .name{color:var(--ink)}
+  body.dark .card .txt div,body.dark .card .txt p{color:inherit}
+  body.dark .pill{background:rgba(255,255,255,.06);color:var(--ink)}
+  body.dark .pill.on{background:var(--accent);color:#221C17}
+  body.dark nav{background:rgba(30,26,22,.94);box-shadow:0 6px 22px rgba(0,0,0,.4)}
+  body.dark .ni{color:#C9B69F}
+  body.dark .ni.on{background:rgba(201,164,106,.18);color:#F3E4CE}
+  body.dark .ni svg{stroke:#C9B69F}
+  body.dark .ni.on svg{stroke:#F3E4CE}
+  body.dark .inp{background:#2A2521;border-color:#3D352D;color:#F0E4D4}
+  body.dark .addbar{background:#2A2521;border-color:#4A4038;color:#EADCC8}
+  body.dark .toast{background:#F3E4CE;color:#2B211A}
+  body.dark .empty{border-color:#4A4038;color:#C9B69F}
+  body.dark .wash::before{display:none}
+  body.dark .card{background:#2A2521 !important;border-color:#3D352D !important}
+  body.dark .card div,body.dark .card p,body.dark .card span{color:#EFE3D2}
+  body.dark .card .badge,body.dark .card .badge *{color:#EFE3D2}
+  body.dark .sec-title{color:#C9B69F}
+  body.dark header .title h1{color:#F3E4CE}
+  body.dark header .title .sub{color:#B8A48C}
+  body.dark .statusbar{color:#C9B69F}
+  body.dark .statusbar svg{fill:#C9B69F;stroke:#C9B69F}
+  body.dark .hero .tag{color:#C0AC93}
+  body.dark .mini .body .head{color:#F3E4CE}
+  body.dark .mini p{color:#C0AC93}
+  body.dark .gear,body.dark .hbtn{background:#2A2521;border-color:#3D352D;color:#EFE3D2}
+  body.dark .gear svg,body.dark .hbtn svg{stroke:#D8C4A8}
+  body.dark .row .badge,body.dark .mini .ico,body.dark .num{background:#332C25;border-color:#463C33;color:#EFE3D2}
+  body.dark .avatar{border-color:#2A2521;box-shadow:0 0 0 2px rgba(201,164,106,.55)}
+  body.dark .dot{background:#4A4038;border-color:#5A4E44}
+  body.dark .sheet{background:rgba(0,0,0,.55)}
+  body.dark .sheet .panel{background:#241F1A}
+  body.dark .sheet .opt{background:#2E2822;border-color:#3D352D;color:#EFE3D2}
+  body.dark .sheet .opt .ic{background:#3A332C}
+  body.dark .sheet .grab{background:#4A4038}
+  body.dark .sheet .opt svg{stroke:#EFE3D2}
+  body.dark [style*="background:#FDF7EC"]{background:#2A2521 !important;border-color:#3D352D !important;color:#C0AC93 !important}
+  body.dark [style*="background:#F1E3CE"]{background:#3A332C !important;border-color:#4A4038 !important}
+  body.dark [style*="background:#FFFDF8"]{background:#332C25 !important;color:#EFE3D2 !important}
+  body.dark [style*="background:#FBF1E2"]{background:#2E2822 !important;color:#EFE3D2 !important}
+  body.dark .addbar{background:#2A2521}
+  body.dark .sec-title{opacity:.95}
+  body.dark .bg path[fill="#FDF6E9"]{fill:#2A241C;opacity:.9}
+  body.dark .bg path[stroke="#EEDCC2"]{stroke:#4A4038}
+  body.dark .bg g[opacity]{opacity:.09 !important}
+  body.dark .sec-title{color:#C9B69F}
+  body.dark .tile{background:#2A2521;border-color:#3D352D}
+  body.dark .tile .heart{background:rgba(42,37,33,.92)}
+  body.dark .tile .lbl{color:#EFE3D2}
+  body.dark .cta{background:var(--accent);color:#1E1B18}
+  body.dark .cta svg{stroke:#1E1B18}
+  body[data-deco="0"] .wash::before{display:none}
+  body[data-deco="2"] .wash::before{opacity:.8}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html{overflow:hidden}
   html,body{width:390px;height:844px}
@@ -114,10 +169,17 @@
   nav{position:absolute;z-index:9;left:10px;right:10px;bottom:12px;height:64px;border-radius:32px;
     background:#FCF5E9;border:1px solid #EDDFC9;display:flex;align-items:center;justify-content:space-evenly;
     box-shadow:0 10px 26px rgba(140,105,60,.16)}
-  .ni{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;font-weight:600;color:#6F5A45;text-decoration:none;border:0;
+  .ni{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding-bottom:8px;font-size:9px;font-weight:600;color:#6F5A45;text-decoration:none;border:0;
     width:66px;line-height:1.15;cursor:pointer;padding:5px 0;border-radius:16px}
   .ni svg{width:18px;height:18px;stroke:#6F5A45;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  .ni.on{color:#3B2C21;font-weight:800;background:#F2E0C8}
+  .ni.on{color:#3B2C21;font-weight:800;background:#F2E0C8;position:relative}
+  .toast{position:absolute;z-index:40;left:16px;right:16px;bottom:92px;padding:12px 16px;border-radius:16px;
+    background:#3B2C21;color:#FBF1E4;box-shadow:0 10px 26px rgba(60,40,25,.28);opacity:0;transform:translateY(10px);
+    pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+  .toast.on{opacity:1;transform:none;pointer-events:auto}
+  .palm{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:8px;height:4px;border-radius:5px 5px 0 0;
+    background:#3B2C21;opacity:.5;animation:palmIn .25s ease both}
+  @keyframes palmIn{from{opacity:0;transform:translateX(-50%) scaleX(.4)}to{opacity:.5;transform:translateX(-50%) scaleX(1)}}
   .ni.on svg{stroke:#3B2C21}
   .ni.plus{width:auto;padding:0}
   .plusbtn{width:54px;height:54px;border-radius:50%;background:#3B2C21;display:flex;align-items:center;justify-content:center;
@@ -211,25 +273,63 @@
 </div>
   <div id="view"></div>
   <nav id="nav"></nav>
+  <div id="toast" class="toast"></div>
+  <div id="secSheet" class="sheet" onclick="if(event.target===this)closeSecSheet()">
+    <div class="panel"><div class="grab"></div><div id="secSheetBody"></div>
+      <div class="opt" onclick="closeSecSheet()"><div style="flex:1;color:#9A8570">إلغاء</div></div>
+    </div>
+  </div>
   <div id="sheet" class="sheet" onclick="if(event.target===this)closeSheet()">
     <div class="panel">
       <div class="grab"></div>
       <div class="opt" onclick="sheetGo('#/add-section')"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6F5A45" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div style="flex:1">إضافة قسم</div></div>
       <div class="opt" onclick="sheetGo('#/add-item')"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6F5A45" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><div style="flex:1">إضافة محتوى</div></div>
+      <div class="opt" onclick="sheetGo('#/theme-maker')"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6F5A45" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10" r="1.2" fill="#6F5A45"/><circle cx="14.5" cy="10" r="1.2" fill="#6F5A45"/><path d="M9 15c1.5 1.2 4.5 1.2 6 0" stroke-linecap="round"/></svg></div><div style="flex:1">إضافة ثيم</div></div>
     </div>
   </div>
 </div>
 <script>
 const BRAND='قطتي وأوضتي';
 const LS='qattati.v1';
-let STORE=(function(){try{const v=JSON.parse(localStorage.getItem(LS));return v&&v.sections?v:{sections:[],items:{}};}catch(e){return {sections:[],items:{}};}})();
+let STORE=(function(){try{const v=JSON.parse(localStorage.getItem(LS));return (v&&typeof v==='object')?Object.assign({sections:[],items:{}},v):{sections:[],items:{}};}catch(e){return {sections:[],items:{}};}})();
 function saveStore(){try{localStorage.setItem(LS,JSON.stringify(STORE));}catch(e){}}
 function userItems(k){return (STORE.items&&STORE.items[k])||[];}
 function userRows(k){
   const it=userItems(k); if(!it.length) return '';
   return `<div class="sec" style="margin-top:10px">`+it.map((x,i)=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="delItem('${k}',${i})">${trashSvg}</div></div>`).join('')+`</div>`;
 }
-function delItem(k,i){if(STORE.items[k]){STORE.items[k].splice(i,1);saveStore();render();}}
+let undoTimer=null;
+function toast(msg,label,action){
+  const t=document.getElementById('toast'); if(!t)return;
+  t.innerHTML=`<div style="display:flex;align-items:center;gap:12px"><div style="flex:1;font-size:12.5px">${msg}</div>${label?`<div id="toastAct" style="font-size:12.5px;font-weight:800;color:#C9A46A;cursor:pointer">${label}</div>`:''}</div>`;
+  t.className='toast on';
+  if(label){const a=document.getElementById('toastAct'); if(a)a.onclick=()=>{action();hideToast();};}
+  clearTimeout(undoTimer); undoTimer=setTimeout(hideToast,5000);
+}
+function hideToast(){const t=document.getElementById('toast'); if(t)t.className='toast';}
+function delItem(k,i){
+  const arr=STORE.items&&STORE.items[k]; if(!arr||!arr[i])return;
+  const gone=arr.splice(i,1)[0]; saveStore(); render();
+  toast('اتشال «'+gone.t+'»','تراجع',function(){arr.splice(i,0,gone);saveStore();render();});
+}
+function moveItem(k,i,dir){
+  const arr=STORE.items&&STORE.items[k]; if(!arr)return;
+  const j=i+dir; if(j<0||j>=arr.length)return;
+  const t=arr[i];arr[i]=arr[j];arr[j]=t;saveStore();render();
+}
+function saveEdit(k,i){
+  const arr=STORE.items&&STORE.items[k]; if(!arr||!arr[i])return;
+  const t=((document.getElementById('edT')||{}).value||'').trim();
+  const n=((document.getElementById('edN')||{}).value||'').trim();
+  if(t){arr[i].t=t;} arr[i].note=n; saveStore(); render(); toast('اتحفظ التعديل');
+}
+function moveToSection(k,i){
+  const to=(document.getElementById('mvTo')||{}).value;
+  if(!to||to===k)return;
+  const arr=STORE.items[k]; const gone=arr.splice(i,1)[0];
+  STORE.items[to]=STORE.items[to]||[]; STORE.items[to].push(gone);
+  saveStore(); go('#/'+to);
+}
 
 const S = {
   waiting:{t:'شوية كلام مني',sub:'قبل ما نبدأ'},
@@ -249,10 +349,22 @@ const S = {
   quran:{t:'قرآني',sub:'وردي كل يوم'},
   duaa:{t:'أدعيتي وأذكاري',sub:'اللي بدعيه دايماً'},
   places:{t:'أماكن لسه هتتملي',sub:'نفسي أزورها'},
+  photos:{t:'صوري',sub:'صورها المفضلة وطفولتها'},
+  looks:{t:'عطوري ولبسي',sub:'عطور وألوان لبس وإكسسوارات'},
+  anime:{t:'كرتون وأنمي',sub:'شخصيات كرتون أو أنمي بتحبها'},
+  makers:{t:'صناع المحتوى',sub:'قنوات وحسابات بتتابعها'},
+  dreams:{t:'أحلامي وأهدافي',sub:'أمنيات وأهداف بخطوات صغيرة'},
+  memories:{t:'ذكرياتي وإنجازاتي',sub:'مواقف ما تتنسيش وإنجازات'},
+  videos:{t:'فيديوهاتي',sub:'فيديوهات بتحبها'},
+  freeform:{t:'إضافة حرة',sub:'أي حاجة نفسك تضيفيها'},
   sections:{t:'أقسامي',sub:'كل حاجة ليها مكان'},
   themes:{t:'ثيماتي',sub:'الشكل ثابت والمزاج بيتبدل'},
   themeMaker:{t:'اعملي ثيمك',sub:'لونك إنتِ'},
   fav:{t:'المفضلة',sub:'اللي بحبه أكتر'},
+  backup:{t:'النسخ الاحتياطي',sub:'حفظ غرفتك ونقلها'},
+  reader:{t:'قارئ الكتب',sub:'اقرأي من جهازك'},
+  about:{t:'حول التطبيق',sub:'رسالة المفاجأة'},
+  search:{t:'البحث',sub:'دوّري في غرفتك'},
   account:{t:'حسابي',sub:'بياناتي وإعداداتي'},
   addSection:{t:'إضافة قسم',sub:'قسم جديد'},
   addItem:{t:'إضافة محتوى',sub:'عنصر جديد'}
@@ -284,23 +396,126 @@ const pencilSvg='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" str
 const trashSvg='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9A8570" stroke-width="1.7"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
 
 const DATA={
-  wardy:[['c1.webp','التوليب'],['c2.webp','الليلي'],['c3.webp','القطط']],
-  akl:[['a1.webp','بشاميل'],['a2.webp','حلوبات سكرها خفيف'],['a3.webp','عصير فراولة فريش'],['a4.webp','عصير مانجا'],['a5.webp','مانجا'],['a6.webp','مش بحب السمك']],
+  wardy:[['c3.webp','القطط'],['c1.webp','التوليب'],['c2.webp','الليلي']],
+  akl:[['a1.webp','بشاميل'],['a2.webp','حلويات سكرها خفيف'],['a3.webp','عصير فراولة فريش'],['a4.webp','عصير مانجا'],['a5.webp','فاكهة المانجا'],['a6.webp','مش بحب الفسيخ']],
   travel:[],time:[],feelings:[],songs:[],films:[],books:[],quran:[],duaa:[],places:[]
 };
+function seedStore(){
+  if(STORE.seeded)return;
+  STORE.items=STORE.items||{};
+  ['wardy','akl'].forEach(k=>{
+    const seed=(DATA[k]||[]).map(([img,l])=>({t:l,img:img}));
+    const cur=STORE.items[k]||[];
+    const have={}; cur.forEach(x=>have[x.t]=1);
+    STORE.items[k]=seed.filter(x=>!have[x.t]).concat(cur);
+  });
+  STORE.seeded=1; saveStore();
+}
 function grid(key){
-  const items=DATA[key]||[];
+  const items=(STORE.items&&STORE.items[key]&&STORE.items[key].length)?STORE.items[key].map(x=>[x.img||'a1.webp',x.t]):(DATA[key]||[]);
   if(!items.length) return `<div class="empty">لسه مفيش حاجة هنا.<br>أول ما نونو تحكي، بنكتبه هنا.</div>`;
   return `<div class="grid">`+items.map(([img,l])=>`<div class="tile"><div class="ph"><img src="${img}">${`<div class="heart">${heartSvg}</div>`}</div><div class="meta"><div class="lbl">${l}</div><div class="acts">${pencilSvg}${trashSvg}</div></div></div>`).join('')+`</div>`;
 }
 function addbar(label){return `<div class="addbar" onclick="go('#/add-item')"><span class="plus">+</span>${label}</div>`;}
 
+function normAr(t){return (t||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();}
+function allSearchables(){
+  const out=[];
+  Object.keys(S).forEach(k=>{if(['sections','themes','themeMaker','fav','account','addSection','addItem','places','search'].includes(k))return;
+    out.push({t:S[k].t,sub:'قسم',href:'#/'+k});});
+  Object.keys(STORE.items||{}).forEach(k=>{(STORE.items[k]||[]).forEach((x,i)=>{
+    const sec=S[k]?S[k].t:k;
+    out.push({t:x.t,sub:sec+(x.note?' · '+x.note:''),href:'#/c-'+k+'-'+i});});});
+  return out;
+}
+function runSearch(){
+  const q=normAr((document.getElementById('q')||{}).value||'');
+  const box=document.getElementById('qres'); if(!box)return;
+  if(!q){box.innerHTML='';return;}
+  const hits=allSearchables().filter(x=>normAr(x.t+' '+x.sub).includes(q)).slice(0,20);
+  box.innerHTML=hits.length?hits.map(h=>`<div class="card row" style="padding:10px 14px;margin-bottom:8px" onclick="go('${h.href}')">
+      <div class="txt"><div style="font-size:13.5px;font-weight:700">${h.t}</div><div style="font-size:10.5px;color:#8A7360;margin-top:2px">${h.sub}</div></div>
+      <div class="badge">›</div></div>`).join(''):
+    `<div class="card" style="padding:24px 18px;text-align:center">
+       <img src="cat-sleep.webp" style="width:96px;opacity:.95">
+       <div style="font-size:13.5px;font-weight:800;margin-top:8px">مش لاقية ده في غرفتك</div>
+       <div style="font-size:11.5px;color:#7E6650;margin-top:6px">جرّبي كلمة تانية، أو ضيفيه من قسمه.</div>
+     </div>`;
+}
+function viewSearch(){
+  return `<div class="scroll">${statusbar()}${head('search')}
+  <div class="sec"><input id="q" class="inp" placeholder="دوّري في غرفتك" autocomplete="off" oninput="runSearch()"></div>
+  <div class="sec" id="qres"></div></div>`;
+}
 function viewWaiting(){
   return `<div class="scroll">${statusbar()}${head('waiting')}
   <div class="sec"><div class="card" style="padding:18px;line-height:2;font-size:13.5px">
     كل حاجة هنا مكتوبة بكلامك إنتِ.<br>مفيش حاجة من عندي.<br>ولو حبيتي تغيّري أي حرف، اضغطي القلم واكتبي.</div></div>
   <div style="display:flex;justify-content:center;margin-top:18px"><img src="catpeek.webp" style="width:110px"></div>
   <div class="cta" onclick="go('#/home')">يلا ندخل</div></div>`;
+}
+function exportBackup(){
+  const blob=new Blob([JSON.stringify(STORE,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='qattati-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+}
+function importBackup(inp){
+  const f=inp.files&&inp.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=function(){
+    try{
+      const v=JSON.parse(r.result);
+      if(!v||typeof v!=='object'||(!v.items&&!v.sections)){alert('الملف مش نسخة احتياطية من غرفتك.');return;}
+      if(!confirm('هيتم استبدال اللي في الغرفة بالنسخة دي. نكمّل؟'))return;
+      STORE=v; STORE.seeded=1; saveStore(); go('#/home');
+    }catch(e){alert('الملف مش مقروء.');}
+  };
+  r.readAsText(f);
+}
+function viewBackup(){
+  const size=(JSON.stringify(STORE)||'').length;
+  return `<div class="scroll">${statusbar()}${head('backup')}
+  <div class="sec"><div class="card" style="padding:16px">
+    <div style="font-size:13px;font-weight:800">حجم غرفتك</div>
+    <div style="font-size:12px;color:#7E6650;margin-top:4px">${(size/1024).toFixed(1)} كيلو بايت من البيانات</div>
+  </div></div>
+  <div class="sec">
+    <div class="card row" onclick="exportBackup()"><div class="txt">تصدير نسخة كاملة</div><div class="badge">↓</div></div>
+    <label class="card row" style="cursor:pointer">
+      <div class="txt">استيراد نسخة</div><div class="badge">↑</div>
+      <input type="file" accept="application/json,.json" style="display:none" onchange="importBackup(this)">
+    </label>
+  </div>
+  <div style="margin:14px 16px 0;font-size:11.5px;color:#7E6650;line-height:1.9">الملف بيفضل على جهازك، ومفيش حاجة بتترفع لأي مكان.</div></div>`;
+}
+function openBook(inp){
+  const f=inp.files&&inp.files[0]; if(!f)return;
+  const box=document.getElementById('readerBox'); if(!box)return;
+  const url=URL.createObjectURL(f);
+  box.innerHTML=(f.type==='application/pdf')
+    ? `<iframe src="${url}" style="width:100%;height:520px;border:0;border-radius:16px;background:#fff"></iframe>`
+    : `<img src="${url}" style="width:100%;border-radius:16px;display:block">`;
+}
+function viewReader(){
+  return `<div class="scroll">${statusbar()}${head('reader')}
+  <div class="sec"><div class="card" style="padding:16px">
+    <div style="font-size:12px;color:#7E6650;margin-bottom:8px">افتحي كتاب من جهازك</div>
+    <label class="cta" style="margin:0;height:46px;cursor:pointer">اختاري ملف
+      <input type="file" accept="application/pdf,image/*" style="display:none" onchange="openBook(this)">
+    </label>
+  </div></div>
+  <div class="sec" id="readerBox"></div></div>`;
+}
+function viewAbout(){
+  return `<div class="scroll">${statusbar()}${head('about')}
+  <div class="sec"><div class="card" style="padding:24px 18px;text-align:center">
+    <img src="cat-avatar-512.webp" style="width:104px;height:104px;border-radius:50%;box-shadow:0 8px 20px rgba(150,110,70,.16)">
+    <div style="font-size:17px;font-weight:800;margin-top:12px">${BRAND}</div>
+    <div style="font-size:12px;color:#7E6650;margin-top:6px;line-height:1.9">غرفة نونو… كل حاجة بتحبها في مكان واحد</div>
+    <div style="font-size:11.5px;color:#9A8570;margin-top:14px">الإصدار 1.0</div>
+  </div></div>
+  <div style="text-align:center;font-size:11.5px;color:#9A8570;margin-top:6px">اتعملت بحب · ٢٠٢٦</div></div>`;
 }
 function viewSettings(){
   const rows=[['الثيم الحالي','بيج نونو'],['تغيير الثيم','ثيماتي'],['حجم الخط','متوسط'],['القطة الرفيقة','مفعّلة'],['الحركة','هادية']];
@@ -332,39 +547,63 @@ function viewSplash(){
     <div class="splashshade"></div>
     ${statusbar()}
     <div class="splashcopy">
-      <div style="font-size:26px;font-weight:800;letter-spacing:.2px">${BRAND}</div>
-      <div style="font-size:12px;color:#7E6650;margin-top:5px">غرفتي … حكايتي</div>
+      <div style="font-size:15px;font-weight:800;color:#7E6650;letter-spacing:.2px">${BRAND}</div>
+      <div style="font-size:27px;font-weight:800;margin-top:4px">أهلًا يا نونو</div>
+      <div style="font-size:12px;color:#7E6650;margin-top:6px">غرفة نونو… كل حاجة بتحبها في مكان واحد</div>
       <div class="cta" style="margin:16px auto 0;width:200px">يلا ندخل</div>
     </div>
   </div>`;
 }
 function viewThemeMaker(){
-  const sw=['#FAF0DF','#2F2A22','#E8D6BE','#F3E4D2','#DDE6E4'];
+  const sw=['#FAF0DF','#F2F0EC','#F7EBD8','#FBF1E6','#FCFBF7','#2A241C'];
+  const ac=['#C9A46A','#A8B5A0','#C88A4A','#D98FA0','#B08D57','#C98F6E'];
   return `<div class="scroll">${statusbar()}${head('themeMaker')}
   <div class="sec"><div class="card" style="padding:16px">
     <div style="font-size:12px;color:#7E6650;margin-bottom:8px">لون الخلفية</div>
-    <div style="display:flex;gap:10px">${sw.map(c=>`<div style="width:34px;height:34px;border-radius:50%;background:${c};border:2px solid #E3CFAF"></div>`).join('')}</div>
-    <div style="font-size:12px;color:#7E6650;margin:16px 0 8px">اسم الثيم</div>
-    <div style="height:44px;border-radius:12px;border:1px solid var(--line);background:#fff"></div>
-  </div></div><div class="cta" onclick="back()">حفظ الثيم</div></div>`;
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${sw.map((c,i)=>`<label style="cursor:pointer">
+      <input type="radio" name="thBg" value="${c}" ${i===0?'checked':''} style="display:none" onchange="document.getElementById('thBg').value='${c}'">
+      <div style="width:36px;height:36px;border-radius:50%;background:${c};border:2px solid #E3CFAF"></div></label>`).join('')}</div>
+    <input id="thBg" type="hidden" value="${sw[0]}">
+    <div style="font-size:12px;color:#7E6650;margin:16px 0 8px">لون التمييز</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${ac.map((c,i)=>`<label style="cursor:pointer">
+      <input type="radio" name="thAc" value="${c}" ${i===0?'checked':''} style="display:none" onchange="document.getElementById('thAc').value='${c}'">
+      <div style="width:36px;height:36px;border-radius:50%;background:${c};border:2px solid #E3CFAF"></div></label>`).join('')}</div>
+    <input id="thAc" type="hidden" value="${ac[0]}">
+    <div style="font-size:12px;color:#7E6650;margin:16px 0 6px">اسم الثيم</div>
+    <input id="thName" class="inp" placeholder="مثلاً: ثيم نونو">
+  </div></div>
+  <div class="cta" onclick="saveTheme()">حفظ الثيم</div></div>`;
 }
 function viewHome(){
   return `<div class="scroll">${statusbar()}${head('home',{gear:true,back:false})}
-  <div class="hero"><img class="avatar" src="${CAT_IMG}"><div class="name">نونو</div><div class="tag">غرفتي … حكايتي</div></div>
+  <div class="hero"><img class="avatar" id="catAv" onclick="pokeCat()" src="${CAT_IMG}"><div class="name" style="font-size:21px;white-space:nowrap">أهلًا يا نونو</div><div class="tag" style="font-size:10.5px;margin-top:2px">غرفة نونو… كل حاجة بتحبها في مكان واحد</div></div>
   <div class="pills"><div class="pill on"><span class="dot"></span>أسود</div><div class="pill"><span class="dot"></span>جري</div><div class="pill"><span class="dot"></span>بيج</div></div>
+  <div style="margin:14px 16px 0" onclick="go('#/search')">
+    <div style="height:44px;border-radius:14px;background:#FDF7EC;border:1px solid #EBDCC5;display:flex;align-items:center;gap:8px;padding:0 14px;color:#9A8570;font-size:12.5px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A8570" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
+      دوّري في غرفتك
+    </div>
+  </div>
+  <div class="sec"><div class="sec-title">مختصرات اليوم</div>
+    <div style="display:flex;gap:8px">
+      <div class="card" style="flex:1;padding:10px 8px;text-align:center" onclick="go('#/duaa')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6F52" stroke-width="1.7" stroke-linecap="round"><path d="M17 4a8 8 0 1 0 0 16 6.4 6.4 0 0 1 0-16z"/></svg><div style="font-size:11px;font-weight:700;margin-top:3px">أذكاري</div></div>
+      <div class="card" style="flex:1;padding:10px 8px;text-align:center" onclick="go('#/feelings')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B5746B" stroke-width="1.7"><path d="M12 20s-7-4.4-7-9.1A4 4 0 0 1 12 8.3 4 4 0 0 1 19 10.9C19 15.6 12 20 12 20z"/></svg><div style="font-size:11px;font-weight:700;margin-top:3px">مزاجي</div></div>
+      <div class="card" style="flex:1;padding:10px 8px;text-align:center" onclick="go('#/quran')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6F52" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><div style="font-size:11px;font-weight:700;margin-top:3px">آية</div></div>
+    </div>
+  </div>
   <div class="sec"><div class="sec-title">أقسامي</div>
-    ${[['wardy','وردي وقططي'],['akl','أكلاتي ومشروباتي'],['feelings','مشاعري'],['songs','أغاني'],['films','أفلامي ومسلسلاتي'],['travel','سفرياتي']]
+    ${[['wardy','وردي وقططي'],['akl','أكلاتي ومشروباتي'],['travel','سفرياتي'],['time','وقتي وهواياتي'],['feelings','مشاعري'],['songs','أغاني'],['films','أفلامي ومسلسلاتي'],['books','كتبي واقتباساتي'],['quran','قرآني'],['duaa','أدعيتي وأذكاري']]
       .map(([k,l])=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/${k}')"><div class="pencil">${pencilSvg}</div><div class="txt">${l}</div><div class="badge">${heartSvg}</div></div>`).join('')}
   </div></div>`;
 }
 function viewOnny(){
   return `<div class="scroll">${statusbar()}${head('onny',{gear:true,flower:true})}
-  <div class="hero"><img class="avatar" src="${CAT_IMG}"><div class="name">نونو</div><div class="tag">غرفتي … حكايتي</div></div>
+  <div class="hero"><img class="avatar" id="catAv" onclick="pokeCat()" src="${CAT_IMG}"><div class="name">نونو</div><div class="tag">نورهان خالد فرج</div></div>
   <div class="pills"><div class="pill on"><span class="dot"></span>أسود</div><div class="pill"><span class="dot"></span>جري</div><div class="pill"><span class="dot"></span>بيج</div></div>
   <div class="sec-title" style="text-align:center;margin:18px 0 6px">أرقامي المفضلة</div>
   <div class="nums"><div class="num">١</div><div class="num">٥</div><div class="num" style="font-size:27px;letter-spacing:0">١٠</div></div>
   <div class="sec"><div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">الخريف والربيع</div><div class="badge" style="background:none;border:0"><img src="maple-leaf.webp" style="width:30px;height:30px;object-fit:contain"></div></div>
-  <div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">بحب أساعد أي حد</div><div class="badge" style="background:none;border:0"><img src="icon-heart.webp" style="width:30px;height:30px;object-fit:contain"></div></div></div>
+  <div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">بحاول أساعد أي حد</div><div class="badge" style="background:none;border:0"><img src="icon-heart.webp" style="width:30px;height:30px;object-fit:contain"></div></div></div>
   <div class="pair"><div class="mini"><span class="ico">😊</span><div class="body"><div class="head">بيفرحني:</div><p>الورد<br>والكافيين</p></div></div>
   <div class="mini"><span class="ico">🙁</span><div class="body"><div class="head">بيضايقني:</div><p>العصبية والكذب<br>وعدم التقدير</p></div></div></div>
   </div>`;
@@ -382,21 +621,203 @@ function viewWardy(){
   <div style="display:flex;justify-content:center;margin-top:16px"><img src="catpeek.webp" style="width:120px;opacity:.95"></div>
   ${addbar('إضافة')}</div>`;
 }
+const EMPTY_SECS=['photos','looks','anime','makers','dreams','memories','videos','freeform'];
+function viewPlaces(){
+  return `<div class="scroll">${statusbar()}${head('places')}
+  <div class="sec">${EMPTY_SECS.map(k=>`<div class="card row" style="padding:11px 14px;margin-bottom:8px;border-style:dashed;border-color:#D9C3A5" onclick="go('#/e-${k}')">
+    <div class="badge" style="background:#FFFDF8;font-size:16px">${EMPTY_ICON[k]}</div>
+    <div class="txt"><div style="font-size:13.5px;font-weight:700">${S[k].t}</div><div style="font-size:10.5px;color:#8A7360;margin-top:2px">${S[k].sub}</div></div>
+    <div class="badge" style="background:#3B2C21;color:#FBF1E4;font-size:15px">+</div></div>`).join('')}
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:center;margin-top:6px">
+    <img src="catpeek.webp" style="width:96px;opacity:.95">
+    <div style="font-size:12px;color:#7E6650;margin-top:2px">لسه هنضيفها سوا</div>
+  </div></div>`;
+}
+const EMPTY_ICON={photos:'📷',looks:'🌸',anime:'🎬',makers:'▶',dreams:'⭐',memories:'🗓',videos:'🎥',freeform:'✎'};
+function elems(key,idx){STORE.elems=STORE.elems||{};const k=key+':'+idx;STORE.elems[k]=STORE.elems[k]||[];return STORE.elems[k];}
+function addElem(key,idx){
+  const v=((document.getElementById('elT')||{}).value||'').trim(); if(!v)return;
+  elems(key,idx).push({t:v}); saveStore(); render();
+}
+function delElem(key,idx,i){elems(key,idx).splice(i,1);saveStore();render();}
+function itemDetailView(key,idx){
+  const it=userItems(key)[idx]; if(!it) return viewSections();
+  const el=elems(key,idx);
+  const secOpts=Object.keys(S).filter(k=>S[k]&&!['sections','themes','themeMaker','fav','account','addSection','addItem','places','search','backup','about','reader'].includes(k));
+  return `<div class="scroll">${statusbar()}${head(key)}
+  <div class="sec"><div class="card" style="padding:16px">
+    <div style="font-size:12px;color:#7E6650;margin-bottom:6px">العنوان</div>
+    <input id="edT" class="inp" value="${(it.t||'').replace(/"/g,'&quot;')}">
+    <div style="font-size:12px;color:#7E6650;margin:12px 0 6px">ملاحظة</div>
+    <textarea id="edN" class="inp" style="height:70px;padding-top:10px;resize:none">${it.note||''}</textarea>
+    <div class="cta" style="margin:12px 0 0;height:44px" onclick="saveEdit('${key}',${idx})">حفظ التعديل</div>
+  </div></div>
+  <div class="sec"><div class="sec-title">ترتيب ونقل</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <div class="pill" style="padding:8px 14px" onclick="moveItem('${key}',${idx},-1)">↑ فوق</div>
+      <div class="pill" style="padding:8px 14px" onclick="moveItem('${key}',${idx},1)">↓ تحت</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <select id="mvTo" class="inp" style="flex:1">${secOpts.map(k=>`<option value="${k}">${S[k].t}</option>`).join('')}</select>
+      <div class="pill" style="padding:10px 16px" onclick="moveToSection('${key}',${idx})">نقل</div>
+    </div>
+  </div></div>
+  <div class="sec"><div class="sec-title">عناصره</div>
+    ${el.length?el.map((e,i)=>`<div class="card row" style="padding:10px 14px;margin-bottom:8px">
+        <div class="txt" style="font-size:13px">${e.t}</div>
+        <div class="badge" onclick="delElem('${key}',${idx},${i})">${trashSvg}</div></div>`).join(''):
+      `<div class="card" style="padding:20px 18px;text-align:center;font-size:12px;color:#7E6650">لسه مفيش عناصر جواه.</div>`}
+  </div>
+  <div class="sec"><div class="card" style="padding:14px">
+    <div style="font-size:12px;color:#7E6650;margin-bottom:6px">إضافة عنصر</div>
+    <input id="elT" class="inp" placeholder="اكتبي العنصر" autocomplete="off">
+    <div class="cta" style="margin:12px 0 0;height:44px" onclick="addElem('${key}',${idx})">إضافة</div>
+  </div></div></div>`;
+}
+function emptySectionView(key){
+  const items=userItems(key);
+  return `<div class="scroll">${statusbar()}${head(key)}
+  ${items.length?`<div class="sec">`+items.map((x,i)=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/c-${key}-${i}')"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="event.stopPropagation();delItem('${key}',${i})">${trashSvg}</div></div>`).join('')+`</div>`:
+  `<div class="sec"><div class="card" style="padding:26px 18px;text-align:center">
+    <img src="catpeek.webp" style="width:110px;opacity:.95">
+    <div style="font-size:14px;font-weight:800;margin-top:10px">لسه هنضيفها سوا</div>
+    <div style="font-size:12px;color:#7E6650;margin-top:6px;line-height:1.9">أول ما نونو تحكي، بنكتبه هنا في مكانه.</div>
+  </div></div>`}
+  <div class="addbar" onclick="go('#/add-item')"><span class="plus">+</span>إضافة</div></div>`;
+}
 function viewSection(key){
   const addLabel = key==='akl' ? 'إضافة أكلة أو مشروب' : (key==='wardy' ? 'إضافة' : 'إضافة عنصر');
   return `<div class="scroll">${statusbar()}${head(key)}
   <div class="sec">${grid(key)}</div>${addbar(addLabel)}</div>`;
 }
+let secSort='manual';
+function setSort(v){secSort=v;render();}
+function secRows(){
+  const base=['onny','wardy','akl','travel','time','feelings','songs','films','books','quran','duaa']
+    .map(k=>({k,t:S[k].t,custom:false}))
+    .concat((STORE.sections||[]).map(u=>({k:u.key,t:u.label,custom:true})));
+  const q=normAr((document.getElementById('sq')||{}).value||'');
+  let rows=q?base.filter(r=>normAr(r.t).includes(q)):base.slice();
+  if(secSort==='alpha')rows.sort((a,b)=>a.t.localeCompare(b.t,'ar'));
+  return rows;
+}
+function runSecSearch(){const box=document.getElementById('secList');if(box)box.innerHTML=secRowsHTML();}
+function secRowsHTML(){
+  const rows=secRows();
+  if(!rows.length)return `<div class="card" style="padding:22px 18px;text-align:center;font-size:12px;color:#7E6650">مفيش قسم بالاسم ده.</div>`;
+  return rows.map(r=>`<div class="card row" style="padding:7px 14px;margin-bottom:5px" onclick="go('#/${r.k}')"
+      ontouchstart="lpStart('${r.k}')" ontouchend="lpEnd()" oncontextmenu="event.preventDefault();secMenu('${r.k}')">
+      <div class="pencil">${pencilSvg}</div><div class="txt">${r.t}</div>
+      <div class="badge" onclick="event.stopPropagation();secMenu('${r.k}')">⋯</div></div>`).join('');
+}
+let lpTimer=null;
+function lpStart(k){lpTimer=setTimeout(()=>{secMenu(k);},550);}
+function lpEnd(){clearTimeout(lpTimer);}
+function secMenu(k){
+  const isCustom=!!(STORE.sections||[]).find(u=>u.key===k);
+  const name=isCustom?((STORE.sections||[]).find(u=>u.key===k)||{}).label:(S[k]||{}).t;
+  const act=(label,fn)=>`<div class="opt" onclick="closeSheet();${fn}"><div style="flex:1">${label}</div></div>`;
+  document.getElementById('secSheetBody').innerHTML=
+    `<div style="font-size:12.5px;color:#7E6650;padding:0 4px 8px">${name}</div>`+
+    act('فوق','moveSec(\''+k+'\',-1)')+act('تحت','moveSec(\''+k+'\',1)')+
+    (isCustom?act('تعديل الاسم','renameSec(\''+k+'\')'):'')+
+    (isCustom?act('حذف القسم','delSec(\''+k+'\')'):'');
+  document.getElementById('secSheet').className='sheet on';
+}
+function closeSecSheet(){document.getElementById('secSheet').className='sheet';}
+function moveSec(k,dir){
+  const all=(STORE.order=STORE.order||[]);
+  const rows=secRows(); const i=rows.findIndex(r=>r.k===k); const j=i+dir;
+  if(i<0||j<0||j>=rows.length)return;
+  STORE.order=rows.map(r=>r.k); const t=STORE.order[i];STORE.order[i]=STORE.order[j];STORE.order[j]=t;
+  saveStore();render();
+}
+function renameSec(k){
+  const u=(STORE.sections||[]).find(x=>x.key===k); if(!u)return;
+  const n=prompt('اسم القسم',u.label); if(n&&n.trim()){u.label=n.trim();saveStore();render();}
+}
+function delSec(k){
+  const u=(STORE.sections||[]).find(x=>x.key===k); if(!u)return;
+  if(!confirm('تحذفي قسم «'+u.label+'» وكل اللي جواه؟'))return;
+  STORE.sections=(STORE.sections||[]).filter(x=>x.key!==k);
+  delete (STORE.items||{})[k]; saveStore(); go('#/sections');
+}
 function viewSections(){
-  const keys=['onny','wardy','akl','travel','time','feelings','songs','films','books','quran','duaa','places'];
   return `<div class="scroll">${statusbar()}${head('sections',{gear:true})}
-  <div class="sec">${keys.map(k=>`<div class="card row" style="padding:7px 14px;margin-bottom:5px" onclick="go('#/${k}')"><div class="pencil">${pencilSvg}</div><div class="txt">${S[k].t}</div><div class="badge">${heartSvg}</div></div>`).join('')}${(STORE.sections||[]).map(u=>`<div class="card row" style="padding:7px 14px;margin-bottom:5px" onclick="go('#/${u.key}')"><div class="pencil">${pencilSvg}</div><div class="txt">${u.label}</div><div class="badge">${heartSvg}</div></div>`).join('')}</div>
+  <div class="sec"><input id="sq" class="inp" placeholder="دوّري في الأقسام" autocomplete="off" oninput="runSecSearch()"></div>
+  <div class="sec" style="display:flex;gap:8px;align-items:center">
+    <div style="font-size:11.5px;color:#7E6650">الترتيب:</div>
+    <div class="pill ${secSort==='manual'?'on':''}" onclick="setSort('manual')" style="padding:5px 12px;font-size:11px">ترتيبي</div>
+    <div class="pill ${secSort==='alpha'?'on':''}" onclick="setSort('alpha')" style="padding:5px 12px;font-size:11px">أبجدي</div>
+  </div>
+  <div class="sec" id="secList">${secRowsHTML()}</div>
   ${addbar('إضافة قسم')}</div>`;
 }
+const THEMES={
+  beige:{name:'بيج نونو',v:{'--bg1':'#FAF0DF','--bg2':'#FBF3E5','--bg3':'#F9EEDC','--card':'#FDF7EC','--line':'#EBDCC5','--ink':'#3B2C21','--ink2':'#7E6650','--accent':'#C9A46A','--rose':'#D8A9A0'}},
+  night:{name:'أسود ليلي',dark:1,v:{'--bg1':'#1E1B18','--bg2':'#242019','--bg3':'#2A241C','--card':'#2A2521','--line':'#3D352D','--ink':'#F3E4CE','--ink2':'#C0AC93','--accent':'#B08D57','--rose':'#C98F86'}},
+  gray:{name:'جري هادي',v:{'--bg1':'#F2F0EC','--bg2':'#EFEEE9','--bg3':'#EAE8E2','--card':'#FAF9F6','--line':'#DEDBD3','--ink':'#3A3A38','--ink2':'#6E6C67','--accent':'#A8B5A0','--rose':'#C4A9A5'}},
+  autumn:{name:'خريف دافي',v:{'--bg1':'#F7EBD8','--bg2':'#F4E3CB','--bg3':'#EFD9BC','--card':'#FDF4E6','--line':'#E4CFAE','--ink':'#3E2C1C','--ink2':'#7C6144','--accent':'#C88A4A','--rose':'#C98F6E'}},
+  spring:{name:'ربيع التوليب',v:{'--bg1':'#FBF1E6','--bg2':'#F8EFE4','--bg3':'#F4EADF','--card':'#FFFBF4','--line':'#EADCCB','--ink':'#3B2C21','--ink2':'#7E6650','--accent':'#D98FA0','--rose':'#E3A6B3'}},
+  lily:{name:'ليلي أبيض',v:{'--bg1':'#FCFBF7','--bg2':'#FAF8F2','--bg3':'#F6F3EC','--card':'#FFFFFF','--line':'#E7E1D4','--ink':'#2E2A24','--ink2':'#6F6A60','--accent':'#C9A46A','--rose':'#D9C3B0'}}
+};
+function currentTheme(){return STORE.theme||'beige';}
+function applyTheme(id){
+  const t=THEMES[id]||(STORE.customThemes||[]).find(x=>x.id===id)||THEMES.beige;
+  const v=t.v||{};
+  Object.keys(v).forEach(k=>document.documentElement.style.setProperty(k,v[k]));
+  document.body.classList.toggle('dark',!!t.dark);
+  const deco=(STORE.deco===undefined?1:STORE.deco);
+  document.body.setAttribute('data-deco',String(deco));
+  const meta=document.querySelector('meta[name=theme-color]');
+  if(meta)meta.setAttribute('content',v['--bg1']||'#FAF0DF');
+}
+function setTheme(id){STORE.theme=id;saveStore();applyTheme(id);render();toast('اتفعّل ثيم «'+((THEMES[id]||{}).name||id)+'»');}
+function autoTheme(){
+  if(!STORE.autoTheme)return;
+  const h=new Date().getHours();
+  setThemeSilent((h>=19||h<6)?'night':'beige');
+}
+function setThemeSilent(id){STORE.theme=id;saveStore();applyTheme(id);}
+function setDeco(v){STORE.deco=v;saveStore();applyTheme(currentTheme());render();}
+function toggleAuto(){STORE.autoTheme=!STORE.autoTheme;saveStore();if(STORE.autoTheme)autoTheme();render();}
+function saveTheme(){
+  const n=((document.getElementById('thName')||{}).value||'').trim();
+  const bg=((document.getElementById('thBg')||{}).value||'#FAF0DF');
+  const ac=((document.getElementById('thAc')||{}).value||'#C9A46A');
+  if(!n){toast('اكتبي اسم للثيم');return;}
+  STORE.customThemes=STORE.customThemes||[];
+  const id='c'+Date.now();
+  STORE.customThemes.push({id:id,name:n,v:{'--bg1':bg,'--bg2':bg,'--bg3':bg,'--card':'#FFFDF8','--line':'#E4D6C0','--ink':'#3B2C21','--ink2':'#7E6650','--accent':ac,'--rose':ac}});
+  STORE.theme=id;saveStore();applyTheme(id);go('#/themes');
+}
+function delTheme(id){
+  STORE.customThemes=(STORE.customThemes||[]).filter(x=>x.id!==id);
+  if(STORE.theme===id){STORE.theme='beige';applyTheme('beige');}
+  saveStore();render();
+}
 function viewThemes(){
-  const th=['بيج نونو','أسود ليلي','خريف دافي','ربيع التوليب'];
+  const ids=Object.keys(THEMES);
+  const custom=STORE.customThemes||[];
+  const cur=currentTheme();
   return `<div class="scroll">${statusbar()}${head('themes')}
-  <div class="sec">${th.map((t,i)=>`<div class="card row"><div class="pencil">${pencilSvg}</div><div class="txt">${t}</div><div class="badge">${i===0?'✓':''}</div></div>`).join('')}</div>
+  <div class="sec">${ids.map(k=>{const t=THEMES[k];return `<div class="card row" style="padding:10px 14px;margin-bottom:8px" onclick="setTheme('${k}')">
+      <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,${t.v['--bg1']},${t.v['--accent']});border:1px solid ${t.v['--line']}"></div>
+      <div class="txt">${t.name}</div><div class="badge">${cur===k?'✓':''}</div></div>`;}).join('')}
+  ${custom.map(t=>`<div class="card row" style="padding:10px 14px;margin-bottom:8px" onclick="setTheme('${t.id}')">
+      <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,${t.v['--bg1']},${t.v['--accent']});border:1px solid #E4D6C0"></div>
+      <div class="txt">${t.name}</div>
+      <div class="badge" onclick="event.stopPropagation();delTheme('${t.id}')">${trashSvg}</div></div>`).join('')}
+  </div>
+  <div class="sec"><div class="sec-title">التبديل التلقائي</div>
+    <div class="card row" onclick="toggleAuto()"><div class="txt">بيج نونو نهارًا وأسود ليلي ليلًا</div><div class="badge">${STORE.autoTheme?'✓':''}</div></div>
+  </div>
+  <div class="sec"><div class="sec-title">كثافة التزيين</div>
+    <div style="display:flex;gap:8px">
+      ${[0,1,2].map(v=>`<div class="pill ${((STORE.deco===undefined?1:STORE.deco)===v)?'on':''}" style="padding:7px 14px" onclick="setDeco(${v})">${['هادي','متوسط','غني'][v]}</div>`).join('')}
+    </div>
+  </div>
   ${addbar('اعملي ثيمك')}</div>`;
 }
 function viewAccount(){
@@ -405,17 +826,26 @@ function viewAccount(){
     <div class="card row"><div class="txt">الاسم</div><div style="font-size:13px;color:#7E6650">نونو</div></div>
     <div class="card row" onclick="go('#/themes')"><div class="txt">المظهر والثيمات</div><div style="font-size:12px;color:#9A8570">›</div></div>
     <div class="card row"><div class="txt">الأرقام المفضلة</div><div style="font-size:13px;color:#7E6650">١ · ٥ · ١٠</div></div>
+    <div class="card row" onclick="go('#/backup')"><div class="txt">النسخ الاحتياطي</div><div style="font-size:12px;color:#9A8570">›</div></div>
+    <div class="card row" onclick="go('#/reader')"><div class="txt">قارئ الكتب</div><div style="font-size:12px;color:#9A8570">›</div></div>
+    <div class="card row" onclick="go('#/about')"><div class="txt">حول التطبيق</div><div style="font-size:12px;color:#9A8570">›</div></div>
     <div class="card row"><div class="txt">القطة الرفيقة</div><div style="font-size:12px;color:#9A8570">مفعّلة</div></div>
   </div></div>`;
 }
 function viewFav(){
-  return `<div class="scroll">${statusbar()}${head('fav')}<div class="empty">المفضلة بتتجمع لوحدها من كل الأقسام.</div></div>`;
+  return `<div class="scroll">${statusbar()}${head('fav')}
+  <div class="sec"><div class="card" style="padding:26px 18px;text-align:center">
+    <img src="cat-sleep.webp" style="width:104px;opacity:.95">
+    <div style="font-size:14.5px;font-weight:800;margin-top:10px">لسه مفيش حاجة في المفضلة</div>
+    <div style="font-size:12px;color:#7E6650;margin-top:6px;line-height:1.9">كل حاجة تعلّمي عليها بقلب بتتجمع هنا لوحدها.</div>
+    <div class="cta" style="margin:16px auto 0;width:196px" onclick="go('#/sections')">روحي للأقسام</div>
+  </div></div></div>`;
 }
 function viewAddItem(){
   return `<div class="scroll">${statusbar()}${head('addItem')}
   <div class="sec"><div class="card" style="padding:16px">
     <div style="font-size:12px;color:#7E6650;margin-bottom:6px">القسم</div>
-    <select id="itSec" class="inp">${['wardy','akl','travel','time','feelings','songs','films','books','quran','duaa','places'].map(k=>`<option value="${k}">${S[k].t}</option>`).join('')}</select>
+    <select id="itSec" class="inp">${['wardy','akl','travel','time','feelings','songs','films','books','quran','duaa','photos','looks','anime','makers','dreams','memories','videos','freeform'].map(k=>`<option value="${k}">${S[k].t}</option>`).join('')}</select>
     <div style="font-size:12px;color:#7E6650;margin:14px 0 6px">العنوان</div>
     <input id="itTitle" class="inp" placeholder="اكتبي الحاجة" autocomplete="off">
     <div style="font-size:12px;color:#7E6650;margin:14px 0 6px">ملاحظة</div>
@@ -473,7 +903,7 @@ function viewFeelings(){
   const cards=[
     ['بيفرحني','الورد والكافيين',SMILE,'linear-gradient(180deg,#FBF1E2,#F7E7D2)','cat-wave.webp'],
     ['بيضايقني','العصبية والكذب وعدم التقدير',SAD,'linear-gradient(180deg,#FBF0EC,#F6E4DE)',null],
-    ['بيخوفني','الظلمة والوحدة',WORRY,'linear-gradient(180deg,#F5F1F6,#EAE4EF)','cat-sleep.webp']];
+    ['بيخوفني','أفقد حد عزيز عليّا',WORRY,'linear-gradient(180deg,#F5F1F6,#EAE4EF)','cat-sleep.webp']];
   return `<div class="scroll">${statusbar()}${head('feelings')}
   <div class="sec">${cards.map(([h,t,ic,g,cat])=>`<div class="card" style="padding:14px;margin-bottom:12px;background:${g}">
      <div style="display:flex;align-items:center;gap:10px">
@@ -486,8 +916,8 @@ function viewFeelings(){
   ${addbar('إضافة إحساس')}${decoFoot(false)}</div>`;
 }
 function viewSongs(){
-  const singers=[['غالية','غ','#F3D6C4,#C98A63 58%,#9C5A38'],['أم كلثوم','أ','#F0E0CB,#C09668 58%,#8C6740'],['فيروز','ف','#F5DDD3,#CC8F79 58%,#9E6350'],['عبد الحليم','ع','#EFE2CF,#B99A72 58%,#836A47']];
-  const songs=[['راهنت عليك','غالية'],['ألف ليلة وليلة','أم كلثوم'],['نسّم علينا الهوى','فيروز']];
+  const singers=[['ناصر','ن','#F0E0CB,#C09668 58%,#8C6740'],['أنغام','أ','#F3D6C4,#C98A63 58%,#9C5A38'],['تامر عاشور','ت','#EFE2CF,#B99A72 58%,#836A47'],['عمرو دياب','ع','#F5DDD3,#CC8F79 58%,#9E6350']];
+  const songs=[['مين فينا','ناصر'],['ماشيين','تامر عاشور'],['ساعة الفراق','عمرو دياب']];
   return `<div class="scroll">${statusbar()}${head('songs')}
   <div style="display:flex;gap:4px;padding:12px 10px 0">
     ${singers.map(([n,ch,gr])=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px">
@@ -509,6 +939,7 @@ function viewSongs(){
   ${songs.map(([t,a])=>`<div class="card row"><div class="pencil" style="background:#3B2C21;border-color:#3B2C21">${playSvg.replace('#3B2C21','#FBF1E4')}</div>
     <div class="txt" style="text-align:right"><div style="font-size:14px">${t}</div><div style="font-size:11px;color:#7E6650">${a}</div></div>
     <div class="badge">${heartSvg}</div></div>`).join('')}
+  <div style="margin:14px 16px 0;font-size:11.5px;color:#7E6650;line-height:1.9">قاعدتها: بتسمع اللي يوصف اللي بتعيشه — مفيش أغاني ثابتة للفرح أو الحزن.</div>
   </div>${addbar('إضافة أغنية')}</div>`;
 }
 function viewFilms(){
@@ -518,7 +949,7 @@ function viewFilms(){
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;color:#FBF1E4">
       <div style="font-size:10px;letter-spacing:.5px;color:#DCC0A2">الفيلم المفضل</div>
       <div style="font-size:16px;font-weight:800;margin-top:3px;line-height:1.4">Avengers: Endgame</div>
-      <div style="font-size:11px;color:#E3CDB4;margin-top:4px">بطولة · ٢٠١٩</div>
+      <div style="font-size:11px;color:#E3CDB4;margin-top:4px">مفضلتها</div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
         <div style="width:34px;height:34px;border-radius:50%;background:#FBF1E4;display:flex;align-items:center;justify-content:center">${playSvg}</div>
         <div style="width:34px;height:34px;border-radius:50%;background:rgba(251,241,228,.16);display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="#F0C9C0"><path d="M12 21s-8-5-8-10.2A4.6 4.6 0 0 1 12 7.6 4.6 4.6 0 0 1 20 10.8C20 16 12 21 12 21z"/></svg></div>
@@ -526,18 +957,25 @@ function viewFilms(){
     </div>
   </div></div>
   <div class="sec"><div class="sec-title">الأنواع</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${['أكشن','دراما','جريمة','خيال علمي'].map(g=>`<div style="padding:7px 14px;border-radius:14px;background:#F3E2CC;color:#5E4A38;font-size:11.5px;font-weight:600">${g}</div>`).join('')}</div>
-  </div>${addbar('إضافة فيلم أو مسلسل')}${decoFoot(false)}</div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${['رعب','فانتازيا','أكشن','جرائم قتل'].map(g=>`<div style="padding:7px 14px;border-radius:14px;background:#F3E2CC;color:#5E4A38;font-size:11.5px;font-weight:600">${g}</div>`).join('')}</div>
+  </div>
+  <div class="sec"><div class="sec-title">الممثلون</div>
+    <div style="display:flex;gap:10px">${['حسن حسني','إيمي سمير غانم','هالة صدقي'].map(n=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px">
+      <div style="width:56px;height:56px;border-radius:50%;background:#F1E3CE;border:2px solid #E3CFAF"></div>
+      <div style="font-size:10.5px;font-weight:600;color:#6B5642;text-align:center;line-height:1.4">${n}</div></div>`).join('')}</div>
+  </div>
+  <div style="margin:12px 16px 0;font-size:11.5px;color:#7E6650;line-height:1.9">مسلسلات قديمة · مفيش شخصية مفضلة محددة.</div>
+  ${addbar('إضافة فيلم أو مسلسل')}${decoFoot(false)}</div>`;
 }
 function viewBooks(){
-  const books=[['فاتتني صلاة','إسلام جمال'],['ذكر شرقي منقرض','محمد صادق']];
+  const books=[['فاتتني صلاة',''],['ذكر شرقي منقرض','']];
   return `<div class="scroll">${statusbar()}${head('books')}
   <div class="sec"><div class="card" style="padding:16px;background:linear-gradient(135deg,#F7EAD6,#F1DCC0)">
     <div style="font-size:11px;color:#8A6F52">اقتباسي المفضل</div>
-    <div style="font-size:15px;font-weight:800;line-height:1.8;margin-top:6px">«اللي بيحلم، لازم يصحى مرة على الأقل يحاول.»</div>
+    <div style="font-size:14.5px;font-weight:800;line-height:1.9;margin-top:6px">«ستظل تتعلم ما دمت حيًا، فالحياة لا تتوقف عن تعليمك ولن تنتهي دروسها إلا برحيلك.»</div>
   </div></div>
   <div class="sec">${books.map(([t,a])=>`<div class="card row"><div class="pencil">${pencilSvg}</div>
-    <div class="txt" style="text-align:right"><div style="font-size:14px">${t}</div><div style="font-size:11px;color:#7E6650">${a}</div></div>
+    <div class="txt" style="text-align:right"><div style="font-size:14px">${t}</div>${a?`<div style="font-size:11px;color:#7E6650">${a}</div>`:''}</div>
     <div class="badge">${ICO.book}</div></div>`).join('')}
   <div class="card row"><div class="txt">مش بحب الروايات</div><div class="badge">${heartSvg}</div></div>
   </div>${addbar('إضافة كتاب أو اقتباس')}${decoFoot(false)}</div>`;
@@ -548,19 +986,28 @@ function viewQuran(){
   <div class="sec">${surahs.map(([n,a])=>`<div class="card row"><div class="badge" style="background:#EFE7D6">۝</div>
     <div class="txt" style="text-align:right"><div style="font-size:14px">سورة ${n}</div><div style="font-size:11px;color:#7E6650">${a} آية</div></div>
     <div class="badge">${heartSvg}</div></div>`).join('')}</div>
+  <div class="sec"><div class="sec-title">آياتي القريبة</div>
+    ${[['وَلَا تَيْأَسُوا مِن رَّوْحِ اللَّهِ','يوسف · ٨٧'],
+       ['وَلَا تَمْشِ فِي الْأَرْضِ مَرَحًا','لقمان · ١٨'],
+       ['وَفِي السَّمَاءِ رِزْقُكُمْ وَمَا تُوعَدُونَ','الذاريات · ٢٢'],
+       ['كُلُّ مَنْ عَلَيْهَا فَانٍ ۝ وَيَبْقَىٰ وَجْهُ رَبِّكَ ذُو الْجَلَالِ وَالْإِكْرَامِ','الرحمن · ٢٦–٢٧']]
+      .map(([v,ref])=>`<div class="card" style="padding:14px;margin-bottom:8px;text-align:center">
+        <div style="font-size:15px;font-weight:700;line-height:2.1">${v}</div>
+        <div style="font-size:10.5px;color:#9A8570;margin-top:4px">${ref}</div></div>`).join('')}
+  </div>
   ${addbar('إضافة سورة أو آية')}${decoFoot(false)}</div>`;
 }
 function viewDuaa(){
   return `<div class="scroll">${statusbar()}${head('duaa')}
   <div class="sec"><div class="card" style="padding:16px;background:linear-gradient(135deg,#2F2A22,#4A3F31);color:#F7EEE2">
     <div style="font-size:11px;opacity:.8">دعائي</div>
-    <div style="font-size:14px;font-weight:700;line-height:1.9;margin-top:6px">اللهم اجعل لي في كل خطوة توفيق، وفي كل دعاء إجابة.</div>
+    <div style="font-size:13.5px;font-weight:700;line-height:2;margin-top:6px">اللهم ارزقني قلبًا سليمًا ونفسًا مطمئنة وعملًا متقبلًا ورزقًا حلالًا طيبًا وحسن خاتمة.</div>
   </div></div>
   <div class="sec" style="display:flex;gap:10px;justify-content:space-between">
     ${ring('أذكار الصباح',60,'#C9A46A')}${ring('أذكار المساء',35,'#9CAF88')}${ring('وردي',80,'#C9A46A')}
   </div>
   <div class="sec"><div class="sec-title">الشيوخ</div>
-    <div style="display:flex;gap:12px">${['المنشاوي','الحصري','الشعراوي'].map(n=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px">
+    <div style="display:flex;gap:12px">${['المنشاوي','عبد الباسط عبد الصمد','الحصري'].map(n=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px">
       <div style="width:54px;height:54px;border-radius:50%;background:#F1E3CE;border:2px solid #E3CFAF"></div>
       <div style="font-size:10px;font-weight:600;color:#6B5642">${n}</div></div>`).join('')}</div>
   </div>${addbar('إضافة دعاء أو ذكر')}</div>`;
@@ -580,7 +1027,7 @@ function viewTravel(){
   </div></div>`;
 }
 function viewTime(){
-  const items=[['أتعلم ما يفيدني',ICO.study],['أفلام أكشن',ICO.film],['جرائم وقتل',ICO.search],['وقت فراغي',ICO.coffee]];
+  const items=[['أتعلم حاجات تفيدني في حياتي الشخصية',ICO.study],['أفلام أكشن وجرائم قتل في وقت الفراغ',ICO.film]];
   return `<div class="scroll">${statusbar()}${head('time')}
   <div class="sec">${items.map(([t,ic])=>`<div class="card row"><div class="pencil">${pencilSvg}</div>
     <div class="txt">${t}</div><div class="badge">${ic}</div></div>`).join('')}</div>
@@ -593,27 +1040,41 @@ const ROUTES={
   home:viewHome,onny:viewOnny,wardy:viewWardy,akl:()=>viewSection('akl'),
   travel:viewTravel,time:viewTime,feelings:viewFeelings,
   songs:viewSongs,films:viewFilms,books:viewBooks,
-  quran:viewQuran,duaa:viewDuaa,places:()=>viewSection('places'),
-  sections:viewSections,themes:viewThemes,account:viewAccount,fav:viewFav,
+  quran:viewQuran,duaa:viewDuaa,places:viewPlaces,
+  sections:viewSections,themes:viewThemes,account:viewAccount,fav:viewFav,search:viewSearch,
+  backup:viewBackup,about:viewAbout,reader:viewReader,
   'add-item':viewAddItem,'add-section':viewAddSection
 };
 let hist=[];
+function tagMo(){
+  const v=document.getElementById('view'); if(!v) return;
+  v.querySelectorAll('.card.row').forEach(el=>{if(!el.hasAttribute('data-mo'))el.setAttribute('data-mo','rows');});
+  v.querySelectorAll('.card,.tile').forEach(el=>{if(!el.hasAttribute('data-mo'))el.setAttribute('data-mo','cards');});
+  v.querySelectorAll('.addbar,.cta,.pills,.sheet .opt').forEach(el=>{if(!el.hasAttribute('data-mo'))el.setAttribute('data-mo','form');});
+  v.querySelectorAll('.avatar').forEach(el=>{if(!el.hasAttribute('data-mo'))el.setAttribute('data-mo','result');});
+}
 function render(){
   const key=(location.hash||'#/home').replace(/^#\/?/,'')||'home';
   let fn=ROUTES[key];
+  if(!fn&&key.slice(0,2)==='e-'&&EMPTY_SECS.includes(key.slice(2))){const k2=key.slice(2);fn=()=>emptySectionView(k2);}
+  if(!fn&&key.slice(0,2)==='c-'){const m=key.slice(2).match(/^(.*)-(\d+)$/);if(m){fn=()=>itemDetailView(m[1],+m[2]);}}
   if(!fn&&key.charAt(0)==='u'){
     const u=(STORE.sections||[]).find(x=>x.key===key);
     if(u){S[u.key]=S[u.key]||{t:u.label,sub:'قسمك إنتِ'};fn=()=>userSectionView(u);}
   }
   fn=fn||ROUTES.home;
   document.getElementById('view').innerHTML=fn();
+  const vEl=document.getElementById('view');
+  const scEl=vEl.querySelector('.scroll'); if(scEl) scEl.classList.add('mo-view-enter');
+  tagMo();
+  setTimeout(function(){try{if(window.Motion&&window.Motion.refresh)window.Motion.refresh();}catch(e){}},80);
   const SECK=['wardy','akl','feelings','songs','films','travel','books','quran','duaa','places','theme-maker','themes'];
   const active=key==='onny'?'account':(SECK.includes(key)?'sections':(['home','sections','fav','account'].includes(key)?key:''));
   document.getElementById('nav').style.display=(key==='splash')?'none':'flex';
   document.getElementById('nav').innerHTML=(key==='splash')?'':NAV.map(([k,l,p])=>
     k==='__plus'
       ? `<div class="ni plus" onclick="openSheet()"><div class="plusbtn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFF8EE" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div></div>`
-      : `<div class="ni ${k===active?'on':''}" onclick="go('#/${k}')"><svg viewBox="0 0 24 24">${p}</svg>${l}</div>`).join('');
+      : `<div class="ni ${k===active?'on':''}" onclick="go('#/${k}')"><svg viewBox="0 0 24 24">${p}</svg>${l}${k===active?'<i class="palm"></i>':''}</div>`).join('');
   const sh=document.getElementById('sheet');
   if(sh){sh.className='sheet'+(sheetOpen?' on':'');}
   if(SECK.includes(key)){
@@ -625,7 +1086,7 @@ function render(){
 
 function userSectionView(u){
   return `<div class="scroll">${statusbar()}${head(u.key)}
-  ${userItems(u.key).length?`<div class="sec">`+userItems(u.key).map((x,i)=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="delItem('${u.key}',${i})">${trashSvg}</div></div>`).join('')+`</div>`:`<div class="sec"><div class="empty" style="margin-bottom:14px">لسه مفيش حاجة في «${u.label}».</div></div>`}
+  ${userItems(u.key).length?`<div class="sec">`+userItems(u.key).map((x,i)=>`<div class="card row" style="padding:9px 14px;margin-bottom:8px" onclick="go('#/c-${u.key}-${i}')"><div class="pencil">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" onclick="event.stopPropagation();delItem('${u.key}',${i})">${trashSvg}</div></div>`).join('')+`</div>`:`<div class="sec"><div class="empty" style="margin-bottom:14px">لسه مفيش حاجة في «${u.label}».</div></div>`}
   ${addbar('إضافة محتوى')}</div>`;
 }
 function saveSection(){
@@ -640,7 +1101,7 @@ function saveItem(){
   if(!t){back();return;}
   STORE.items[k]=STORE.items[k]||[];STORE.items[k].push({t:t,note:note});saveStore();go('#/'+k);
 }
-function pokeCat(){}
+function pokeCat(){const a=document.getElementById('catAv');if(!a)return;const o=a.src;a.src='cat-wave.webp';setTimeout(()=>{a.src=o;},1400);}
 function fitTitles(){
   document.querySelectorAll('.title h1').forEach(h=>{
     h.style.whiteSpace='nowrap';
@@ -655,6 +1116,7 @@ function sheetGo(h){closeSheet();go(h);}
 function go(h){if(h!==location.hash){hist.push(location.hash);}location.hash=h;}
 function back(){const p=hist.pop();location.hash=p||'#/home';}
 window.addEventListener('hashchange',()=>{render();document.querySelectorAll('.scroll').forEach(e=>e.scrollTop=0)});
+seedStore();applyTheme(currentTheme());autoTheme();
 if(!location.hash){history.replaceState(null,'','#/splash');}
 render();
 if(location.hash==='#/splash'){setTimeout(()=>{if(location.hash==='#/splash'){location.hash='#/home';}},2600);}
@@ -662,5 +1124,6 @@ if(location.hash==='#/splash'){setTimeout(()=>{if(location.hash==='#/splash'){lo
 <script>
 if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
+<script src="../motion/motion.js" defer></script>
 </body>
 </html>

@@ -75,3 +75,33 @@
 /* ٧) شاشة التحميل الاختيارية */
 @keyframes mo-draw{to{stroke-dashoffset:0}}
 @keyframes mo-fill{to{width:100%}}
+
+/* ٨) موجة الثيم — لما الثيم يتغيّر، اللون بيموج من مكان الزرار */
+.mo-theme-wave{position:fixed;inset:0;z-index:9998;pointer-events:none;border-radius:50%;
+  background:var(--mo-wave,#C9A46A);transform:scale(0);opacity:.85;
+  animation:mo-wave .62s var(--mo-ease) forwards}
+@keyframes mo-wave{to{transform:scale(2.6);opacity:0}}
+
+/* ٩) انفجار القلوب — لحظة الإضافة للمفضلة */
+.mo-heart{position:fixed;z-index:9998;pointer-events:none;font-size:18px;color:#C98F86;
+  animation:mo-heart .9s var(--mo-spring) forwards}
+@keyframes mo-heart{
+  0%{opacity:0;transform:translate(0,0) scale(.4)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,0),-70px) scale(1.15)}
+}
+
+/* ١٠) القطة: تنفّس دايم + رمشة كل فترة */
+.mo-cat-breathe{animation:mo-cat 5.6s ease-in-out infinite;transform-origin:50% 88%}
+@keyframes mo-cat{0%,100%{transform:scale(1)}50%{transform:scale(1.018)}}
+.mo-cat-blink{animation:mo-blink .42s ease-in-out}
+@keyframes mo-blink{0%,100%{transform:scaleY(1)}40%,60%{transform:scaleY(.1)}}
+
+/* ١١) الستارة بين الشاشات — بتقفل الفجوة البيضا وقت التنقّل */
+.mo-curtain{position:fixed;inset:0;z-index:9997;pointer-events:none;background:var(--mo-curtain,#FDF6E9);
+  opacity:0;animation:mo-curtain .5s var(--mo-ease) forwards}
+@keyframes mo-curtain{0%{opacity:.9}100%{opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  .mo-theme-wave,.mo-heart,.mo-cat-breathe,.mo-cat-blink,.mo-curtain{animation:none!important}
+}
