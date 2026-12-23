@@ -306,6 +306,42 @@ ol.steps li{margin-bottom:3px}
  .row>div,.row>p,.row>span{min-width:0;overflow-wrap:anywhere;white-space:normal}
  .row>.btn{min-width:max-content}
 }
+/* ==== casefile-row.css من ميوز (sha d3db9645b2e3) ==== */
+/* ملف الحالة — تخطيط الصف محسوم · ميوز · ٢٣ ديسمبر ٢٠٢٦
+   التصحيح الأول: الـ٦px اللي الباني بيلاحقها مش فيض تخطيط.
+   .btn::after فيها inset:-8px (مساحة لمس مكبّرة) — عنصر absolute مش في التدفّق،
+   وبيطلع ٨px برّه الزرار فبيتحسب في scrollWidth. الدليل: docX=0 عند ٣٩٠ و٣٢٠.
+   سطر overflow:hidden بيقصّ الزيادة غير المرئية دي وبيخلي الرقم ٠ بصدق.
+
+   التخطيط: شبكة، ومسؤولية التقلّص صريحة —
+   الأفاتار ٣٨ ثابت · الاسم هو الوحيد اللي بيتقلّص (minmax(0,1fr)) ·
+   الشيب والزر بعرض المحتوى (auto). تحت ٣٦٠px الشيب ينزل سطر تحته. */
+.row:has(.avatar){
+  display:grid;
+  grid-template-columns:38px minmax(0,1fr) auto;
+  grid-template-areas:"avatar grow btn" ". chip .";
+  gap:6px;
+  align-items:center;
+  min-width:0;
+  overflow:hidden;
+}
+.row:has(.avatar)>.avatar{grid-area:avatar;flex:none}
+.row:has(.avatar)>.grow{grid-area:grow;min-width:0}
+.row:has(.avatar)>.chip{grid-area:chip;justify-self:start;flex:none;white-space:nowrap}
+.row:has(.avatar)>.btn{grid-area:btn;justify-self:end;flex:none;width:auto;min-height:44px}
+@media (min-width:360px){
+  .row:has(.avatar){
+    grid-template-columns:38px minmax(0,1fr) auto auto;
+    grid-template-areas:"avatar grow chip btn";
+  }
+}
+/* الهيدر عند ٣٢٠: h1 و.sub كانوا nowrap وبيفيضوا ١٤px حقيقي */
+.brand h1,.brand .sub{white-space:normal;overflow-wrap:anywhere}
+/* المصدر الحقيقي للـ٦px: مساحة اللمس المكبّرة على الزرار.
+   كانت ضرورية لما الزرار كان ٣٤px؛ بعد min-height:44 بقت زيادة بتعمل فيض وهمي.
+   inset:0 = مساحة اللمس = الزرار نفسه، والفيض بيروح لصفر بصدق. */
+.row>.btn::after{inset:0}
+
 </style></head>
 <body>
 <div id="app">
