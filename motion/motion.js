@@ -159,5 +159,34 @@
     setTimeout(kill, 2500);
   }
 
-  window.Motion = { refresh: boot, fill: fill };
+  /* ---- ٨) نداء مباشر من اللعبة: جولة ونتيجة ----
+     اللعبة بتنادي Motion.round() في بداية كل جولة و Motion.result() عند النتيجة.
+     النداء المباشر بيشتغل بالتصميم؛ MutationObserver بيشتغل بالصدفة. */
+  function replay(els){
+    Array.prototype.slice.call(els).forEach(function(el){
+      if(!el) return;
+      el.classList.remove('mo-round-play','mo-word-play','mo-res-play');
+      if(reduce) return;
+      void el.offsetWidth;
+      var cls = el.id === 'word' ? 'mo-word-play' : (el.getAttribute('data-mo')==='result' || el.closest('#result,.result') ? 'mo-res-play' : 'mo-round-play');
+      el.classList.add(cls);
+    });
+  }
+  function round(scope){
+    var s = scope || document;
+    replay(s.querySelectorAll('[data-mo-round], #item, #word'));
+  }
+  function result(scope){
+    var s = scope || document;
+    var r = s.querySelector('#result, .result');
+    if(!r) return;
+    r.setAttribute('data-mo','result');
+    Array.prototype.slice.call(r.children).forEach(function(k,i){
+      if(!k.hasAttribute('data-mo')) k.setAttribute('data-mo','result');
+      k.setAttribute('data-mo-delay', String(i*60));
+    });
+    replay(r.children);
+  }
+  window.Motion = { refresh: boot, fill: fill, round: round, result: result };
+
 })();

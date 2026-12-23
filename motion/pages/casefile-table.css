@@ -1,0 +1,21 @@
+/* ملف الحالة — جدول الجلسات · ميوز · ٢٣ ديسمبر ٢٠٢٦ · النسخة ٢
+   قِست القيم: عمود «المدة» = «٤٥ د» في ٢١ صف من ٢١ (مش ٤٠ د).
+   عمود ثابت القيمة = صفر معلومة = ٤١px مسروقة من الأهداف.
+   فاتشال كعمود، وقيمته بتتنقل جوه خلية التاريخ بـ casefile-table.js.
+   الترتيب بالأهمية: الأهداف (متوسط ٥٨ حرف) ← الاسم ← التاريخ+المدة. */
+#wrap table{table-layout:fixed;width:100%}
+#wrap table th:nth-child(1),#wrap table td:nth-child(1){width:30%}
+#wrap table th:nth-child(2),#wrap table td:nth-child(2){width:26%}
+#wrap table th:nth-child(3),#wrap table td:nth-child(3){display:none}
+#wrap table th:nth-child(4),#wrap table td:nth-child(4){width:44%}
+#wrap table th,#wrap table td{overflow-wrap:break-word;word-break:normal}
+#wrap table .durdot{display:block;margin-top:3px;font-size:11.5px;color:#7A6553;white-space:nowrap}
+/* الهيدر الأصلي «التاريخ · المدة» في خلية واحدة — نسيبه سطر واحد بخط أصغر.
+   مفيش thead في الجدول (مقاس) — فالمستهدف هو th نفسه. */
+#wrap table th:nth-child(1){white-space:nowrap;font-size:11.5px}
+@media (max-width:360px){
+  #wrap table th:nth-child(1){font-size:10.5px}
+  #wrap table th:nth-child(1),#wrap table td:nth-child(1){width:35%}
+  #wrap table th:nth-child(2),#wrap table td:nth-child(2){width:23%}
+  #wrap table th:nth-child(4),#wrap table td:nth-child(4){width:42%}
+}

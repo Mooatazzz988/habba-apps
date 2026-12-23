@@ -1,0 +1,31 @@
+/* ================================================================
+   لعبة الترتيب · حركة الداخل · ميوز · ٢٣ ديسمبر ٢٠٢٦
+   على طبقة motion الموجودة: نفس المتغيّرات (--mo-spring) ونفس الأنواع.
+   الفرق: دي حركة «جولة» بتتكرر كل لفة، مش دخول صفحة مرة واحدة.
+   ================================================================ */
+@keyframes mo-round{
+  from{opacity:0;transform:translateY(18px) scale(.9) rotate(-2deg)}
+  to  {opacity:1;transform:none}
+}
+@keyframes mo-word{
+  from{opacity:0;transform:translateY(10px)}
+  to  {opacity:1;transform:none}
+}
+@keyframes mo-fb{
+  from{opacity:0;transform:translateY(6px) scale(.96)}
+  to  {opacity:1;transform:none}
+}
+@keyframes mo-res-line{
+  from{opacity:0;transform:translateY(14px) scale(.97)}
+  to  {opacity:1;transform:none}
+}
+/* البطاقة اللي بتتسحب: تخرج من تحت وبتلف شوية — نفس إحساس نوع game */
+.mo-round-play{animation:mo-round 480ms var(--mo-spring) both}
+/* الكلمة بعدها بـ٨٠ms عشان العين تمشي: بطاقة → كلمة */
+.mo-word-play{animation:mo-word 380ms var(--mo-spring) 80ms both}
+.mo-fb-play{animation:mo-fb 260ms var(--mo-spring) both}
+/* النتيجة: سطر ورا سطر */
+.mo-res-play{animation:mo-res-line 420ms var(--mo-spring) both}
+@media (prefers-reduced-motion: reduce){
+  .mo-round-play,.mo-word-play,.mo-fb-play,.mo-res-play{animation:none!important}
+}

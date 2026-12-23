@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طبقة الحركة — عرض حيّ · بداية ونهاية</title>
+<link rel="stylesheet" href="motion.css?v=29dc5b18">
+<style>
+  :root{
+    --ink:#3B2C21; --ink2:#6F5A45; --ink3:#7A6553; --brand:#8F5227;
+    --canvas:#FBF3E9; --card:#FFFDF9; --line:#E4D6C3; --tint:#F4E7D6;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);
+    font-family:"Cairo","Segoe UI",system-ui,-apple-system,"Noto Naskh Arabic",sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:22px 16px 64px}
+  header.top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .mark{width:40px;height:40px;flex:none;border-radius:11px;background:var(--brand);
+    display:grid;place-items:center}
+  h1{font-size:22px;margin:0;line-height:1.3;text-wrap:balance}
+  @media (max-width:360px){ h1{font-size:19px} .lead{font-size:12.5px} }
+  .lead{margin:2px 0 0;font-size:13.5px;color:var(--ink3)}
+  .rule{height:1px;background:var(--line);margin:16px 0}
+  .intro{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;font-size:14px}
+  .intro b{color:var(--brand)}
+  h2{font-size:17px;margin:26px 0 10px}
+  .type{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 14px 12px;margin-bottom:12px}
+  .type h3{margin:0;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tag{font-size:11.5px;font-weight:700;color:#fff;background:var(--brand);
+    border-radius:999px;padding:2px 9px;letter-spacing:.2px}
+  .desc{margin:6px 0 10px;font-size:13px;color:var(--ink3)}
+  .stage{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .box{background:var(--tint);border:1px solid #EBD9C2;border-radius:11px;
+    padding:10px 12px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+  .dot{width:22px;height:22px;border-radius:7px;background:var(--brand);flex:none;opacity:.85}
+  .bar{height:8px;border-radius:99px;background:#DCC3A4;flex:1}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+    background:#F1E7D8;border:1px solid var(--line);border-radius:9px;
+    padding:7px 10px;color:#5F5348;direction:ltr;text-align:left;overflow-x:auto;white-space:nowrap}
+  .code .a{color:#8F5227;font-weight:700}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  button.replay{font:inherit;font-size:13px;font-weight:700;color:#fff;background:var(--brand);
+    border:0;border-radius:11px;padding:0 16px;height:44px;min-height:44px;line-height:1;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;transition:filter .15s}
+  button.replay:hover{filter:brightness(1.08)}
+  button.replay:active{transform:scale(.97)}
+  .hint{font-size:12px;color:var(--ink3)}
+  .foot{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center}
+  @media (prefers-reduced-motion: reduce){ .note{display:block} }
+  .note{display:none;margin-top:10px;font-size:12px;color:var(--ink3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#FBF3E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 20V8.5L12 3l8 5.5V20"/><path d="M9 20v-6h6v6"/>
+      </svg>
+    </div>
+    <div>
+      <h1>عرض الحركة</h1>
+      <p class="lead">سبعة أنواع، كل واحد بزراره</p>
+    </div>
+  </header>
+
+  <div class="rule"></div>
+
+  <div class="intro">
+    كل نوع هنا <b>شغّال على الطبقة الحقيقية</b> اللي على المنصة — مفيش محاكاة.
+    اضغط <b>«أعد»</b> في أي نوع وشافه بيتكرر.
+    <div class="code" style="margin-top:10px;white-space:pre-line;overflow-wrap:anywhere">&lt;link rel=stylesheet href=motion/motion.css&gt;
+&lt;script src=motion/motion.js defer&gt;&lt;/script&gt;</div>
+  </div>
+
+  <h2>الأنواع السبعة</h2>
+  <div id="types"></div>
+
+  <p class="note">جهازك طالب تقليل الحركة — الأمثلة هتظهر من غير حركة، وده الصح.</p>
+  <p class="foot">بداية ونهاية · طبقة الحركة · عرض حيّ</p>
+</div>
+
+<script src="motion.js?v=29dc5b18" defer></script>
+<script>
+(function(){
+  'use strict';
+  var TYPES = [
+    {k:'cards',  n:'بطاقات', d:'العنصر بيصعد ٢٦px ويميل شوية ويثبت. الافتراضي لأي حاجة مش متسمّاة.', n3:3},
+    {k:'rows',   n:'صفوف',   d:'بيجي من جهة البداية (يمين في العربي) ١٦px. للقوائم والجداول.', n3:3},
+    {k:'steps',  n:'خطوات',  d:'بيصعد ١٨px بإيقاع أبطأ — ٩٠ms بين كل عنصر. للخطوات المرقّمة.', n3:3},
+    {k:'game',   n:'لعبة',   d:'مقياس ٠٫٩ + ميل ٢°. للكروت اللي بيتفاعل معاها الطفل.', n3:3},
+    {k:'reader', n:'قراءة',  d:'عتامة بس، مفيش إزاحة. للعناوين والنصوص الطويلة.', n3:2},
+    {k:'form',   n:'نموذج',  d:'١٢px وسريع ٣٨٠ms. للحقول والأزرار — أسرع من المحتوى.', n3:2},
+    {k:'result', n:'نتيجة',  d:'مقياس ٠٫٩٦ بلا إزاحة. لشاشة النتيجة اللي بتظهر بعد جهد.', n3:3}
+  ];
+
+  function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+
+  function build(){
+    var host = document.getElementById('types');
+    if(!host) return;
+    TYPES.forEach(function(t){
+      var card = el('section','type');
+      card.setAttribute('data-mo','cards');
+      var h = el('h3');
+      h.appendChild(el('span','tag', t.k));
+      h.appendChild(document.createTextNode(t.n));
+      card.appendChild(h);
+      card.appendChild(el('p','desc', t.d));
+
+      var stage = el('div','stage');
+      stage.setAttribute('data-stage', t.k);
+      for(var i=0;i<t.n3;i++){
+        var b = el('div','box');
+        b.setAttribute('data-mo', t.k);
+        b.setAttribute('data-mo-delay', String(i*70));
+        b.appendChild(el('span','dot'));
+        b.appendChild(el('span','bar'));
+        stage.appendChild(b);
+      }
+      card.appendChild(stage);
+
+      var code = el('div','code');
+      code.innerHTML = '&lt;div <span class="a">data-mo="'+t.k+'"</span>&gt;';
+      card.appendChild(code);
+
+      var row = el('div','row');
+      row.style.marginTop = '10px';
+      var btn = el('button','replay');
+      btn.type = 'button';
+      btn.textContent = 'أعد';
+      btn.setAttribute('aria-label','أعد حركة '+t.n);
+      btn.addEventListener('click', function(){ replay(stage); });
+      row.appendChild(btn);
+      row.appendChild(el('span','hint','يتكرر كل مرة — مش مرة واحدة'));
+      card.appendChild(row);
+
+      host.appendChild(card);
+    });
+    if(window.Motion && window.Motion.refresh) window.Motion.refresh();
+  }
+
+  function replay(stage){
+    var items = stage.querySelectorAll('[data-mo]');
+    for(var i=0;i<items.length;i++){
+      var it = items[i];
+      it.classList.remove('mo-in');
+      it.style.animation = 'none';
+    }
+    void stage.offsetWidth;               /* إعادة التدفّق: الحركة تبدأ من الأول */
+    for(var j=0;j<items.length;j++){
+      var e2 = items[j];
+      e2.style.animation = '';
+      e2.style.animationDelay = (j*70) + 'ms';
+      void e2.offsetWidth;
+      e2.classList.add('mo-in');
+    }
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
+})();
+</script>
+</body>
+</html>
