@@ -291,6 +291,21 @@ ol.steps li{margin-bottom:3px}
     نص مقصوص = معلومة ضايعة، وسطرين أوضح. */
  .sub{white-space:normal;line-height:1.35;overflow:visible;text-overflow:clip;max-width:100%}
 }
+@media(max-width:430px){
+ /* قرار الرئيسي ١:٤٠ — الزرار نفسه يبقى أعرض، مش الـpadding أقل.
+    قِيس على اللايف: ٨ أزرار «الملف» ٥٨→٦٦ (٨px مقصوصة). */
+ /* الزرار ٥٨→٦٦: الحد ٥px كان بياكل ١٠px من الصندوق، وflex:0 1 auto بيسمح بالانكماش.
+    الحد ٥→٢ والتعويض ٣px في الحشو (١١→١٤) — العرض الكلي يزيد مش يقل، والارتفاع يفضل ≥٤٤. */
+ /* قرار الرئيسي ١:٥٩ — الصف هو اللي بيفيض، مش الزرار: gap ١٠→٦ والنص يلتف.
+    ممنوع ellipsis: «الملف» في صف بيانات، ونص منقّط أسوأ من سطر زيادة. */
+ .btn{flex:0 0 auto;min-width:max-content}
+ .btn.sm{border-width:2px;padding:14px 14px}
+ .row{gap:6px}
+ /* .row>*{min-width:0} كانت بتلغي min-width:max-content على الزرار نفسه (نفس الأخصّية ولاحقة)
+    — الزرار كان بيرجع 0px وينكمش. الاستثناء للزرار مقصود ومكتوب. */
+ .row>div,.row>p,.row>span{min-width:0;overflow-wrap:anywhere;white-space:normal}
+ .row>.btn{min-width:max-content}
+}
 </style></head>
 <body>
 <div id="app">
