@@ -3298,6 +3298,34 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
 </script>
 <script id="motion-boot">
 (function(){
+  /* التوسيم بيقيس الـDOM بعد ما الـJS يشتغل — الـHTML الساكن مش هو الحكم.
+     الوسم العام (cards) على أبناء #app بس كان بيسيب الشاشة الأولى بعنصرين متحركين.
+     دلوقتي بنوسم العناصر الداخلية كمان: صفوف القوائم، نص الكارت، النتيجة، والأزرار. */
+  var MAP=[
+    ['.idxgrid > *','rows'],
+    ['.idx > .idxhead','rows'],
+    ['.idx > .idxnote','reader'],
+    ['.herocard > *','reader'],
+    ['.grid > *','rows'],
+    ['.srow > *','rows'],
+    ['.out, .stat-line, .outhead','result']
+  ];
+  function tagInner(root){
+    /* التوسيم الداخلي للمحرك بس — على /games/ كان بيوسم أيقونة الصفحة نفسها
+       فبقت static (بوابة الحركة حمّرت: moving 1 → 0). النطاق مكتوب صريح. */
+    if(location.pathname.indexOf('/games/engine/')<0) return;
+    MAP.forEach(function(pair){
+      var list=[].slice.call(root.querySelectorAll(pair[0]));
+      list.forEach(function(n,i){
+        if(n.hasAttribute('data-mo')) return;
+        n.setAttribute('data-mo',pair[1]);
+        if(i>0) n.setAttribute('data-mo-delay',String(Math.min(i*45,360)));
+      });
+    });
+    [].slice.call(root.querySelectorAll('button, a.btn, .pr-next')).forEach(function(b){
+      if(!b.classList.contains('mo-press')) b.classList.add('mo-press');
+    });
+  }
   function tag(root){
     var nodes=[].slice.call(root.children||[]);
     nodes.forEach(function(n){
@@ -3306,6 +3334,7 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
       if(/^(SCRIPT|STYLE|LINK)$/.test(n.tagName)) return;
       n.setAttribute('data-mo','cards');
     });
+    tagInner(root);
   }
   function boot(){
     /* متوسّمش أي حاجة غير لو الطبقة اتحمّلت فعلًا — عشان مفيش محتوى يختفي */
