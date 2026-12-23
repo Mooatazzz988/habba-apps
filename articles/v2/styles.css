@@ -1,4 +1,4 @@
-@font-face{font-family:'Cairo';font-style:normal;font-weight:200 900;font-display:swap;src:url('fonts/cairo.woff2') format('woff2')}
+@font-face{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-style:normal;font-weight:200 900;font-display:swap;src:url('fonts/cairo.woff2') format('woff2')}
 /* v2 — نفس توكنز الموقع (من engine-skin.css)؛ مفيش لون خارجها */
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--c-canvas);color:var(--c-ink);font-family:var(--c-font)}
