@@ -279,7 +279,19 @@ ol.steps li{margin-bottom:3px}
 .radio label{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;cursor:pointer;background:var(--card)}
 .radio input{width:14px;height:14px;min-height:0;margin:0}
 .radio label:has(input:checked){background:var(--sky3);border-color:var(--sky-line);color:var(--sky-ink);font-weight:700}
-</style><style id="tap44">/* مساحة الضغط ٤٤×٤٤ — الشكل المرئي زي ما هو (::after شفاف) */.btn{position:relative}.btn::after{content:"";position:absolute;inset:-8px;z-index:2}.tab{position:relative}.tab::after{content:"";position:absolute;inset:-2px}</style></head>
+</style><style id="tap44">/* مساحة الضغط ٤٤×٤٤ — الشكل المرئي زي ما هو (::after شفاف) */.btn{position:relative}.btn::after{content:"";position:absolute;inset:-8px;z-index:2}.tab{position:relative}.tab::after{content:"";position:absolute;inset:-2px}@media(max-width:430px){
+ /* قرار الرئيسي ١:٣٢ — العرض المتاح هو اللي ضيّق، مش الـpadding.
+    الهامش الجانبي ١٤→١٠ (٨ بكسل زيادة) وpadding صف التابات ١٤→٨ (١٢ بكسل زيادة).
+    أهداف اللمس ٤٤ زي ما هي — مفيش هدف اتغيّر. */
+ main{padding-left:10px;padding-right:10px}
+ .tabs{padding-left:8px;padding-right:8px}
+}
+@media(max-width:360px){
+ /* عند ٣٢٠ سطر الإحصاءات أوسع من الشريط بـ٣٢px. يلتف بدل ما يتقص —
+    نص مقصوص = معلومة ضايعة، وسطرين أوضح. */
+ .sub{white-space:normal;line-height:1.35;overflow:visible;text-overflow:clip;max-width:100%}
+}
+</style></head>
 <body>
 <div id="app">
   <header class="topbar">
