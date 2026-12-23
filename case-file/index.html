@@ -2139,7 +2139,7 @@ function measureScreen(name){
  const main=document.querySelector('main'),tabs=document.getElementById('tabs');
  return {name:name,docH:de.scrollHeight,eqVH:de.scrollHeight===vh,outsideCount:bad.length,outsideSample:bad.slice(0,5),
   mainHOver:main?main.scrollWidth>main.clientWidth+1:false,tabsHOver:tabs?tabs.scrollWidth>tabs.clientWidth+1:false,
-  bidiRanges:((document.getElementById('app').innerText.match(/[\u0660-\u0669]+\s*[\u2013\u2014\-]\s*[\u0660-\u0669]+/g)||[]).length),
+  bidiRanges:((document.getElementById('app').innerText.match(/[0-9]+\s*[\u2013\u2014\-]\s*[0-9]+/g)||[]).length),
   deadButtons:[...document.querySelectorAll('button')].filter(b=>!b.dataset.act&&!b.hasAttribute('disabled')).length,
   buttons:document.querySelectorAll('button').length};
 }
@@ -2257,6 +2257,11 @@ function selfTest(){
  // نسخة الأهل: صفر أرقام
  location.hash='#/scalepar/'+pr.id;render();
  out.flow.pscParentDigits=(document.getElementById('app').innerText.match(/[0-9\u0660-\u0669]/g)||[]).length;
+ out.flow.scaleParentDigits=out.flow.pscParentDigits;
+ out.flow.scaleParentHasPlan=document.getElementById('app').innerText.indexOf('إيه البرنامج')>=0;
+ location.hash='#/scalerep/'+pr.id;render();
+ const _repTxt=document.getElementById('app').innerText;
+ out.flow.scaleRepShows=_repTxt.length>200&&_repTxt.indexOf(String(pr.out.band||''))>=0;
  // مكتبة المقاييس: بحث + وسم ترخيص + كل مقياس له مفتاحه
  location.hash='#/scalebook/c1';render();
  out.flow.sbCount=document.querySelectorAll('.sbx').length;
