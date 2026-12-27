@@ -168,6 +168,10 @@
       el.classList.remove('mo-round-play','mo-word-play','mo-res-play');
       if(reduce) return;
       void el.offsetWidth;
+      /* السمة لوحدها مش كفاية: CSS مابيقراش attr() في animation-delay.
+         التأخير بيتحسب في مكان واحد (result() بتحطه في data-mo-delay)، وهنا بيتحول لستايل. */
+      var _d = parseInt(el.getAttribute('data-mo-delay') || '0', 10);
+      el.style.animationDelay = (isNaN(_d) ? 0 : _d) + 'ms';
       var cls = el.id === 'word' ? 'mo-word-play' : (el.getAttribute('data-mo')==='result' || el.closest('#result,.result') ? 'mo-res-play' : 'mo-round-play');
       el.classList.add(cls);
     });

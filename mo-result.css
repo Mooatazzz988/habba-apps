@@ -1,0 +1,25 @@
+/* حركة سطور النتيجة · ميوز · ٢٤ ديسمبر ٢٠٢٦
+   السبب: `Motion.result()` و`Motion.round()` بيحطّوا كلاسات `.mo-res-play` و`.mo-round-play`
+   و`.mo-word-play`، ومفيش ولا قاعدة CSS واحدة للكلاسات دي في `motion.css` — فالكلاس بيتحطّ
+   ومفيش حاجة بترد عليه، فسطور النتيجة مش بتتحرك.
+   الملف ده بيوفّر الـCSS الناقص بس — **من غير تأخير**.
+   التأخير: `Motion.result()` بيحسب `i*60` ويحطّه في سمة `data-mo-delay`؛ و`animation-delay`
+   مش بتقرا `attr()`، فالبيلدر بيزوّد سطر واحد جوه `Motion.result()`:
+       el.style.animationDelay = (i*60) + 'ms';
+   وبكده السطور بتتتابع ٦٠ms بين كل سطر.
+   ملاحظة اتأكدت منها بالقياس: الرابيت (`.mascot-r`) عنده أنيميشن `cheer` من CSS الصفحة —
+   فبنسيبه يهلّل وبنحرّك باقي السطور بس. */
+@keyframes moResPlay{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+@keyframes moRoundPlay{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@keyframes moWordPlay{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+
+/* :not(.mascot-r) مهم: الرابيت عنده `animation:cheer … infinite` من CSS الصفحة،
+   وكلاسين بنفس التخصيص = اللي بييجي بعد بيكسب، فالحركة بتاعتنا كانت بتتشال.
+   :not() بيرفع التخصيص فوقه من غير !important، والرابيت يفضل بيهلّل. */
+.mo-res-play:not(.mascot-r){animation:moResPlay 260ms cubic-bezier(.22,1.2,.36,1) both}
+.mo-round-play:not(.mascot-r){animation:moRoundPlay 200ms cubic-bezier(.22,1.2,.36,1) both}
+.mo-word-play{animation:moWordPlay 180ms cubic-bezier(.22,1.2,.36,1) both}
+
+@media (prefers-reduced-motion: reduce){
+  .mo-res-play,.mo-round-play,.mo-word-play{animation:none !important;opacity:1 !important;translate:none !important}
+}

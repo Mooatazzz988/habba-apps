@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تجربة التسجيل · بداية ونهاية</title>
+<style>
+:root{--page:#FBF3E9;--ink:#33261C;--gold:#B8863B;--line:#E4D5C1;--soft:#F3E7D6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,'Segoe UI',Tahoma,sans-serif;padding:20px 16px 40px}
+h1{font-size:22px;margin:8px 0 4px}
+p.sub{margin:0 0 18px;font-size:15px;color:#6B5A47;line-height:1.7}
+.pic{background:var(--soft);border:2px solid var(--line);border-radius:18px;height:220px;display:flex;align-items:center;justify-content:center;font-size:64px}
+.privacy{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.7;margin:14px 0}
+.rec{width:100%;min-height:64px;border-radius:16px;border:2px solid var(--gold);background:var(--gold);color:#fff;font-size:19px;font-weight:800;margin-top:6px}
+.rec[disabled]{opacity:.55}
+.state{font-size:15px;margin-top:10px;color:#6B5A47;min-height:22px}
+audio{width:100%;margin-top:12px}
+.judge{display:flex;gap:8px;margin-top:14px}
+[hidden]{display:none!important}
+.judge button{flex:1;min-height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:16px;font-weight:700}
+.judge button.ok{border-color:#3E7D4F;color:#2C5D3A}
+.judge button.mid{border-color:var(--gold);color:#8A6420}
+.judge button.no{border-color:#A5453B;color:#8A342C}
+</style><link rel="icon" type="image/svg+xml" href="../../favicon.svg"></head>
+<body>
+<h1>سمّي الصورة</h1>
+<p class="sub">بص على الصورة وقول اسمها بصوت واضح.</p>
+<div class="pic" id="pic">🐟</div>
+<div class="privacy">التسجيل بيتم على الجهاز ده بس. مفيش حاجة بتترفع ولا بتتبعت لأي مكان، والتسجيل بيتمسح لما تقفل الصفحة.</div>
+<button class="rec" id="recBtn" type="button">ابدأ التسجيل</button>
+<div class="state" id="state"></div>
+<audio id="player" controls hidden></audio>
+<div class="judge" id="judge" hidden>
+  <button class="ok" type="button">صح</button>
+  <button class="mid" type="button">بمساعدة</button>
+  <button class="no" type="button">غلط</button>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('recBtn'), state=document.getElementById('state'),
+      player=document.getElementById('player'), judge=document.getElementById('judge');
+  var mr=null, chunks=[], url=null, startedAt=0;
+  function say(t){ state.textContent=t; }
+  function stopTracks(stream){ (stream.getTracks()||[]).forEach(function(t){ t.stop(); }); }
+  btn.onclick=function(){
+    if (mr && mr.state==='recording'){ mr.stop(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder){ say('المتصفح ده مش بيدعم التسجيل.'); return; }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      chunks=[]; startedAt=Date.now();
+      var mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+               : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+      mr = mime ? new MediaRecorder(stream,{mimeType:mime}) : new MediaRecorder(stream);
+      mr.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop=function(){
+        stopTracks(stream);
+        var type=(chunks[0]&&chunks[0].type)||'audio/webm';
+        var blob=new Blob(chunks,{type:type});
+        if(url) URL.revokeObjectURL(url);
+        url=URL.createObjectURL(blob);
+        player.src=url; player.hidden=false; judge.hidden=false;
+        player.play().catch(function(){});
+        say('اتسجّل '+(Math.round((Date.now()-startedAt)/100)/10)+' ثانية · '+(Math.round(blob.size/1024*10)/10)+' كيلوبايت · الصيغة '+type.split(';')[0]);
+        window.__REC={ok:true, bytes:blob.size, mime:type, seconds:Math.round((Date.now()-startedAt)/100)/10};
+        btn.textContent='سجّل تاني'; btn.disabled=false;
+      };
+      mr.start();
+      btn.textContent='وقّف التسجيل';
+      say('بيسجّل… دوس «وقّف التسجيل» لما تخلص.');
+      window.__RECORDING=true;
+      setTimeout(function(){ if(mr && mr.state==='recording') mr.stop(); }, 5000);
+    }).catch(function(e){
+      say('الميكروفون مش متاح: '+e.name);
+      window.__REC={ok:false, err:e.name};
+    });
+  };
+})();
+</script>
+<script defer src="../../phone-fit.js"></script><script defer src="../../mo-press.js"></script><script defer src="../../mo-a11y-press.js"></script></body></html>

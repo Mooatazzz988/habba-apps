@@ -214,6 +214,7 @@
     background:#FBF1E2;border:1px solid #EEDFC8;margin-bottom:10px;font-size:14px;font-weight:700;color:#3B2C21}
   .sheet .opt .ic{width:34px;height:34px;border-radius:50%;background:#F2E0C8;display:flex;align-items:center;justify-content:center;flex:none}
   .sheet .grab{width:44px;height:4px;border-radius:2px;background:#E3D2B8;margin:0 auto 14px}
+  .sheet .sheetx{position:absolute;inset-inline-start:8px;top:8px;width:44px;height:44px;border:0;border-radius:50%;background:#F2E0C8;color:#6F5A45;font:700 20px/1 inherit;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .pill{flex:1;height:34px;border-radius:17px;background:#F7EBD9;border:1px solid var(--line);
     display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:600}
   .pill.on{background:#2F231B;color:#F8EFE2;border-color:#2F231B}
@@ -263,7 +264,7 @@
   .cta{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 14px 0;height:52px;
     border-radius:18px;background:#3B2C21;color:#FBF1E4;font-size:14px;font-weight:700;cursor:pointer}
 </style>
-</head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg"></head>
 <body>
 <div class="screen">
   <div class="wash"></div>
@@ -298,16 +299,17 @@
   <div id="sheet2"></div>
 <div id="toast" class="toast"></div>
   <div id="secSheet" class="sheet" onclick="if(event.target===this)closeSecSheet()">
-    <div class="panel"><div class="grab"></div><div id="secSheetBody"></div>
-      <div class="opt" onclick="closeSecSheet()"><div style="flex:1;color:#9A8570">إلغاء</div></div>
+    <div class="panel" role="dialog" aria-modal="true" aria-label="اختيار قسم"><button type="button" class="sheetx" aria-label="إغلاق" onclick="closeSecSheet()">×</button><div class="grab"></div><div id="secSheetBody"></div>
+      <div class="opt" data-press onclick="closeSecSheet()"><div style="flex:1;color:#9A8570">إلغاء</div></div>
     </div>
   </div>
   <div id="sheet" class="sheet" onclick="if(event.target===this)closeSheet()">
-    <div class="panel">
+    <div class="panel" role="dialog" aria-modal="true" aria-label="إضافة">
+      <button type="button" class="sheetx" aria-label="إغلاق" onclick="closeSheet()">×</button>
       <div class="grab"></div>
-      <div class="opt" onclick="sheetGo('#/add-section')"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6F5A45" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div style="flex:1">إضافة قسم</div></div>
-      <div class="opt" onclick="sheetGo('#/add-item')"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6F5A45" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><div style="flex:1">إضافة محتوى</div></div>
-      <div class="opt" onclick="sheetGo('#/theme-maker')"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6F5A45" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10" r="1.2" fill="#6F5A45"/><circle cx="14.5" cy="10" r="1.2" fill="#6F5A45"/><path d="M9 15c1.5 1.2 4.5 1.2 6 0" stroke-linecap="round"/></svg></div><div style="flex:1">إضافة ثيم</div></div>
+      <div class="opt" data-press onclick="sheetGo('#/add-section')"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6F5A45" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div style="flex:1">إضافة قسم</div></div>
+      <div class="opt" data-press onclick="sheetGo('#/add-item')"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6F5A45" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><div style="flex:1">إضافة محتوى</div></div>
+      <div class="opt" data-press onclick="sheetGo('#/theme-maker')"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6F5A45" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10" r="1.2" fill="#6F5A45"/><circle cx="14.5" cy="10" r="1.2" fill="#6F5A45"/><path d="M9 15c1.5 1.2 4.5 1.2 6 0" stroke-linecap="round"/></svg></div><div style="flex:1">إضافة ثيم</div></div>
     </div>
   </div>
 </div>
@@ -319,7 +321,7 @@ function saveStore(){try{localStorage.setItem(LS,JSON.stringify(STORE));}catch(e
 function userItems(k){return (STORE.items&&STORE.items[k])||[];}
 function userRows(k){
   const it=userItems(k); if(!it.length) return '';
-  return `<div class="sec" style="margin-top:10px">`+it.map((x,i)=>`<div class="card row" data-fav="${k}:${i}" style="padding:9px 14px;margin-bottom:8px"><div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" role="button" aria-label="حذف" onclick="delItem('${k}',${i})">${trashSvg}</div></div>`).join('')+`</div>`;
+  return `<div class="sec" style="margin-top:10px">`+it.map((x,i)=>`<div class="card row" data-press data-fav="${k}:${i}" style="padding:9px 14px;margin-bottom:8px"><div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div><div class="txt">${x.t}${x.note?`<div style="font-size:11px;color:#8A7360;font-weight:400;margin-top:2px">${x.note}</div>`:''}</div><div class="badge" role="button" aria-label="حذف" onclick="delItem('${k}',${i})">${trashSvg}</div></div>`).join('')+`</div>`;
 }
 let undoTimer=null;
 function toast(msg,label,action){
@@ -409,7 +411,7 @@ function head(key,{back=true,gear=false,flower=false}={}){
   const s=S[key]||{t:'',sub:''};
   return `<header>
     ${flower?`<img src="tulip-large.webp" style="position:absolute;top:-6px;right:58px;height:62px;opacity:.95;z-index:0;pointer-events:none" alt="">`:''}
-    ${gear?`<div class="gear" role="button" aria-label="الإعدادات" onclick="go('#/account')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5A4636" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></div>`:''}
+    ${gear?`<div class="gear" data-press role="button" aria-label="الإعدادات" onclick="go('#/account')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5A4636" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></div>`:''}
     ${back?`<div class="hbtn right" role="button" aria-label="رجوع" onclick="back()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A4636" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>`:''}
     <div class="title" style="z-index:1;right:96px"><h1>${s.t}</h1>${s.sub?`<div class="sub">${s.sub}</div>`:''}<div class="deco"><i></i><i></i><i></i></div></div>
   </header>`;
@@ -456,7 +458,7 @@ function runSearch(){
   const box=document.getElementById('qres'); if(!box)return;
   if(!q){box.innerHTML='';return;}
   const hits=allSearchables().filter(x=>normAr(x.t+' '+x.sub).includes(q)).slice(0,20);
-  box.innerHTML=hits.length?hits.map(h=>`<div class="card row" style="padding:10px 14px;margin-bottom:8px" onclick="go('${h.href}')">
+  box.innerHTML=hits.length?hits.map(h=>`<div class="card row" data-press style="padding:10px 14px;margin-bottom:8px" onclick="go('${h.href}')">
       <div class="txt"><div style="font-size:13.5px;font-weight:700">${h.t}</div><div style="font-size:10.5px;color:#8A7360;margin-top:2px">${h.sub}</div></div>
       <div class="badge">›</div></div>`).join(''):
     `<div class="card" style="padding:24px 18px;text-align:center">
@@ -584,7 +586,7 @@ function viewBackup(){
     <div style="font-size:12px;color:#7E6650;margin-top:4px">${(size/1024).toFixed(1)} كيلو بايت من البيانات</div>
   </div></div>
   <div class="sec">
-    <div class="card row" onclick="exportBackup()"><div class="txt">تصدير نسخة كاملة</div><div class="badge">↓</div></div>
+    <div class="card row" data-press onclick="exportBackup()"><div class="txt">تصدير نسخة كاملة</div><div class="badge">↓</div></div>
     <label class="card row" style="cursor:pointer">
       <div class="txt">استيراد نسخة</div><div class="badge">↑</div>
       <input type="file" accept="application/json,.json" style="display:none" onchange="importBackup(this)">
@@ -635,7 +637,7 @@ function viewSettings(){
     ['النسخ الاحتياطي', 'نسخة كاملة', "go('#/backup')"]
   ];
   return `<div class="scroll">${statusbar()}${head('settings')}
-  <div class="sec">${rows.map(([a,b,oc],i)=>`<div class="card row" ${oc?`onclick="${oc.replace(/"/g,'&quot;')}"`:''}>
+  <div class="sec">${rows.map(([a,b,oc],i)=>`<div class="card row" data-press ${oc?`onclick="${oc.replace(/"/g,'&quot;')}"`:''}>
     <div class="txt">${a}</div><div style="font-size:12.5px;color:#7E6650">${b}</div></div>`).join('')}</div>
   <div class="sec"><div class="sec-title">القفل</div>
     ${lockOn()?`<div class="card row"><div class="txt">القفل مفعّل</div><div class="badge" style="background:none;border:0" onclick="lockDisable()">إيقاف</div></div>
@@ -663,7 +665,7 @@ function viewSettings(){
     </div>
   </div>
   <div class="sec"><div class="sec-title">حذف كامل</div>
-    <div class="card row" onclick="wipeStep=1;render()"><div class="txt" style="color:#A8544B">امسحي غرفتي كلها</div><div style="font-size:12px;color:#8A7360">مافيش رجوع</div></div>
+    <div class="card row" data-press onclick="wipeStep=1;render()"><div class="txt" style="color:#A8544B">امسحي غرفتي كلها</div><div style="font-size:12px;color:#8A7360">مافيش رجوع</div></div>
   </div>
   ${wipeStep?wipeSheet():''}</div>`;
 }
@@ -755,9 +757,9 @@ function viewThemeMaker(){
 }
 function viewHome(){
   return `<div class="scroll">${statusbar()}${head('home',{gear:true,back:false})}
-  <div class="hero"><img class="avatar" id="catAv" onclick="pokeCat()" src="${CAT_IMG}" alt="قطتي" role="button" aria-label="دلّعي القطة"><div class="name" style="font-size:21px;white-space:nowrap">أهلًا يا نونو</div><div class="tag" style="font-size:10.5px;margin-top:2px">غرفة نونو… كل حاجة بتحبها في مكان واحد</div></div>
+  <div class="hero"><img class="avatar" data-press id="catAv" onclick="pokeCat()" src="${CAT_IMG}" alt="قطتي" role="button" aria-label="دلّعي القطة"><div class="name" style="font-size:21px;white-space:nowrap">أهلًا يا نونو</div><div class="tag" style="font-size:10.5px;margin-top:2px">غرفة نونو… كل حاجة بتحبها في مكان واحد</div></div>
   <div class="pills"><div class="pill on"><span class="dot"></span>أسود</div><div class="pill"><span class="dot"></span>جري</div><div class="pill"><span class="dot"></span>بيج</div></div>
-  <div style="margin:14px 16px 0" onclick="go('#/search')">
+  <div data-press style="margin:14px 16px 0" onclick="go('#/search')">
     <div style="height:44px;border-radius:14px;background:#FDF7EC;border:1px solid #EBDCC5;display:flex;align-items:center;gap:8px;padding:0 14px;color:#9A8570;font-size:12.5px">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A8570" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
       دوّري في غرفتك
@@ -765,9 +767,9 @@ function viewHome(){
   </div>
   <div class="sec"><div class="sec-title">مختصرات اليوم</div>
     <div style="display:flex;gap:8px">
-      <div class="card" style="flex:1;padding:10px 8px;text-align:center" onclick="go('#/duaa')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6F52" stroke-width="1.7" stroke-linecap="round"><path d="M17 4a8 8 0 1 0 0 16 6.4 6.4 0 0 1 0-16z"/></svg><div style="font-size:11px;font-weight:700;margin-top:3px">أذكاري</div></div>
-      <div class="card" style="flex:1;padding:10px 8px;text-align:center" onclick="go('#/feelings')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B5746B" stroke-width="1.7"><path d="M12 20s-7-4.4-7-9.1A4 4 0 0 1 12 8.3 4 4 0 0 1 19 10.9C19 15.6 12 20 12 20z"/></svg><div style="font-size:11px;font-weight:700;margin-top:3px">مزاجي</div></div>
-      <div class="card" style="flex:1;padding:10px 8px;text-align:center" onclick="go('#/quran')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6F52" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><div style="font-size:11px;font-weight:700;margin-top:3px">آية</div></div>
+      <div class="card" data-press style="flex:1;padding:10px 8px;text-align:center" onclick="go('#/duaa')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6F52" stroke-width="1.7" stroke-linecap="round"><path d="M17 4a8 8 0 1 0 0 16 6.4 6.4 0 0 1 0-16z"/></svg><div style="font-size:11px;font-weight:700;margin-top:3px">أذكاري</div></div>
+      <div class="card" data-press style="flex:1;padding:10px 8px;text-align:center" onclick="go('#/feelings')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B5746B" stroke-width="1.7"><path d="M12 20s-7-4.4-7-9.1A4 4 0 0 1 12 8.3 4 4 0 0 1 19 10.9C19 15.6 12 20 12 20z"/></svg><div style="font-size:11px;font-weight:700;margin-top:3px">مزاجي</div></div>
+      <div class="card" data-press style="flex:1;padding:10px 8px;text-align:center" onclick="go('#/quran')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6F52" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><div style="font-size:11px;font-weight:700;margin-top:3px">آية</div></div>
     </div>
   </div>
   <div class="sec"><div class="sec-title">أقسامي</div>
@@ -777,7 +779,7 @@ function viewHome(){
 }
 function viewOnny(){
   return `<div class="scroll">${statusbar()}${head('onny',{gear:true,flower:true})}
-  <div class="hero"><img class="avatar" id="catAv" onclick="pokeCat()" src="${CAT_IMG}" alt="قطتي" role="button" aria-label="دلّعي القطة"><div class="name">نونو</div><div class="tag">نورهان خالد فرج</div></div>
+  <div class="hero"><img class="avatar" data-press id="catAv" onclick="pokeCat()" src="${CAT_IMG}" alt="قطتي" role="button" aria-label="دلّعي القطة"><div class="name">نونو</div><div class="tag">نورهان خالد فرج</div></div>
   <div class="pills"><div class="pill on"><span class="dot"></span>أسود</div><div class="pill"><span class="dot"></span>جري</div><div class="pill"><span class="dot"></span>بيج</div></div>
   <div class="sec-title" style="text-align:center;margin:18px 0 6px">أرقامي المفضلة</div>
   <div class="nums"><div class="num">١</div><div class="num">٥</div><div class="num" style="font-size:27px;letter-spacing:0">١٠</div></div>
@@ -885,7 +887,7 @@ function runSecSearch(){const box=document.getElementById('secList');if(box)box.
 function secRowsHTML(){
   const rows=secRows();
   if(!rows.length)return `<div class="card" style="padding:22px 18px;text-align:center;font-size:12px;color:#7E6650">مفيش قسم بالاسم ده.</div>`;
-  return rows.map(r=>`<div class="card row" style="padding:7px 14px;margin-bottom:5px" onclick="go('#/${r.k}')"
+  return rows.map(r=>`<div class="card row" data-press style="padding:7px 14px;margin-bottom:5px" onclick="go('#/${r.k}')"
       ontouchstart="lpStart('${r.k}')" ontouchend="lpEnd()" oncontextmenu="event.preventDefault();secMenu('${r.k}')">
       <div class="pencil" role="button" aria-label="تعديل">${pencilSvg}</div><div class="txt">${r.t}</div>
       <div class="badge" onclick="event.stopPropagation();secMenu('${r.k}')">⋯</div></div>`).join('');
@@ -896,7 +898,7 @@ function lpEnd(){clearTimeout(lpTimer);}
 function secMenu(k){
   const isCustom=!!(STORE.sections||[]).find(u=>u.key===k);
   const name=isCustom?((STORE.sections||[]).find(u=>u.key===k)||{}).label:(S[k]||{}).t;
-  const act=(label,fn)=>`<div class="opt" onclick="closeSheet();${fn}"><div style="flex:1">${label}</div></div>`;
+  const act=(label,fn)=>`<div class="opt" data-press onclick="closeSheet();${fn}"><div style="flex:1">${label}</div></div>`;
   document.getElementById('secSheetBody').innerHTML=
     `<div style="font-size:12.5px;color:#7E6650;padding:0 4px 8px">${name}</div>`+
     act('فوق','moveSec(\''+k+'\',-1)')+act('تحت','moveSec(\''+k+'\',1)')+
@@ -1175,10 +1177,10 @@ function viewThemes(){
   const custom=STORE.customThemes||[];
   const cur=currentTheme();
   return `<div class="scroll">${statusbar()}${head('themes')}
-  <div class="sec">${ids.map(k=>{const t=THEMES[k];return `<div class="card row" style="padding:10px 14px;margin-bottom:8px" onclick="setTheme('${k}')">
+  <div class="sec">${ids.map(k=>{const t=THEMES[k];return `<div class="card row" data-press style="padding:10px 14px;margin-bottom:8px" onclick="setTheme('${k}')">
       <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,${t.v['--bg1']},${t.v['--accent']});border:1px solid ${t.v['--line']}"></div>
       <div class="txt">${t.name}</div><div class="badge">${cur===k?'✓':''}</div></div>`;}).join('')}
-  ${custom.map(t=>`<div class="card row" style="padding:10px 14px;margin-bottom:8px" onclick="setTheme('${t.id}')">
+  ${custom.map(t=>`<div class="card row" data-press style="padding:10px 14px;margin-bottom:8px" onclick="setTheme('${t.id}')">
       <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,${t.v['--bg1']},${t.v['--accent']});border:1px solid #E4D6C0"></div>
       <div class="txt">${t.name}</div>
       <div class="badge" onclick="event.stopPropagation();delTheme('${t.id}')">${trashSvg}</div></div>`).join('')}
@@ -1465,18 +1467,19 @@ function render(){
   curtain();
   document.getElementById('view').innerHTML=fn();
   const vEl=document.getElementById('view');
-  const scEl=vEl.querySelector('.scroll'); if(scEl) scEl.classList.add('mo-view-enter');
   tagMo();
   decorateHearts();
-  setTimeout(function(){try{if(window.Motion&&window.Motion.refresh)window.Motion.refresh();}catch(e){}},80);
+  setTimeout(function(){try{if(window.Motion&&window.Motion.refresh)window.Motion.refresh();}catch(e){}
+    /* وصول: render() عارفة امتى خلصت الرسم — المسح هنا أدق من أي مراقب (٢٥ ديسمبر) */
+    try{if(window.Mo&&window.Mo.a11yScan)window.Mo.a11yScan();}catch(e){}},80);
   catLoop();
   const SECK=['wardy','akl','feelings','songs','films','travel','books','quran','duaa','places','theme-maker','themes'];
   const active=key==='onny'?'account':(SECK.includes(key)?'sections':(['home','sections','fav','account'].includes(key)?key:''));
   document.getElementById('nav').style.display=(key==='splash')?'none':'flex';
   document.getElementById('nav').innerHTML=(key==='splash')?'':NAV.map(([k,l,p])=>
     k==='__plus'
-      ? `<div class="ni plus" onclick="openSheet()"><div class="plusbtn" role="button" aria-label="إضافة"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFF8EE" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div></div>`
-      : `<div class="ni ${k===active?'on':''}" onclick="go('#/${k}')"><svg viewBox="0 0 24 24">${p}</svg>${l}${k===active?'<i class="palm"></i>':''}</div>`).join('');
+      ? `<div class="ni plus" data-press onclick="openSheet()"><div class="plusbtn" role="button" aria-label="إضافة"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFF8EE" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div></div>`
+      : `<div class="ni ${k===active?'on':''}" data-press onclick="go('#/${k}')"><svg viewBox="0 0 24 24">${p}</svg>${l}${k===active?'<i class="palm"></i>':''}</div>`).join('');
   const sh=document.getElementById('sheet');
   if(sh){sh.className='sheet'+(sheetOpen?' on':'');}
   if(SECK.includes(key)){
@@ -1517,6 +1520,46 @@ let sheetOpen=false;
 function openSheet(){sheetOpen=true;const sh=document.getElementById('sheet');if(sh)sh.className='sheet on';}
 function closeSheet(){sheetOpen=false;const sh=document.getElementById('sheet');if(sh)sh.className='sheet';}
 function sheetGo(h){closeSheet();go(h);}
+/* ---- وصول الحوار (PATCH ٤-هـ · البيلدر ٢٤ ديسمبر) ----
+   الشيت كان بيفتح بلا زرار إغلاق وبلا Escape، فمستخدم الكيبورد كان بيتحبس جوّه. */
+(function(){
+  var opener=null, obs=null;
+  function panels(){return Array.prototype.slice.call(document.querySelectorAll('.sheet'));}
+  function isOn(sh){return sh && sh.className.indexOf('on')>=0;}
+  function appEl(){return document.getElementById('view');}
+  function sync(){
+    var on=panels().filter(isOn)[0];
+    var a=appEl();
+    if(on){
+      if(a) a.setAttribute('aria-hidden','true');
+      var b=on.querySelector('.sheetx'); if(b && document.activeElement!==b){ try{b.focus();}catch(e){} }
+    } else if(a){ a.removeAttribute('aria-hidden'); }
+  }
+  function remember(e){
+    var t=e.target&&e.target.closest?e.target.closest('[onclick]'):null;
+    if(!t) return;
+    var oc=(t.getAttribute('onclick')||'')+' '+(t.getAttribute('ontouchstart')||'');
+    if(/openSheet|openSecSheet|lpStart|secMenu/.test(oc)) opener=t;
+  }
+  document.addEventListener('click',remember,true);
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape'&&e.key!=='Esc') return;
+    var on=panels().filter(isOn)[0];
+    if(!on) return;
+    e.preventDefault();
+    if(on.id==='secSheet'&&typeof closeSecSheet==='function') closeSecSheet();
+    else if(typeof closeSheet==='function') closeSheet();
+  },true);
+  try{
+    obs=new MutationObserver(function(){
+      var on=panels().filter(isOn)[0];
+      if(!on && opener && opener.focus){ try{opener.focus();}catch(e){} opener=null; }
+      sync();
+    });
+    panels().forEach(function(sh){ obs.observe(sh,{attributes:true,attributeFilter:['class']}); });
+  }catch(e){}
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',sync); else sync();
+})();
 function go(h){if(h!==location.hash){hist.push(location.hash);}location.hash=h;}
 function back(){const p=hist.pop();location.hash=p||'#/home';}
 window.addEventListener('hashchange',()=>{render();document.querySelectorAll('.scroll').forEach(e=>e.scrollTop=0)});
@@ -1529,5 +1572,5 @@ if(location.hash==='#/splash'){setTimeout(()=>{if(location.hash==='#/splash'){lo
 if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
 <script src="../motion/motion.js" defer></script>
-</body>
+<script defer src="../mo-press-stamp.js"></script><script defer src="../phone-fit.js"></script><script defer src="../mo-press.js"></script><script defer src="../mo-a11y-press.js"></script></body>
 </html>
