@@ -1335,6 +1335,10 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     /* الضجة: الفرق بين الكلمة والضجة بين ١٢ و٠ ديسيبل. أعلى = أسهل. */
     noise:   function (o, L) { var c = Object.assign({}, o); c.rounds = [4, 6, 8][L]; c.snr = [12, 6, 0][L]; c.choices = [2, 3, 3][L]; return c; },
     syl:     function (o, L) { var c = Object.assign({}, o); c.rounds = [4, 6, 8][L]; return c; },
+    /* الحركة: الصعوبة في عدد الخطوات وطول السلسلة وسرعة الاستجابة المطلوبة */
+    mseq:    function (o, L) { var c = Object.assign({}, o); c.rounds = [2, 3, 3][L]; c.steps = [2, 3, 4][L]; return c; },
+    mfreeze: function (o, L) { var c = Object.assign({}, o); c.rounds = [3, 5, 6][L]; c.onTime = [1600, 1200, 800][L]; return c; },
+    mside:   function (o, L) { var c = Object.assign({}, o); c.rounds = [4, 6, 8][L]; return c; },
     /* ذاكرة الأزواج: عدد الأزواج بيتغيّر مع الصعوبة — سهل ٣·٤·٥ · متوسط ٤·٦·٨ · صعب ٦·٨·١٠.
        الحروف بتتاخد من حروف التمرين نفسه (بترتيبها)، وبتتزوّد من مخزون عربي لو الحروف مش كفاية.
        الصف اللي قبل كده كان بيدي ٤·٤·٨ في التلات صعوبات — يعني الزرار مابيغيّرش حاجة. */
