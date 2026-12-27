@@ -1328,6 +1328,15 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
                                c.rounds = [4, 6, 5][L]; c.choices = [3, 4, 4][L];
                                c.twoStep = (L === 2); c.askForm = (L === 1); return c; },
     recall:  function (o, L) { var c = Object.assign({}, o); c.count = [5, 6, 7][L]; c.seconds = [8, 7, 6][L]; return c; },
+    /* ألعاب السمع: الصعوبة بتقلّل الفرق المسموع، مش بتزوّد الأسئلة بس.
+       عالي/واطي: فرق الشدة بين ٢٦ و٩ ديسيبل. صوتين/واحد: الفاصل بين ٦٠٠ و٢٥٠ مللي.
+       أول حرف: المشتتات من الأبعد للأقرب حسب المسافة المقاسة. */
+    loud:    function (o, L) { var c = Object.assign({}, o); c.rounds = [4, 6, 8][L]; c.quiet = [0.05, 0.14, 0.32][L]; return c; },
+    two:     function (o, L) { var c = Object.assign({}, o); c.rounds = [4, 6, 8][L]; c.gap = [600, 400, 250][L]; return c; },
+    first:   function (o, L) { var c = Object.assign({}, o); c.rounds = [4, 6, 8][L]; c.tier = L; c.choices = [3, 4, 4][L]; return c; },
+    /* الضجة: الفرق بين الكلمة والضجة بين ١٢ و٠ ديسيبل. أعلى = أسهل. */
+    noise:   function (o, L) { var c = Object.assign({}, o); c.rounds = [4, 6, 8][L]; c.snr = [12, 6, 0][L]; c.choices = [2, 3, 3][L]; return c; },
+    syl:     function (o, L) { var c = Object.assign({}, o); c.rounds = [4, 6, 8][L]; return c; },
     /* ذاكرة الأزواج: عدد الأزواج بيتغيّر مع الصعوبة — سهل ٣·٤·٥ · متوسط ٤·٦·٨ · صعب ٦·٨·١٠.
        الحروف بتتاخد من حروف التمرين نفسه (بترتيبها)، وبتتزوّد من مخزون عربي لو الحروف مش كفاية.
        الصف اللي قبل كده كان بيدي ٤·٤·٨ في التلات صعوبات — يعني الزرار مابيغيّرش حاجة. */

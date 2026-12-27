@@ -1,0 +1,454 @@
+{
+ "note": "بنك كلمات ألعاب السمع — المقاس على الملف المشحون نفسه (mp3)",
+ "count": 32,
+ "words": [
+  {
+   "id": "w01_bab",
+   "file": "w01_bab.mp3",
+   "ar": "بَاب",
+   "syllables": 1,
+   "measured": 1,
+   "peaks": [
+    0.38
+   ],
+   "dur_ms": 1280,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w02_dubb",
+   "file": "w02_dubb.mp3",
+   "ar": "دُبّ",
+   "syllables": 1,
+   "measured": 1,
+   "peaks": [
+    0.46
+   ],
+   "dur_ms": 1120,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w03_qitt",
+   "file": "w03_qitt.mp3",
+   "ar": "قِطّ",
+   "syllables": 1,
+   "measured": 1,
+   "peaks": [
+    0.39
+   ],
+   "dur_ms": 1240,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w04_naar",
+   "file": "w04_naar.mp3",
+   "ar": "نَار",
+   "syllables": 1,
+   "measured": 1,
+   "peaks": [
+    0.5
+   ],
+   "dur_ms": 1160,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w05_shams",
+   "file": "w05_shams.mp3",
+   "ar": "شَمْس",
+   "syllables": 1,
+   "measured": 2,
+   "peaks": [
+    0.45,
+    0.92
+   ],
+   "dur_ms": 1320,
+   "syllable_game": true,
+   "note": "المقاس ٢ والجدول ١ — البداية الاحتكاكية بتتقري نواة (زي ج و غ)"
+  },
+  {
+   "id": "w06_teen",
+   "file": "w06_teen.mp3",
+   "ar": "تِين",
+   "syllables": 1,
+   "measured": 1,
+   "peaks": [
+    0.45
+   ],
+   "dur_ms": 1000,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w07_sinn",
+   "file": "w07_sinn.mp3",
+   "ar": "سِنّ",
+   "syllables": 1,
+   "measured": 1,
+   "peaks": [
+    0.44
+   ],
+   "dur_ms": 1200,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w08_bayt",
+   "file": "w08_bayt.mp3",
+   "ar": "بَيْت",
+   "syllables": 1,
+   "measured": 1,
+   "peaks": [
+    0.36
+   ],
+   "dur_ms": 1080,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w09_batta",
+   "file": "w09_batta.mp3",
+   "ar": "بَطَّة",
+   "syllables": 2,
+   "measured": 2,
+   "peaks": [
+    0.37,
+    0.68
+   ],
+   "dur_ms": 1160,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w10_kitab",
+   "file": "w10_kitab.mp3",
+   "ar": "كِتَاب",
+   "syllables": 2,
+   "measured": 2,
+   "peaks": [
+    0.51,
+    0.93
+   ],
+   "dur_ms": 1360,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w11_samak",
+   "file": "w11_samak.mp3",
+   "ar": "سَمَك",
+   "syllables": 2,
+   "measured": 2,
+   "peaks": [
+    0.3,
+    0.47
+   ],
+   "dur_ms": 1320,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w12_qalam",
+   "file": "w12_qalam.mp3",
+   "ar": "قَلَم",
+   "syllables": 2,
+   "measured": 2,
+   "peaks": [
+    0.33,
+    0.58
+   ],
+   "dur_ms": 1320,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w13_hisan",
+   "file": "w13_hisan.mp3",
+   "ar": "حِصَان",
+   "syllables": 2,
+   "measured": 2,
+   "peaks": [
+    0.33,
+    0.67
+   ],
+   "dur_ms": 1360,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w14_gabal",
+   "file": "w14_gabal.mp3",
+   "ar": "جَبَل",
+   "syllables": 2,
+   "measured": 1,
+   "peaks": [
+    0.43
+   ],
+   "dur_ms": 1240,
+   "syllable_game": false,
+   "note": ""
+  },
+  {
+   "id": "w15_asal",
+   "file": "w15_asal.mp3",
+   "ar": "عَسَل",
+   "syllables": 2,
+   "measured": 2,
+   "peaks": [
+    0.48,
+    0.72
+   ],
+   "dur_ms": 1360,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w16_tuffah",
+   "file": "w16_tuffah.mp3",
+   "ar": "تُفَّاح",
+   "syllables": 2,
+   "measured": 2,
+   "peaks": [
+    0.32,
+    0.62
+   ],
+   "dur_ms": 1400,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w17_madrasa",
+   "file": "w17_madrasa.mp3",
+   "ar": "مَدْرَسَة",
+   "syllables": 3,
+   "measured": 3,
+   "peaks": [
+    0.47,
+    1.09,
+    1.32
+   ],
+   "dur_ms": 1920,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w18_baqara",
+   "file": "w18_baqara.mp3",
+   "ar": "بَقَرَة",
+   "syllables": 3,
+   "measured": 3,
+   "peaks": [
+    0.53,
+    0.91,
+    1.39
+   ],
+   "dur_ms": 2040,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w19_samaka",
+   "file": "w19_samaka.mp3",
+   "ar": "سَمَكَة",
+   "syllables": 3,
+   "measured": 4,
+   "peaks": [
+    0.29,
+    0.49,
+    0.92,
+    1.18
+   ],
+   "dur_ms": 1680,
+   "syllable_game": false,
+   "note": ""
+  },
+  {
+   "id": "w20_hadiqa",
+   "file": "w20_hadiqa.mp3",
+   "ar": "حَدِيقَة",
+   "syllables": 3,
+   "measured": 3,
+   "peaks": [
+    0.45,
+    0.77,
+    1.01
+   ],
+   "dur_ms": 1760,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w21_dagaga",
+   "file": "w21_dagaga.mp3",
+   "ar": "دَجَاجَة",
+   "syllables": 3,
+   "measured": 2,
+   "peaks": [
+    0.34,
+    0.52
+   ],
+   "dur_ms": 1400,
+   "syllable_game": false,
+   "note": ""
+  },
+  {
+   "id": "w22_markaba",
+   "file": "w22_markaba.mp3",
+   "ar": "مَرْكَبَة",
+   "syllables": 3,
+   "measured": 3,
+   "peaks": [
+    0.5,
+    0.98,
+    1.17
+   ],
+   "dur_ms": 1600,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w23_asafeer",
+   "file": "w23_asafeer.mp3",
+   "ar": "عَصَافِير",
+   "syllables": 3,
+   "measured": 3,
+   "peaks": [
+    0.38,
+    0.61,
+    0.81
+   ],
+   "dur_ms": 1560,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w24_karrasa",
+   "file": "w24_karrasa.mp3",
+   "ar": "كَرَّاسَة",
+   "syllables": 3,
+   "measured": 3,
+   "peaks": [
+    0.4,
+    0.67,
+    0.99
+   ],
+   "dur_ms": 1480,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w25_hamaam",
+   "file": "w25_hamaam.mp3",
+   "ar": "حَمَام",
+   "syllables": 2,
+   "measured": 2,
+   "peaks": [
+    0.41,
+    0.65
+   ],
+   "dur_ms": 1440,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w26_kilaab",
+   "file": "w26_kilaab.mp3",
+   "ar": "كِلَاب",
+   "syllables": 2,
+   "measured": 2,
+   "peaks": [
+    0.33,
+    0.52
+   ],
+   "dur_ms": 1480,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w27_jibaal",
+   "file": "w27_jibaal.mp3",
+   "ar": "جِبَال",
+   "syllables": 2,
+   "measured": 1,
+   "peaks": [
+    0.49
+   ],
+   "dur_ms": 1400,
+   "syllable_game": false,
+   "note": ""
+  },
+  {
+   "id": "w28_aseer",
+   "file": "w28_aseer.mp3",
+   "ar": "عَصِير",
+   "syllables": 2,
+   "measured": 2,
+   "peaks": [
+    0.49,
+    0.77
+   ],
+   "dur_ms": 1600,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w29_hamaama",
+   "file": "w29_hamaama.mp3",
+   "ar": "حَمَامَة",
+   "syllables": 3,
+   "measured": 1,
+   "peaks": [
+    0.3
+   ],
+   "dur_ms": 1320,
+   "syllable_game": false,
+   "note": ""
+  },
+  {
+   "id": "w30_karasi",
+   "file": "w30_karasi.mp3",
+   "ar": "كَرَاسِي",
+   "syllables": 3,
+   "measured": 3,
+   "peaks": [
+    0.34,
+    0.59,
+    0.87
+   ],
+   "dur_ms": 1520,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w31_madaris",
+   "file": "w31_madaris.mp3",
+   "ar": "مَدَارِس",
+   "syllables": 3,
+   "measured": 3,
+   "peaks": [
+    0.36,
+    0.62,
+    1.09
+   ],
+   "dur_ms": 1400,
+   "syllable_game": true,
+   "note": ""
+  },
+  {
+   "id": "w32_sayyara",
+   "file": "w32_sayyara.mp3",
+   "ar": "سَيَّارَة",
+   "syllables": 3,
+   "measured": 2,
+   "peaks": [
+    0.47,
+    0.82
+   ],
+   "dur_ms": 1480,
+   "syllable_game": false,
+   "note": ""
+  }
+ ]
+}
