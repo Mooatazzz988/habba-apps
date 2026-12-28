@@ -1339,6 +1339,8 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     mseq:    function (o, L) { var c = Object.assign({}, o); c.rounds = [2, 3, 3][L]; c.steps = [2, 3, 4][L]; return c; },
     mfreeze: function (o, L) { var c = Object.assign({}, o); c.rounds = [3, 5, 6][L]; c.onTime = [1600, 1200, 800][L]; return c; },
     mside:   function (o, L) { var c = Object.assign({}, o); c.rounds = [4, 6, 8][L]; return c; },
+    /* المسار: بيطول مع الصعوبة — ٦ ثم ٩ ثم ١٢ خلية */
+    path:    function (o, L) { var c = Object.assign({}, o); c.rounds = [2, 2, 3][L]; c.len = [6, 9, 12][L]; return c; },
     /* ذاكرة الأزواج: عدد الأزواج بيتغيّر مع الصعوبة — سهل ٣·٤·٥ · متوسط ٤·٦·٨ · صعب ٦·٨·١٠.
        الحروف بتتاخد من حروف التمرين نفسه (بترتيبها)، وبتتزوّد من مخزون عربي لو الحروف مش كفاية.
        الصف اللي قبل كده كان بيدي ٤·٤·٨ في التلات صعوبات — يعني الزرار مابيغيّرش حاجة. */
