@@ -1216,10 +1216,24 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
         }
       }
     } catch (e) {}
-    out.innerHTML = (title ? '<p class="outhead">' + esc(title) + '</p>' : '') +
-      (head ? '<p class="outp">' + esc(head) + '</p>' : '') +
-      '<div class="stat-line"><b>' + ar(right) + ' من ' + ar(total) + '</b></div>' +
-      (extra ? '<p class="outp">' + esc(extra) + '</p>' : '');
+    /* ورقة النتيجة M6 (SPEC-MOV §٤): رقم واحد بارز ٦٤px معزول LTR، وباقي الورقة
+       عربي-هندي عند ١٦px أو أكتر. «خلصت الجولة» بتظهر مرة واحدة في التاج.
+       اللعبة اللي عندها قياس خاص بتحطه في out.dataset.m6num/m6lab،
+       وغير كده الرقم البارز هو النسبة المئوية. */
+    var _num = (out.dataset.m6num != null && out.dataset.m6num !== '')
+      ? out.dataset.m6num : (total ? (Math.round((right / total) * 100) + '٪') : '—');
+    var _lab = out.dataset.m6lab || '';
+    /* الورقة عناصر div مش p: السكين عنده .out p{font-size:14px} وكان بيغلب
+       قاعدة الورقة (٦٤ بقت ١٤). div مش مستهدف بالقاعدة دي، فالمقاسات بتمشي. */
+    out.innerHTML = '<div class="res">' +
+      '<div class="res__crown">' + esc(title || 'خلصت الجولة') + '</div>' +
+      '<div class="res__sub">النتيجة</div>' +
+      '<div class="res__num num">' + esc(_num) + '</div>' +
+      (_lab ? '<div class="res__lab">' + esc(_lab) + '</div>' : '') +
+      (head ? '<div class="res__head">' + esc(head) + '</div>' : '') +
+      '<div class="res__line">' + ar(right) + ' من ' + ar(total) + '</div>' +
+      (extra ? '<div class="res__extra">' + esc(extra) + '</div>' : '') +
+      '</div>';
     store('bedaya_last_' + (out.dataset.k || 'g'), right + '/' + total);
     sessPush({ k: out.dataset.k || 'g', r: right, t: total, x: extra || '', ts: Date.now(),
                ms: (typeof ms === 'number' && isFinite(ms)) ? Math.round(ms) : null,
