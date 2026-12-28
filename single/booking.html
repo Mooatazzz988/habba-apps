@@ -698,7 +698,7 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
   <main id="app"></main>
   <div class="foot" id="foot"></div>
 </div>
-<script>window.__DATA__={"blocks":[{"type":"hero","eyebrow":"المواعيد","title":"احجز جلسة","body":"اختار اليوم والميعاد، والتطبيق بيطلعلك رقم حجز وبيحفظه على الجهاز. لو المتصفح مش سامح بالحفظ بيقولك."},{"type":"tool","name":"booking","opts":{"slots":["10:00","11:30","13:00","16:00","17:30"]}}],"foot":"5 مواعيد · ملف واحد · بيفتح أوفلاين"};</script>
+<script>window.__DATA__={"blocks":[{"type":"hero","eyebrow":"المواعيد","title":"احجز جلسة","body":"اختار اليوم والميعاد، والتطبيق بيطلعلك رقم حجز وبيحفظه على الجهاز. لو المتصفح مش سامح بالحفظ بيقولك."},{"type":"tool","name":"booking","opts":{"slots":["10:00","11:30","13:00","16:00","17:30"]}}],"foot":"5 مواعيد · ملف واحد، بيفتح أوفلاين"};</script>
 <script>/* Shared runtime for every Bedaya app. Each app is one HTML file; this code
    renders its blocks from DATA and nothing here touches the network. */
 (function () {
@@ -763,7 +763,8 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
      لمس = بتسمع · ضغط مطوّل = بتهدى · سحب = بتتابع. ولكل حالة ملف صوت. */
   var SIMCAP = { waiting: 'مستنية اختيارك', listening: 'سامعاك', calm: 'خد وقتك، أنا معاك',
                  follow: 'ماشية معاك', trying: 'بتحاول، كمّل', correct: 'كده صح', wrong: 'معلش، جرّب تاني',
-                 done: 'خلصت! برافو عليك' };
+                 done: 'خلصت! برافو عليك', celebrate: 'خلصت! برافو عليك',
+                 tryAgain: 'قربت خالص، جرّب تاني' };
   var SND = { correct: 'audio/state-correct.wav', wrong: 'audio/state-wrong.wav',
               trying: 'audio/state-trying.wav', waiting: 'audio/state-waiting.wav',
               listening: 'audio/state-listening.wav', calm: 'audio/state-calm.wav',
@@ -826,16 +827,35 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
       base = svg.getAttribute('class') || 'owl';
       apply(state);
     }
+    /* حالتين ميوز (SPEC-CHR): [ملف، كلاس] — تحميل مرة واحدة */
+    var CHSTATES = { celebrate: ['data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTMyIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9ItmB2LHYrSI+CiAgPGcgY2xhc3M9ImNoYXJfX2hvcCI+CiAgICA8cGF0aCBjbGFzcz0id2luZyB3LWwiIGQ9Ik0yNiA4NiBxLTMwIC0xOCAtMjYgLTQ2IHEyIC0xMiAxMiAtMTAgcTEyIDQgMjIgNDQgeiIvPgogICAgPHBhdGggY2xhc3M9Indpbmcgdy1yIiBkPSJNOTQgODYgcTMwIC0xNCAyNiAtNDAgcS0yIC0xMiAtMTIgLTEwIHEtMTIgNCAtMjIgNDAgeiIvPgogICAgPHBhdGggZD0iTTM0IDQwIGwtOCAtMTggbDE2IDZ6IiBjbGFzcz0idHVmdCIvPgogICAgPHBhdGggZD0iTTg2IDQwIGw4IC0xOCBsLTE2IDZ6IiBjbGFzcz0idHVmdCIvPgogICAgPGVsbGlwc2UgY3g9IjYwIiBjeT0iNzYiIHJ4PSI0MCIgcnk9IjQ0IiBjbGFzcz0iYm9keSIvPgogICAgPGVsbGlwc2UgY3g9IjYwIiBjeT0iOTIiIHJ4PSIyNSIgcnk9IjI2IiBjbGFzcz0iYmVsbHkiLz4KICAgIDxwYXRoIGQ9Ik0zNyA2MyBxNyAtOSAxNCAwIiBjbGFzcz0iZXllIi8+CiAgICA8cGF0aCBkPSJNNjkgNjMgcTcgLTkgMTQgMCIgY2xhc3M9ImV5ZSIvPgogICAgPHBhdGggZD0iTTU0IDc3IGw2IDYgbDYgLTYiIGNsYXNzPSJiZWFrLW9wZW4iLz4KICAgIDxwYXRoIGQ9Ik01MCA4NSBxMTAgMTUgMjAgMCBxLTEwIDcgLTIwIDB6IiBjbGFzcz0ibW91dGgtb3BlbiIvPgogICAgPHBhdGggZD0iTTQ4IDExOCBxLTIgNiA0IDYgTTcyIDExOCBxMiA2IC00IDYiIGNsYXNzPSJmb290Ii8+CiAgPC9nPgogIDxnIGNsYXNzPSJzcGFyayI+CiAgICA8cGF0aCBkPSJNMTggMzQgbDMgNyBsNyAzIGwtNyAzIGwtMyA3IGwtMyAtNyBsLTcgLTMgbDcgLTN6Ii8+CiAgICA8cGF0aCBkPSJNMTA0IDMwIGwyLjUgNiBsNiAyLjUgbC02IDIuNSBsLTIuNSA2IGwtMi41IC02IGwtNiAtMi41IGw2IC0yLjV6Ii8+CiAgICA8cGF0aCBkPSJNOTYgOTYgbDIgNSBsNSAyIGwtNSAyIGwtMiA1IGwtMiAtNSBsLTUgLTIgbDUgLTJ6Ii8+CiAgPC9nPgo8L3N2Zz4K', 'char--celebrate'],
+                     tryAgain: ['data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTMyIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Itis2LHZkdioINiq2KfZhtmKIj4KICA8ZyBjbGFzcz0iY2hhcl9fdGlsdCI+CiAgICA8cGF0aCBjbGFzcz0id2luZyB3LWwiIGQ9Ik0yMiA3MiBxLTE2IC0xOCAwIC0zMiBxOSAxMiAxMSAzMnoiLz4KICAgIDxwYXRoIGNsYXNzPSJ3aW5nIHctciIgZD0iTTk4IDc2IHExMyAtMjQgLTMgLTM2IHEtMTEgMTIgLTExIDM0eiIvPgogICAgPHBhdGggZD0iTTM0IDQwIGwtOCAtMTggbDE2IDZ6IiBjbGFzcz0idHVmdCIvPgogICAgPHBhdGggZD0iTTg2IDQwIGw4IC0xOCBsLTE2IDZ6IiBjbGFzcz0idHVmdCIvPgogICAgPGVsbGlwc2UgY3g9IjYwIiBjeT0iNzYiIHJ4PSI0MCIgcnk9IjQ0IiBjbGFzcz0iYm9keSIvPgogICAgPGVsbGlwc2UgY3g9IjYwIiBjeT0iOTIiIHJ4PSIyNSIgcnk9IjI2IiBjbGFzcz0iYmVsbHkiLz4KICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNjUiIHI9IjEyIiBjbGFzcz0iZXllLWJnIi8+CiAgICA8Y2lyY2xlIGN4PSI3NiIgY3k9IjY1IiByPSIxMiIgY2xhc3M9ImV5ZS1iZyIvPgogICAgPGNpcmNsZSBjeD0iNDUiIGN5PSI2NyIgcj0iNSIgY2xhc3M9InB1cGlsIi8+CiAgICA8Y2lyY2xlIGN4PSI3NyIgY3k9IjY3IiByPSI1IiBjbGFzcz0icHVwaWwiLz4KICAgIDxwYXRoIGQ9Ik0zNyA1MSBxNyAtNSAxNCAtMSIgY2xhc3M9ImJyb3ciLz4KICAgIDxwYXRoIGQ9Ik02OSA1MCBxNyAtNCAxNCAxIiBjbGFzcz0iYnJvdyIvPgogICAgPHBhdGggZD0iTTU0IDc4IGw2IDggbDYgLTh6IiBjbGFzcz0iYmVhayIvPgogICAgPHBhdGggZD0iTTUxIDkwIHE5IDYgMTggMCIgY2xhc3M9Im1vdXRoLXNvZnQiLz4KICAgIDxwYXRoIGQ9Ik00OCAxMTggcS0yIDYgNCA2IE03MiAxMTggcTIgNiAtNCA2IiBjbGFzcz0iZm9vdCIvPgogIDwvZz4KPC9zdmc+Cg==', 'char--again'] }, stCache = {};
     function apply(s) {
+      var st = CHSTATES[s];
+      if (st) {
+        var put = function (t) {
+          cbox.innerHTML = t;
+          var n = cbox.querySelector('svg');
+          if (n) n.setAttribute('class', 'char ' + st[1]);
+          svg = n; base = 'char'; cap.textContent = SIMCAP[s] || '';
+        };
+        cap.textContent = SIMCAP[s] || '';
+        if (stCache[st[0]]) put(stCache[st[0]]);
+        else fetch(st[0]).then(function (r) { if (!r.ok) throw 0; return r.text(); })
+          .then(function (t) { stCache[st[0]] = t; if (state === s) put(t); }).catch(function () {});
+        return;
+      }
       if (!svg) return;
       svg.setAttribute('class', base + ' st-' + s + (happyOn ? ' rb-happy-on' : '') + (tapOn ? ' rb-tap' : ''));
       cap.textContent = SIMCAP[s] || '';
     }
     function set(s) {
-      if (locked && s !== 'done') return;   /* الاحتفال مش بيتقاطع مع مؤقت قديم */
+      /* الاحتفال مش بيتقاطع مع مؤقت قديم — الحالتين الجداد مسموح لهم */
+      if (locked && s !== 'done' && !CHSTATES[s]) return;
       var prev = state;
       state = s;
-      if (ready && s !== prev) playSnd(s);
+      var sndKey = s === 'celebrate' ? 'done' : (s === 'tryAgain' ? 'trying' : s);
+      if (ready && s !== prev) playSnd(sndKey);
       apply(s);
     }
     if (o.charsvg) attach();
@@ -881,12 +901,8 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
       timer = setTimeout(function () { set('waiting'); }, 1400);
     });
     cbox.addEventListener('pointercancel', function () { pressT = 0; clearTimeout(timer); set('waiting'); });
-    /* ملف -done حالة مستقلة من التصميم: بيتحط جوه حاوية لوحدها،
-       والصفحة مش بتحط عليه أي كلاس حالة. لو حطّينا عليه st-done كنا بنغيّر ملف التصميم
-       بدل ما نعرضه — والكلاس الغلط بيظهر على حيوان مش متعمول له. */
-    /* تنظيف حالة الاحتفال — مكان واحد، بيتنادى من التلات مواضع:
-       توزيع مستوى جديد (deal) · «جولة جديدة» (unlock/restore) · بداية تمرين جديد (reset).
-       بيشيل .simdone والنص اللي بيقول «خلصت»، وبيرجّع الحالة لـ«مستنية اختيارك». */
+    /* ملف -done من التصميم: بيتعرض زي ما هو، من غير كلاس حالة عليه */
+    /* تنظيف الاحتفال: بيتنادى من deal · unlock/restore · reset */
     function clearDone() {
       clearTimeout(timer);
       locked = false; svg = null; base = 'owl'; state = 'waiting';
@@ -895,8 +911,12 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     }
     /* capText: النص اللي بيتقال مع الاحتفال. افتراضي «خلصت! برافو عليك» لنهاية التمرين،
        وبيتبدّل لما الاحتفال يكون على مستوى ولسه فيه مستوى بعده — عشان النص مايكذبش. */
-    function celebrate(file, capText) {
+    function celebrate(file, capText, wantAgain) {
       clearTimeout(timer);
+      /* آخر الجولة: celebrate للجولة الكاملة · tryAgain للي ماكملتش. مفيش مؤقّت رجوع:
+         الورقة على الشاشة، والرجوع من unlock/reset/restore (ده اللي كان بيرجّع «مستنية اختيارك»). */
+      var st = wantAgain ? 'tryAgain' : 'celebrate';
+      if (CHSTATES[st]) { set(st); locked = true; cap.textContent = capText || SIMCAP[st] || ''; return; }
       if (!file) { set('correct'); return; }
       locked = true;
       fetch(file).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
@@ -954,8 +974,10 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
     function restSt() {
       var nd0 = nodes[cur] || {};
       if (nd0.end) {
-        setSt(nd0.outcome === 'good' ? 'correct' : (nd0.outcome === 'mixed' ? 'trying' : 'wrong'));
-        /* المواقف مالهاش حالة «خلصت»: مفيش إنجاز — الوالد بيقرا. النتيجة وزرار «من الأول» كفاية */
+        /* نهاية الموقف = آخر الجولة: celebrate لو الطريق بيبني، tryAgain لو بيوقف أو محتاج تصحيح.
+           قبل كده كان بيقف على correct/wrong ومفيش احتفال خالص في الـ١٠ مواقف. */
+        if (CH) CH.celebrate(null, null, nd0.outcome !== 'good');
+        else setSt(nd0.outcome === 'good' ? 'correct' : (nd0.outcome === 'mixed' ? 'trying' : 'wrong'));
       } else setSt('waiting');
     }
     function srcChip(nd) {
@@ -994,10 +1016,16 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
         var res = el('div', 'bend ' + (nd.outcome === 'good' ? 'good' : 'bad'));
         res.textContent = 'نتيجة: ' + (nd.outcome === 'good' ? 'الطريق ده بيبني' : (nd.outcome === 'mixed' ? 'بيمشي، بس محتاج تصحيح' : 'الطريق ده بيوقف')) + (nd.why ? ' — ' + nd.why : '');
         out.appendChild(res);
-        var again = el('button', 'chip', 'من الأول');
-        again.type = 'button';
-        again.onclick = function () { cur = o.start; path = []; paint(); };
-        out.appendChild(again);
+        /* ورقة نتيجة زي باقي الألعاب: موقف واحد، طريق واحد — 1 من 1 أو 0 من 1.
+           ملف الأخصائي بيجمّع من كل لعبة، فالثقب هنا ثقب في الداتا. */
+        var rOut = el('p', 'out');
+        box.appendChild(rOut);
+        rOut.dataset.k = o.k || 'branch';
+        finish(box, null, rOut, CH, o, nd.outcome === 'good' ? 1 : 0, 1,
+               nd.outcome === 'good' ? 'الطريق ده بيبني'
+                 : (nd.outcome === 'mixed' ? 'بيمشي، بس محتاج تصحيح' : 'الطريق ده بيوقف'));
+        /* زرار إعادة واحد بس: «العب تاني» اللي في ورقة النتيجة (زي الـ٢٩ لعبة التانية).
+           «من الأول» اتشال — مفيش صياغة تالتة للزرار. */
         restSt();
         return;
       }
@@ -1170,7 +1198,7 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
        من غير عنوان خالص. */
     var willCap = !!(CH && o.donefile);
     score(out, right, total, extra, head, willCap ? null : tt, ms);
-    if (CH) CH.celebrate(o.donefile, tt);
+    if (CH) CH.celebrate(o.donefile, tt, right < total);
     box.appendChild(againBtn(box));
   }
   /* التشجيع يتبع النتيجة — «برافو عليك» على ٠ من ٣ بيلخبط الطفل.
@@ -1231,7 +1259,9 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
       '<div class="res__num num">' + esc(_num) + '</div>' +
       (_lab ? '<div class="res__lab">' + esc(_lab) + '</div>' : '') +
       (head ? '<div class="res__head">' + esc(head) + '</div>' : '') +
-      '<div class="res__line">' + ar(right) + ' من ' + ar(total) + '</div>' +
+      /* العدّادات الصغيرة أرقام لاتينية معزولة: العربي-هندي عند ١٦px على الحد،
+         والصفر تحديدًا بيلخبط مع النقطة (قرار الرئيسي ٢٨ ديسمبر ٨:٢٥ ص). */
+      '<div class="res__line"><span class="num">' + right + '</span> من <span class="num">' + total + '</span></div>' +
       (extra ? '<div class="res__extra">' + esc(extra) + '</div>' : '') +
       '</div>';
     store('bedaya_last_' + (out.dataset.k || 'g'), right + '/' + total);
@@ -1575,7 +1605,7 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
         return it.kind === g[1];
       });
       if (!list.length) return;
-      var _ih = el('div', 'idxhead'); _ih.innerHTML = esc(g[0]) + ' · <span class="num" dir="ltr">' + esc(ar(list.length)) + '</span>';
+      var _ih = el('div', 'idxhead'); _ih.innerHTML = esc(g[0]) + '، <span class="num" dir="ltr">' + list.length + '</span>';
       IDX.appendChild(_ih);
       var grid = el('div', 'idxgrid');
       list.forEach(function (it, i) {
@@ -1709,7 +1739,7 @@ header .hic,header .avatar,.appbar .avatar,.appbar > img:first-child{
   }
 
   var foot = document.getElementById('foot');
-  if (foot) foot.innerHTML = String(DATA.foot || 'ملف واحد · بيفتح أوفلاين').replace(/(\d+)/g, '<span class="num" dir="ltr">$1</span>');
+  if (foot) foot.innerHTML = String(DATA.foot || 'ملف واحد، بيفتح أوفلاين').replace(/(\d+)/g, '<span class="num" dir="ltr">$1</span>');
 
   
   /* لينك مباشر للعبة: #memory يفتح «ذاكرة الأزواج» على طول */

@@ -214,7 +214,13 @@ ol.steps li{margin-bottom:3px}
   .sig{break-inside:avoid}
 }
 </style>
-<style id="fix-overflow">.grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}.grid>*{min-width:0}.app{min-width:0}.cnt{min-width:0;flex:0 1 auto}</style><style id="dark-tokens">:root[data-theme="dark"]{--c-canvas:#12233D;--c-surface:#1B2F4A;--c-surface-2:#223A59;--c-soft:#1E3450;--c-neutral-bg:#223A59;--c-border:#3A5573;--c-ink:#F4EADC;--c-ink-2:#DDCBB6;--c-muted:#B79E86;--c-brand-text:#C29B74;--c-brand-solid:#A85E2E;--c-success-text:#9CC7A6;--c-success-bg:#1C3A2C;--c-accent-text:#E4928C;--c-danger-bg:#3A2126;--c-border-strong:#628BB4;--c-brand:#E8B48A;--c-brand-ink:#F0C08A;--c-brand-fill:#8F5227;--c-brand-soft:#3A5573;--c-line:#3A5573;--c-line-2:#2C4562;--c-warn:#F0C08A;--c-warn-bg:#3A2E1C;--c-danger:#F0A8A8}</style><style id="tok-root">:root{--c-ink:#33261C;--c-ink-2:#5E4029;--c-muted:#7A5A3E;--c-canvas:#FBF3E9;--c-surface:#FFFFFF;--c-cream:#F2DCC4;--c-sand:#DFC09F;--c-brand:#8F5227;--c-brand-2:#C29B74;--c-accent:#B84B55;--c-navy:#12233D;--c-pink:#E4928C;--c-gold:#C9A45C;--c-success:#4A7355;--c-success-bg:#EDF3EE;--c-danger-bg:#FBEDEE;--c-neutral-bg:#F6EDE0;--c-brand-fill:#BF7646;--c-brand-text:#8F5227;--c-accent-text:#A2424B;--c-success-text:#456A4F;--c-white:#FFFFFF;--c-soft:#F7EFDF;--c-brand-solid:#8F5227;--c-border-strong:#B87F45;--c-brand-ink:#7A4420;--c-brand-soft:#C29B74;--c-surface-2:#FFFDFA;--c-line:#E4D6C3;--c-line-2:#EFE3D3;--c-danger:#9B2C2C;--c-warn:#8A5A12;--c-warn-bg:#FBF0DC;--c-fill:#1F6B66;--c-tint:#E2F1EF;--c-wrong:#B5652F;--c-navy:#12233D;--c-r1:8px;--c-r2:12px;--c-r3:16px;--c-r4:20px;--c-full:999px;--c-e1:0 1px 2px rgba(51,38,28,.06);--c-e2:0 6px 16px rgba(51,38,28,.08);--c-e3:0 12px 28px rgba(51,38,28,.12);--c-motion-fast:120ms;--c-motion-base:180ms;--c-motion-slow:260ms;--c-ease:cubic-bezier(.22,.9,.24,1);--c-spring:cubic-bezier(.2,1.35,.4,1);--canvas:var(--c-canvas);--surface:var(--c-surface);--paper:var(--c-canvas);--ink:var(--c-ink);--ink2:var(--c-ink-2);--muted:var(--c-muted);--sand:var(--c-sand);--brand:var(--c-brand);--brand-solid:var(--c-brand-solid);--brand-text:var(--c-brand-text);--brand-fill:var(--c-brand);--neutral-bg:var(--c-neutral-bg);--ease:var(--c-ease);--spring:var(--c-spring);--tok-src:tokens.json}</style><style id="a11y-focus">:focus-visible,a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:solid 2px var(--c-brand-text);outline-offset:2px}</style><style id="body-canvas">html{background:var(--c-canvas)}body{background:var(--c-canvas);color:var(--c-ink)}</style><link rel="icon" type="image/svg+xml" href="../favicon.svg"></head>
+<style id="fix-overflow">.grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}.grid>*{min-width:0}.app{min-width:0}.cnt{min-width:0;flex:0 1 auto}</style><style id="dark-tokens">:root[data-theme="dark"]{--c-canvas:#12233D;--c-surface:#1B2F4A;--c-surface-2:#223A59;--c-soft:#1E3450;--c-neutral-bg:#223A59;--c-border:#3A5573;--c-ink:#F4EADC;--c-ink-2:#DDCBB6;--c-muted:#B79E86;--c-brand-text:#C29B74;--c-brand-solid:#A85E2E;--c-success-text:#9CC7A6;--c-success-bg:#1C3A2C;--c-accent-text:#E4928C;--c-danger-bg:#3A2126;--c-border-strong:#628BB4;--c-brand:#E8B48A;--c-brand-ink:#F0C08A;--c-brand-fill:#8F5227;--c-brand-soft:#3A5573;--c-line:#3A5573;--c-line-2:#2C4562;--c-warn:#F0C08A;--c-warn-bg:#3A2E1C;--c-danger:#F0A8A8}</style><style id="tok-root">:root{--c-ink:#33261C;--c-ink-2:#5E4029;--c-muted:#7A5A3E;--c-canvas:#FBF3E9;--c-surface:#FFFFFF;--c-cream:#F2DCC4;--c-sand:#DFC09F;--c-brand:#8F5227;--c-brand-2:#C29B74;--c-accent:#B84B55;--c-navy:#12233D;--c-pink:#E4928C;--c-gold:#C9A45C;--c-success:#4A7355;--c-success-bg:#EDF3EE;--c-danger-bg:#FBEDEE;--c-neutral-bg:#F6EDE0;--c-brand-fill:#BF7646;--c-brand-text:#8F5227;--c-accent-text:#A2424B;--c-success-text:#456A4F;--c-white:#FFFFFF;--c-soft:#F7EFDF;--c-brand-solid:#8F5227;--c-border-strong:#B87F45;--c-brand-ink:#7A4420;--c-brand-soft:#C29B74;--c-surface-2:#FFFDFA;--c-line:#E4D6C3;--c-line-2:#EFE3D3;--c-danger:#9B2C2C;--c-warn:#8A5A12;--c-warn-bg:#FBF0DC;--c-fill:#1F6B66;--c-tint:#E2F1EF;--c-wrong:#B5652F;--c-navy:#12233D;--c-r1:8px;--c-r2:12px;--c-r3:16px;--c-r4:20px;--c-full:999px;--c-e1:0 1px 2px rgba(51,38,28,.06);--c-e2:0 6px 16px rgba(51,38,28,.08);--c-e3:0 12px 28px rgba(51,38,28,.12);--c-motion-fast:120ms;--c-motion-base:180ms;--c-motion-slow:260ms;--c-ease:cubic-bezier(.22,.9,.24,1);--c-spring:cubic-bezier(.2,1.35,.4,1);--canvas:var(--c-canvas);--surface:var(--c-surface);--paper:var(--c-canvas);--ink:var(--c-ink);--ink2:var(--c-ink-2);--muted:var(--c-muted);--sand:var(--c-sand);--brand:var(--c-brand);--brand-solid:var(--c-brand-solid);--brand-text:var(--c-brand-text);--brand-fill:var(--c-brand);--neutral-bg:var(--c-neutral-bg);--ease:var(--c-ease);--spring:var(--c-spring);--tok-src:tokens.json}</style><style id="a11y-focus">:focus-visible,a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:solid 2px var(--c-brand-text);outline-offset:2px}</style><style id="body-canvas">html{background:var(--c-canvas)}body{background:var(--c-canvas);color:var(--c-ink)}</style><link rel="icon" type="image/svg+xml" href="../favicon.svg"><style id="rm-cover">
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="fix-2026-12-28">
+.chip{font-size:16px!important}.purpose{font-size:16px!important}.tab{min-height:44px!important}.btn.ghost.sm{min-height:44px!important;min-width:44px!important}
+</style>
+</head>
 <body>
 <div id="app">
   <header class="topbar">
@@ -223,7 +229,7 @@ ol.steps li{margin-bottom:3px}
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V8.5L12 3l8 5.5V20"/><path d="M9 20v-6h6v6"/></svg>
       </div>
       <div>
-        <h1>بداية ونهاية · المقاييس</h1>
+        <h1>بداية ونهاية، المقاييس</h1>
         <div class="sub">أداة الأخصائي — تطبيق ونتيجة وخطة وتقرير</div>
       </div>
     </div>
@@ -288,7 +294,7 @@ const TOOLS={
   ages:'من ٨ لـ ١٨ سنة (نسخة الطفل ونسخة الوالدين)', range:{min:8,max:18},
   purpose:'يقدّر أعراض القلق عند الأطفال: هلع وأعراض جسدية، قلق عام، قلق انفصال، قلق اجتماعي، وتجنّب المدرسة. أداة فرز، مش تشخيص.',
   gives:'مجموع كلي وحد منشور لكل مجال، وكل حد ليه رقمه المنشور من مطوّري الأداة.',
-  scoringNote:'كل بند من ٠ لـ ٢. الحد الكلي المنشور ٢٥، والحدود الفرعية: هلع ٧ · قلق عام ٩ · انفصال ٥ · اجتماعي ٨ · مدرسة ٣.',
+  scoringNote:'كل بند من ٠ لـ ٢. الحد الكلي المنشور ٢٥، والحدود الفرعية: هلع ٧، قلق عام ٩، انفصال ٥، اجتماعي ٨، مدرسة ٣.',
   license:'الأداة متاحة مجانًا من جامعة بيتسبرج (Birmaher وزملاؤه). البنود مش منسوخة هنا؛ الأخصائي بيدخل مجموع مجاله.',
   source:{label:'SCARED — دليل التصحيح (Stanford / University of Pittsburgh)', url:'https://med.stanford.edu/content/dam/sm/ppc/documents/Mental_Health/SCARED-form-scoring.pdf'},
   kind:'cut',
@@ -304,10 +310,10 @@ const TOOLS={
  },
  psc:{
   id:'psc', name:'PSC', domain:'أعراض السلوك والمزاج', icon:'shield',
-  ages:'من ٤ لـ ١٦ سنة (استمارة الوالدين) · ١١ سنة وأكبر (استمارة الشباب)',
+  ages:'من ٤ لـ ١٦ سنة (استمارة الوالدين)، ١١ سنة وأكبر (استمارة الشباب)',
   purpose:'فرز أعراض نفسية وسلوكية عامة: داخلي (قلق/اكتئاب)، انتباه، وخارجي (سلوك). أداة فرز، مش تشخيص.',
   gives:'مجموع كلي بيتقارن بحد منشور حسب الاستمارة، وثلاث درجات فرعية بحدود منشورة.',
-  scoringNote:'كل بند من ٠ لـ ٢. الحد الكلي: ٢٨ مدرسة · ٢٤ حضانة · ٣٠ استمارة الشباب. الحدود الفرعية (PSC-17): داخلي ٥ · انتباه ٧ · خارجي ٧.',
+  scoringNote:'كل بند من ٠ لـ ٢. الحد الكلي: ٢٨ مدرسة، ٢٤ حضانة، ٣٠ استمارة الشباب. الحدود الفرعية (PSC-17): داخلي ٥، انتباه ٧، خارجي ٧.',
   license:'النموذج الرسمي متاح من Massachusetts General Hospital / Bright Futures. شروط الدمج الرقمي للنسخة العربية لسه مش متأكدين منها، عشان كده الأخصائي بيدخل الدرجات بنفسه.',
   source:{label:'PSC-35 — Bright Futures / MGH', url:'https://njaap.org/wp-content/uploads/2022/01/Bright-Futures-PSC-35-Only-w-instructions.pdf'},
   kind:'cut',
@@ -343,17 +349,17 @@ const REFS={
 const PROBLEMS=[
  {id:'att-1',domain:'attention',tags:['ia','attention'],title:'مش بيكمّل الواجب لحد الآخر',
   plain:'يبدأ الواجب وبعد دقايق يسيبهم ويروح لحاجة تانية.',
-  goal:'يكمّل مهمة واحدة ١٥ دقيقة لوحده قبل أي استراحة.',freq:'٣ مرات أسبوعيًا · ١٥ دقيقة',
+  goal:'يكمّل مهمة واحدة ١٥ دقيقة لوحده قبل أي استراحة.',freq:'٣ مرات أسبوعيًا، ١٥ دقيقة',
   steps:['قسّم الواجب لمربعات ٥ دقايق ومؤقت ظاهر قدامه','استراحة دقيقتين حركة بعد كل مربع','شيل أي حاجة مش خاصة بالمهمة من الترابيزة'],
   alt:['ابدأ بـ٧ دقايق لو ١٥ كتير في الأول','خليه يقول المطلوب بصوت عالي قبل ما يبدأ']},
  {id:'att-2',domain:'attention',tags:['ia','attention'],title:'بيضيّع أدواته وحاجته كل يوم',
   plain:'القلم والكشكول والشنطة بيضيعوا كل يوم، وبيضيّع وقت كبير في الدوران عليهم.',
-  goal:'يحافظ على أدواته في مكان ثابت ٥ أيام متتالية.',freq:'يوميًا · ٥ دقايق',
+  goal:'يحافظ على أدواته في مكان ثابت ٥ أيام متتالية.',freq:'يوميًا، ٥ دقايق',
   steps:['صورة أو ستيكر لكل حاجة ومكانها','مراجعة الشنطة بصوت عالي قبل النوم','قايمة قصيرة على باب الأوضة: شنطة · مقلمة · زمزمية'],
   alt:['خلي المراجعة لعبة عدّ سريع مع مؤقت','قلّل عدد الأدوات اللي بياخدها المدرسة']},
  {id:'att-3',domain:'attention',tags:['ia','attention'],title:'بيتشتّت بأي صوت أو حركة',
   plain:'أي حد بيدخل أو صوت في الشارع يخليه يسيب اللي في إيده.',
-  goal:'يرجع للمهمة لوحده بعد المشتت من غير تذكير.',freq:'٣ مرات أسبوعيًا · ١٠ دقايق',
+  goal:'يرجع للمهمة لوحده بعد المشتت من غير تذكير.',freq:'٣ مرات أسبوعيًا، ١٠ دقايق',
   steps:['مكان ثابت للشغل بعيد عن الباب والتلفزيون','تدريب «رجّع تركيزك»: ناديه بهدوء وارجع للمهمة','علمه علامة سرية بينكم يرجع بيها لوحده'],
   alt:['استخدم سماعات عازلة للصوت لو متاحة','ابدأ بمهمة قصيرة جدًا ٣ دقايق في الأول']},
  {id:'att-4',domain:'attention',tags:['ia'],title:'مش بينفّذ التعليمات من أول مرة',
@@ -412,8 +418,8 @@ const PROBLEMS=[
   alt:['ابدأ بطفل واحد بس مش مجموعة','خليه يساعد في مهمة (توزيع حاجة) عشان الكلام يبقى طبيعي']},
  {id:'anx-4',domain:'anxiety',tags:['gad','total'],title:'قلق وتفكير زيادة في كل حاجة',
   plain:'بيسأل «لو حصل كذا؟» كتير، وصعب يهدى بالليل.',
-  goal:'يستخدم تمرين تهدئة لوحده مرة واحدة في اليوم.',freq:'يوميًا · ٥ دقايق',
-  steps:['تمرين نفس: شهيق ٤ · حبس ٢ · زفير ٦','وقت قلق محدد ١٠ دقايق في اليوم، مش طول اليوم','ورقة «أفكار» يكتب فيها القلق ويسيبها'],
+  goal:'يستخدم تمرين تهدئة لوحده مرة واحدة في اليوم.',freq:'يوميًا، ٥ دقايق',
+  steps:['تمرين نفس: شهيق ٤، حبس ٢، زفير ٦','وقت قلق محدد ١٠ دقايق في اليوم، مش طول اليوم','ورقة «أفكار» يكتب فيها القلق ويسيبها'],
   alt:['استخدم قصة اجتماعية عن القلق','قلل الأخبار والمحادثات المقلقة قدامه']},
  {id:'sch-1',domain:'school',tags:['ia','school'],title:'مش بينتبه في الفصل',
   plain:'بيقولوا إنه سرحان في الحصة وبيضيّع تعليمات المدرّس.',
@@ -422,7 +428,7 @@ const PROBLEMS=[
   alt:['قسّم الحصة لمهام قصيرة مع تشييك','خلي زميل جنبه يذكّره بمهمة واحدة']},
  {id:'sch-2',domain:'school',tags:['ia'],title:'صعوبة في القراءة والتهجئة',
   plain:'بيقرأ ببطء شديد وبيغلط في الحروف، وبيتكسف يقرأ بصوت عالي.',
-  goal:'يقرأ ١٠ كلمات من مستواه بدقة ٨ من ١٠.',freq:'٤ مرات أسبوعيًا · ١٠ دقايق',
+  goal:'يقرأ ١٠ كلمات من مستواه بدقة ٨ من ١٠.',freq:'٤ مرات أسبوعيًا، ١٠ دقايق',
   steps:['تدريب صوتي: صوت الحرف الأول والتاني','قراءة مشتركة: أنت تقرأ سطر وهو سطر','تسجيل تقدم أسبوعي بالكلمات الصح'],
   alt:['ابدأ بكلمات من حروف بيعرفها بس','استخدم بطاقات مصوّرة مع الكلمة'],
   },
@@ -510,6 +516,8 @@ function ageOf(birth){
 }
 const ARD='٠١٢٣٤٥٦٧٨٩';
 function ar(v){return String(v).replace(/[0-9]/g,d=>ARD[+d]);}
+/* عداد لاتيني معزول LTR — قرار ٢٨ ديسمبر */
+function cn(v){return '\u2066'+String(v)+'\u2069';}
 function ageMonths(birth,onISO){const b=new Date(birth+'T00:00:00'),n=new Date((onISO||todayISO())+'T00:00:00');
  let m=(n.getFullYear()-b.getFullYear())*12+(n.getMonth()-b.getMonth());if(n.getDate()<b.getDate())m--;return m;}
 function ageText(m){return ar(Math.floor(m/12))+' سنة و'+ar(m%12)+' شهر';}
@@ -628,7 +636,7 @@ function viewHome(){
     '<div><h2 style="font-size:17px;margin-bottom:6px">'+ico('chart','live')+' المقاييس — أداة الأخصائي</h2>'+
      '<p class="muted" style="margin:0">تفتح المقياس، تدخّل درجاتك من أداتك، تطلع النتيجة، تبني الأهداف والبرنامج، وتطبع التقرير. ونسخة للأهل بدون درجات.</p></div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start">'+
-     '<span class="chip sky">'+ar(c.tools)+' مقاييس شغالة</span><span class="chip neutral">'+ar(c.cases)+' حالات</span><span class="chip neutral">'+ar(c.results)+' نتيجة مسجلة</span>'+
+     '<span class="chip sky">'+cn(c.tools)+' مقاييس شغالة</span><span class="chip neutral">'+cn(c.cases)+' حالات</span><span class="chip neutral">'+cn(c.results)+' نتيجة مسجلة</span>'+
     '</div>'+
    '</div>'+
   '</div>'+
@@ -638,7 +646,7 @@ function viewHome(){
   '<h2 style="font-size:14px;margin:16px 0 8px">أدوات تسجيل ومراجع — بدون درجة</h2>'+
   '<div class="grid c3">'+Object.keys(REFS).map(k=>refCard(k,REFS[k])).join('')+'</div>'+
   '<div class="card tight" style="margin-top:12px"><div class="row" style="border:0;padding:0">'+
-   ico('spark','live')+'<div class="grow"><p class="nm">آخر الشغل</p><p class="mt">'+S.results.length+' نتيجة مسجلة · '+S.results.filter(r=>r.plan&&r.plan.reviewed).length+' خطة معتمدة</p></div>'+
+   ico('spark','live')+'<div class="grow"><p class="nm">آخر الشغل</p><p class="mt">'+S.results.length+' نتيجة مسجلة، '+S.results.filter(r=>r.plan&&r.plan.reviewed).length+' خطة معتمدة</p></div>'+
    '<button class="btn ghost sm" data-act="nav" data-to="#/cases">الحالات</button></div></div>'+
   '</div>';
 }
@@ -650,7 +658,7 @@ function viewCases(){
   const last=rs[rs.length-1];
   const ev=last?evalResult(last):null;
   return '<div class="row"><div class="avatar">'+esc(c.name.trim()[0]||'؟')+'</div>'+
-   '<div class="grow"><p class="nm">'+esc(c.name)+'</p><p class="mt">'+esc(ageOf(c.birth))+' · '+ar(rs.length)+' نتيجة'+(last?' · آخرها '+esc(toolOf(last.toolId).name):'')+'</p></div>'+
+   '<div class="grow"><p class="nm">'+esc(c.name)+'</p><p class="mt">'+esc(ageOf(c.birth))+' · '+cn(rs.length)+' نتيجة'+(last?' · آخرها '+esc(toolOf(last.toolId).name):'')+'</p></div>'+
    (ev?(ev.any?'<span class="chip warn2">مؤشرات محتاجة دعم</span>':'<span class="chip ok">تحت الحدود</span>'):'<span class="chip neutral">مفيش نتيجة</span>')+
    '<button class="btn soft sm" data-act="'+(last?'openResult':'applyFor')+'" data-id="'+(last?last.id:'')+'" data-child="'+c.id+'">'+(last?'افتح':'ابدأ')+'</button></div>';
  }).join('');
@@ -788,7 +796,7 @@ function viewPlan(id){
   '<div class="card tight" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
    '<div class="grow"><h2 style="margin:0;font-size:14px">'+ico('spark','live')+' بنك المشاكل — '+esc(c.name)+'</h2>'+
    '<p class="tiny" style="margin:3px 0 0">'+esc(t.name)+' · '+esc(fmtDate(r.date))+' · '+(ev.any?esc([...new Set(ev.flagged.map(f=>(t.map&&t.map[f.key]?DOMAINS[t.map[f.key]].label:f.label)))].join(' · ')):'مفيش مجال فوق الحد')+'</p></div>'+
-   '<span class="chip neutral">'+ar(PROBLEMS.length)+' مشكلة</span></div>'+
+   '<span class="chip neutral">'+cn(PROBLEMS.length)+' مشكلة</span></div>'+
    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'+chips+'</div></div>'+
   '<div class="grid c2" id="probGrid">'+cards+'</div>'+
   '<div class="actionbar"><div class="grow"><label class="tiny" style="display:flex;align-items:center;gap:7px;cursor:pointer">'+

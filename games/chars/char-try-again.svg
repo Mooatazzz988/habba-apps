@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 132" role="img" aria-label="جرّب تاني">
+  <g class="char__tilt">
+    <path class="wing w-l" d="M22 72 q-16 -18 0 -32 q9 12 11 32z"/>
+    <path class="wing w-r" d="M98 76 q13 -24 -3 -36 q-11 12 -11 34z"/>
+    <path d="M34 40 l-8 -18 l16 6z" class="tuft"/>
+    <path d="M86 40 l8 -18 l-16 6z" class="tuft"/>
+    <ellipse cx="60" cy="76" rx="40" ry="44" class="body"/>
+    <ellipse cx="60" cy="92" rx="25" ry="26" class="belly"/>
+    <circle cx="44" cy="65" r="12" class="eye-bg"/>
+    <circle cx="76" cy="65" r="12" class="eye-bg"/>
+    <circle cx="45" cy="67" r="5" class="pupil"/>
+    <circle cx="77" cy="67" r="5" class="pupil"/>
+    <path d="M37 51 q7 -5 14 -1" class="brow"/>
+    <path d="M69 50 q7 -4 14 1" class="brow"/>
+    <path d="M54 78 l6 8 l6 -8z" class="beak"/>
+    <path d="M51 90 q9 6 18 0" class="mouth-soft"/>
+    <path d="M48 118 q-2 6 4 6 M72 118 q2 6 -4 6" class="foot"/>
+  </g>
+</svg>

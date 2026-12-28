@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 132" role="img" aria-label="فرح">
+  <g class="char__hop">
+    <path class="wing w-l" d="M26 86 q-30 -18 -26 -46 q2 -12 12 -10 q12 4 22 44 z"/>
+    <path class="wing w-r" d="M94 86 q30 -14 26 -40 q-2 -12 -12 -10 q-12 4 -22 40 z"/>
+    <path d="M34 40 l-8 -18 l16 6z" class="tuft"/>
+    <path d="M86 40 l8 -18 l-16 6z" class="tuft"/>
+    <ellipse cx="60" cy="76" rx="40" ry="44" class="body"/>
+    <ellipse cx="60" cy="92" rx="25" ry="26" class="belly"/>
+    <path d="M37 63 q7 -9 14 0" class="eye"/>
+    <path d="M69 63 q7 -9 14 0" class="eye"/>
+    <path d="M54 77 l6 6 l6 -6" class="beak-open"/>
+    <path d="M50 85 q10 15 20 0 q-10 7 -20 0z" class="mouth-open"/>
+    <path d="M48 118 q-2 6 4 6 M72 118 q2 6 -4 6" class="foot"/>
+  </g>
+  <g class="spark">
+    <path d="M18 34 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/>
+    <path d="M104 30 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 l6 -2.5z"/>
+    <path d="M96 96 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z"/>
+  </g>
+</svg>
